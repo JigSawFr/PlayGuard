@@ -208,6 +208,12 @@ std::string ModulesActivity::summary(modules::Id id, const char** color)
     return state_text(id, true, color);
 }
 
+bool ModulesActivity::available(modules::Id id)
+{
+    const modules::Module& m = modules::get(id);
+    return modules::state(paths::sd_root(), m).installed || modules::bundled(bundled_modules::dir(), m).present;
+}
+
 std::string ModulesActivity::remote_state()
 {
     const sync_flow::Status link = sync_flow::status();
