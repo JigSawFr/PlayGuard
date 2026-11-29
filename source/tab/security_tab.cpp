@@ -7,6 +7,7 @@
 #include "action/console_actions.hpp"
 #include "action/hbmenu_lock.hpp"
 #include "action/history_flow.hpp"
+#include "action/notices.hpp"
 #include "action/pairing_state.hpp"
 #include "action/pt_flow.hpp"
 #include "action/session_pause.hpp"
@@ -106,7 +107,10 @@ void SecurityTab::refresh()
     // warning when it needs the parent; nothing when it could not be read.
     constexpr const char* OK = "cadran/teal_fill";
     constexpr const char* WARN = "cadran/amber_fill";
-    this->list.state("sc_pin", !s.pin_length_ok ? nullptr : s.pin_length ? OK : WARN);
+    // A PIN that is set but flagged (easy to guess, or the console opens without it)
+    // is not a check: the bell's own reason is on the tile, so its mark agrees.
+    const bool pin_flagged = notices::count_of({ "pin_missing", "pin_weak", "pin_lock_off" }) > 0;
+    this->list.state("sc_pin", !s.pin_length_ok ? nullptr : s.pin_length && !pin_flagged ? OK : WARN);
     // Open is how most consoles are, and fine without forwarders: no warning,
     // only a check once it is locked.
     const std::string hb_state = this->hbmenu_locked ? "playguard/hbmenu/state_locked"_i18n : "playguard/hbmenu/state_open"_i18n;
@@ -117,7 +121,8 @@ void SecurityTab::refresh()
     // Companion app: while linked, its next sync overwrites what is set here.
     const bool paired = s.pairing_active_ok && s.pairing_active;
     const bool syncs = pairing_state::syncs(s);
-    std::string linked = ui::bool_text(s.pairing_active_ok, s.pairing_active, "cadran/common/yes"_i18n, "cadran/common/no"_i18n);
+    // Linked says what it is ("Linked to a phone"), not a bare Yes next to a warning.
+    std::string linked = ui::bool_text(s.pairing_active_ok, s.pairing_active, "playguard/pairing/active"_i18n, "cadran/common/no"_i18n);
     if (paired && !syncs) linked += " · " + "playguard/pairing/dns_blocked"_i18n;
     ui::set_detail(companion, ui::opens(linked));
     this->list.state("sc_companion", !s.pairing_active_ok ? nullptr : paired && syncs ? WARN : OK);
