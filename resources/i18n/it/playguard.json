@@ -527,6 +527,7 @@
     },
     "pairing": {
         "section": "App Filtro famiglia per Nintendo Switch",
+        "tile": "App Filtro famiglia",
         "active": "Collegata a un dispositivo smart",
         "updated": "Ultima sincronizzazione",
         "unlink": "Scollega l'app Filtro famiglia…",

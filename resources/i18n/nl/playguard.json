@@ -527,6 +527,7 @@
     },
     "pairing": {
         "section": "App Nintendo Switch Ouderlijk toezicht",
+        "tile": "App Ouderlijk toezicht",
         "active": "Gekoppeld aan een telefoon",
         "updated": "Laatst gesynchroniseerd",
         "unlink": "Smartphone-app ontkoppelen…",

@@ -527,6 +527,7 @@
     },
     "pairing": {
         "section": "App für die Nintendo Switch-Altersbeschränkungen",
+        "tile": "Altersbeschränkungen-App",
         "active": "Mit einem Smart-Gerät verknüpft",
         "updated": "Zuletzt synchronisiert",
         "unlink": "Smart-Geräte-App trennen…",

@@ -527,6 +527,7 @@
     },
     "pairing": {
         "section": "「Nintendo Switch 家長監護」應用程式",
+        "tile": "家長監護應用程式",
         "active": "已與手機連動",
         "updated": "上次同步",
         "unlink": "解除手機應用程式的連動…",

@@ -527,6 +527,7 @@
     },
     "pairing": {
         "section": "“Nintendo Switch家长控制”应用",
+        "tile": "家长控制应用",
         "active": "已关联手机",
         "updated": "上次同步",
         "unlink": "解除手机应用的关联…",
