@@ -747,6 +747,11 @@ if SYSNOTES or AGENTLATEST:
     # 22.5.0 (23.0.0 and 23.0.1 are out).
     sim_notes = os.path.join(run_dir, "sys_notes_sim")
     os.makedirs(sim_notes, exist_ok=True)
+    # The update homebrews on the SD card: their buttons show on a newer version.
+    for nro in ("aio-switch-updater/aio-switch-updater.nro", "daybreak.nro"):
+        path = os.path.join(run_dir, "playguard_data", "sd", "switch", nro)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "wb").write(b"NRO0")
     def release(repo, tag, date, body):
         return {"tag_name": tag, "html_url": f"https://github.com/{repo}/releases/tag/{tag}", "draft": False,
                 "prerelease": False, "published_at": date, "body": body.replace("\n", "\r\n")}
@@ -2778,7 +2783,10 @@ if SYSNOTES:
     key("Return")
     wait_logged("release notes: firmware fetched", "firmware notes")
     shot("02_firmware_next")   # the closest newer one, 23.0.0: security fixes, parental controls changed
-    key("Left")                # the installed one's tab
+    key("Right")               # 23.0.1, the newest: what it needs first, AIO Switch Updater and Daybreak
+    key("Return")
+    shot("02b_firmware_newest")
+    key("Left", 2)             # the installed one's tab: no advice, no update buttons
     key("Return")
     shot("03_firmware_installed")
     key("Escape")

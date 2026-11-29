@@ -346,9 +346,11 @@ void GamesActivity::fill(Entry& e, const GameStat& g) const
     if (e.tile) {
         e.tile->set_name(play_data::game_name(g));
         e.tile->set_detail(time);
+        e.tile->set_icon_game(g.app_id);
     } else {
         e.cell->setText(play_data::game_name(g));
         e.cell->setDetailText(time);
+        e.cell->set_icon_game(g.app_id);
     }
     const GameStat copy = g;
     const std::shared_ptr<const PlayStats> stats = this->data;

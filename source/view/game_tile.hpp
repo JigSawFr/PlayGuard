@@ -6,7 +6,10 @@
 #pragma once
 
 #include <aurore.hpp>
+#include <cstdint>
 #include <string>
+
+#include "view/waiting_image.hpp"
 
 class GameTile : public aurore::Box
 {
@@ -26,14 +29,12 @@ class GameTile : public aurore::Box
     bool has_icon() const { return this->iconed; }
     // Back to the placeholder: the tile shows another game.
     void clear_icon();
-
-    void draw(NVGcontext* vg, float x, float y, float width, float height, aurore::Style style,
-              aurore::FrameContext* ctx) override;
+    // The game this cover is for: it breathes until that icon is read.
+    void set_icon_game(uint64_t app_id);
 
   private:
-    aurore::Image* icon = nullptr;
+    WaitingImage*  icon = nullptr;
     aurore::Label* name = nullptr;
     aurore::Label* detail = nullptr;
     bool iconed = false;
-    aurore::Time icon_since = 0;   // the icon arrived then (µs): it fades in; 0 at rest
 };
