@@ -121,7 +121,14 @@ void ConsoleTab::refresh()
     // the newest, or a warning when the last update check found a newer one
     // (sys_update_flow), named under it with how many releases behind, in
     // amber.
-    const auto version_tile = [this](aurore::DetailCell* cell, const char* tile_id, sys_notes::Which which) {
+    // The common rule: a check = as it should be, a warning = something to do,
+    // nothing = neutral. The firmware also answers for compatibility (PlayGuard
+    // checked on it, or not): a check without any update check, a warning when
+    // it is untested or unsupported.
+    const SysCompat compat_now = sysinfo_compat(&si);
+    const bool compat_good     = compat_now == SysCompat_Ok;
+    const bool compat_bad      = compat_now == SysCompat_UntestedNewer || compat_now == SysCompat_PlayTimerUnsupported;
+    const auto version_tile = [this](aurore::DetailCell* cell, const char* tile_id, sys_notes::Which which, int compat = 0) {
         const sys_notes_flow::Status s = sys_notes_flow::status(which);
         cell->setDetailText(s.installed.empty() ? "cadran/common/unavailable"_i18n : s.installed);
         cell->detail->setThemeColor("textColor", s.installed.empty() ? "cadran/text2" : "cadran/text");
@@ -131,11 +138,14 @@ void ConsoleTab::refresh()
             if (s.behind > 1) note += " · " + aurore::getStr("playguard/tools/tile_behind", (int)s.behind);
         }
         const bool current = !s.newer && !s.installed.empty() && !s.latest.empty();
-        this->list.state(tile_id, s.newer ? "cadran/amber_fill" : current ? "cadran/teal_fill" : nullptr);
-        this->list.tag(tile_id, "", s.newer, note);
+        const bool warn    = s.newer || compat < 0;
+        const bool good    = !warn && !s.installed.empty() && (current || compat > 0);
+        this->list.state(tile_id, warn ? "cadran/amber_fill" : good ? "cadran/teal_fill" : nullptr);
+        this->list.tag(tile_id, "", warn, note);
     };
-    version_tile(fw, "cn_fw", sys_notes::Which::Firmware);
-    version_tile(ams, "cn_ams", sys_notes::Which::Atmosphere);
+    version_tile(fw, "cn_fw", sys_notes::Which::Firmware, compat_bad ? -1 : compat_good ? 1 : 0);
+    // Atmosphère is running (PlayGuard runs on it): fine unless a newer one is out.
+    version_tile(ams, "cn_ams", sys_notes::Which::Atmosphere, 1);
     // hekate: only when its bootloader/update.bin is on the SD card.
     version_tile(hekate, "cn_hekate", sys_notes::Which::Hekate);
     ui::set_visible(hekate.getView(), !sys_update_flow::installed_hekate().empty());
