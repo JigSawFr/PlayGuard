@@ -37,8 +37,8 @@ static void open_read_only()
         return;
     }
     // Else the developer switch turned it on: the Developer screen, on that switch.
-    if (!hooks.make_help_tab) return;
-    aurore::View* help = hooks.make_help_tab();
+    if (!hooks.make_dev_tab) return;
+    aurore::View* help = hooks.make_dev_tab();
     ui::open_screen(help, "playguard/dev/section"_i18n);
     aurore::sync([help]() {
         aurore::View* cell = help->getView("dv_read_only");
