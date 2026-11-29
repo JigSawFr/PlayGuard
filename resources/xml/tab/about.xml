@@ -38,6 +38,7 @@
             <aurore:Header title="@i18n/playguard/about/section_help" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="ab_first_steps" title="@i18n/playguard/onboarding/open"/>
             <aurore:DetailCell id="ab_help" title="@i18n/kit/prefs/help"/>
+            <aurore:DetailCell id="ab_dev" title="@i18n/playguard/dev/section"/>
             <aurore:DetailCell id="ab_credits" title="@i18n/playguard/about/credits_open" marginTop="24"/>
             <aurore:Header title="@i18n/playguard/about/section_support" marginTop="24" marginBottom="8"/>
             <aurore:Label id="ab_support_note" text="@i18n/playguard/about/support_note" fontSize="20" marginBottom="6" textColor="@theme/cadran/text3"/>

@@ -34,7 +34,7 @@ The screenshots show the dark theme, PlayGuard's default.
 The app is organised in tabs, like System Settings; each has its section below.
 
 - **What failed is said in a dialog, what worked in a toast.** A dialog only says what applies to this console now: that the game in progress would be suspended, only while a game is open; that the companion app could overwrite a change, only while it is linked and can sync.
-- **The header** says, on every tab, while parental controls are temporarily unlocked (its pill), and while the app is read-only (its pill then says *Read-only*, the actions that would write greyed and refused with where to turn it off); a tap on it goes where it is undone (*Today › Turn back on*, the firmware screen or *Help & diagnostics*). The footer shows the keys that open them from any tab: ⊖ for the language and theme, Ⓨ for the notifications (with their count).
+- **The header** says, on every tab, while parental controls are temporarily unlocked (its pill), and while the app is read-only (its pill then says *Read-only*, the actions that would write greyed and refused with where to turn it off); a tap on it goes where it is undone (*Today › Turn back on*, the firmware screen or *Developer*). The footer shows the keys that open them from any tab: ⊖ for the language and theme, Ⓨ for the notifications (with their count).
 - **In read-only mode**, actions stay in place, greyed, and say why when pressed.
 
 ## The look: Cadran
@@ -522,10 +522,19 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
 
 Under *Help*: *First steps*, then *Help & diagnostics ›*, a screen of its own:
 
-- **At the top**, under *Getting started*, two tiles: *First steps* and *Send a report…*; then *Diagnostics*.
+- **Getting started**: *First steps* and *Send a report…* (with what it does under them).
 - **First steps** opens the guide again (with an *Unlink the companion app* step while linked, a *Turn the "Time's up" alarm back on* step while it is off, a *Protect PlayGuard* step once a PIN is set — the *Protect PlayGuard with the PIN* choice —, and a switch to stop it coming up at start-up). Below *Close*, *Support PlayGuard* shows the funding QR codes.
-- How PlayGuard was launched (an application over a game or from its HOME icon, or an applet) and its data folder.
-- **Export a diagnostic report**, or **send one online** (*Send a report…*; see [Reporting a bug](troubleshooting.md#reporting-a-bug)); how many saved reports, crash files, session logs and links of reports sent online are kept, by number, age or size.
+- **Diagnostics**: **Export a diagnostic report**, or **send one online** (*Send a report…*; see [Reporting a bug](troubleshooting.md#reporting-a-bug)), and the *GitHub account* it is sent with (shown once signed in; signing out takes it off the console).
+
+### Developer
+
+*Developer ›*, under *Help*, once developer mode is on (seven presses of Ⓨ on *About › Version*; the *Developer mode* switch there turns it off). A screen of its own, in sections:
+
+- **Developer**: *Developer mode* and *Read-only mode*.
+- **System**: how PlayGuard was launched (an application over a game or from its HOME icon, or an applet) and its data folder.
+- **Reports**: the diagnostic report, how many saved reports, crash files, session logs and links of reports sent online are kept (by number, age or size), clearing the cache and deleting the log files.
+- **Measures**: recording the play timer, frame statistics, the background glow, encryption and its benchmark.
+- **Firmware and builds**: the console self-test, the play-timer block comparison, the firmware screen again, the migrations again and installing another build. See [Developer mode](troubleshooting.md#developer-mode-investigating-a-new-firmware).
 
 ### Credits
 

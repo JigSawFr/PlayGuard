@@ -34,6 +34,7 @@ class AboutTab : public TabBase
     AURORE_BIND(aurore::BooleanCell, sphaira_entry,    "ab_sphaira_entry");
     AURORE_BIND(aurore::DetailCell,  first_steps,      "ab_first_steps");
     AURORE_BIND(aurore::DetailCell,  help,             "ab_help");
+    AURORE_BIND(aurore::DetailCell,  dev,              "ab_dev");
     AURORE_BIND(aurore::DetailCell,  credits,          "ab_credits");
     AURORE_BIND(aurore::Label,       support_note,     "ab_support_note");
     AURORE_BIND(aurore::Box,         funding,          "ab_funding");
