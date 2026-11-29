@@ -13,7 +13,7 @@ GameCell::GameCell(bool with_icon)
     this->slot->setHeight(44);
     this->slot->setMarginRight(16);
     this->slot->setShrink(0);
-    this->icon = new aurore::Image();
+    this->icon = new WaitingImage();
     this->icon->setWidth(44);
     this->icon->setHeight(44);
     this->icon->setCornerRadius(8);
@@ -79,6 +79,5 @@ void GameCell::set_icon_texture(int texture, bool owned)
     if (!this->icon || texture == 0) return;
     // The one shown before is freed only if it was this cell's own: the flag
     // still says so while it is replaced.
-    this->icon->innerSetImage(texture);
-    this->icon->setFreeTexture(owned);
+    this->icon->arrive(texture, owned);
 }

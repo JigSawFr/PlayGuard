@@ -201,6 +201,19 @@ jobs:
             echo "Not needed by what this pull request changes: ${skipped#, }." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  # The pin of library/aurore is a release of Aurore. The host tests let a pull
+  # request try a commit of Aurore; this job does not, so such a pull request
+  # stays red here and does not merge until Aurore has a release it can follow.
+  aurore-pin:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true   # the check also reads the core files that live in boreale-link
+      - name: library/aurore is a release of Aurore
+        run: python3 tools/check_sources.py .
+
   # Fast checks with no toolchain: C service layer unit tests (under
   # AddressSanitizer and UndefinedBehaviorSanitizer) + resources.
   host-tests:
@@ -239,7 +252,7 @@ jobs:
           }
           check "Resources (i18n keys, translations, XML layouts)" python3 tools/check_resources.py .
           check "Remote link documents (Home Assistant discovery, state)" python3 tools/check_sync_json.py build/host-tests/sync
-          check "Sources (include layers, the desktop's and the host tests' core files)" python3 tools/check_sources.py .
+          check "Sources (include layers, the desktop's and the host tests' core files)" python3 tools/check_sources.py ${{ github.event_name == 'pull_request' && '--allow-unreleased-aurore' || '' }} .
           check "Web simulator's settings (every PLAYGUARD_SIM_* variable)" python3 tools/check_web_params.py .
           check "Web simulator's page logic (web/sim_logic.js)" node --test tests/web_page/*.test.js
           check "compat.json generator" python3 tools/gen_compat.py . build/compat.json
@@ -475,7 +488,7 @@ jobs:
           - shard: states
             scenarios: gate cadranlarge alarm cadranstates
           - shard: hbmenu
-            scenarios: hbmenu outside
+            scenarios: hbmenu outside moved
           - shard: homebrew
             scenarios: homebrew library rescue cadranunlocked
           - shard: developer

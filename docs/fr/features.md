@@ -40,7 +40,7 @@ L'application est organisée en onglets, comme les paramètres de la console ; c
 
 ## L'apparence : Cadran
 
-L'apparence de PlayGuard s'appelle Cadran : une barre d'icônes pour les onglets, une palette bleu nuit ou blanc froid (selon le thème), des cartes au lieu des listes. Chaque onglet s'ouvre sur l'essentiel (un anneau, des tuiles, des cartes, des puces), ses autres réglages en dessous.
+L'apparence de PlayGuard s'appelle Cadran : une barre d'icônes pour les onglets, une palette bleu nuit ou blanc froid (selon le thème), des cartes au lieu des listes. L'en-tête nomme l'onglet ouvert après le nom de l'appli (*PlayGuard · Sécurité*), pour que les icônes seules ne laissent jamais deviner. Chaque onglet s'ouvre sur l'essentiel (un anneau, des tuiles, des cartes, des puces), ses autres réglages en dessous.
 
 - **La pastille de l'en-tête** dit de quoi parle l'onglet (*Contrôle parental actif*, *Minuteur actif*…) ; contrôle parental déverrouillé, elle le dit sur chaque onglet, et la toucher ouvre *Aujourd'hui › Réactiver* ; en pause pendant votre visite (voir [plus bas](#le-code-pin-met-le-contrôle-parental-en-pause-pendant-votre-visite)), elle dit *Contrôle parental en pause*, sans alerte, et la toucher explique ce que c'est. Le texte secondaire ne descend jamais sous 15 px, pour se lire depuis le canapé sur une télé. L'horloge du pied de page affiche les heures et les minutes (*16:00*).
 - **Les dialogues** sont des cartes aux boutons en pilules, la confirmation en turquoise (en corail quand elle supprime ou arrête quelque chose).
@@ -169,6 +169,10 @@ Elle disparaît dès que le temps restant bouge de nouveau. *Temps de jeu* l'ind
 ### Modifié en dehors de PlayGuard
 
 Le temps de jeu du jour reparti de zéro le même jour (un changement d'horloge fait cela), l'horloge de la console déplacée de plus de 5 minutes, des limites différentes de celles que PlayGuard a vues en dernier (l'application mobile, un autre outil) : une carte orange au-dessus de l'anneau jusqu'à ce qu'elle soit masquée (Ⓐ) ou jusqu'au lendemain, et une entrée dans l'historique des modifications. PlayGuard ne tourne pas en arrière-plan : il ne voit que ce qui a changé pendant qu'il était ouvert, ou depuis sa dernière ouverture, quand il relit la console.
+
+### Les réglages ont bougé
+
+Après une mise à jour qui a regroupé les écrans, la première ouverture d'*Aujourd'hui* affiche une carte turquoise qui dit où sont maintenant quatre réglages : l'horloge réseau (Temps de jeu › Fiabilité), les forwarders (Sécurité › Forwarders), les réglages de mise à jour (À propos › Mises à jour), l'accès à distance, les modules facultatifs et les homebrews Boréale (l'onglet Boréale). Ⓐ la masque pour de bon ; une première installation ne l'affiche jamais.
 
 ### À la limite
 
@@ -327,7 +331,7 @@ Temps passé sur chaque jeu **aujourd'hui**, sur les **7 derniers jours** et **d
 
 *[L'essayer dans le simulateur ›](https://guard.boreale.dev/simulator/?tab=security&utm_source=github&utm_medium=docs)*
 
-- **En haut**, trois tuiles : le code PIN (*PIN ›*), l'application mobile (*Application Contrôle parental Nintendo Switch ›*) et le menu homebrew, chacune avec une coche turquoise quand tout est comme il faut (code PIN défini, verrouillé) ou un triangle orange quand il faut intervenir (pas de code PIN ; une application mobile qui écraserait les limites) ; le menu homebrew dit *Ouvert* ou *Verrouillé* (une coche une fois verrouillé : ouvert convient sans forwarders).
+- **En haut**, trois tuiles : le code PIN (*PIN ›*), l'application mobile (*Appli Nintendo Contrôle parental ›*) et le menu homebrew, chacune avec une coche turquoise quand tout est comme il faut (code PIN défini, verrouillé) ou un triangle orange quand il faut intervenir (pas de code PIN ; une application mobile qui écraserait les limites) ; le menu homebrew dit *Ouvert* ou *Verrouillé* (une coche une fois verrouillé : ouvert convient sans forwarders).
 - **PIN ›**, un écran à part, réunit tout ce qui touche au code PIN : le définir ou le changer (écran système), l'afficher, protéger PlayGuard par le code PIN, le redemander, mettre le contrôle parental en pause dans PlayGuard.
 - **Afficher le code PIN** (*Sécurité › PIN*) : après un avertissement et le code PIN lui-même, demandé à chaque fois ; noté dans l'historique, puis un nouveau code PIN est proposé.
 - **Déverrouiller temporairement**, et si PlayGuard le réactive de lui-même juste après une modification qui a demandé le déverrouillage (activé par défaut).
@@ -357,7 +361,7 @@ Le code PIN dans PlayGuard lui-même :
 
 ### Application mobile
 
-- Sur son écran (*Sécurité › Application Contrôle parental Nintendo Switch*) : association de l'application Contrôle parental Nintendo Switch, dernière synchronisation, et **dissociation** (sinon sa prochaine synchronisation écrase les limites réglées ici : tant qu'elle est associée, chaque modification que PlayGuard fait confirmer le rappelle).
+- Sur son écran (*Sécurité › Appli Nintendo Contrôle parental*) : association de l'application Contrôle parental Nintendo Switch, dernière synchronisation, et **dissociation** (sinon sa prochaine synchronisation écrase les limites réglées ici : tant qu'elle est associée, chaque modification que PlayGuard fait confirmer le rappelle).
 - Quand la redirection DNS d'Atmosphère (`atmosphere/hosts`) détourne le serveur du contrôle parental de Nintendo, l'application ne peut pas se synchroniser : PlayGuard indique alors *synchro bloquée (DNS)* ici et ne la mentionne nulle part ailleurs (pas de note dans les dialogues, pas d'entrée dans la cloche, pas d'étape dans les premiers pas, pas de pastille sur *Aujourd'hui*, pas d'aide au décodage, et la dissociation se confirme sans dire ce que l'application écraserait).
 - Tant qu'elle est associée et peut se synchroniser, *Avant de dissocier : aidez à décoder…* ouvre la comparaison du bloc (voir [CONTRIBUTING.md](../../CONTRIBUTING.md#no-code-needed), en anglais).
 
@@ -438,7 +442,7 @@ Le dernier de l'onglet : le sysmodule de récupération facultatif, pour un code
 
 *[L'essayer dans le simulateur ›](https://guard.boreale.dev/simulator/?tab=console&utm_source=github&utm_medium=docs)*
 
-**En haut**, ce que fait tourner la console en tuiles, sous *Système* (le firmware, Atmosphère, hekate quand il est sur la carte SD et sys-patch quand il est installé ; Ⓐ ouvre ses notes de version), puis *Jeux installés* en tuile juste dessous (elle montre dans son coin ce qui demande un coup d'œil), puis les lignes de la console, la compatibilité en premier (une coche turquoise seule quand PlayGuard a été vérifié sur ce firmware, sinon un triangle et ce qui ne va pas).
+**En haut**, ce que fait tourner la console en tuiles, sous *Système* (le firmware, Atmosphère, hekate quand il est sur la carte SD et sys-patch quand il est installé ; Ⓐ ouvre ses notes de version), puis *Jeux installés* en tuile juste dessous (elle dit combien de jeux la dernière vérification a examinés, *208 jeux, tous OK*, ou ce qui demande un coup d'œil, avec le nombre dans son coin), puis les lignes de la console, la compatibilité en premier (une coche turquoise seule quand PlayGuard a été vérifié sur ce firmware, sinon un triangle et ce qui ne va pas).
 
 ### Jeux installés
 
@@ -467,10 +471,10 @@ Le dernier de l'onglet : le sysmodule de récupération facultatif, pour un code
 
 ### Les lignes de la console
 
-- **Firmware, Atmosphère, hekate** (quand son `bootloader/update.bin` est sur la carte SD) **et sys-patch** (quand il est installé ; sa version d'après son `config/sys-patch/log.ini`), chacun une tuile avec la version installée, précédée d'une coche verte quand c'est la plus récente, ou d'un avertissement orange quand la dernière recherche de mises à jour en a trouvé une plus récente, nommée dessous (*23.0.1 disponible*, avec le nombre de versions de retard quand il y en a plus d'une ; la tuile bordée d'orange) ; un avertissement dans le coin de la tuile du firmware quand le firmware le plus récent demande d'abord un Atmosphère ou un hekate plus récent, ou n'est pas encore pris en charge (les notes de version du firmware disent pourquoi, d'après celles d'Atmosphère et de hekate).
+- **Firmware, Atmosphère, hekate** (quand son `bootloader/update.bin` est sur la carte SD) **et sys-patch** (quand il est installé ; sa version d'après son `config/sys-patch/log.ini`), chacun une tuile avec la version installée, précédée d'une coche verte quand c'est la plus récente (celle du firmware aussi quand PlayGuard a été vérifié dessus, celle d'Atmosphère tant qu'aucune plus récente n'est connue), ou d'un avertissement orange quand la dernière recherche de mises à jour en a trouvé une plus récente, nommée dessous (*23.0.1 disponible*, avec le nombre de versions de retard quand il y en a plus d'une ; la tuile bordée d'orange) ; un seul indicateur par tuile, l'avertissement orange devant la version, quelle qu'en soit la cause : quand le firmware le plus récent demande d'abord un Atmosphère ou un hekate plus récent, ou n'est pas encore pris en charge, les notes de version du firmware (Ⓐ) et la cloche de notifications disent pourquoi. Sur l'écran des notes de version, l'avertissement du firmware (pourquoi il demande un Atmosphère ou un hekate plus récent) ne s'affiche que sur l'onglet de la version concernée, et une version plus récente du firmware, d'Atmosphère ou de hekate a un bouton pour ouvrir **AIO Switch Updater** (télécharger ou mettre à jour) et, pour le firmware, **Daybreak** (installer), chacun seulement quand son `.nro` est sur la carte SD ; PlayGuard lui passe la main (comme pour *Boréale*) quand il a été lancé depuis le menu homebrew, sinon il dit de l'ouvrir depuis là.
 - **Notes de version :** Ⓐ sur chacun les ouvre : un onglet pour la version installée, un pour chaque version plus récente (cinq au plus) et des versions plus anciennes dans les onglets restants (six en tout ; Ⓛ / Ⓡ pour passer de l'un à l'autre), ouvert sur la suivante, avec des étiquettes (une coche pour la version installée, une étincelle pour une plus récente, le firmware le plus récent pris en charge, correctifs de sécurité, contrôle parental modifié), les notes telles que publiées (en anglais), *Voir en ligne* (un QR code) et leur date de récupération. Celles d'Atmosphère, de hekate et de sys-patch viennent de leurs releases GitHub (celles de sys-patch de `impeeza/sys-patch`), celles du firmware de switchbrew ; elles sont gardées sur la carte SD pour une lecture hors ligne et récupérées à nouveau une fois par jour (Ⓧ pour le faire tout de suite).
 - **Compatibilité**, puis **stockage** (emuMMC ou sysMMC, avec une icône d'information quand l'autre système a son propre contrôle parental : Ⓐ explique).
-- Le **masquage du numéro de série** par Atmosphère (*Oui (XAW00000000000)*, le numéro que le système voit alors ; en emuMMC, s'il n'est pas masqué, une icône d'avertissement, que Ⓐ explique), puis le **vrai numéro de série** de la console, le milieu caché : s'il est masqué, lu dans la sauvegarde du PRODINFO qu'Atmosphère garde dans `atmosphere/automatic_backups/` (celle de cette console, d'après son identifiant, quand la carte SD en contient plusieurs). Ⓐ sur son icône d'info l'affiche en entier et dit d'où il vient.
+- Le **vrai numéro de série** de la console, le milieu caché, sur une seule ligne (en orange avec une icône d'avertissement en emuMMC quand Atmosphère ne le masque pas, ce que Ⓐ explique d'abord) : s'il est masqué, lu dans la sauvegarde du PRODINFO qu'Atmosphère garde dans `atmosphere/automatic_backups/` (celle de cette console, d'après son identifiant, quand la carte SD en contient plusieurs). Ⓐ sur son icône d'info l'affiche en entier et dit d'où il vient.
 - **Patchs de jeux** (sys-patch ou fichiers sigpatches, avec une recommandation de sys-patch quand seuls des fichiers sont utilisés : une icône d'information, ou d'avertissement quand quelque chose est à vérifier, que Ⓐ explique).
 
 ## Boréale — le lien distant, les modules facultatifs, les autres homebrews
@@ -485,7 +489,7 @@ Ce que PlayGuard partage avec les autres homebrews Boréale, dans un onglet à p
 
 ### Modules facultatifs
 
-La section *Modules facultatifs* de l'onglet *Boréale*, une ligne par module (son état à droite ; Ⓐ ouvre son écran) : installer, mettre à jour, lancer au démarrage ou supprimer le sysmodule de récupération (son propre écran, une liste comme celui de l'agent) et l'agent Boréale, commun à tous les homebrews Boréale : il garde la connexion au broker quand PlayGuard est fermé, reçoit les ordres et vérifie les mises à jour (son propre écran, le même que dans les autres applications Boréale : on peut aussi le démarrer et l'arrêter), depuis les copies que contient PlayGuard (sans ordinateur). Chaque changement demande le code PIN quand *Protéger PlayGuard par le code PIN* le fait.
+La section *Modules facultatifs* de l'onglet *Boréale*, une ligne par module (son état à droite ; Ⓐ ouvre son écran) : installer, mettre à jour, lancer au démarrage ou supprimer le sysmodule de récupération (son propre écran, une liste comme celui de l'agent) et l'agent Boréale, commun à tous les homebrews Boréale : il garde la connexion au broker quand PlayGuard est fermé, reçoit les ordres et vérifie les mises à jour (son propre écran, le même que dans les autres applications Boréale : on peut aussi le démarrer et l'arrêter), depuis les copies que contient PlayGuard (sans ordinateur). Chaque changement demande le code PIN quand *Protéger PlayGuard par le code PIN* le fait. Un module que cette version de PlayGuard ne contient pas et qui n'est pas installé n'a pas de ligne, et la section disparaît quand aucun des deux n'est là.
 
 ### Les homebrews Boréale
 
