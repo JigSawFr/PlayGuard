@@ -45,6 +45,7 @@ static void test_defaults()
     CHECK(c.update_via.empty() && c.update_latest.empty());   // the update method: asked the first time
 
     CHECK(config::loaded() == config::Loaded::Missing);   // a first run: nothing to tell
+    CHECK(c.screens_seen == config::SCREENS_LAYOUT);       // nothing moved for it: no "settings have moved" card
     for (const char* bad : { "", "not json", "[1, 2]", "42", "{\"language\": " }) {
         write_config(bad);
         config::get().dev_mode = true;
@@ -458,6 +459,30 @@ static void test_preferences()
     CHECK(paths::read_file(paths::config_file(), saved));
     CHECK(saved.find("sys_latest") == std::string::npos && saved.find("sys_checked") == std::string::npos);
     CHECK(saved.find("from_newer") != std::string::npos);
+
+    // The layout told about: a config.json from before the key (an update)
+    // reads 0, so Today tells the parent once; the key is kept; a negative
+    // value is cleared; a value above the current one is kept (a rollback).
+    write_config(R"({"theme": "light"})");
+    config::load();
+    CHECK(config::get().screens_seen == 0);
+    write_config(R"({"screens_seen": 1})");
+    config::load();
+    CHECK(config::get().screens_seen == 1);
+    write_config(R"({"screens_seen": 7})");
+    config::load();
+    CHECK(config::get().screens_seen == 7);
+    write_config(R"({"screens_seen": -3})");
+    config::load();
+    CHECK(config::get().screens_seen == 0);
+    write_config(R"({"screens_seen": "1"})");
+    config::load();
+    CHECK(config::get().screens_seen == 0);   // not an integer: the default
+    write_config(R"({"theme": "light"})");
+    config::load();
+    config::get().screens_seen = config::SCREENS_LAYOUT;
+    CHECK(save_config());
+    CHECK(paths::read_file(paths::config_file(), saved) && saved.find("\"screens_seen\": 1") != std::string::npos);
 }
 
 static void test_tmp_recovery()
@@ -609,6 +634,7 @@ static void test_schema()
     CHECK(config::loaded() == config::Loaded::Read);
     CHECK(config::shared_newer() && config::state_newer());
     CHECK(config::get().look.theme == "dark" && !config::get().dev_mode && !config::get().console_lock);
+    CHECK(config::get().screens_seen == config::SCREENS_LAYOUT);   // never written: not shown on every start
     config::get().pt_log = true;
     config::get().relock_pending = true;
     CHECK(save_config());

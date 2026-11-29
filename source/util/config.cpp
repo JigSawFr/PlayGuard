@@ -188,6 +188,7 @@ void sanitize(Config& c)
     if (c.agent_update_skipped.size() > 64) c.agent_update_skipped.clear();
     if (c.crash_seen.size() > 64) c.crash_seen.clear();
     if (!is_date(c.summary_seen)) c.summary_seen.clear();
+    if (c.screens_seen < 0) c.screens_seen = 0;
     if (!is_date(c.console_lock_since)) c.console_lock_since.clear();
     {
         std::vector<std::string> read;
@@ -313,6 +314,7 @@ static void load_shared()
     std::string text;
     if (!paths::read_file(paths::config_file(), text)) {
         if (paths::exists_or_pending(paths::config_file())) damaged();   // missing: a first run, silently
+        else s_config.screens_seen = SCREENS_LAYOUT;                     // a first run: nothing moved for it
         return;
     }
     const nlohmann::json j = parse_object(text);
@@ -323,6 +325,7 @@ static void load_shared()
     s_loaded = Loaded::Read;
     if (json_util::newer_schema(j, SCHEMA)) {
         s_shared_newer = true;
+        s_config.screens_seen = SCREENS_LAYOUT;   // never written: no card to dismiss for good
         return;
     }
     s_shared_read = j;
@@ -379,6 +382,7 @@ static void load_shared()
     read_bool(j, "notices_summary", c.notices_summary);
     read_bool(j, "notices_reminders", c.notices_reminders);
     read_string(j, "summary_seen", c.summary_seen);
+    read_int(j, "screens_seen", c.screens_seen);
     auto read = j.find("notices_read");
     if (read != j.end() && read->is_array())
         for (const auto& v : *read)
@@ -526,6 +530,7 @@ bool snapshot(Snapshot& snap)
     j["notices_others"]     = s_config.notices_others;
     j["look_shared"]        = s_config.look_shared;
     j["summary_seen"]      = s_config.summary_seen;
+    j["screens_seen"]      = s_config.screens_seen;
 
     nlohmann::json st = s_state_read;
     st["schema"]            = SCHEMA;

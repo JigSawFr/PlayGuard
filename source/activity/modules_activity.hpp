@@ -28,6 +28,11 @@ class ModulesActivity
     // build does not carry it).
     static std::string agent_summary(const char** color = nullptr);
 
+    // Whether the module is on the SD card or carried by this build: when it
+    // is neither, the Boréale tab leaves its line out (it could only say "Not
+    // in this build").
+    static bool available(modules::Id id);
+
     // The remote link's state ("Online", "Offline", "Off"), for the cell that
     // opens Remote access.
     static std::string remote_state();
