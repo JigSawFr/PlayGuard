@@ -193,6 +193,7 @@ DEVBUILD = SCENARIO == "devbuild"
 UPDATE = SCENARIO == "update"
 LIBRARY = SCENARIO == "library"
 OUTSIDE = SCENARIO == "outside"
+MOVED = SCENARIO == "moved"
 LOADING = SCENARIO == "loading"
 ALARM = SCENARIO == "alarm"
 SYSNOTES = SCENARIO == "sysnotes"
@@ -920,6 +921,20 @@ if ROLLBACK:
         print("SMOKE FAILED:", refused)
         print(text[-3000:])
         sys.exit(1)
+# Today's "Settings have moved" card is for a config.json from before the
+# key: the scenarios that seed one tell it already seen (their screenshots
+# stay as they were), "moved" seeds one that did not, and a language to read it in.
+if MOVED:
+    os.makedirs(os.path.dirname(config_file), exist_ok=True)
+    json.dump({"schema": 1, "language": os.environ.get("PLAYGUARD_SMOKE_LANGUAGE", "en-US")}, open(config_file, "w"))
+elif os.path.exists(config_file):
+    try:
+        seeded = json.load(open(config_file))
+        if isinstance(seeded, dict) and "screens_seen" not in seeded:
+            seeded["screens_seen"] = 1
+            json.dump(seeded, open(config_file, "w"))
+    except ValueError:
+        pass   # a damaged file on purpose: left as it is
 # A session of its own: finish() stops the app with its wrappers (stopping
 # only dbus-run-session would leave PlayGuard running).
 proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -2415,6 +2430,19 @@ if LIBRARY:
     shot("04_list")
     if listed()[-1] != f"{total} of {total} games (list)":
         fail("Y did not switch to the list: " + repr(listed()))
+    finish()
+if MOVED:
+    shot("01_moved")           # the teal card above the ring: the four settings, where they are now
+    key("Right")               # out of the sidebar, onto the card, the first line to focus
+    shot("01b_moved_focused")
+    key("Return")              # Ⓐ on the card: dismissed for good
+    shot("02_dismissed")
+    try:
+        seen = json.load(open(config_file)).get("screens_seen")
+    except (OSError, ValueError) as e:
+        fail(f"no config.json written: {e}")
+    if seen != 1:
+        fail(f"screens_seen is {seen!r} after the card was dismissed, not 1")
     finish()
 if OUTSIDE:
     def log_text():

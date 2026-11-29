@@ -39,7 +39,7 @@ The app is organised in tabs, like System Settings; each has its section below.
 
 ## The look: Cadran
 
-PlayGuard's look is called Cadran: an icon rail for the tabs, a navy or cool-white palette (with the theme), cards instead of lists. Each tab opens on what matters most (a ring, tiles, cards, chips), its other settings underneath.
+PlayGuard's look is called Cadran: an icon rail for the tabs, a navy or cool-white palette (with the theme), cards instead of lists. The header names the open tab after the app's name (*PlayGuard · Security*), so the icons alone never leave you guessing. Each tab opens on what matters most (a ring, tiles, cards, chips), its other settings underneath.
 
 - **The header's pill** says what the tab is about (*Parental controls on*, *Play timer on*…); while parental controls are unlocked it says so on every tab, and a tap on it opens *Today › Turn back on*; while they are paused for you (see [below](#the-pin-pauses-parental-controls-while-you-are-in-playguard)) it says *Parental controls paused*, calmly, and a tap says what that is. Secondary text is never under 15 px, to read from the couch on a TV. The footer's clock shows the hours and minutes (*16:00*).
 - **Dialogs** are cards with their buttons as pills, the confirmation in teal (in coral when it removes or stops something).
@@ -168,6 +168,10 @@ It goes as soon as the time left moves again. The Play timer says it too.
 ### Changed outside PlayGuard
 
 Today's play time starting over on the same day (a clock change does that), the console clock moved by more than 5 minutes, limits that differ from the ones PlayGuard last saw (the phone app, another tool): an amber card above the ring until dismissed (Ⓐ) or the next day, and an entry in the change history. PlayGuard does not run in the background: it only sees what changed while it was open, or since it last was, when it reads the console again.
+
+### Settings have moved
+
+After an update that regrouped the screens, the first time Today opens a teal card says where four settings are now: the network clock (Play timer › Reliability), the forwarders (Security › Forwarders), the update settings (About › Updates), and remote access, optional modules and the Boréale homebrews (the Boréale tab). Ⓐ dismisses it for good; a first install never shows it.
 
 ### At the limit
 

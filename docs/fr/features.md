@@ -40,7 +40,7 @@ L'application est organisée en onglets, comme les paramètres de la console ; c
 
 ## L'apparence : Cadran
 
-L'apparence de PlayGuard s'appelle Cadran : une barre d'icônes pour les onglets, une palette bleu nuit ou blanc froid (selon le thème), des cartes au lieu des listes. Chaque onglet s'ouvre sur l'essentiel (un anneau, des tuiles, des cartes, des puces), ses autres réglages en dessous.
+L'apparence de PlayGuard s'appelle Cadran : une barre d'icônes pour les onglets, une palette bleu nuit ou blanc froid (selon le thème), des cartes au lieu des listes. L'en-tête nomme l'onglet ouvert après le nom de l'appli (*PlayGuard · Sécurité*), pour que les icônes seules ne laissent jamais deviner. Chaque onglet s'ouvre sur l'essentiel (un anneau, des tuiles, des cartes, des puces), ses autres réglages en dessous.
 
 - **La pastille de l'en-tête** dit de quoi parle l'onglet (*Contrôle parental actif*, *Minuteur actif*…) ; contrôle parental déverrouillé, elle le dit sur chaque onglet, et la toucher ouvre *Aujourd'hui › Réactiver* ; en pause pendant votre visite (voir [plus bas](#le-code-pin-met-le-contrôle-parental-en-pause-pendant-votre-visite)), elle dit *Contrôle parental en pause*, sans alerte, et la toucher explique ce que c'est. Le texte secondaire ne descend jamais sous 15 px, pour se lire depuis le canapé sur une télé. L'horloge du pied de page affiche les heures et les minutes (*16:00*).
 - **Les dialogues** sont des cartes aux boutons en pilules, la confirmation en turquoise (en corail quand elle supprime ou arrête quelque chose).
@@ -169,6 +169,10 @@ Elle disparaît dès que le temps restant bouge de nouveau. *Temps de jeu* l'ind
 ### Modifié en dehors de PlayGuard
 
 Le temps de jeu du jour reparti de zéro le même jour (un changement d'horloge fait cela), l'horloge de la console déplacée de plus de 5 minutes, des limites différentes de celles que PlayGuard a vues en dernier (l'application mobile, un autre outil) : une carte orange au-dessus de l'anneau jusqu'à ce qu'elle soit masquée (Ⓐ) ou jusqu'au lendemain, et une entrée dans l'historique des modifications. PlayGuard ne tourne pas en arrière-plan : il ne voit que ce qui a changé pendant qu'il était ouvert, ou depuis sa dernière ouverture, quand il relit la console.
+
+### Les réglages ont bougé
+
+Après une mise à jour qui a regroupé les écrans, la première ouverture d'*Aujourd'hui* affiche une carte turquoise qui dit où sont maintenant quatre réglages : l'horloge réseau (Temps de jeu › Fiabilité), les forwarders (Sécurité › Forwarders), les réglages de mise à jour (À propos › Mises à jour), l'accès à distance, les modules facultatifs et les homebrews Boréale (l'onglet Boréale). Ⓐ la masque pour de bon ; une première installation ne l'affiche jamais.
 
 ### À la limite
 

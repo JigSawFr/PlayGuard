@@ -83,6 +83,9 @@ class DashboardTab : public TabBase
     aurore::Box*  outside_card  = nullptr;
     aurore::Box*  outside_lines = nullptr;
     std::string outside_shown;
+    // After an update that moved settings to other tabs (config screens_seen):
+    // one card above the rest, told once, dismissed on Ⓐ.
+    aurore::Box*  moved_card = nullptr;
     // First steps, while the PIN or the limits are missing: the three steps
     // as a list to tick, each one done on Ⓐ.
     struct Step
@@ -125,6 +128,7 @@ class DashboardTab : public TabBase
     void show_profile();
     void show_steps_card(bool has_pin);
     void show_outside_card(const std::vector<std::string>& lines);
+    void show_moved_card();
     void fit_text_size();
     void choose_today_limit();
     // A game is open on HOME, its time still counting (not while unlocked:
@@ -133,6 +137,7 @@ class DashboardTab : public TabBase
     Pill make_pill(const std::string& text, const char* dot);
     void build_pills();
     void build_outside_card(aurore::Box* column, int at);
+    void build_moved_card(aurore::Box* column, int at);
     void build_steps_card(aurore::Box* column, int at);
 
     AURORE_BIND(aurore::Label,      applet,        "dash_applet");
