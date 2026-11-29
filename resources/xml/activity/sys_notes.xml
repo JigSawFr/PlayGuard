@@ -52,6 +52,9 @@
             <aurore:Label id="sn_empty" text="" fontSize="20" marginTop="8" textColor="@theme/cadran/text3"/>
             <aurore:Label id="sn_more" text="" fontSize="18" marginTop="16" textColor="@theme/cadran/text3"/>
             <aurore:Box width="auto" height="auto" axis="row" marginTop="24">
+                <aurore:Button id="sn_aio" style="default" text=" " marginRight="12" visibility="gone"/>
+                <aurore:Button id="sn_daybreak" style="default" text="@i18n/playguard/sys_notes/daybreak" marginRight="12"
+                    visibility="gone"/>
                 <aurore:Button id="sn_online" style="default" text="@i18n/playguard/sys_notes/online"/>
             </aurore:Box>
             <aurore:Label id="sn_checked" text=" " fontSize="18" marginTop="16" textColor="@theme/cadran/text3"/>
