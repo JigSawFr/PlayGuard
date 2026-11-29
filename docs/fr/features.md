@@ -356,7 +356,7 @@ Le code PIN dans PlayGuard lui-même :
 - Il se réactive de lui-même dès que PlayGuard est quitté (menu HOME, veille) ou fermé, depuis le menu HOME aussi (la fermeture l'attend), et tant que l'écran enfant ou l'écran verrouillé est affiché. De retour dans PlayGuard, le code PIN valant toujours, il se remet en pause.
 - Pas depuis l'album (le temps n'y compte pas, et un jeu peut rester ouvert derrière), pas en lecture seule, et jamais par-dessus un déverrouillage fait avec *Déverrouiller temporairement*, qui reste tel quel.
 - Noté comme tout déverrouillage : si PlayGuard s'arrête sans reverrouiller, son prochain lancement reverrouille, et un redémarrage de la console le fait de lui-même. Cela repose sur le fait que le temps ne compte pas pendant un déverrouillage, déduit mais pas encore mesuré ([plus bas](#ce-qui-compte-comme-temps-de-jeu)).
-- **Verrouiller le menu homebrew ›** ouvre *Security › Forwarders*, où il se verrouille après ses vérifications (voir [Forwarders](#forwarders)).
+- **Verrouiller le menu homebrew ›** ouvre *Security › Forwarders*, où il se verrouille après ses vérifications (voir [Forwarders](#forwarders)). Dans *Sécurité*, cette ligne et *Forwarders ›* sont réunies sous *Menu homebrew*, sous *Déverrouiller temporairement*.
 - **Quitter** alors que le contrôle parental est encore déverrouillé propose de le reverrouiller (*Réactiver et quitter* ferme aussi le jeu par-dessus lequel PlayGuard a été ouvert, retour au menu HOME plutôt qu'à hbmenu) ; fermé depuis le menu HOME à la place, PlayGuard le reverrouille à son prochain lancement, et un redémarrage de la console le reverrouille de lui-même. La pause de PlayGuard lui-même ne demande rien : elle se termine à la fermeture.
 
 ### Application mobile

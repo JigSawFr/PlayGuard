@@ -30,10 +30,11 @@
             <aurore:DetailCell id="sc_companion" title="@i18n/playguard/pairing/section"/>
             <aurore:DetailCell id="sc_hbmenu" focusable="false" title="@i18n/playguard/hbmenu/section"/>
             <aurore:Header id="sc_actions_header" title="@i18n/playguard/security/section_actions" marginTop="24" marginBottom="8"/>
-            <aurore:DetailCell id="sc_hbmenu_lock" title="@i18n/playguard/hbmenu/cell"/>
-            <aurore:DetailCell id="sc_forwarders" title="@i18n/playguard/forwarders/open"/>
             <aurore:DetailCell id="sc_unlock" title="@i18n/playguard/security/unlock"/>
             <aurore:BooleanCell id="sc_auto_relock"/>
+            <aurore:Header id="sc_hb_header" title="@i18n/playguard/hbmenu/section" marginTop="24" marginBottom="8"/>
+            <aurore:DetailCell id="sc_hbmenu_lock" title="@i18n/playguard/hbmenu/cell"/>
+            <aurore:DetailCell id="sc_forwarders" title="@i18n/playguard/forwarders/open"/>
             <aurore:Header id="sc_danger_header" title="@i18n/playguard/security/section_danger" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="sc_delete" title="@i18n/playguard/security/delete"/>
             <aurore:Header title="@i18n/playguard/modules/locked_out" marginTop="24" marginBottom="8"/>
