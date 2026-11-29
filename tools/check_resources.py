@@ -182,6 +182,56 @@ for lang, cat in sorted(catalogs.items()):
             if width > TAB_WIDTH:
                 errors.append(f"{lang}: tab name {k} \"{v}\" is {width} columns wide, more than {TAB_WIDTH}")
 
+# The menu paths the catalogs' texts cite ("Boréale › Remote access") lead somewhere: they start at one of the sidebar's tabs
+# (playguard/tabs/, in that language) and every step after it is a label the
+# catalog has (a title, a section, a line). A screen that goes away takes its
+# strings with it (an unused key is an error), so a text that still sends the
+# user there fails here. Paths into the console's own menus ("System Settings ›
+# System", "HOME menu ›") do not start at a tab: they are not checked.
+PATH_END = r"›)(.,;:*`\"«»|—\n。、）（！？"
+LABEL_MAX = 60
+
+
+def menu_labels(cat):
+    return {str(v).strip() for v in cat.values()
+            if isinstance(v, str) and 0 < len(v.strip()) <= LABEL_MAX
+            and "›" not in v and "{}" not in v and "\n" not in v}
+
+
+def menu_path_errors(text, lang, labels, tab_re, where):
+    out = []
+    for m in tab_re.finditer(text):
+        tab = m.group(1)
+        steps = [t.strip() for t in re.split(r"\s*›\s*", m.group(2)) if t.strip()]
+        for i, step in enumerate(steps):
+            last = i == len(steps) - 1
+            if step in labels:
+                continue
+            # The last step may run into the sentence: "Boréale › Remote access links it".
+            if last and any(step.startswith(l) and (len(step) == len(l) or not step[len(l)].isalnum()
+                                                    or unicodedata.east_asian_width(step[len(l)]) in "WF")
+                            for l in labels):
+                continue
+            out.append(f"{where}: \"{tab} › {' › '.join(steps)}\" cites \"{step}\", which is no label of the {lang} "
+                       f"catalog: a screen that moved or went away?")
+            break
+    return out
+
+
+for lang, cat in sorted(catalogs.items()):
+    tabs = sorted({v for k, v in cat.items() if k.startswith("tabs/")}, key=len, reverse=True)
+    if not tabs:
+        continue
+    # The labels of PlayGuard's catalog and of its libraries' (Aurore's Cadran screens
+    # and the kit's: Preferences › Palette is Aurore's).
+    labels = menu_labels(cat)
+    for lib in glob.glob(f"{ROOT}/library/*/resources/i18n/{lang}/*.json"):
+        labels |= menu_labels(flatten(json.load(open(lib, encoding="utf-8"))))
+    tab_re = re.compile(r"(?<![›\w] )(?<!\w)(" + "|".join(re.escape(t) for t in tabs) + r")((?:\s*›\s*[^" + PATH_END + r"]+)+)")
+    for k, v in sorted(cat.items()):
+        if isinstance(v, str) and not k.startswith("tabs/"):
+            errors += menu_path_errors(v, lang, labels, tab_re, f"{lang}: {k}")
+
 # The language picker's list (Aurore's ui::LANGUAGES, which config::LANGUAGES
 # names) and the catalogs agree; the languages' names are Aurore's
 # (cadran/tools/languages/).
@@ -329,7 +379,8 @@ DYNAMIC_KEYS = {
     "pin_lock/notes/": array_of("source/action/pin_lock_logic.cpp", "MODES"),
     "pin_lock/again_on/": [m for m in array_of("source/action/pin_lock_logic.cpp", "MODES") if m != "off"],   # pin_lock.cpp, note_text
     "tabs/": array_of("source/util/config.hpp", "START_TABS") +
-    re.findall(r'open_label\("(\w+)"\)', read(f"{ROOT}/source/action/notices.cpp")),
+    re.findall(r'open_label\("(\w+)"\)', read(f"{ROOT}/source/action/notices.cpp")) +
+    re.findall(r'"tab/(\w+)"', read(f"{ROOT}/source/activity/screen_hooks.cpp")),   # a tab's screen name, for the way back
     "prefs/effects_values/": array_of(PREFS_HPP, "EFFECTS"),
     "restrictions/org_where/": array_of("source/tab/restrictions_tab.cpp", "ORG_WHERE"),
     "forwarders/icon_lib/": array_of("source/util/forwarder_library.cpp", "IDS"),   # icon_sheet.cpp: the library's icons
