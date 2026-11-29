@@ -262,7 +262,11 @@ void GameCheckActivity::refresh(bool all, u64 also)
                 this->show();
                 return;
             }
-            this->check(std::move(check), full);
+            // What an unchanged entry cannot have changed (names, program
+            // keys) is not read again, Ⓧ included: files, tickets and the
+            // launch check always are.
+            std::vector<GameFacts> prior = game_cache::prior_for(this->cache, check, hos);
+            this->check(std::move(check), full, std::move(prior));
         }));
     };
     // After the start-up check when it is still under way (game_scan): what
@@ -293,6 +297,7 @@ struct CheckRun
     std::shared_ptr<std::atomic<bool>> stop;   // Cancel in the check's dialog
     std::vector<GameRecord> records;
     std::vector<GameFacts> facts;
+    std::vector<GameFacts> prior;   // aligned with records; empty: read everything
     std::function<void(const GameFacts&, u32)> on_game;   // run on the main thread
 };
 
@@ -311,7 +316,7 @@ bool on_checked(void* ctx, const GameFacts* game, u32 done)
 }
 }   // namespace
 
-void GameCheckActivity::check(std::vector<GameRecord> records, bool full)
+void GameCheckActivity::check(std::vector<GameRecord> records, bool full, std::vector<GameFacts> prior)
 {
     this->check_total = (u32)records.size();
     this->check_done = 0;
@@ -326,6 +331,7 @@ void GameCheckActivity::check(std::vector<GameRecord> records, bool full)
     if (this->check_dialog) run->stop = this->check_dialog->stop;
     run->records = std::move(records);
     run->facts.resize(run->records.size());
+    run->prior = std::move(prior);
     // The list is built again only when a game's line changes (a few in a
     // whole check); otherwise only the count moves.
     run->on_game = [this](const GameFacts& checked, u32 done) {
@@ -350,7 +356,9 @@ void GameCheckActivity::check(std::vector<GameRecord> records, bool full)
     };
     std::weak_ptr<bool> weak = this->alive;
     ui::in_background("games check", [this, weak, run, full]() {
-        const u32 done = gamecheck_check(run->records.data(), (u32)run->records.size(), run->facts.data(), on_checked, run.get());
+        const u32 done = gamecheck_check_reusing(run->records.data(), (u32)run->records.size(),
+                                                 run->prior.size() == run->records.size() ? run->prior.data() : nullptr,
+                                                 run->facts.data(), on_checked, run.get());
         const bool complete = done == run->records.size();
         GameCheckTiming t;
         gamecheck_last_timing(&t);

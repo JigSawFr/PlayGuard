@@ -277,6 +277,8 @@ SECRET_BOX := $(KIT)/util/secret_box.cpp $(KIT)/util/aes.cpp $(KIT)/sim/sim_devi
 # http::redirect in the test (-D__SWITCH__ would reach date.cpp's switch.h).
 play_cache_SRC   := source/util/play_cache.cpp tests/play_cache/test.cpp
 game_cache_SRC   := source/util/game_cache.cpp tests/game_cache/test.cpp
+game_cache_CSRC   := source/core/gamecheck_rules.c
+game_cache_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 activity_summary_SRC   := source/util/activity_summary.cpp tests/activity_summary/test.cpp
 # PlayGuard's text helpers that only translate, over
 # Cadran's ui/tr.hpp stand-in for Aurore's getStr (the
