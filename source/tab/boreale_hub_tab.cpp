@@ -57,6 +57,14 @@ void BorealeHubTab::refresh()
     color = nullptr;
     const std::string agent_text = ModulesActivity::agent_summary(&color);
     tile(agent, "bh_agent", agent_text, color);
+    // A module this build does not carry, and that is not installed, has
+    // nothing to show or to open: its tile goes, and the section with the
+    // last of them.
+    const bool rescue_here = ModulesActivity::available(modules::Id::Rescue);
+    const bool agent_here = ModulesActivity::available(modules::Id::Agent);
+    ui::set_visible(rescue.getView(), rescue_here);
+    ui::set_visible(agent.getView(), agent_here);
+    ui::set_visible(modules_header.getView(), rescue_here || agent_here);
     this->refresh_homebrews();
     this->list.sync();
     cadran::set_pill("");

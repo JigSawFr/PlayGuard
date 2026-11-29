@@ -29,6 +29,7 @@ class BorealeHubTab : public TabBase
     aurore::DetailCell* homebrew_cell(const boreale_apps_logic::App& app);
     void refresh_homebrews();
     AURORE_BIND(aurore::DetailCell, remote,      "bh_remote");
+    AURORE_BIND(aurore::Header,     modules_header, "bh_modules_header");
     AURORE_BIND(aurore::DetailCell, rescue,      "bh_rescue");
     AURORE_BIND(aurore::DetailCell, agent,       "bh_agent");
     AURORE_BIND(aurore::Box,        homebrews,   "bh_list");
