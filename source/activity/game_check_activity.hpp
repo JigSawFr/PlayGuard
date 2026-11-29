@@ -182,4 +182,5 @@ class GameCheckActivity : public aurore::Activity
     AURORE_BIND(aurore::Label,  status, "gc_status");
     AURORE_BIND(aurore::Box,    list,   "gc_list");
     AURORE_BIND(aurore::Label,  hint,   "gc_hint");
+    AURORE_BIND(aurore::DetailCell, all_games, "gc_all_games");
 };
