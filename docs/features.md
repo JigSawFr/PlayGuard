@@ -169,6 +169,10 @@ It goes as soon as the time left moves again. The Play timer says it too.
 
 Today's play time starting over on the same day (a clock change does that), the console clock moved by more than 5 minutes, limits that differ from the ones PlayGuard last saw (the phone app, another tool): an amber card above the ring until dismissed (Ⓐ) or the next day, and an entry in the change history. PlayGuard does not run in the background: it only sees what changed while it was open, or since it last was, when it reads the console again.
 
+### Settings have moved
+
+After an update that regrouped the screens, the first time Today opens a teal card says where four settings are now: the network clock (Play timer › Reliability), the forwarders (Security › Forwarders), the update settings (About › Updates), and remote access, optional modules and the Boréale homebrews (the Boréale tab). Ⓐ dismisses it for good; a first install never shows it.
+
 ### At the limit
 
 The console shows "Time's up", then suspends the game (no "continue") or only warns: *When the time is up* shows which and changes it, once a limit or a bedtime is set ([details](parental-controls.md#when-the-time-runs-out)).
