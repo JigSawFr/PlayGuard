@@ -533,6 +533,7 @@
     },
     "pairing": {
         "section": "Appli Nintendo Contrôle parental",
+        "tile": "App Contrôle parental",
         "active": "Associée à un téléphone",
         "updated": "Dernière synchronisation",
         "unlink": "Dissocier l'application mobile…",

@@ -533,6 +533,7 @@
     },
     "pairing": {
         "section": "Nintendo Parental Controls app",
+        "tile": "Parental Controls app",
         "active": "Linked to a phone",
         "updated": "Last synchronized",
         "unlink": "Unlink the companion app…",

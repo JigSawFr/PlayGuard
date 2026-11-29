@@ -533,6 +533,7 @@
     },
     "pairing": {
         "section": "App Nintendo Ouderlijk toezicht",
+        "tile": "App Ouderlijk toezicht",
         "active": "Gekoppeld aan een telefoon",
         "updated": "Laatst gesynchroniseerd",
         "unlink": "Smartphone-app ontkoppelen…",

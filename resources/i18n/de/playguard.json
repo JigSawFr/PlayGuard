@@ -533,6 +533,7 @@
     },
     "pairing": {
         "section": "Nintendo-App Altersbeschränkungen",
+        "tile": "Altersbeschränkungen-App",
         "active": "Mit einem Smart-Gerät verknüpft",
         "updated": "Zuletzt synchronisiert",
         "unlink": "Smart-Geräte-App trennen…",

@@ -533,6 +533,7 @@
     },
     "pairing": {
         "section": "Nintendo みまもり Switch",
+        "tile": "みまもり Switch",
         "active": "スマートフォンと連携中",
         "updated": "最終同期",
         "unlink": "スマホアプリとの連携を解除…",

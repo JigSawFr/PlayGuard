@@ -533,6 +533,7 @@
     },
     "pairing": {
         "section": "Nintendo 자녀 보호 기능 앱",
+        "tile": "자녀 보호 기능 앱",
         "active": "스마트폰과 연동됨",
         "updated": "마지막 동기화",
         "unlink": "스마트폰 앱 연동 해제…",
