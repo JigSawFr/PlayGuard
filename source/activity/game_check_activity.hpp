@@ -97,6 +97,8 @@ class GameCheckActivity : public aurore::Activity
     aurore::Box* ok_link = nullptr;
     aurore::Box* ok_box  = nullptr;
     bool ok_open = false;
+    std::vector<aurore::View*> ok_tiles;   // its covers, in covers' look
+    int ok_built_grid = -1;                // the look it was built in (-1: not yet)
     void show_verified(bool on, const game_check_text::Words& w);
     CoverStrip* covers = nullptr;
     LoadingBar* covers_bar = nullptr;

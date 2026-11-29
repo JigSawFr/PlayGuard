@@ -87,8 +87,11 @@ void GameCheckActivity::onContentAvailable()
         this->ok_open = !this->ok_open;
         if (!this->ok_open) aurore::Application::giveFocus(this->ok_link);
         this->show();
-        if (this->ok_open && !this->ok_box->getChildren().empty())
-            aurore::Application::giveFocus(this->ok_box->getChildren()[0]);
+        if (this->ok_open) {
+            aurore::View* first = this->ok_tiles.empty() ? (this->ok_box->getChildren().empty() ? nullptr : this->ok_box->getChildren()[0])
+                                                        : this->ok_tiles[0];
+            if (first) aurore::Application::giveFocus(first);
+        }
         return true;
     });
     this->all_clear.box->addView(this->ok_link);
@@ -632,7 +635,7 @@ void GameCheckActivity::show()
     // push the games down; no "A on a game" then, nor Ⓡ for covers.
     note->setText(clear ? "playguard/games/note_clear"_i18n : "playguard/games/note"_i18n);
     ui::set_visible(note.getView(), broken.empty());
-    this->show_view_action(!clear);
+    this->show_view_action(!clear || this->ok_open);   // covers or list, for the checked games too
     hint->setText(aurore::getStr("playguard/games/many", ui::storage_short(si)));
     ui::set_visible(hint.getView(), broken.size() >= MANY);
     this->load_icons();
@@ -649,23 +652,82 @@ void GameCheckActivity::show_verified(bool on, const game_check_text::Words& w)
         this->ok_open ? "playguard/games/hide_verified"_i18n : aurore::getStr("playguard/games/see_verified", (int)count));
     if (!this->ok_open) return;
     // By name, each with its version when the game says it.
-    std::vector<std::pair<std::string, std::string>> names;
+    struct Row
+    {
+        std::string name, version;
+        u64 id;
+        bool operator<(const Row& o) const { return name < o.name || (name == o.name && id < o.id); }
+    };
+    std::vector<Row> rows;
     for (const GameFacts& g : this->cache.games)
-        names.push_back({ game_check_text::game_name(g, w.unnamed), g.display_version[0] ? w.version(g.display_version) : "" });
-    std::sort(names.begin(), names.end());
-    for (size_t i = this->ok_box->getChildren().size(); i < names.size(); i++) {
-        auto* cell = new aurore::DetailCell();
-        cadran::List::row(cell);
-        this->ok_box->addView(cell);
-    }
-    auto& cells = this->ok_box->getChildren();
-    for (size_t i = 0; i < cells.size(); i++) {
-        if (i < names.size()) {
-            auto* cell = static_cast<aurore::DetailCell*>(cells[i]);
-            cell->setText(names[i].first);
-            cell->setDetailText(names[i].second);
+        rows.push_back({ game_check_text::game_name(g, w.unnamed), g.display_version[0] ? w.version(g.display_version) : "", g.app_id });
+    std::sort(rows.begin(), rows.end());
+    // The look changed (Ⓡ) or the covers' number: built again, the focus
+    // first parked (the views it was on go).
+    const bool rebuild = this->ok_built_grid != (int)this->grid || (this->grid && this->ok_tiles.size() != rows.size());
+    bool refocus = false;
+    if (rebuild) {
+        bool focus_in = false;
+        for (aurore::View* v = aurore::Application::getCurrentFocus(); v && !focus_in; v = v->getParent())
+            focus_in = v == this->ok_box;
+        if (focus_in) this->park_focus();
+        refocus = focus_in;
+        this->ok_box->clearViews();
+        this->ok_tiles.clear();
+        this->ok_built_grid = this->grid;
+        this->ok_box->setAlignItems(this->grid ? aurore::AlignItems::CENTER : aurore::AlignItems::STRETCH);
+        if (this->grid) {
+            aurore::Box* row = nullptr;
+            for (size_t i = 0; i < rows.size(); i++) {
+                if (!row || (int)row->getChildren().size() >= COLUMNS) {
+                    row = new aurore::Box(aurore::Axis::ROW);
+                    row->setWidth(COLUMNS * GameTile::WIDTH);
+                    this->ok_box->addView(row);
+                }
+                auto* tile = new IssueTile();
+                row->addView(tile);
+                this->ok_tiles.push_back(tile);
+            }
+            const int n = (int)rows.size();
+            for (int i = 0; i < n; i++) {
+                const int up = games_logic::grid_neighbour(i, n, COLUMNS, -1);
+                const int down = games_logic::grid_neighbour(i, n, COLUMNS, 1);
+                if (up >= 0) this->ok_tiles[i]->setCustomNavigationRoute(aurore::FocusDirection::UP, this->ok_tiles[up]);
+                if (down >= 0) this->ok_tiles[i]->setCustomNavigationRoute(aurore::FocusDirection::DOWN, this->ok_tiles[down]);
+            }
         }
-        ui::set_visible(cells[i], i < names.size());
+    }
+    if (this->grid) {
+        for (size_t i = 0; i < rows.size(); i++) {
+            auto* tile = (IssueTile*)this->ok_tiles[i];
+            if (tile->app_id != rows[i].id) {
+                tile->app_id = rows[i].id;
+                tile->clear_icon();
+            }
+            tile->set_name(rows[i].name);
+            tile->set_detail(rows[i].version);
+        }
+        this->load_icons();
+    } else {
+        for (size_t i = this->ok_box->getChildren().size(); i < rows.size(); i++) {
+            auto* cell = new aurore::DetailCell();
+            cadran::List::row(cell);
+            this->ok_box->addView(cell);
+        }
+        auto& cells = this->ok_box->getChildren();
+        for (size_t i = 0; i < cells.size(); i++) {
+            if (i < rows.size()) {
+                auto* cell = static_cast<aurore::DetailCell*>(cells[i]);
+                cell->setText(rows[i].name);
+                cell->setDetailText(rows[i].version);
+            }
+            ui::set_visible(cells[i], i < rows.size());
+        }
+    }
+    if (refocus) {
+        auto& kids = this->ok_box->getChildren();
+        aurore::View* first = this->ok_tiles.empty() ? (kids.empty() ? nullptr : kids[0]) : this->ok_tiles[0];
+        if (first) aurore::Application::giveFocus(first);
     }
 }
 
@@ -807,14 +869,15 @@ void GameCheckActivity::load_icons()
 {
     if (!this->grid || !game_icons::wanted()) return;
     std::vector<u64> ids;
-    for (const Group& group : this->groups)
-        for (aurore::View* v : group.tiles) {
-            auto* tile = (IssueTile*)v;
-            if (v->getVisibility() != aurore::Visibility::VISIBLE || tile->has_icon()) continue;
-            bool owned = false;
-            if (const int tex = game_icons::texture(tile->app_id, owned)) tile->set_icon_texture(tex, owned);
-            else if (!game_icons::known(tile->app_id)) ids.push_back(tile->app_id);
-        }
+    std::vector<aurore::View*> tiles = this->ok_open ? this->ok_tiles : std::vector<aurore::View*>();
+    for (const Group& group : this->groups) tiles.insert(tiles.end(), group.tiles.begin(), group.tiles.end());
+    for (aurore::View* v : tiles) {
+        auto* tile = (IssueTile*)v;
+        if (v->getVisibility() != aurore::Visibility::VISIBLE || tile->has_icon()) continue;
+        bool owned = false;
+        if (const int tex = game_icons::texture(tile->app_id, owned)) tile->set_icon_texture(tex, owned);
+        else if (!game_icons::known(tile->app_id)) ids.push_back(tile->app_id);
+    }
     if (ids.empty()) return;
     game_icons::load(ids, ui::guarded(this->alive, [this]() { this->load_icons(); }));
 }

@@ -416,7 +416,7 @@ On a console without Internet, *Use the console clock* is offered in the result'
 - **The actions:** when one action is the fix, it is the dialog's first button; the others follow: accept the installed version again (when the console asks for a removed update), remove only the update or an add-on, check the data for corruption (the console's own check, with its progress and Cancel), or remove the game.
 - Versions are shown as the game shows them (*version 1.4.0*, *update #4*); after a repair, a toast says whether the game works again. Save data always stays; every change is in the change history.
 - **When it checks:** the last check shows at once; then only the games whose entry changed are checked again (every game once a day, after a firmware update, or with Ⓧ *Check again*), each shown as soon as it is checked. Ⓧ *Check again* opens a dialog: the games' covers leafed through, a bar and the count; *Cancel* stops after the game under way, what was checked stays. With no game listed yet, the covers go by in the card while it checks.
-- **All fine:** a card says how many games look fine and when they were checked, with one *Check again* (the footer does not repeat it) and *See the N games checked*, which lists their names under the card, each with its version. How long the check took goes to the diagnostic report, not to the screen.
+- **All fine:** a card says how many games look fine and when they were checked, with one *Check again* (the footer does not repeat it) and *See the N games checked*, which lists their names under the card, each with its version, as a list or as covers (Ⓡ). How long the check took goes to the diagnostic report, not to the screen.
 - Several broken games at once points to the SD card or to a game installed from the other storage (sysMMC / emuMMC).
 - Ⓡ shows the games as a **list** or as **covers** (icon, name and problem; the choice is kept), as *All games* does.
 
@@ -522,7 +522,7 @@ On a console without Internet, *Use the console clock* is offered in the result'
 
 ### The Boréale homebrews
 
-*Boréale homebrews* lists the homebrews of the Boréale family installed on the console, as each one adds itself when it starts (`config/boreale/apps/`), PlayGuard first, each with its version. Ⓐ on another one starts it once PlayGuard closes; when PlayGuard was not started from the homebrew menu, a message says to open it from there. A homebrew deleted from the SD card leaves the list.
+*Boréale homebrews* lists the homebrews of the Boréale family installed on the console, as each one adds itself when it starts (`config/boreale/apps/`), PlayGuard first, each with its version, as a list or as covers (Ⓡ). Ⓐ on another one starts it once PlayGuard closes; when PlayGuard was not started from the homebrew menu, a message says to open it from there. A homebrew deleted from the SD card leaves the list.
 
 ### Credits
 
