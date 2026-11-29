@@ -15,6 +15,8 @@
         "clock": "Horloge réseau",
         "security": "Sécurité",
         "history": "Historique",
+        "boreale_hub": "Boréale",
+        "boreale": "Boréale",
         "console": "Console",
         "preferences": "Préférences",
         "about": "À propos"
@@ -124,6 +126,12 @@
         "outside_clock": "L'horloge de la console a été changée.",
         "outside_limits": "Les limites ont été modifiées en dehors de PlayGuard, par exemple par l'application mobile.",
         "outside_dismiss": "Masquer cet avis",
+        "moved_title": "Les réglages ont bougé",
+        "moved_clock": "L'horloge réseau est maintenant dans {}.",
+        "moved_forwarders": "Les forwarders sont maintenant dans {}.",
+        "moved_updates": "Les réglages de mise à jour sont maintenant dans {}.",
+        "moved_boreale": "L'accès à distance, les modules facultatifs et les homebrews Boréale sont maintenant dans {}.",
+        "moved_dismiss": "Compris, masquer",
         "bonus_row": "Un autre jour…",
         "bonus_planned_row": "{} : {} prévu (retirer…)",
         "bonus_day_title": "Du temps en plus quel jour ?",
@@ -208,6 +216,7 @@
         "profile_action_edit": "Modifier les limites…",
         "profile_action_rename": "Renommer…",
         "profile_edit_title": "Profil : {}",
+        "section_reliability": "Fiabilité",
         "section_bedtime": "Coucher",
         "bedtime_reset": "Jeu de nouveau permis à",
         "bedtime_note": "Tous les jours, ou par jour de la semaine. À l'heure du coucher, la console affiche l'alarme, et peut aussi suspendre le logiciel (voir « Quand le temps est écoulé »), jusqu'à ce que le jeu soit de nouveau permis. PlayGuard vérifie que la console indique la nouvelle heure, et remet les réglages précédents sinon.",
@@ -282,7 +291,7 @@
         "write_err": "Impossible d'appliquer la limite de temps de jeu",
         "removed": "Limite de temps de jeu supprimée.",
         "remove_err": "Impossible de supprimer la limite de temps de jeu",
-        "not_counting": "La console ne décompte pas le temps de jeu en ce moment. Causes probables : l'horloge a été reculée (le décompte reprendra plus tard), l'horloge réseau n'a jamais été réglée (Console › Horloge réseau), ou une limite vient d'être écrite (lancez un jeu une minute, puis vérifiez).",
+        "not_counting": "La console ne décompte pas le temps de jeu en ce moment. Causes probables : l'horloge a été reculée (le décompte reprendra plus tard), l'horloge réseau n'a jamais été réglée (Temps de jeu › Horloge réseau), ou une limite vient d'être écrite (lancez un jeu une minute, puis vérifiez).",
         "limit_note": "À la limite, la console affiche « temps écoulé », puis suspend le jeu ou se contente d'avertir, selon « Quand le temps est écoulé ».",
         "unsaved": "La progression non sauvegardée peut être perdue : laissez l'enfant sauvegarder d'abord.",
         "profile_already": "Le profil « {} » est déjà appliqué.",
@@ -505,7 +514,7 @@
             "timeout": "pas de réponse",
             "bad_reply": "réponse invalide"
         },
-        "start_off": "L'horloge réseau a {} d'écart (vérifiée avec {}). La limite de temps de jeu s'appuie dessus : voir Console › Horloge réseau.",
+        "start_off": "L'horloge réseau a {} d'écart (vérifiée avec {}). La limite de temps de jeu s'appuie dessus : voir Temps de jeu › Horloge réseau.",
         "guided_body": "L'horloge réseau est imprécise, et la limite de temps de jeu s'appuie dessus.\n\nMesurer l'heure avec {} maintenant? (La console doit être connectée.) Le réglage de l'horloge vous sera ensuite proposé.",
         "guided_measure": "Mesurer maintenant",
         "guided_fine": "L'horloge réseau est précise : rien à faire.",
@@ -523,7 +532,7 @@
         "dns_note": "Sur cette console, la redirection DNS d'Atmosphère (atmosphere/hosts) bloque le serveur de temps de Nintendo : l'horloge réseau ne peut pas se régler seule."
     },
     "pairing": {
-        "section": "Application Contrôle parental Nintendo Switch",
+        "section": "Appli Nintendo Contrôle parental",
         "active": "Associée à un téléphone",
         "updated": "Dernière synchronisation",
         "unlink": "Dissocier l'application mobile…",
@@ -540,7 +549,6 @@
     "security": {
         "section_status": "État",
         "pin": "NIP",
-        "restrictions": "Restrictions activées",
         "section_actions": "Actions",
         "set_pin": "Définir ou changer le NIP",
         "show_pin": "Afficher le NIP…",
@@ -646,7 +654,6 @@
     },
     "tools": {
         "section_diag": "Diagnostic",
-        "section_tools": "Outils",
         "section_reports": "Rapports",
         "section_system": "Système",
         "export": "Exporter un rapport de diagnostic",
@@ -673,9 +680,7 @@
         "advanced": "Afficher les actions avancées du temps de jeu",
         "section_console": "Console",
         "storage": "Stockage",
-        "blank": "Numéro de série masqué",
         "serial": "Numéro de série",
-        "blank_yes": "Oui ({})",
         "serial_how_system": "{}\n\nLe numéro de série que donne le système : Atmosphère ne le masque pas sur ce système.",
         "serial_how_unread": "Le système n'a pas donné son numéro de série.",
         "serial_how_backup": "{}\n\nAtmosphère masque le numéro de série sur ce système (il voit XAW00000000000). Voici le vrai, lu dans la copie des données de calibration de la console (PRODINFO) qu'Atmosphère a enregistrée sur la carte SD avant de le masquer, dont le certificat montre qu'elle est celle de cette console : {}",
@@ -700,7 +705,6 @@
         "extra_amounts": "Montants du temps en plus",
         "extra_auto": "Remettre la limite d'office après un arrêt du jeu",
         "clock_check": "Vérifier l'horloge réseau au lancement",
-        "section_about": "À propos",
         "version": "Version",
         "firmware": "Firmware",
         "atmosphere": "Atmosphère",
@@ -725,6 +729,7 @@
         "upload_note": "Envoie un rapport dans un gist secret de votre compte GitHub (connexion d'abord au besoin) et affiche son lien avec un code QR : donnez-le à qui vous aide, ou ouvrez un signalement de bogue avec.",
         "storage_note_emummc": "Vous êtes sur l'emuMMC : la sysMMC a son propre contrôle parental, que PlayGuard ne peut pas voir d'ici. Réglez-le là aussi, ou masquez le menu de démarrage d'hekate.",
         "storage_note_sysmmc": "Vous êtes sur la sysMMC, et une emuMMC est configurée sur cette carte SD : elle a son propre contrôle parental, que PlayGuard ne peut pas voir d'ici. Réglez-le là aussi, ou masquez le menu de démarrage d'hekate.",
+        "games_ok": "{} jeux, tous OK",
         "patches_note_mixed": "sys-patch est actif, et des fichiers sigpatches ({}) sont aussi sur la carte SD : deux outils patchent les mêmes vérifications, une cause connue de forwarders qui ne démarrent pas. Mettez-les de côté (Ⓐ), puis redémarrez la console."
     },
     "games": {
@@ -1137,6 +1142,11 @@
         "refresh_title": "Des forwarders faits avec un ancien chargeur",
         "refresh_detail": "{} : faits par un PlayGuard plus ancien. Refaits, ils lancent leur homebrew avec le chargeur de cette version."
     },
+    "hub": {
+        "section_link": "Link",
+        "section_homebrews": "Homebrews",
+        "section_modules": "Modules facultatifs"
+    },
     "hbmenu": {
         "section": "Menu homebrew",
         "cell": "Verrouiller le menu homebrew",
@@ -1254,9 +1264,9 @@
         "credit_ui": "Interface",
         "credit_family": "Fait partie de",
         "section_support": "Soutenir PlayGuard",
+        "section_help": "Aide",
         "support_note": "PlayGuard est gratuit, libre et sans publicité. S'il aide votre famille, vous pouvez soutenir son développement : balayez un code avec votre téléphone (sélectionnez-le pour l'agrandir).",
-        "whats_new_close": "Continuer",
-        "boreale": "Homebrews Boréale"
+        "whats_new_close": "Continuer"
     },
     "prefs": {
         "section_app": "Application",
@@ -1302,7 +1312,7 @@
         "forwarders_body": "Cette sauvegarde contient aussi {} forwarders qui ne sont plus sur le menu HOME : {}. Les remettre ?",
         "forwarders_put_back": "Les remettre",
         "forwarders_lock_title": "Le menu homebrew était verrouillé",
-        "forwarders_lock": "Il l'était quand cette sauvegarde a été faite. Reverrouillez-le depuis Console › Forwarders : ses vérifications passent d'abord."
+        "forwarders_lock": "Il l'était quand cette sauvegarde a été faite. Reverrouillez-le depuis Sécurité › Forwarders : ses vérifications passent d'abord."
     },
     "update": {
         "title": "Mise à jour disponible"
@@ -1317,6 +1327,11 @@
     },
     "dev": {
         "section": "Développeur",
+        "section_measure": "Mesures",
+        "section_firmware": "Micrologiciel et builds",
+        "build_id": "Build",
+        "crypto": "Chiffrement (AES, SHA-256)",
+        "crypto_bench": "Test de vitesse du chiffrement",
         "mode": "Mode développeur",
         "read_only": "Mode lecture seule",
         "report": "Voir le rapport de diagnostic",
@@ -1360,12 +1375,12 @@
         "migration_icons_detail": "Dossier d'icônes propre à PlayGuard supprimé",
         "migrations_confirm": "Rejouer",
         "migrations_done": "Migrations rejouées ({} étapes). Éléments déplacés : {}. Le détail est dans le journal de session.",
-        "mode_off_body": "Désactiver le mode développeur ? Ses outils quittent la fin de l'onglet À propos › Aide et diagnostic et l'enregistrement du temps de jeu s'arrête. Sept appuis sur Y dans À propos › Version les font revenir.",
+        "mode_off_body": "Désactiver le mode développeur ? Ses outils quittent À propos › Développeur et l'enregistrement du temps de jeu s'arrête. Sept appuis sur Y dans À propos › Version les font revenir.",
         "mode_off_confirm": "Désactiver",
         "read_only_off_body": "Quitter le mode lecture seule ? PlayGuard pourra de nouveau modifier le contrôle parental et l'horloge de la console.",
         "read_only_off_confirm": "Autoriser les modifications",
         "already_on": "Le mode développeur est déjà activé.",
-        "enabled": "Mode développeur activé : voir la fin de l'onglet À propos › Aide et diagnostic.",
+        "enabled": "Mode développeur activé : voir À propos › Développeur.",
         "presses_left": "Encore {} appuis pour activer le mode développeur.",
         "presses_left_one": "Encore 1 appui pour activer le mode développeur.",
         "glow": "Halo d'arrière-plan",
@@ -1392,9 +1407,6 @@
     "history": {
         "title": "Historique des modifications",
         "tab_intro": "Chaque modification des réglages, et leurs sauvegardes. Ce qui a été joué est dans Activité.",
-        "open": "Historique des modifications",
-        "count": "{} enregistrées",
-        "count_one": "1 enregistrée",
         "tile_changes": "Modifications",
         "none": "Rien d'enregistré pour l'instant. Chaque modification faite par PlayGuard sur la console (limites, niveau de restriction, NIP, déverrouillages…) apparaît ici.",
         "note": "Les {} dernières modifications, gardées sur la carte SD dans {}. A sur une modification l'affiche et, si possible, remet la valeur précédente.",
@@ -1555,8 +1567,8 @@
     },
     "sync": {
         "title": "Accès à distance",
-        "intro": "Relie cette console à un broker MQTT (l'application Mosquitto de Home Assistant, ou un autre) : Home Assistant affiche alors son état et son temps de jeu, et peut lui envoyer des ordres. Le lien fonctionne tant que PlayGuard est ouvert, ou en permanence avec l'agent Boréale (Console › Modules facultatifs), qui la garde pour tous les homebrews Boréale. Les réglages du broker sont gardés dans {}, le reste dans {}.",
-        "section_status": "Lien",
+        "intro": "Relie cette console à un broker MQTT (l'application Mosquitto de Home Assistant, ou un autre) : Home Assistant affiche alors son état et son temps de jeu, et peut lui envoyer des ordres. Le lien fonctionne tant que PlayGuard est ouvert, ou en permanence avec l'agent Boréale (Boréale › Agent Boréale), qui la garde pour tous les homebrews Boréale. Les réglages du broker sont gardés dans {}, le reste dans {}.",
+        "section_status": "Lien Home Assistant (MQTT)",
         "status": "État",
         "sync_now": "Synchroniser maintenant",
         "sync_now_done": "Tout est republié.",
@@ -1590,7 +1602,8 @@
         "discovery": "Créer l'appareil dans Home Assistant (découverte MQTT)",
         "report": "Publier les rapports de diagnostic demandés",
         "serial": "Publier le numéro de série (vers le broker seulement)",
-        "section_published": "Ce qui est publié",
+        "published_data": "Données publiées",
+        "published_count": "{} sur {}",
         "published_note": "Le contrôle parental est toujours publié. Ce qui est désactivé est effacé du broker et retiré de Home Assistant.",
         "publish_activity": "Publier le temps de jeu (aujourd'hui, la semaine, chaque jour)",
         "publish_games": "Publier les jeux (la liste, le temps de jeu de chacun)",
@@ -1620,7 +1633,7 @@
         "status_agent": "L'agent {} tient le lien : PlayGuard lui passe ce qu'il lit et exécute les ordres qu'il lui transmet.",
         "status_agent_read_only": "Seul, l'agent ne change rien : PlayGuard était en mode lecture seule, ou le firmware a changé depuis le dernier lancement de PlayGuard.",
         "state_agent": "{} · par l'agent",
-        "state_agent_refused": "L'agent {} doit être mis à jour (Console › Modules facultatifs)",
+        "state_agent_refused": "L'agent {} doit être mis à jour (Boréale › Agent Boréale)",
         "ask_body": "Un ordre est arrivé par le lien à distance : {}.\n\nL'exécuter sur cette console ?",
         "ask_confirm": "Exécuter",
         "done": "Ordre à distance exécuté : {}.",
@@ -1676,13 +1689,6 @@
         }
     },
     "modules": {
-        "title": "Modules facultatifs",
-        "open": "Modules facultatifs",
-        "count": "{} installés",
-        "count_one": "1 installé",
-        "section_modules": "Sysmodules",
-        "remote_note": "Le lien vers votre broker (MQTT, Home Assistant) se règle ici, dans PlayGuard. Il fonctionne tant que PlayGuard est ouvert, et en permanence avec l'agent Boréale.",
-        "intro": "Deux petits programmes en arrière-plan (sysmodules) que PlayGuard peut installer sur la carte SD. Aucun n'est nécessaire. PlayGuard contient les versions faites avec lui et les installe ou les met à jour d'ici, sans ordinateur. Chaque changement demande le code PIN quand Sécurité › Protéger PlayGuard par le code PIN le demande avant un changement.",
         "status": "État",
         "install": "Installer",
         "update": "Mettre à jour",
@@ -1696,8 +1702,7 @@
             "not_installed": "Non installé",
             "not_bundled": "Absent de cette version",
             "installed": "Installé, à jour",
-            "update": "Installé, une mise à jour est disponible",
-            "none": "Aucun installé"
+            "update": "Installé, une mise à jour est disponible"
         },
         "short": {
             "installed": "Installé",
@@ -1730,12 +1735,10 @@
             "installed": "Module de secours installé. Il agit au prochain démarrage si un fichier RESCUE est là.",
             "updated": "Module de secours mis à jour.",
             "remove_body": "Supprimer le module de secours ? Sans lui, un code PIN oublié avec une limite de 0 minute demande un ordinateur.",
-            "short_title": "Module de secours",
-            "blurb": "Module de secours : déverrouille la console au démarrage quand un code PIN oublié et une limite de 0 minute bloquent tout."
+            "short_title": "Module de secours"
         },
         "agent": {
             "title": "Agent Boréale",
-            "blurb": "Agent Boréale : commun à tous les homebrews Boréale. Il garde la connexion à votre broker quand PlayGuard est fermé, reçoit les ordres et vérifie les mises à jour.",
             "other_protocol": "il parle le protocole {}",
             "offer_body": "L'agent Boréale présent sur la carte SD n'est pas celui que contient ce PlayGuard (version {}). Le mettre à jour maintenant ? Il s'arrête un instant, et le précédent est remis si le nouveau ne répond pas.",
             "offer_refused": "Il parle un protocole plus ancien : le lien à distance ne fonctionne pas tant qu'il n'est pas mis à jour."
@@ -1769,6 +1772,10 @@
         "tag_pctl": "Contrôle parental modifié",
         "hidden": "Versions intermédiaires non affichées : {}. Voyez-les en ligne.",
         "installed_missing": "Les notes de la version installée ({}) ne sont pas dans la liste : voyez-les en ligne.",
+        "aio_download": "Télécharger avec AIO Switch Updater",
+        "aio_update": "Mettre à jour avec AIO Switch Updater",
+        "daybreak": "Installer avec Daybreak",
+        "tool_manual": "Ouvrez AIO Switch Updater / Daybreak depuis le menu homebrew.",
         "online": "Voir en ligne",
         "online_body": "Balayez ce code pour lire les notes sur votre téléphone.",
         "fetched": "Notes récupérées le {}.",
@@ -2081,7 +2088,7 @@
         "remove": "La retirer",
         "removed": "Profil programmé retiré.",
         "soon": "Avec Home Assistant",
-        "soon_note": "PlayGuard ne tourne que lorsqu'il est ouvert, il ne peut donc pas changer de profil le bon jour tout seul. Home Assistant le peut : Console › Accès à distance y relie la console, et une automatisation choisit le profil (son sélecteur Profil) à partir d'un agenda ou des congés scolaires."
+        "soon_note": "PlayGuard ne tourne que lorsqu'il est ouvert, il ne peut donc pas changer de profil le bon jour tout seul. Home Assistant le peut : Boréale › Accès à distance y relie la console, et une automatisation choisit le profil (son sélecteur Profil) à partir d'un agenda ou des congés scolaires."
     },
     "sigpatch": {
         "set_aside": "Mettre les sigpatches de côté",
@@ -2091,7 +2098,6 @@
         "done": "Les fichiers sigpatches sont mis de côté. Redémarrez la console, puis relancez le forwarder."
     },
     "boreale": {
-        "intro": "Les homebrews de la famille Boréale installés sur cette console : chacun s'ajoute ici à son démarrage. A sur l'un d'eux l'ouvre.",
         "this_app": "Cette appli",
         "open_manual": "Ouvrez {} à partir du menu des homebrews."
     },

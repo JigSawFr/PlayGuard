@@ -28,11 +28,11 @@ Assistant is the easy path.
   "can only log in from the local network"), or add a login in the app's
   configuration.
 - The console on the same network as the broker, with a PlayGuard that has
-  *Console › Remote access*.
+  *Boréale › Remote access*.
 
 ## Set it up on the console
 
-1. Open PlayGuard › **Console › Remote access › Broker settings**: the
+1. Open PlayGuard › **Boréale › Remote access › Broker settings**: the
    screen is shared with the other Boréale homebrews, which read the same
    settings.
 2. **Broker address**: the IP address or name of the machine running the
@@ -57,7 +57,7 @@ The **agent** is a small optional background module (an Atmosphère
 sysmodule, [`sysmodule/agent`](https://github.com/JigSawFr/boreale-link/blob/main/agent/README.md)) that holds the
 same link while PlayGuard is closed, with the same settings:
 
-1. PlayGuard › **Console › Optional modules › Boréale agent › Install**
+1. PlayGuard › **Boréale › Optional modules › Boréale agent › Install**
    (PlayGuard carries it; or extract `boreale-link.zip` from the release at
    the SD card's root). It starts at once, and at every boot.
 2. Nothing else to set up: it reads *Remote access*. Its **Status** then reads
@@ -104,7 +104,7 @@ device's info shows both), Last order, Network clock accurate, Export a diagnost
 report, User accounts, and the console's own but the free space, Battery,
 Charging and Docked.
 
-**What is published** (*Remote access › What is published*, behind the PIN):
+**Published data** (*Remote access › Published data*, behind the PIN):
 the parental controls and the play timer always are; the play time, the
 games, the games' icons, the console's state (battery, storage, dock), the network (IP address,
 Wi-Fi), the versions and hardware (model, firmware, Atmosphère) and the
@@ -124,7 +124,7 @@ ran gets its icon the next time PlayGuard is opened. Only games are listed
 (their names, icons, play time per game): a homebrew (a forwarder on the HOME
 menu, PlayGuard's own or another) counts in the play time as one total, the
 homebrews and forwarders as numbers in the games document, and the one in
-front is named in *Now playing*, game or homebrew. **The serial number** is only published once *Remote access › What is published › Publish
+front is named in *Now playing*, game or homebrew. **The serial number** is only published once *Remote access › Published data › Publish
 the serial number* is on (off by default): it then goes to the broker, and
 never into a report. On a console whose PRODINFO is blanked, it is the real
 one, from Atmosphère's backup of it on the SD card. Its entity, and the

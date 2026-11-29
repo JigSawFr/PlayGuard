@@ -391,20 +391,15 @@ void ActivityTab::build_cards()
         c.box->setPadding(14, 22, 14, 14);
         c.box->setMarginBottom(12);
         if (i % 2 == 0) c.box->setMarginRight(12);
-        c.icon_fallback = new aurore::Box();
-        c.icon_fallback->setWidth(60);
-        c.icon_fallback->setHeight(60);
-        c.icon_fallback->setCornerRadius(cadran::kit::RADIUS_ICON);
-        c.icon_fallback->setThemeColor("backgroundColor", "cadran/surf2");
-        c.icon_fallback->setMarginRight(16);
-        c.box->addView(c.icon_fallback);
-        c.icon = new aurore::Image();
+        // The cover's well until the icon is read (breathing meanwhile), the
+        // icon itself once it is.
+        c.icon = new WaitingImage();
         c.icon->setWidth(60);
         c.icon->setHeight(60);
         c.icon->setCornerRadius(cadran::kit::RADIUS_ICON);
+        c.icon->setThemeColor("backgroundColor", "cadran/surf2");
         c.icon->setMarginRight(16);
         c.icon->setScalingType(aurore::ImageScalingType::FIT);
-        c.icon->setVisibility(aurore::Visibility::GONE);
         c.box->addView(c.icon);
         auto* text = new aurore::Box(aurore::Axis::COLUMN);
         text->setGrow(1.0f);
@@ -687,13 +682,10 @@ void ActivityTab::show_icons()
     for (Card& c : this->cards) {
         bool owned = false;
         const int texture = c.app_id ? game_icons::texture(c.app_id, owned) : 0;
-        if (texture) {
-            // As GameCell: the flag set once the old one is replaced.
-            c.icon->innerSetImage(texture);
-            c.icon->setFreeTexture(owned);
-        }
-        c.icon->setVisibility(texture ? aurore::Visibility::VISIBLE : aurore::Visibility::GONE);
-        c.icon_fallback->setVisibility(texture ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
+        // As GameCell: the flag set once the old one is replaced.
+        c.icon->set_game(c.app_id);
+        if (texture) c.icon->arrive(texture, owned);
+        else c.icon->clear();   // another game now: not the old one's icon
     }
 }
 

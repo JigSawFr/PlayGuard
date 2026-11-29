@@ -16,6 +16,7 @@
 #include "action/pt_logic.hpp"
 #include "app.hpp"
 #include "ui/play_ui.hpp"
+#include "util/config.hpp"
 #include "util/date.hpp"
 
 using namespace aurore::literals;
@@ -62,6 +63,86 @@ void DashboardTab::build_outside_card(aurore::Box* column, int at)
     });
     column->addView(card, at);
     this->outside_card = card;
+}
+
+void DashboardTab::build_moved_card(aurore::Box* column, int at)
+{
+    namespace kit = cadran::kit;
+    // Once, after the update that regrouped the screens: where the four
+    // settings a parent used to look for elsewhere are now. The paths are
+    // built from the tabs' own names, so they follow a rename. Ⓐ dismisses it.
+    auto path = [](std::initializer_list<const char*> keys) {
+        std::string out;
+        for (const char* k : keys) out += (out.empty() ? "" : " › ") + aurore::getStr(k);
+        return out;
+    };
+    const std::string lines[4] = {
+        aurore::getStr("playguard/dashboard/moved_clock", path({ "playguard/tabs/play_timer", "playguard/play_timer/section_reliability" })),
+        aurore::getStr("playguard/dashboard/moved_forwarders", path({ "playguard/tabs/security", "playguard/forwarders/open" })),
+        aurore::getStr("playguard/dashboard/moved_updates", path({ "playguard/tabs/about", "playguard/tools/section_update" })),
+        aurore::getStr("playguard/dashboard/moved_boreale", path({ "playguard/tabs/boreale" })),
+    };
+    auto* card = kit::card(true, false);
+    card->setAxis(aurore::Axis::ROW);
+    card->setAlignItems(aurore::AlignItems::FLEX_START);
+    card->setThemeColor("backgroundColor", "cadran/teal_soft");
+    card->setThemeColor("borderColor", "cadran/teal_fill");
+    card->setPadding(18, 24, 18, 20);
+    card->setMarginBottom(16);
+    card->setVisibility(aurore::Visibility::GONE);
+    CadranIcon* icon = kit::icon("sparkle", 22, "cadran/teal");
+    icon->setMarginTop(1);
+    icon->setMarginRight(14);
+    icon->setShrink(0);
+    card->addView(icon);
+    auto* text = new aurore::Box(aurore::Axis::COLUMN);
+    text->setGrow(1.0f);
+    text->setWidth(0);
+    text->addView(kit::label("playguard/dashboard/moved_title"_i18n, 18, "cadran/teal"));
+    auto* rows = new aurore::Box(aurore::Axis::COLUMN);
+    rows->setMarginTop(6);
+    for (const std::string& line : lines) {
+        auto* row = new aurore::Box(aurore::Axis::ROW);
+        row->setAlignItems(aurore::AlignItems::FLEX_START);
+        row->setMarginTop(4);
+        auto* dot = new aurore::Rectangle();
+        dot->setThemeColor("color", "cadran/teal_fill");
+        dot->setWidth(6);
+        dot->setHeight(6);
+        dot->setCornerRadius(3);
+        dot->setMarginTop(7);
+        dot->setMarginRight(10);
+        dot->setShrink(0);
+        row->addView(dot);
+        aurore::Label* label = kit::label(line, 16, "cadran/text2");
+        label->setGrow(1.0f);
+        label->setWidth(0);
+        row->addView(label);
+        rows->addView(row);
+    }
+    text->addView(rows);
+    auto* hint = new aurore::Box(aurore::Axis::ROW);
+    hint->setAlignItems(aurore::AlignItems::CENTER);
+    hint->setMarginTop(10);
+    aurore::Box* key = kit::key("A", 22);
+    key->setMarginRight(8);
+    hint->addView(key);
+    hint->addView(kit::label("playguard/dashboard/moved_dismiss"_i18n, 15, "cadran/text2"));
+    text->addView(hint);
+    card->addView(text);
+    card->registerClickAction([this](aurore::View*) {
+        config::get().screens_seen = config::SCREENS_LAYOUT;
+        ui::save_config();
+        this->refresh();
+        return true;
+    });
+    column->addView(card, at);
+    this->moved_card = card;
+}
+
+void DashboardTab::show_moved_card()
+{
+    ui::set_visible(this->moved_card, config::get().screens_seen < config::SCREENS_LAYOUT);
 }
 
 void DashboardTab::build_steps_card(aurore::Box* column, int at)

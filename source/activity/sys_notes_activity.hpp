@@ -11,7 +11,8 @@
 // (view/markdown_view.hpp; in English, as published; PlayGuard's as in
 // "What's new", view/release_notes.hpp: the summary as cards, then the
 // lists, the installed version's from the app when GitHub's are not there),
-// See online (its page
+// when a newer version is chosen, a button per update homebrew found on the
+// SD card (AIO Switch Updater, Daybreak; action/sys_notes_flow.hpp), See online (its page
 // as a QR code), and when they were fetched. The notes kept on the SD card
 // show at once; a bar at the header's right shows while they are fetched
 // again (action/sys_notes_flow.hpp), Ⓧ fetches them now.
@@ -23,6 +24,7 @@
 
 #include <aurore/cadran/view/loading_bar.hpp>
 
+#include "action/sys_notes_flow.hpp"
 #include "util/sys_notes.hpp"
 
 class SysNotesActivity : public aurore::Activity
@@ -50,6 +52,7 @@ class SysNotesActivity : public aurore::Activity
     void show_tab(size_t tab);
     void next_tab(int step);
     void show_page();
+    void open_tool(sys_notes_flow::Tool tool);
     void set_loading(bool on);
     aurore::View* focus_target();
 
@@ -74,6 +77,8 @@ class SysNotesActivity : public aurore::Activity
     AURORE_BIND(aurore::Box,    notes,        "sn_notes");
     AURORE_BIND(aurore::Label,  empty,        "sn_empty");
     AURORE_BIND(aurore::Label,  more,         "sn_more");
+    AURORE_BIND(aurore::Button, aio,          "sn_aio");
+    AURORE_BIND(aurore::Button, daybreak,     "sn_daybreak");
     AURORE_BIND(aurore::Button, online,       "sn_online");
     AURORE_BIND(aurore::Label,  checked,      "sn_checked");
 };

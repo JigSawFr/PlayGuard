@@ -29,6 +29,7 @@
 #include "util/pctl_ops_c.hpp"
 #include "view/play_days.hpp"
 #include "view/play_hours.hpp"
+#include "view/waiting_image.hpp"
 
 class ActivityTab : public TabBase
 {
@@ -53,8 +54,7 @@ class ActivityTab : public TabBase
     {
         uint64_t      app_id = 0;
         aurore::Box*    box    = nullptr;
-        aurore::Image*  icon   = nullptr;
-        aurore::Box*    icon_fallback = nullptr;
+        WaitingImage*   icon   = nullptr;
         aurore::Label*  name   = nullptr;
         CadranDigits* today  = nullptr;
         aurore::Label*  rest   = nullptr;
