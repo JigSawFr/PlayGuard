@@ -34,7 +34,7 @@ The screenshots show the dark theme, PlayGuard's default.
 The app is organised in tabs, like System Settings; each has its section below.
 
 - **What failed is said in a dialog, what worked in a toast.** A dialog only says what applies to this console now: that the game in progress would be suspended, only while a game is open; that the companion app could overwrite a change, only while it is linked and can sync.
-- **The header** says, on every tab, while parental controls are temporarily unlocked (its pill), and while the app is read-only (its pill then says *Read-only*, the actions that would write greyed and refused with where to turn it off); a tap on it goes where it is undone (*Today › Turn back on*, the firmware screen or *Help & diagnostics*). The footer shows the keys that open them from any tab: ⊖ for the language and theme, Ⓨ for the notifications (with their count).
+- **The header** says, on every tab, while parental controls are temporarily unlocked (its pill), and while the app is read-only (its pill then says *Read-only*, the actions that would write greyed and refused with where to turn it off); a tap on it goes where it is undone (*Today › Turn back on*, the firmware screen or *Developer*). The footer shows the keys that open them from any tab: ⊖ for the language and theme, Ⓨ for the notifications (with their count).
 - **In read-only mode**, actions stay in place, greyed, and say why when pressed.
 
 ## The look: Cadran
@@ -355,7 +355,7 @@ The PIN in PlayGuard itself:
 - They come back on by themselves as soon as PlayGuard is left (HOME menu, sleep) or closed, from the HOME menu too (the exit waits for it), and while the child screen or the lock screen is up. Back in PlayGuard with the PIN still holding, they pause again.
 - Not from the album (the time does not count there, and a game may be left open behind), not in read-only mode, and never over an unlock made with *Unlock temporarily*, which stays as it is.
 - Recorded as any unlock: should PlayGuard stop without locking, its next start locks again, and a restart of the console does it by itself. It relies on the time not counting while unlocked, inferred but not measured yet ([below](#what-counts-as-play-time)).
-- **Lock the homebrew menu ›** opens *Security › Forwarders*, where it is locked after its checks (see [Forwarders](#forwarders)).
+- **Lock the homebrew menu ›** opens *Security › Forwarders*, where it is locked after its checks (see [Forwarders](#forwarders)). In *Security*, it and *Forwarders ›* sit together under *Homebrew menu*, below *Unlock temporarily*.
 - **Quitting** while parental controls are still unlocked asks whether to lock them again (*Turn back on and quit* also closes the game PlayGuard was opened over, back to the HOME menu rather than hbmenu); closed from the HOME menu instead, PlayGuard locks them again the next time it starts, and a restart of the console locks them by itself. PlayGuard's own pause asks nothing: it ends as PlayGuard closes.
 
 ### Companion app
@@ -441,7 +441,7 @@ Last in the tab: the optional recovery module, for a forgotten PIN with a 0-minu
 
 *[Try it in the simulator ›](https://guard.boreale.dev/simulator/?tab=console&utm_source=github&utm_medium=docs)*
 
-**At the top**, what the console runs as tiles, under *System* (the firmware, Atmosphère, hekate when it is on the SD card and sys-patch when it is installed; Ⓐ opens its release notes), then *Installed games* as a tile under them (it shows what needs a look in its corner), then the console's lines, compatibility first (a teal check alone when PlayGuard was checked on this firmware, else a warning and what is wrong).
+**At the top**, what the console runs as tiles, under *System* (the firmware, Atmosphère, hekate when it is on the SD card and sys-patch when it is installed; Ⓐ opens its release notes), then *Installed games* as a tile under them (how many games the last check looked at, *208 games, all OK*, or what needs a look, with the count in its corner), then the console's lines, compatibility first (a teal check alone when PlayGuard was checked on this firmware, else a warning and what is wrong).
 
 ### Installed games
 
@@ -470,10 +470,10 @@ Last in the tab: the optional recovery module, for a forgotten PIN with a 0-minu
 
 ### The console's lines
 
-- **Firmware, Atmosphère, hekate** (when its `bootloader/update.bin` is on the SD card) **and sys-patch** (when it is installed; its version from its `config/sys-patch/log.ini`), each a tile with the installed version after a teal check when it is the newest, or an amber warning when the last update check found a newer release, named under it (*23.0.1 available*, with how many versions behind when more than one; the tile outlined in amber); a warning in the firmware tile's corner when the newest firmware needs a newer Atmosphère or hekate first, or is not supported by them yet (the firmware's release notes say why: their release notes say which firmware they support). On the release notes screen, that warning shows only on the tab of the version that needs it, and a newer version of the firmware, Atmosphère or hekate has a button to open **AIO Switch Updater** (to download or update) and, for the firmware, **Daybreak** (to install), each only when its `.nro` is on the SD card; PlayGuard hands over to it (as *Boréale* does) when it was started from the homebrew menu, else it says to open it from there.
+- **Firmware, Atmosphère, hekate** (when its `bootloader/update.bin` is on the SD card) **and sys-patch** (when it is installed; its version from its `config/sys-patch/log.ini`), each a tile with the installed version after a teal check when it is the newest (the firmware's also when PlayGuard was checked on it, Atmosphère's while no newer one is known), or an amber warning when the last update check found a newer release, named under it (*23.0.1 available*, with how many versions behind when more than one; the tile outlined in amber); a single indicator per tile, the amber warning before the version, whatever the cause: when the newest firmware needs a newer Atmosphère or hekate first, or is not supported by them yet, the firmware's release notes (Ⓐ) and the notification bell say why. On the release notes screen, the firmware's warning (why it needs a newer Atmosphère or hekate) shows only on the tab of the version that needs it, and a newer version of the firmware, Atmosphère or hekate has a button to open **AIO Switch Updater** (to download or update) and, for the firmware, **Daybreak** (to install), each only when its `.nro` is on the SD card; PlayGuard hands over to it (as *Boréale* does) when it was started from the homebrew menu, else it says to open it from there.
 - **Release notes:** Ⓐ on each opens them: a tab for the installed version, one for each newer one (at most five) and older ones in the tabs left (six in all; Ⓛ / Ⓡ move between them), opening on the next one, with tags (a check for the installed version, a sparkle for a newer one, the newest firmware it supports, security fixes, parental controls changed), the notes as published (in English), *See online* (a QR code) and when they were fetched. Atmosphère's, hekate's and sys-patch's come from their GitHub releases (sys-patch's from `impeeza/sys-patch`), the firmware's from switchbrew; they are kept on the SD card for offline reading, fetched again once a day (Ⓧ now).
 - **Compatibility**, then **storage** (emuMMC or sysMMC, with an info icon when the other system has its own parental controls: Ⓐ explains).
-- Whether Atmosphère **blanks the serial number** (*Yes (XAW00000000000)*, the number the system then sees; on emuMMC, when it is not, a warning icon, which Ⓐ explains), then the console's **real serial number**, its middle masked: when blanked, read from the PRODINFO backup Atmosphère keeps in `atmosphere/automatic_backups/` (the one of this console, by its device ID, when the SD card holds several). Ⓐ on its info icon shows it whole and where it comes from.
+- The console's **real serial number**, its middle masked, on a single line (amber with a warning icon on emuMMC when Atmosphère does not blank it, which Ⓐ explains first): when blanked, read from the PRODINFO backup Atmosphère keeps in `atmosphere/automatic_backups/` (the one of this console, by its device ID, when the SD card holds several). Ⓐ on its info icon shows it whole and where it comes from.
 - **Game patches** (sys-patch or sigpatch files, recommending sys-patch when only files are used: an info icon, or a warning one when something needs a look, which Ⓐ explains).
 
 ## Boréale — the remote link, the optional modules, the other homebrews
@@ -526,10 +526,19 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
 
 Under *Help*: *First steps*, then *Help & diagnostics ›*, a screen of its own:
 
-- **At the top**, under *Getting started*, two tiles: *First steps* and *Send a report…*; then *Diagnostics*.
+- **Getting started**: *First steps* and *Send a report…* (with what it does under them).
 - **First steps** opens the guide again (with an *Unlink the companion app* step while linked, a *Turn the "Time's up" alarm back on* step while it is off, a *Protect PlayGuard* step once a PIN is set — the *Protect PlayGuard with the PIN* choice —, and a switch to stop it coming up at start-up). Below *Close*, *Support PlayGuard* shows the funding QR codes.
-- How PlayGuard was launched (an application over a game or from its HOME icon, or an applet) and its data folder.
-- **Export a diagnostic report**, or **send one online** (*Send a report…*; see [Reporting a bug](troubleshooting.md#reporting-a-bug)); how many saved reports, crash files, session logs and links of reports sent online are kept, by number, age or size.
+- **Diagnostics**: **Export a diagnostic report**, or **send one online** (*Send a report…*; see [Reporting a bug](troubleshooting.md#reporting-a-bug)), and the *GitHub account* it is sent with (shown once signed in; signing out takes it off the console).
+
+### Developer
+
+*Developer ›*, under *Help*, once developer mode is on (seven presses of Ⓨ on *About › Version*; the *Developer mode* switch there turns it off). A screen of its own, in sections:
+
+- **Developer**: *Developer mode* and *Read-only mode*.
+- **System**: the firmware, Atmosphère and PlayGuard builds, how PlayGuard was launched (an application over a game or from its HOME icon, or an applet) and its data folder.
+- **Reports**: the diagnostic report, *Reports kept ›* (a screen with how many saved reports, crash files, session logs and links of reports sent online are kept, by number, age or size), clearing the cache and deleting the log files.
+- **Measures**: recording the play timer, frame statistics, the background glow, encryption and its benchmark.
+- **Firmware and builds**: the console self-test, the play-timer block comparison, the firmware screen again, the migrations again and installing another build. See [Developer mode](troubleshooting.md#developer-mode-investigating-a-new-firmware).
 
 ### Credits
 

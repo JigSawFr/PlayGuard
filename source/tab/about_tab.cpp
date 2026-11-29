@@ -10,6 +10,7 @@
 #include "activity/onboarding_activity.hpp"
 #include "app.hpp"
 #include "kit_text.hpp"
+#include "tab/dev_tab.hpp"
 #include "tab/help_tab.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
@@ -54,6 +55,13 @@ AboutTab::AboutTab()
     help->setDetailText(ui::opens());
     help->registerClickAction([](aurore::View*) {
         ui::open_screen(new HelpTab(), kit_text::str("prefs/help"));
+        return true;
+    });
+
+    // The developer tools: a line of their own once developer mode is on.
+    dev->setDetailText(ui::opens());
+    dev->registerClickAction([](aurore::View*) {
+        ui::open_screen(new DevTab(), "playguard/dev/section"_i18n);
         return true;
     });
 
@@ -133,7 +141,7 @@ AboutTab::AboutTab()
         column->addView(hero, 0);
     }
     this->list.apply({ { "ab_update", "download" }, { "ab_update_daily", "calendar" }, { "ab_update_via", "server" },
-                       { "ab_sphaira_entry", "download" }, { "ab_first_steps", "sparkle" }, { "ab_help", "tools" },
+                       { "ab_sphaira_entry", "download" }, { "ab_first_steps", "sparkle" }, { "ab_help", "tools" }, { "ab_dev", "code" },
                        { "ab_credits", "user" } });
 }
 
@@ -174,6 +182,7 @@ void AboutTab::refresh()
     update_daily->setOn(cfg.update_daily, false);
     update_via->setDetailText(update_flow::method_text());
     sphaira_entry->setOn(cfg.sphaira_entry, false);
+    ui::set_visible(dev.getView(), app::dev_mode());
     this->list.sync();
     if (this->version_line) {
         // The newer release the last update check found, in amber.

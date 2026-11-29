@@ -104,7 +104,7 @@ device's info shows both), Last order, Network clock accurate, Export a diagnost
 report, User accounts, and the console's own but the free space, Battery,
 Charging and Docked.
 
-**What is published** (*Remote access › What is published*, behind the PIN):
+**Published data** (*Remote access › Published data*, behind the PIN):
 the parental controls and the play timer always are; the play time, the
 games, the games' icons, the console's state (battery, storage, dock), the network (IP address,
 Wi-Fi), the versions and hardware (model, firmware, Atmosphère) and the
@@ -124,7 +124,7 @@ ran gets its icon the next time PlayGuard is opened. Only games are listed
 (their names, icons, play time per game): a homebrew (a forwarder on the HOME
 menu, PlayGuard's own or another) counts in the play time as one total, the
 homebrews and forwarders as numbers in the games document, and the one in
-front is named in *Now playing*, game or homebrew. **The serial number** is only published once *Remote access › What is published › Publish
+front is named in *Now playing*, game or homebrew. **The serial number** is only published once *Remote access › Published data › Publish
 the serial number* is on (off by default): it then goes to the broker, and
 never into a report. On a console whose PRODINFO is blanked, it is the real
 one, from Atmosphère's backup of it on the SD card. Its entity, and the

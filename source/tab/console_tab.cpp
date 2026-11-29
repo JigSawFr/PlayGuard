@@ -7,6 +7,7 @@
 #include <aurore/cadran/view/tab_badge.hpp>
 
 #include "action/fw_gate.hpp"
+#include "action/game_notice.hpp"
 #include "action/sys_notes_flow.hpp"
 #include "action/sigpatch_flow.hpp"
 #include "action/sys_update_flow.hpp"
@@ -25,16 +26,6 @@ ConsoleTab::ConsoleTab()
 {
     games->registerClickAction([](aurore::View*) {
         aurore::Application::pushActivity(new GameCheckActivity());
-        return true;
-    });
-
-    // The real serial number, whole, and where it comes from: a press away
-    // (the row masks its middle).
-    serial_info = RowIcon::on_row(serial.getView(), RowIcon::Kind::Info);
-    serial->registerClickAction([this](aurore::View*) {
-        SysInfo si;
-        sysinfo_get(&si);
-        ui::info(ui::real_serial(si).note);
         return true;
     });
 
@@ -65,11 +56,16 @@ ConsoleTab::ConsoleTab()
         if (!this->storage_note.empty()) ui::info(this->storage_note);
         return true;
     });
-    // A warning icon for the serial number not blanked on emuMMC, on the row that
-    // says so.
-    blank_warn = RowIcon::on_row(blank.getView(), RowIcon::Kind::Warning);
-    blank->registerClickAction([](aurore::View*) {
-        ui::info("playguard/tools/serial_note_emummc"_i18n);
+    // The real serial number, whole, and where it comes from: a press away
+    // (the row masks its middle). When emuMMC does not blank it, the icon is
+    // a warning and the press says so first.
+    serial_info = RowIcon::on_row(serial.getView(), RowIcon::Kind::Info);
+    serial->registerClickAction([](aurore::View*) {
+        SysInfo si;
+        sysinfo_get(&si);
+        std::string text = ui::real_serial(si).note;
+        if (ui::serial_warning(si)) text = "playguard/tools/serial_note_emummc"_i18n + (text.empty() ? "" : "\n\n" + text);
+        ui::info(text);
         return true;
     });
 
@@ -97,15 +93,6 @@ ConsoleTab::ConsoleTab()
     if (aurore::Box* tiles = this->list.tiles(
             { { "cn_fw", "chip" }, { "cn_ams", "bolt" }, { "cn_hekate", "flag" }, { "cn_syspatch", "shield" } }, true))
         tiles->setMarginBottom(20);
-    // A newer firmware Atmosphère or hekate does not support yet: a warning
-    // in the firmware tile's corner, the advice in its release notes (A).
-    fw_warn = new RowIcon(RowIcon::Kind::Warning);
-    if (aurore::Box* head = this->list.head("cn_fw")) {
-        auto* push = new aurore::Box();
-        push->setGrow(1.0f);
-        head->addView(push);
-        head->addView(fw_warn);
-    }
     // The screens of their own as tiles under them, each one's count of
     // things to do (mark()) in its corner rather than under its title.
     if (aurore::Box* tools = this->list.tiles({ { "cn_games", "gamepad" } }, false)) {
@@ -122,7 +109,7 @@ ConsoleTab::ConsoleTab()
             head->addView(badge);
         }
     }
-    this->list.apply({ { "cn_compat", "check" }, { "cn_storage", "folder" }, { "cn_blank", "code" },
+    this->list.apply({ { "cn_compat", "check" }, { "cn_storage", "folder" },
                        { "cn_serial", "tag" }, { "cn_patches", "shield" } });
 }
 
@@ -134,7 +121,14 @@ void ConsoleTab::refresh()
     // the newest, or a warning when the last update check found a newer one
     // (sys_update_flow), named under it with how many releases behind, in
     // amber.
-    const auto version_tile = [this](aurore::DetailCell* cell, const char* tile_id, sys_notes::Which which) {
+    // The common rule: a check = as it should be, a warning = something to do,
+    // nothing = neutral. The firmware also answers for compatibility (PlayGuard
+    // checked on it, or not): a check without any update check, a warning when
+    // it is untested or unsupported.
+    const SysCompat compat_now = sysinfo_compat(&si);
+    const bool compat_good     = compat_now == SysCompat_Ok;
+    const bool compat_bad      = compat_now == SysCompat_UntestedNewer || compat_now == SysCompat_PlayTimerUnsupported;
+    const auto version_tile = [this](aurore::DetailCell* cell, const char* tile_id, sys_notes::Which which, int fit = 0) {
         const sys_notes_flow::Status s = sys_notes_flow::status(which);
         cell->setDetailText(s.installed.empty() ? "cadran/common/unavailable"_i18n : s.installed);
         cell->detail->setThemeColor("textColor", s.installed.empty() ? "cadran/text2" : "cadran/text");
@@ -144,11 +138,14 @@ void ConsoleTab::refresh()
             if (s.behind > 1) note += " · " + aurore::getStr("playguard/tools/tile_behind", (int)s.behind);
         }
         const bool current = !s.newer && !s.installed.empty() && !s.latest.empty();
-        this->list.state(tile_id, s.newer ? "cadran/amber_fill" : current ? "cadran/teal_fill" : nullptr);
-        this->list.tag(tile_id, "", s.newer, note);
+        const bool warn    = s.newer || fit < 0;
+        const bool good    = !warn && !s.installed.empty() && (current || fit > 0);
+        this->list.state(tile_id, warn ? "cadran/amber_fill" : good ? "cadran/teal_fill" : nullptr);
+        this->list.tag(tile_id, "", warn, note);
     };
-    version_tile(fw, "cn_fw", sys_notes::Which::Firmware);
-    version_tile(ams, "cn_ams", sys_notes::Which::Atmosphere);
+    version_tile(fw, "cn_fw", sys_notes::Which::Firmware, compat_bad ? -1 : compat_good ? 1 : 0);
+    // Atmosphère is running (PlayGuard runs on it): fine unless a newer one is out.
+    version_tile(ams, "cn_ams", sys_notes::Which::Atmosphere, 1);
     // hekate: only when its bootloader/update.bin is on the SD card.
     version_tile(hekate, "cn_hekate", sys_notes::Which::Hekate);
     ui::set_visible(hekate.getView(), !sys_update_flow::installed_hekate().empty());
@@ -157,11 +154,10 @@ void ConsoleTab::refresh()
     const patches::Report& report = ui::patch_report();
     version_tile(syspatch, "cn_syspatch", sys_notes::Which::SysPatch);
     ui::set_visible(syspatch.getView(), report.syspatch_installed);
-    // A newer firmware Atmosphère or hekate does not support yet, or only in
-    // a newer release (their notes say): its corner's warning, the tile in amber.
-    const bool fw_advice = !sys_notes_flow::firmware_advice().empty();
-    fw_warn->set_shown(fw_advice);
-    if (fw_advice) fw->setThemeColor("borderColor", "cadran/amber_line");
+    // The games tile says its state too when nothing is wrong (the bell's reason
+    // replaces it otherwise), so it is not a bare title.
+    const int checked = game_notice::checked_count();
+    games->setDetailText(checked < 0 ? "" : aurore::getStr("playguard/tools/games_ok", checked));
     const char* c = "cadran/text2";
     const std::string compat_value = ui::compat_text(si, &c);
     // Checked: the line's icon says it (a teal check) and no word is needed;
@@ -178,14 +174,10 @@ void ConsoleTab::refresh()
     this->storage_note = ui::other_storage_note(si);
     storage->setFocusable(!this->storage_note.empty());
     storage_info->set_shown(!this->storage_note.empty());
-    c = "cadran/text2";
-    blank->setDetailText(ui::blank_text(si, &c));
-    blank->detail->setThemeColor("textColor", c);
-    blank->setFocusable(ui::serial_warning(si));
-    blank_warn->set_shown(ui::serial_warning(si));
     serial->setDetailText(ui::serial_text(si));
     serial->detail->setThemeColor("textColor", ui::serial_warning(si) ? "cadran/amber" : "cadran/text2");
-    serial_info->set_shown(!ui::real_serial(si).note.empty());
+    serial_info->set_kind(ui::serial_warning(si) ? RowIcon::Kind::Warning : RowIcon::Kind::Info);
+    serial_info->set_shown(ui::serial_warning(si) || !ui::real_serial(si).note.empty());
 
     c = "cadran/text2";
     game_patches->setDetailText(ui::patches_text(report, &c));

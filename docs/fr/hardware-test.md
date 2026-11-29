@@ -5,7 +5,7 @@ Ce que les simulateurs desktop et web ne peuvent pas montrer : le vrai menu HOME
 
 Avant de commencer : un code PIN sur la console, sys-patch (ou des fichiers sigpatch), sphaira dans `/switch/sphaira/`, un ordinateur avec un lecteur de carte SD à portée de main, et de préférence le sysmodule de récupération installé (`playguard-rescue.zip`). Utilisez une console que vous pouvez remettre dans son état d'origine.
 
-D'abord, *Aide et diagnostic › Auto-test de la console* (mode développeur, [dépannage](troubleshooting.md#mode-développeur-examiner-un-nouveau-firmware)) : il vérifie ce que PlayGuard peut vérifier seul et écrit `config/playguard/self-test.md` ; collez-le dans la pull request. Les étapes ci-dessous sont ce qu'il ne peut pas vérifier : elles demandent une main sur la console.
+D'abord, *À propos › Développeur › Auto-test de la console* (mode développeur, [dépannage](troubleshooting.md#mode-développeur-examiner-un-nouveau-firmware)) : il vérifie ce que PlayGuard peut vérifier seul et écrit `config/playguard/self-test.md` ; collez-le dans la pull request. Les étapes ci-dessous sont ce qu'il ne peut pas vérifier : elles demandent une main sur la console.
 
 Chaque étape : ce qu'il faut faire, puis ce qui doit se passer. ☐ est à cocher.
 
