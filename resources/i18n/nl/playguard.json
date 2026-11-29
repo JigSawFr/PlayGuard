@@ -1555,7 +1555,7 @@
     },
     "sync": {
         "title": "Toegang op afstand",
-        "intro": "Verbindt deze console met een MQTT-broker (de Mosquitto-app van Home Assistant, of een andere): Home Assistant toont dan de status en speeltijd ervan, en kan er opdrachten naartoe sturen. De verbinding werkt terwijl PlayGuard open is, of altijd met de optionele agent (Boréale › Optionele modules). De instellingen van de broker worden bewaard in {}, de rest in {}.",
+        "intro": "Verbindt deze console met een MQTT-broker (de Mosquitto-app van Home Assistant, of een andere): Home Assistant toont dan de status en speeltijd ervan, en kan er opdrachten naartoe sturen. De verbinding werkt terwijl PlayGuard open is, of altijd met de optionele agent (Boréale › Boréale agent). De instellingen van de broker worden bewaard in {}, de rest in {}.",
         "section_status": "Verbinding",
         "status": "Status",
         "sync_now": "Nu synchroniseren",
@@ -1620,7 +1620,7 @@
         "status_agent": "De agent {} houdt de verbinding: PlayGuard geeft hem door wat het leest en voert de opdrachten uit die hij doorgeeft.",
         "status_agent_read_only": "Op zichzelf wijzigt de agent niets: PlayGuard stond in alleen-lezenmodus, of de firmware is veranderd sinds PlayGuard voor het laatst draaide.",
         "state_agent": "{} · via de agent",
-        "state_agent_refused": "De agent {} moet worden bijgewerkt (Boréale › Optionele modules)",
+        "state_agent_refused": "De agent {} moet worden bijgewerkt (Boréale › Boréale agent)",
         "ask_body": "Er kwam een opdracht binnen via de verbinding op afstand: {}.\n\nUitvoeren op deze console?",
         "ask_confirm": "Uitvoeren",
         "done": "Opdracht op afstand uitgevoerd: {}.",

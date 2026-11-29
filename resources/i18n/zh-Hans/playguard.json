@@ -244,7 +244,7 @@
         "confirm_uniform": "要将每天的限制设为{}吗？",
         "confirm_uniform_zero": "要将每天设为0分钟吗？\n\n这意味着完全不能游玩。如需关闭计时，请改用“取消游戏时间限制”。",
         "confirm_set": "应用",
-        "remove_body": "要取消每天的游戏时间限制吗？\n\n之后每天都没有限制。如需撤销：历史记录 › 通过PlayGuard进行的更改",
+        "remove_body": "要取消每天的游戏时间限制吗？\n\n之后每天都没有限制。如需撤销：历史记录 › 更改",
         "remove_confirm": "取消限制",
         "gate": {
             "body": "游戏时间正在计时，因此会先使用已保存的PIN暂时解除家长控制（无需记住PIN）。",
@@ -1555,7 +1555,7 @@
     },
     "sync": {
         "title": "远程访问",
-        "intro": "把这台主机连接到 MQTT broker（Home Assistant 的 Mosquitto 应用，或其他任何 broker）：Home Assistant 随后会显示它的状态和游戏时间，并可以向它发送指令。连接在 PlayGuard 打开期间运行，安装可选的代理程序后则始终运行（Boréale › 可选模块）。Broker 的设置保存在 {} 中，其余保存在 {} 中。",
+        "intro": "把这台主机连接到 MQTT broker（Home Assistant 的 Mosquitto 应用，或其他任何 broker）：Home Assistant 随后会显示它的状态和游戏时间，并可以向它发送指令。连接在 PlayGuard 打开期间运行，安装可选的代理程序后则始终运行（Boréale › Boréale agent）。Broker 的设置保存在 {} 中，其余保存在 {} 中。",
         "section_status": "连接",
         "status": "状态",
         "sync_now": "立即同步",
@@ -1620,7 +1620,7 @@
         "status_agent": "代理程序 {} 负责维持连接：PlayGuard 把读取到的内容交给它，并执行它转交的指令。",
         "status_agent_read_only": "代理程序单独运行时不会更改任何内容：PlayGuard 上次处于只读模式，或者自 PlayGuard 上次运行以来系统版本已更改。",
         "state_agent": "{} · 经由代理程序",
-        "state_agent_refused": "代理程序 {} 需要更新（Boréale › 可选模块）",
+        "state_agent_refused": "代理程序 {} 需要更新（Boréale › Boréale agent）",
         "ask_body": "通过远程连接收到一条指令：{}。\n\n要在这台主机上执行吗？",
         "ask_confirm": "执行",
         "done": "远程指令已执行：{}。",

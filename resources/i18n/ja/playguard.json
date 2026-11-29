@@ -1555,7 +1555,7 @@
     },
     "sync": {
         "title": "リモートアクセス",
-        "intro": "この本体を MQTT ブローカー（Home Assistant の Mosquitto アプリ、またはほかのもの）に接続します。Home Assistant で本体の状態とプレイ時間を表示し、本体に指示を送れるようになります。接続は PlayGuard を開いている間、または追加のエージェント（Boréale › 追加モジュール）があれば常に動作します。ブローカーの設定は {} に、その他は {} に保存されます。",
+        "intro": "この本体を MQTT ブローカー（Home Assistant の Mosquitto アプリ、またはほかのもの）に接続します。Home Assistant で本体の状態とプレイ時間を表示し、本体に指示を送れるようになります。接続は PlayGuard を開いている間、または追加のエージェント（Boréale › Boréale agent）があれば常に動作します。ブローカーの設定は {} に、その他は {} に保存されます。",
         "section_status": "接続",
         "status": "状態",
         "sync_now": "今すぐ同期",
@@ -1620,7 +1620,7 @@
         "status_agent": "接続はエージェント {} が保っています。PlayGuard は読み取った内容をエージェントに渡し、エージェントから渡された指示を実行します。",
         "status_agent_read_only": "エージェントだけでは何も変更しません。PlayGuard が閲覧のみモードだったか、PlayGuard を前回起動してからファームウェアが変わりました。",
         "state_agent": "{} · エージェント経由",
-        "state_agent_refused": "エージェント {} の更新が必要です（Boréale › 追加モジュール）",
+        "state_agent_refused": "エージェント {} の更新が必要です（Boréale › Boréale agent）",
         "ask_body": "リモート接続から指示が届きました：{}。\n\nこの本体で実行しますか？",
         "ask_confirm": "実行する",
         "done": "リモートの指示を実行しました：{}。",

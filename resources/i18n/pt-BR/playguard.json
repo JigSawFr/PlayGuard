@@ -1555,7 +1555,7 @@
     },
     "sync": {
         "title": "Acesso remoto",
-        "intro": "Conecta este console a um broker MQTT (o app Mosquitto do Home Assistant, ou qualquer outro): o Home Assistant passa a mostrar o estado e o tempo de jogo dele, e pode enviar ordens a ele. A conexão funciona enquanto o PlayGuard está aberto, ou o tempo todo com o agente opcional (Boréale › Módulos opcionais). As configurações do broker ficam salvas em {}, o restante em {}.",
+        "intro": "Conecta este console a um broker MQTT (o app Mosquitto do Home Assistant, ou qualquer outro): o Home Assistant passa a mostrar o estado e o tempo de jogo dele, e pode enviar ordens a ele. A conexão funciona enquanto o PlayGuard está aberto, ou o tempo todo com o agente opcional (Boréale › Boréale agent). As configurações do broker ficam salvas em {}, o restante em {}.",
         "section_status": "Conexão",
         "status": "Status",
         "sync_now": "Sincronizar agora",
@@ -1620,7 +1620,7 @@
         "status_agent": "O agente {} mantém a conexão: o PlayGuard passa para ele o que lê e executa as ordens que ele repassa.",
         "status_agent_read_only": "Sozinho, o agente não altera nada: o PlayGuard estava no modo somente leitura, ou o firmware mudou desde a última vez que o PlayGuard foi executado.",
         "state_agent": "{} · pelo agente",
-        "state_agent_refused": "O agente {} precisa de uma atualização (Boréale › Módulos opcionais)",
+        "state_agent_refused": "O agente {} precisa de uma atualização (Boréale › Boréale agent)",
         "ask_body": "Chegou uma ordem pela conexão remota: {}.\n\nExecutá-la neste console?",
         "ask_confirm": "Executar",
         "done": "Ordem remota executada: {}.",

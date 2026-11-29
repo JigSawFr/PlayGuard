@@ -1555,7 +1555,7 @@
     },
     "sync": {
         "title": "Remote access",
-        "intro": "Links this console to an MQTT broker (Home Assistant's Mosquitto app, or any other): Home Assistant then shows its state and play time, and can send it orders. The link runs while PlayGuard is open, or all the time with the Boréale agent (Boréale › Optional modules), which keeps it up for every Boréale homebrew. The broker's settings are kept in {}, the rest in {}.",
+        "intro": "Links this console to an MQTT broker (Home Assistant's Mosquitto app, or any other): Home Assistant then shows its state and play time, and can send it orders. The link runs while PlayGuard is open, or all the time with the Boréale agent (Boréale › Boréale agent), which keeps it up for every Boréale homebrew. The broker's settings are kept in {}, the rest in {}.",
         "section_status": "Link",
         "status": "Status",
         "sync_now": "Sync now",
@@ -1620,7 +1620,7 @@
         "status_agent": "The agent {} holds the link: PlayGuard passes it what it reads and carries out the orders it hands over.",
         "status_agent_read_only": "On its own, the agent changes nothing: PlayGuard was in read-only mode, or the firmware changed since PlayGuard last ran.",
         "state_agent": "{} · through the agent",
-        "state_agent_refused": "The agent {} needs an update (Boréale › Optional modules)",
+        "state_agent_refused": "The agent {} needs an update (Boréale › Boréale agent)",
         "ask_body": "An order came through the remote link: {}.\n\nCarry it out on this console?",
         "ask_confirm": "Carry it out",
         "done": "Remote order done: {}.",

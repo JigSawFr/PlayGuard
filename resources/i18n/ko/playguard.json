@@ -1555,7 +1555,7 @@
     },
     "sync": {
         "title": "원격 접속",
-        "intro": "이 본체를 MQTT 브로커(Home Assistant의 Mosquitto 앱 또는 다른 브로커)에 연결합니다. 그러면 Home Assistant에서 본체의 상태와 플레이 시간을 보고 명령을 보낼 수 있습니다. 연결은 PlayGuard가 열려 있는 동안 작동하며, 선택 사항인 에이전트(Boréale › 추가 모듈)가 있으면 항상 작동합니다. 브로커 설정은 {}에, 나머지는 {}에 저장됩니다.",
+        "intro": "이 본체를 MQTT 브로커(Home Assistant의 Mosquitto 앱 또는 다른 브로커)에 연결합니다. 그러면 Home Assistant에서 본체의 상태와 플레이 시간을 보고 명령을 보낼 수 있습니다. 연결은 PlayGuard가 열려 있는 동안 작동하며, 선택 사항인 에이전트(Boréale › Boréale agent)가 있으면 항상 작동합니다. 브로커 설정은 {}에, 나머지는 {}에 저장됩니다.",
         "section_status": "연결",
         "status": "상태",
         "sync_now": "지금 동기화",
@@ -1620,7 +1620,7 @@
         "status_agent": "연결은 에이전트 {}이(가) 유지합니다. PlayGuard는 읽은 내용을 에이전트에 넘기고, 에이전트가 넘긴 명령을 실행합니다.",
         "status_agent_read_only": "에이전트 혼자서는 아무것도 바꾸지 않습니다. PlayGuard가 읽기 전용 모드였거나, PlayGuard를 마지막으로 실행한 뒤 펌웨어가 바뀌었습니다.",
         "state_agent": "{} · 에이전트 경유",
-        "state_agent_refused": "에이전트 {} 업데이트 필요 (Boréale › 추가 모듈)",
+        "state_agent_refused": "에이전트 {} 업데이트 필요 (Boréale › Boréale agent)",
         "ask_body": "원격 연결로 명령이 왔습니다: {}.\n\n이 본체에서 실행할까요?",
         "ask_confirm": "실행",
         "done": "원격 명령을 실행했습니다: {}.",

@@ -1555,7 +1555,7 @@
     },
     "sync": {
         "title": "Fernzugriff",
-        "intro": "Verbindet diese Konsole mit einem MQTT-Broker (der Mosquitto-App von Home Assistant oder einem anderen): Home Assistant zeigt dann ihren Status und ihre Spielzeit an und kann ihr Befehle senden. Die Verbindung läuft, solange PlayGuard geöffnet ist, oder ständig mit dem optionalen Agenten (Boréale › Optionale Module). Die Einstellungen des Brokers werden in {} gespeichert, die übrigen in {}.",
+        "intro": "Verbindet diese Konsole mit einem MQTT-Broker (der Mosquitto-App von Home Assistant oder einem anderen): Home Assistant zeigt dann ihren Status und ihre Spielzeit an und kann ihr Befehle senden. Die Verbindung läuft, solange PlayGuard geöffnet ist, oder ständig mit dem optionalen Agenten (Boréale › Boréale agent). Die Einstellungen des Brokers werden in {} gespeichert, die übrigen in {}.",
         "section_status": "Verbindung",
         "status": "Status",
         "sync_now": "Jetzt synchronisieren",
@@ -1620,7 +1620,7 @@
         "status_agent": "Der Agent {} hält die Verbindung: PlayGuard gibt ihm weiter, was es liest, und führt die Befehle aus, die er übergibt.",
         "status_agent_read_only": "Allein ändert der Agent nichts: PlayGuard war im Schreibschutzmodus, oder die Firmware hat sich seit dem letzten Start von PlayGuard geändert.",
         "state_agent": "{} · über den Agenten",
-        "state_agent_refused": "Der Agent {} muss aktualisiert werden (Boréale › Optionale Module)",
+        "state_agent_refused": "Der Agent {} muss aktualisiert werden (Boréale › Boréale agent)",
         "ask_body": "Ein Befehl kam über die Fernverbindung: {}.\n\nAuf dieser Konsole ausführen?",
         "ask_confirm": "Ausführen",
         "done": "Fernbefehl ausgeführt: {}.",
