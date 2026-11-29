@@ -1829,8 +1829,13 @@ if SYNC:
     wait_for("the integration's document removed", lambda: not os.path.exists(integration_json), 10)
     # What is published: the games turned off, their document goes from the
     # broker and their entities from the discovery.
-    go_to("Publish the games (the list, each one's play time)")
+    # (its own screen, "Published data", opened from Remote access's line)
+    go_to("Published data")
+    shot("07_published_line")   # the line and its count on Remote access
+    key("Return")
+    pause(KEY_BEFORE)
     shot("07_published")
+    go_to("Publish the games (the list, each one's play time)")
     key("Return")
     wait_for("publish_games saved off", lambda: "publish_games=0" in open(sync_conf).read(), 10)
     wait_for("the games document cleared", lambda: mqtt_get(f"{MOD}/games", 1) is None, 20)
@@ -1841,6 +1846,7 @@ if SYNC:
     key("Return")
     wait_for("publish_icons saved off", lambda: "publish_icons=0" in open(sync_conf).read(), 10)
     wait_for("the icons cleared", lambda: not icons(), 20)
+    key("Escape")
 
     def checked():
         try:

@@ -2,7 +2,8 @@
 
 <!-- Console › Remote access: what is PlayGuard's of the remote link (sync.conf),
      its status, "Sync now" and its log; the broker's settings are boreale-kit's
-     screen, opened from the "Broker" cell. Filled by
+     screen, opened from the "Broker" cell; what is published is the screen
+     opened from "Published data". Filled by
      source/activity/sync_activity.cpp. -->
 
 <aurore:AppletFrame
@@ -47,15 +48,7 @@
             <aurore:BooleanCell id="sy_discovery"/>
 
             <aurore:Header title="@i18n/playguard/sync/section_published" marginTop="24" marginBottom="8"/>
-            <aurore:Label id="sy_published_note" text="" fontSize="20" marginBottom="10" textColor="@theme/cadran/text3"/>
-            <aurore:BooleanCell id="sy_pub_activity"/>
-            <aurore:BooleanCell id="sy_pub_games"/>
-            <aurore:BooleanCell id="sy_pub_icons"/>
-            <aurore:BooleanCell id="sy_pub_console"/>
-            <aurore:BooleanCell id="sy_pub_network"/>
-            <aurore:BooleanCell id="sy_pub_hardware"/>
-            <aurore:BooleanCell id="sy_serial"/>
-            <aurore:BooleanCell id="sy_report"/>
+            <aurore:DetailCell id="sy_published" title="@i18n/playguard/sync/published_data"/>
 
             <aurore:Label id="sy_note" text="" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
 

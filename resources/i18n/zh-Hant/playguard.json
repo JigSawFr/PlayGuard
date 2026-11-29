@@ -1591,6 +1591,8 @@
         "report": "發布所要求的診斷報告",
         "serial": "發布序號（僅傳送至 broker）",
         "section_published": "發布的資訊",
+        "published_data": "發布的資料",
+        "published_count": "{}/{}",
         "published_note": "家長監護設定一律會發布。關閉的項目會從 broker 清除，並從 Home Assistant 移除。",
         "publish_activity": "發布遊戲時間（今天、本週、每天）",
         "publish_games": "發布遊戲（清單、每款的遊戲時間）",

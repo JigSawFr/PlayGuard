@@ -1591,6 +1591,8 @@
         "report": "求められた診断レポートを送信する",
         "serial": "シリアル番号を送信する（ブローカーのみ）",
         "section_published": "送信する情報",
+        "published_data": "送信するデータ",
+        "published_count": "{}/{}",
         "published_note": "みまもり設定は常に送信されます。オフにした情報はブローカーから消去され、Home Assistant から削除されます。",
         "publish_activity": "プレイ時間を送信する（今日、今週、毎日）",
         "publish_games": "ソフトを送信する（一覧、それぞれのプレイ時間）",

@@ -1591,6 +1591,8 @@
         "report": "Angeforderte Diagnoseberichte veröffentlichen",
         "serial": "Die Seriennummer veröffentlichen (nur an den Broker)",
         "section_published": "Was veröffentlicht wird",
+        "published_data": "Veröffentlichte Daten",
+        "published_count": "{} von {}",
         "published_note": "Die Altersbeschränkungen werden immer veröffentlicht. Was ausgeschaltet ist, wird vom Broker gelöscht und aus Home Assistant entfernt.",
         "publish_activity": "Die Spielzeit veröffentlichen (heute, die Woche, jeder Tag)",
         "publish_games": "Die Spiele veröffentlichen (die Liste, die Spielzeit jedes Spiels)",
