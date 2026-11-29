@@ -1590,7 +1590,6 @@
         "discovery": "Het apparaat aanmaken in Home Assistant (MQTT-discovery)",
         "report": "De gevraagde diagnoserapporten publiceren",
         "serial": "Het serienummer publiceren (alleen naar de broker)",
-        "section_published": "Wat wordt gepubliceerd",
         "published_data": "Gepubliceerde gegevens",
         "published_count": "{} van {}",
         "published_note": "Het ouderlijk toezicht wordt altijd gepubliceerd. Wat is uitgeschakeld, wordt van de broker gewist en uit Home Assistant verwijderd.",

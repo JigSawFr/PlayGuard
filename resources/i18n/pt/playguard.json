@@ -1590,7 +1590,6 @@
         "discovery": "Criar o dispositivo no Home Assistant (descoberta MQTT)",
         "report": "Publicar os relatórios de diagnóstico pedidos",
         "serial": "Publicar o número de série (só para o broker)",
-        "section_published": "O que é publicado",
         "published_data": "Dados publicados",
         "published_count": "{} de {}",
         "published_note": "O controlo parental é sempre publicado. O que estiver desativado é apagado do broker e removido do Home Assistant.",

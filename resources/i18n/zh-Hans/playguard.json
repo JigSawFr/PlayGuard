@@ -1590,7 +1590,6 @@
         "discovery": "在 Home Assistant 中创建设备（MQTT 发现）",
         "report": "发布所请求的诊断报告",
         "serial": "发布序列号（仅发给 broker）",
-        "section_published": "发布的信息",
         "published_data": "发布的数据",
         "published_count": "{}/{}",
         "published_note": "家长控制始终会发布。关闭的项目会从 broker 清除，并从 Home Assistant 移除。",

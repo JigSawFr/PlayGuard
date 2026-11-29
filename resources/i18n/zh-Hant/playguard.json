@@ -1590,7 +1590,6 @@
         "discovery": "在 Home Assistant 中建立裝置（MQTT 探索）",
         "report": "發布所要求的診斷報告",
         "serial": "發布序號（僅傳送至 broker）",
-        "section_published": "發布的資訊",
         "published_data": "發布的資料",
         "published_count": "{}/{}",
         "published_note": "家長監護設定一律會發布。關閉的項目會從 broker 清除，並從 Home Assistant 移除。",
