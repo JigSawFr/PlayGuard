@@ -170,6 +170,10 @@ Elle disparaît dès que le temps restant bouge de nouveau. *Temps de jeu* l'ind
 
 Le temps de jeu du jour reparti de zéro le même jour (un changement d'horloge fait cela), l'horloge de la console déplacée de plus de 5 minutes, des limites différentes de celles que PlayGuard a vues en dernier (l'application mobile, un autre outil) : une carte orange au-dessus de l'anneau jusqu'à ce qu'elle soit masquée (Ⓐ) ou jusqu'au lendemain, et une entrée dans l'historique des modifications. PlayGuard ne tourne pas en arrière-plan : il ne voit que ce qui a changé pendant qu'il était ouvert, ou depuis sa dernière ouverture, quand il relit la console.
 
+### Les réglages ont bougé
+
+Après une mise à jour qui a regroupé les écrans, la première ouverture d'*Aujourd'hui* affiche une carte turquoise qui dit où sont maintenant quatre réglages : l'horloge réseau (Temps de jeu › Fiabilité), les forwarders (Sécurité › Forwarders), les réglages de mise à jour (À propos › Mises à jour), l'accès à distance, les modules facultatifs et les homebrews Boréale (l'onglet Boréale). Ⓐ la masque pour de bon ; une première installation ne l'affiche jamais.
+
 ### À la limite
 
 La console affiche « temps écoulé », puis suspend le jeu (sans « continuer ») ou se contente de prévenir : *Quand le temps est écoulé* indique lequel et permet de le changer, une fois une limite ou une heure du coucher réglée ([détails, en anglais](../parental-controls.md#when-the-time-runs-out)).

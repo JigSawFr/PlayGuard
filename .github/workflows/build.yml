@@ -475,7 +475,7 @@ jobs:
           - shard: states
             scenarios: gate cadranlarge alarm cadranstates
           - shard: hbmenu
-            scenarios: hbmenu outside
+            scenarios: hbmenu outside moved
           - shard: homebrew
             scenarios: homebrew library rescue cadranunlocked
           - shard: developer
