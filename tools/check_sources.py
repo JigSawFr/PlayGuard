@@ -13,9 +13,12 @@ Errors:
   the host tests' sources (Makefile); a name below that is no file any more;
 - library/aurore pointing at a commit that is no `vX.Y.Z` tag of Aurore (an
   app follows a release, never a commit of main). Skipped, with a note, when
-  the tags cannot be listed (no network).
+  the tags cannot be listed (no network). With --allow-unreleased-aurore (the
+  host tests on a pull request) it is a warning: a branch may carry a commit
+  of Aurore to be tried, and the `aurore-pin` job, which runs without the
+  flag, keeps the pull request from merging until the pin is a release.
 
-Usage: tools/check_sources.py [repo-root]
+Usage: tools/check_sources.py [--allow-unreleased-aurore] [repo-root]
 """
 import glob
 import os
@@ -23,7 +26,9 @@ import re
 import subprocess
 import sys
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+ALLOW_UNRELEASED_AURORE = "--allow-unreleased-aurore" in sys.argv[1:]
+ROOT = ARGS[0] if ARGS else "."
 errors = []
 
 # --------------------------------------------------------------- includes
@@ -143,8 +148,12 @@ def check_aurore_tag():
         return
     release = re.compile(r"^refs/tags/v\d+\.\d+\.\d+(\^\{\})?$")
     if not any(line.split()[0] == sha for line in tags.stdout.splitlines() if release.match(line.split()[1])):
-        errors.append(f"library/aurore points at {sha[:12]}, which is no vX.Y.Z tag of Aurore: "
-                      "an app follows a release of Aurore, never a commit of main")
+        message = (f"library/aurore points at {sha[:12]}, which is no vX.Y.Z tag of Aurore: "
+                   "an app follows a release of Aurore, never a commit of main")
+        if ALLOW_UNRELEASED_AURORE:
+            print("WARNING:", message, "(allowed on a branch, not on main)")
+        else:
+            errors.append(message)
 
 
 check_aurore_tag()
