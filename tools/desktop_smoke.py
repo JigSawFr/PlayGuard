@@ -3082,7 +3082,7 @@ key("Right")
 key_to_end("Down", hold=0.15) # its last line: the funding QR codes
 key("Up", 2)               # past Credits: Help & diagnostics
 key("Return")
-key("Right")               # past First steps: Send a report online, the tile beside it
+key("Down")                # past First steps: Send a report online
 key("Return")
 if saved:                  # reports saved by an earlier local run: this report is the first choice
     key("Return")
