@@ -29,6 +29,7 @@
 #include "util/perf.hpp"
 #include "util/table_export.hpp"
 #include "ui/play_ui.hpp"
+#include <aurore/cadran/view/cadran_digits.hpp>
 #include "view/game_tile.hpp"
 #include "activity/game_check_parts.hpp"
 
@@ -79,6 +80,18 @@ void GameCheckActivity::onContentAvailable()
         return true;
     });
     this->all_clear.box->addView(this->check_again);
+    // Every game that looks fine, by name, to see what was checked.
+    this->ok_link = cadran::kit::chip("", 44);
+    this->ok_link->setMarginTop(10);
+    this->ok_link->registerClickAction([this](aurore::View*) {
+        this->ok_open = !this->ok_open;
+        if (!this->ok_open) aurore::Application::giveFocus(this->ok_link);
+        this->show();
+        if (this->ok_open && !this->ok_box->getChildren().empty())
+            aurore::Application::giveFocus(this->ok_box->getChildren()[0]);
+        return true;
+    });
+    this->all_clear.box->addView(this->ok_link);
     this->covers = new CoverStrip();
     this->covers->setHeight(112);
     this->covers->setAlignSelf(aurore::AlignSelf::STRETCH);
@@ -89,6 +102,11 @@ void GameCheckActivity::onContentAvailable()
     this->covers_bar->setMarginTop(18);
     this->all_clear.box->addView(this->covers_bar, 2);   // under the strip, above the title
     list->addView(this->all_clear.box);
+    this->ok_box = new aurore::Box(aurore::Axis::COLUMN);
+    this->ok_box->setAlignItems(aurore::AlignItems::STRETCH);
+    this->ok_box->setMarginTop(14);
+    list->addView(this->ok_box);
+    ui::set_visible(this->ok_box, false);
     ui::set_visible(this->all_clear.box, false);
     // A section per way out, under its title and what to do; each hidden
     // while it has no game.
@@ -334,15 +352,14 @@ void GameCheckActivity::check(std::vector<GameRecord> records, bool full)
         GameCheckTiming t;
         gamecheck_last_timing(&t);
         const auto ms = [](u64 ns) { return (unsigned long long)(ns / 1000000ULL); };
-        const std::string spent = std::format("{} games in {} ms: setup {}, control {}, contents {}, state {}", t.games,
-                                              ms(t.total_ns), ms(t.setup_ns), ms(t.control_ns), ms(t.contents_ns), ms(t.state_ns));
-        aurore::Logger::info("games check: {}", spent);
+        // Where the time went: the log and the diagnostic report, not the screen.
+        aurore::Logger::info("games check: {} games in {} ms: setup {}, control {}, contents {}, state {}", t.games,
+                             ms(t.total_ns), ms(t.setup_ns), ms(t.control_ns), ms(t.contents_ns), ms(t.state_ns));
         perf::record("Installed games check", (double)t.total_ns / 1e6);
         if (ui::quitting()) return;
-        aurore::sync(ui::guarded(weak, [this, complete, full, spent]() {
+        aurore::sync(ui::guarded(weak, [this, complete, full]() {
             this->close_check_dialog();
             this->checking = false;
-            this->timing = spent;
             this->check_total = 0;
             if (complete && full) {
                 u64 now = 0;
@@ -558,6 +575,9 @@ void GameCheckActivity::show()
         this->park_focus();
     ui::set_visible(this->all_clear.box, clear);
     this->card_layout();
+    // Check again is on the card then: its Ⓧ is not said twice in the footer.
+    this->getContentView()->setActionHidden(aurore::BUTTON_X, clear);
+    this->show_verified(clear && !this->checking && count > 0, w);
 
     // Nothing had the focus before the first game with a problem; and never
     // the focus left in a section that went (its last game repaired). While
@@ -599,7 +619,7 @@ void GameCheckActivity::show()
         if (this->cache.checked_at > 0) time_local_now(&now, nullptr);
         const std::string age = game_check_text::age_text(this->cache.checked_at, (int64_t)now, w);
         const std::string truncated = this->cache.truncated ? aurore::getStr("playguard/games/truncated", (int)count) : "";
-        const std::vector<std::string> notes = { truncated, app::dev_mode() ? this->timing : "" };
+        const std::vector<std::string> notes = { truncated };
         if (clear) {
             this->all_clear.title->setText(found);
             this->all_clear.text->setText(game_check_text::result_line(age, true, "", notes));
@@ -616,6 +636,31 @@ void GameCheckActivity::show()
     hint->setText(aurore::getStr("playguard/games/many", ui::storage_short(si)));
     ui::set_visible(hint.getView(), broken.size() >= MANY);
     this->load_icons();
+}
+
+void GameCheckActivity::show_verified(bool on, const game_check_text::Words& w)
+{
+    if (!on) this->ok_open = false;
+    ui::set_visible(this->ok_link, on);
+    ui::set_visible(this->ok_box, on && this->ok_open);
+    if (!on) return;
+    const u32 count = (u32)this->cache.games.size();
+    static_cast<CadranDigits*>(this->ok_link->getChildren()[0])->setText(
+        this->ok_open ? "playguard/games/hide_verified"_i18n : aurore::getStr("playguard/games/see_verified", (int)count));
+    if (!this->ok_open) return;
+    std::vector<std::string> names;
+    for (const GameFacts& g : this->cache.games) names.push_back(game_check_text::game_name(g, w.unnamed));
+    std::sort(names.begin(), names.end());
+    for (size_t i = this->ok_box->getChildren().size(); i < names.size(); i++) {
+        auto* cell = new aurore::DetailCell();
+        cadran::List::row(cell);
+        this->ok_box->addView(cell);
+    }
+    auto& cells = this->ok_box->getChildren();
+    for (size_t i = 0; i < cells.size(); i++) {
+        if (i < names.size()) static_cast<aurore::DetailCell*>(cells[i])->setText(names[i]);
+        ui::set_visible(cells[i], i < names.size());
+    }
 }
 
 void GameCheckActivity::show_tiles(Group& group, size_t count)

@@ -32,6 +32,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/view/loading_bar.hpp>
 
+#include "action/game_check_text.hpp"
 #include "action/game_verify_flow.hpp"
 #include "view/cover_strip.hpp"
 #include "util/game_cache.hpp"
@@ -81,7 +82,6 @@ class GameCheckActivity : public aurore::Activity
     // The cell given the focus while the games are being checked, until the
     // user moves it: it follows the first game as the list grows above it.
     aurore::View* auto_focus = nullptr;
-    std::string timing;       // where the last check spent its time (developer mode)
     Pending pending;
     Group groups[GC_CAT_COUNT];
     bool removing = false;              // remove_games() under way
@@ -93,6 +93,11 @@ class GameCheckActivity : public aurore::Activity
     // the check mark, and no Check again: the strip holds the focus.
     cadran::kit::Empty all_clear;
     aurore::Box* check_again = nullptr;
+    // The games that look fine, by name, under the card (a chip opens it).
+    aurore::Box* ok_link = nullptr;
+    aurore::Box* ok_box  = nullptr;
+    bool ok_open = false;
+    void show_verified(bool on, const game_check_text::Words& w);
     CoverStrip* covers = nullptr;
     LoadingBar* covers_bar = nullptr;
     void card_layout();   // the card as the check is under way or not
