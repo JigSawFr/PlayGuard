@@ -86,6 +86,7 @@ class Store
     std::vector<Item> visible() const;
     // The entries ignored, in the same order.
     std::vector<Item> ignored() const;
+    int tabbed_count() const;   // the entries to do that a tab badge shows: the sum of tab_count over the tabs
     int action_count() const;   // the parental controls' Action entries: the bell's number
     int info_count() const;     // the parental controls' Info entries shown
     int console_count() const;  // the console's Action entries

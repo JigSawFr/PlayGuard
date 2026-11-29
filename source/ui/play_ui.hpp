@@ -38,7 +38,6 @@ std::string other_storage_note(const SysInfo& info);
 // The serial-number warning only applies on emuMMC: on sysMMC the real serial
 // is normal (online play), blanking it would cut Nintendo's services.
 bool        serial_warning(const SysInfo& info);
-std::string blank_text(const SysInfo& info, const char** color = nullptr);
 // The console's real serial number: the system's when Atmosphère does not
 // blank it, else read from its PRODINFO backup on the SD card
 // (util/prodinfo.hpp). `note` says where it comes from, the whole number in
@@ -68,13 +67,14 @@ constexpr int activity     = 3;   // play time per game
 constexpr int restrictions = 4;
 constexpr int security     = 5;   // PIN, unlock, protecting PlayGuard, companion app, delete
 constexpr int history      = 6;   // the change history and settings backups
-constexpr int console      = 8;   // the network clock, installed games, forwarders, firmware, storage, serial, patches
-constexpr int preferences  = 10;  // the app's settings and its updates
-constexpr int about        = 11;  // version, help, credits
+constexpr int console      = 8;   // installed games, firmware, storage, serial, patches
+constexpr int boreale      = 9;   // remote access, optional modules, the Boréale homebrews
+constexpr int preferences  = 11;  // the app's settings
+constexpr int about        = 12;  // version, updates, help, credits
 // The n-th tab (0 = Today) as a sidebar position (separators count).
 constexpr int of(int n)
 {
-    constexpr int positions[] = { dashboard, play_timer, activity, restrictions, security, history, console, preferences, about };
+    constexpr int positions[] = { dashboard, play_timer, activity, restrictions, security, history, console, boreale, preferences, about };
     return n >= 0 && n < (int)std::size(positions) ? positions[n] : dashboard;
 }
 }   // namespace tab

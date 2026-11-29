@@ -15,6 +15,8 @@
         "clock": "Netwerkklok",
         "security": "Beveiliging",
         "history": "Geschiedenis",
+        "boreale_hub": "Boréale",
+        "boreale": "Boréale",
         "console": "Console",
         "preferences": "Voorkeuren",
         "about": "Info"
@@ -124,6 +126,12 @@
         "outside_clock": "De klok van de console is gewijzigd.",
         "outside_limits": "De limieten zijn buiten PlayGuard gewijzigd, bijvoorbeeld via de app op de telefoon.",
         "outside_dismiss": "Deze melding verbergen",
+        "moved_title": "Instellingen zijn verplaatst",
+        "moved_clock": "De netwerkklok staat nu onder {}.",
+        "moved_forwarders": "De forwarders staan nu onder {}.",
+        "moved_updates": "De update-instellingen staan nu onder {}.",
+        "moved_boreale": "Toegang op afstand, optionele modules en Boréale-homebrews staan nu onder {}.",
+        "moved_dismiss": "Begrepen, verberg dit",
         "bonus_row": "Een andere dag…",
         "bonus_planned_row": "{}: {} gepland (verwijderen…)",
         "bonus_day_title": "Extra tijd op welke dag?",
@@ -208,6 +216,7 @@
         "profile_action_edit": "Limieten bewerken…",
         "profile_action_rename": "Hernoemen…",
         "profile_edit_title": "Profiel: {}",
+        "section_reliability": "Betrouwbaarheid",
         "section_bedtime": "Bedtijd",
         "bedtime_reset": "Weer spelen vanaf",
         "bedtime_note": "Voor elke dag, of per dag van de week. Op bedtijd toont de console het alarm, en onderbreekt hij misschien ook de software (zie \"Als de tijd om is\"), totdat er weer gespeeld mag worden. PlayGuard controleert of de console de nieuwe tijd meldt, en zet anders de vorige instellingen terug.",
@@ -282,7 +291,7 @@
         "write_err": "Kan de speeltijdlimiet niet toepassen",
         "removed": "Speeltijdlimiet verwijderd.",
         "remove_err": "Kan de speeltijdlimiet niet verwijderen",
-        "not_counting": "De console telt op dit moment geen speeltijd. Waarschijnlijke oorzaken: de klok is teruggezet (later telt hij weer), de netwerkklok is nooit ingesteld (Console › Netwerkklok), of er is net een limiet geschreven (start een game voor een minuut en kijk dan opnieuw).",
+        "not_counting": "De console telt op dit moment geen speeltijd. Waarschijnlijke oorzaken: de klok is teruggezet (later telt hij weer), de netwerkklok is nooit ingesteld (Speeltijdtimer › Netwerkklok), of er is net een limiet geschreven (start een game voor een minuut en kijk dan opnieuw).",
         "limit_note": "Bij de limiet toont de console \"Tijd is om\" en onderbreekt hij daarna de game of waarschuwt hij alleen, volgens \"Als de tijd om is\".",
         "unsaved": "Niet-opgeslagen voortgang kan verloren gaan: laat het kind eerst opslaan.",
         "profile_already": "Het profiel ‘{}’ is al toegepast.",
@@ -505,7 +514,7 @@
             "timeout": "geen antwoord",
             "bad_reply": "ongeldig antwoord"
         },
-        "start_off": "De netwerkklok wijkt {} af (gecontroleerd met {}). De speeltijdtimer is ervan afhankelijk: zie Console › Netwerkklok.",
+        "start_off": "De netwerkklok wijkt {} af (gecontroleerd met {}). De speeltijdtimer is ervan afhankelijk: zie Speeltijdtimer › Netwerkklok.",
         "guided_body": "De netwerkklok is onnauwkeurig, en de speeltijdtimer is ervan afhankelijk.\n\nNu de tijd meten met {}? (De console moet online zijn.) Daarna krijg je eerst nog de vraag of de klok mag worden ingesteld.",
         "guided_measure": "Nu meten",
         "guided_fine": "De netwerkklok is nauwkeurig: niets te doen.",
@@ -523,7 +532,8 @@
         "dns_note": "Op deze console blokkeert de DNS-omleiding van Atmosphère (atmosphere/hosts) de tijdserver van Nintendo: de netwerkklok kan zichzelf niet instellen."
     },
     "pairing": {
-        "section": "App Nintendo Switch Ouderlijk toezicht",
+        "section": "App Nintendo Ouderlijk toezicht",
+        "tile": "App Ouderlijk toezicht",
         "active": "Gekoppeld aan een telefoon",
         "updated": "Laatst gesynchroniseerd",
         "unlink": "Smartphone-app ontkoppelen…",
@@ -540,7 +550,6 @@
     "security": {
         "section_status": "Status",
         "pin": "Pincode",
-        "restrictions": "Beperkingen ingeschakeld",
         "section_actions": "Acties",
         "set_pin": "Pincode instellen of wijzigen",
         "show_pin": "Pincode tonen…",
@@ -646,7 +655,6 @@
     },
     "tools": {
         "section_diag": "Diagnose",
-        "section_tools": "Hulpmiddelen",
         "section_reports": "Rapporten",
         "section_system": "Systeem",
         "export": "Een diagnoserapport exporteren",
@@ -673,9 +681,7 @@
         "advanced": "Geavanceerde speeltijdacties tonen",
         "section_console": "Console",
         "storage": "Opslag",
-        "blank": "Serienummer afgeschermd",
         "serial": "Serienummer",
-        "blank_yes": "Ja ({})",
         "serial_how_system": "{}\n\nHet serienummer dat het systeem geeft: Atmosphère schermt het op dit systeem niet af.",
         "serial_how_unread": "Het systeem gaf zijn serienummer niet.",
         "serial_how_backup": "{}\n\nAtmosphère schermt het serienummer op dit systeem af (het ziet XAW00000000000). Dit is het echte, gelezen uit de kopie van de kalibratiegegevens van de console (PRODINFO) die Atmosphère vóór het afschermen op de SD-kaart opsloeg en waarvan het certificaat laat zien dat het van deze console is: {}",
@@ -700,7 +706,6 @@
         "extra_amounts": "Hoeveelheden extra tijd",
         "extra_auto": "Limiet vanzelf terug na \"Vandaag niet meer spelen\"",
         "clock_check": "Netwerkklok controleren bij het opstarten",
-        "section_about": "Info",
         "version": "Versie",
         "firmware": "Firmware",
         "atmosphere": "Atmosphère",
@@ -725,13 +730,14 @@
         "upload_note": "Stuurt een rapport naar een geheime gist in je GitHub-account (eerst inloggen indien nodig) en toont de link met een QR-code: geef die aan wie je helpt, of open er een bugmelding mee.",
         "storage_note_emummc": "Dit is de emuMMC: de sysMMC heeft een eigen ouderlijk toezicht, dat PlayGuard van hieruit niet kan zien. Stel het daar ook in, of verberg het opstartmenu van hekate.",
         "storage_note_sysmmc": "Dit is de sysMMC, en op deze SD-kaart is een emuMMC ingesteld: die heeft een eigen ouderlijk toezicht, dat PlayGuard van hieruit niet kan zien. Stel het daar ook in, of verberg het opstartmenu van hekate.",
+        "games_ok": "{} games, alle in orde",
         "patches_note_mixed": "sys-patch is actief, en er staan ook sigpatch-bestanden ({}) op de SD-kaart: twee tools die dezelfde controles patchen, een bekende oorzaak van forwarders die niet konden worden gestart. Zet ze opzij (A) en start de console opnieuw op."
     },
     "games": {
         "open": "Geïnstalleerde games controleren",
         "title": "Geïnstalleerde games",
         "note": "De games die het HOME-menu niet kan starten of tonen (een icoon dat blijft laden, \"!\", een gestippeld kader), waarom, en wat je kunt doen. A op een game voor de details.",
-        "note_clear": "De games die het HOME-menu niet kan starten of tonen (een icoon dat blijft laden, \"!\", een gestippeld kader), waarom, en wat je kunt doen.",
+        "note_clear": "De games die het HOME-menu niet kan starten of tonen, waarom, en wat je kunt doen.",
         "none": "Alle {} geïnstalleerde games lijken in orde.",
         "none_one": "De geïnstalleerde game lijkt in orde.",
         "err_list": "De geïnstalleerde games konden niet worden opgesomd",
@@ -844,6 +850,8 @@
         "searching": "Geïnstalleerde games worden gezocht…",
         "checking": "Games worden gecontroleerd… {} van {}",
         "check_again": "Opnieuw controleren",
+        "see_verified": "Bekijk de {} gecontroleerde games",
+        "hide_verified": "Lijst verbergen",
         "checked_now": "Zojuist gecontroleerd.",
         "checked_min": "{} min geleden gecontroleerd.",
         "checked_h": "{} u geleden gecontroleerd.",
@@ -1135,6 +1143,11 @@
         "refresh_title": "Forwarders gemaakt met een oudere loader",
         "refresh_detail": "{}: gemaakt door een oudere PlayGuard. Opnieuw gemaakt starten ze hun homebrew met de loader van deze build."
     },
+    "hub": {
+        "section_link": "Link",
+        "section_homebrews": "Homebrews",
+        "section_modules": "Optionele modules"
+    },
     "hbmenu": {
         "section": "Homebrewmenu",
         "cell": "Homebrewmenu vergrendelen",
@@ -1252,9 +1265,9 @@
         "credit_ui": "Interface",
         "credit_family": "Onderdeel van",
         "section_support": "PlayGuard steunen",
+        "section_help": "Help",
         "support_note": "PlayGuard is gratis, open source en zonder advertenties. Helpt het je gezin, dan kun je de ontwikkeling steunen: scan een code met je telefoon (selecteer hem om te vergroten).",
-        "whats_new_close": "Doorgaan",
-        "boreale": "Boréale-homebrews"
+        "whats_new_close": "Doorgaan"
     },
     "prefs": {
         "section_app": "App",
@@ -1300,7 +1313,7 @@
         "forwarders_body": "Deze back-up heeft ook {} forwarders die niet meer in het HOME-menu staan: {}. Terugzetten?",
         "forwarders_put_back": "Terugzetten",
         "forwarders_lock_title": "Het homebrewmenu was vergrendeld",
-        "forwarders_lock": "Het was vergrendeld toen deze back-up werd gemaakt. Vergrendel het opnieuw via Console › Forwarders: eerst komen de controles."
+        "forwarders_lock": "Het was vergrendeld toen deze back-up werd gemaakt. Vergrendel het opnieuw via Beveiliging › Forwarders: eerst komen de controles."
     },
     "update": {
         "title": "Update beschikbaar"
@@ -1315,6 +1328,11 @@
     },
     "dev": {
         "section": "Ontwikkelaar",
+        "section_measure": "Metingen",
+        "section_firmware": "Firmware en builds",
+        "build_id": "Build",
+        "crypto": "Versleuteling (AES, SHA-256)",
+        "crypto_bench": "Versleutelingsbenchmark",
         "mode": "Ontwikkelaarsmodus",
         "read_only": "Alleen-lezenmodus",
         "report": "Diagnoserapport tonen",
@@ -1358,12 +1376,12 @@
         "migration_icons_detail": "Eigen pictogrammenmap van PlayGuard verwijderd",
         "migrations_confirm": "Uitvoeren",
         "migrations_done": "Migraties opnieuw uitgevoerd ({} stappen). Verplaatste items: {}. De details staan in het sessielog.",
-        "mode_off_body": "Ontwikkelaarsmodus uitschakelen? De tools verdwijnen van het einde van Info › Hulp en diagnose en het vastleggen van de speeltijdtimer stopt. Zeven keer op Y drukken bij Info › Versie brengt ze terug.",
+        "mode_off_body": "Ontwikkelaarsmodus uitschakelen? De tools verdwijnen uit Info › Ontwikkelaar en het vastleggen van de speeltijdtimer stopt. Zeven keer op Y drukken bij Info › Versie brengt ze terug.",
         "mode_off_confirm": "Uitschakelen",
         "read_only_off_body": "Alleen-lezenmodus verlaten? PlayGuard kan dan het ouderlijk toezicht en de klok van de console weer wijzigen.",
         "read_only_off_confirm": "Wijzigingen toestaan",
         "already_on": "De ontwikkelaarsmodus staat al aan.",
-        "enabled": "De ontwikkelaarsmodus staat aan: zie het einde van Info › Hulp en diagnose.",
+        "enabled": "De ontwikkelaarsmodus staat aan: zie Info › Ontwikkelaar.",
         "presses_left": "Nog {} keer drukken om de ontwikkelaarsmodus aan te zetten.",
         "presses_left_one": "Nog 1 keer drukken om de ontwikkelaarsmodus aan te zetten.",
         "glow": "Achtergrondgloed",
@@ -1390,9 +1408,6 @@
     "history": {
         "title": "Wijzigingsgeschiedenis",
         "tab_intro": "Elke wijziging van de instellingen, en hun back-ups. Wat er gespeeld is, staat bij Activiteit.",
-        "open": "Wijzigingen via PlayGuard",
-        "count": "{} vastgelegd",
-        "count_one": "1 vastgelegd",
         "tile_changes": "Wijzigingen",
         "none": "Nog niets vastgelegd. Elke wijziging die PlayGuard op de console maakt (limieten, beperkingsniveau, pincode, ontgrendelingen…) wordt hier vermeld.",
         "note": "De {} nieuwste wijzigingen, bewaard op de SD-kaart in {}. Druk op A bij een wijziging om die te bekijken en, indien mogelijk, de vorige waarde terug te zetten.",
@@ -1553,8 +1568,8 @@
     },
     "sync": {
         "title": "Toegang op afstand",
-        "intro": "Verbindt deze console met een MQTT-broker (de Mosquitto-app van Home Assistant, of een andere): Home Assistant toont dan de status en speeltijd ervan, en kan er opdrachten naartoe sturen. De verbinding werkt terwijl PlayGuard open is, of altijd met de optionele agent (Console › Optionele modules). De instellingen van de broker worden bewaard in {}, de rest in {}.",
-        "section_status": "Verbinding",
+        "intro": "Verbindt deze console met een MQTT-broker (de Mosquitto-app van Home Assistant, of een andere): Home Assistant toont dan de status en speeltijd ervan, en kan er opdrachten naartoe sturen. De verbinding werkt terwijl PlayGuard open is, of altijd met de optionele agent (Boréale › Boréale agent). De instellingen van de broker worden bewaard in {}, de rest in {}.",
+        "section_status": "Home Assistant-verbinding (MQTT)",
         "status": "Status",
         "sync_now": "Nu synchroniseren",
         "sync_now_done": "Alles wordt opnieuw gepubliceerd.",
@@ -1588,7 +1603,8 @@
         "discovery": "Het apparaat aanmaken in Home Assistant (MQTT-discovery)",
         "report": "De gevraagde diagnoserapporten publiceren",
         "serial": "Het serienummer publiceren (alleen naar de broker)",
-        "section_published": "Wat wordt gepubliceerd",
+        "published_data": "Gepubliceerde gegevens",
+        "published_count": "{} van {}",
         "published_note": "Het ouderlijk toezicht wordt altijd gepubliceerd. Wat is uitgeschakeld, wordt van de broker gewist en uit Home Assistant verwijderd.",
         "publish_activity": "De speeltijd publiceren (vandaag, de week, elke dag)",
         "publish_games": "De games publiceren (de lijst, de speeltijd van elke game)",
@@ -1618,7 +1634,7 @@
         "status_agent": "De agent {} houdt de verbinding: PlayGuard geeft hem door wat het leest en voert de opdrachten uit die hij doorgeeft.",
         "status_agent_read_only": "Op zichzelf wijzigt de agent niets: PlayGuard stond in alleen-lezenmodus, of de firmware is veranderd sinds PlayGuard voor het laatst draaide.",
         "state_agent": "{} · via de agent",
-        "state_agent_refused": "De agent {} moet worden bijgewerkt (Console › Optionele modules)",
+        "state_agent_refused": "De agent {} moet worden bijgewerkt (Boréale › Boréale agent)",
         "ask_body": "Er kwam een opdracht binnen via de verbinding op afstand: {}.\n\nUitvoeren op deze console?",
         "ask_confirm": "Uitvoeren",
         "done": "Opdracht op afstand uitgevoerd: {}.",
@@ -1674,13 +1690,6 @@
         }
     },
     "modules": {
-        "title": "Optionele modules",
-        "open": "Optionele modules",
-        "count": "{} geïnstalleerd",
-        "count_one": "1 geïnstalleerd",
-        "section_modules": "Sysmodules",
-        "remote_note": "The link to your broker (MQTT, Home Assistant) is set up here, in PlayGuard. It runs while PlayGuard is open, and all the time with the Boréale agent.",
-        "intro": "Twee kleine achtergrondprogramma's (sysmodules) die PlayGuard op de SD-kaart kan zetten. Geen van beide is nodig, en elk doet één ding. PlayGuard bevat de versie die ermee is gemaakt en installeert of werkt die van hieruit bij, zonder computer. Elke wijziging vraagt om de pincode als Beveiliging › PlayGuard beveiligen met de pincode daarom vraagt vóór een wijziging.",
         "status": "Toestand",
         "install": "Installeren",
         "update": "Bijwerken",
@@ -1694,8 +1703,7 @@
             "not_installed": "Niet geïnstalleerd",
             "not_bundled": "Niet in deze build",
             "installed": "Geïnstalleerd, up-to-date",
-            "update": "Geïnstalleerd, er is een update beschikbaar",
-            "none": "Geen geïnstalleerd"
+            "update": "Geïnstalleerd, er is een update beschikbaar"
         },
         "short": {
             "installed": "Geïnstalleerd",
@@ -1728,12 +1736,10 @@
             "installed": "Herstelmodule geïnstalleerd. Hij doet iets bij de volgende keer opstarten als er een RESCUE-bestand staat.",
             "updated": "Herstelmodule bijgewerkt.",
             "remove_body": "De herstelmodule verwijderen? Zonder deze module is bij een vergeten pincode met een limiet van 0 minuten een computer nodig.",
-            "short_title": "Herstelmodule",
-            "blurb": "Recovery module: unlocks the console at boot when a forgotten PIN and a 0-minute limit lock everything."
+            "short_title": "Herstelmodule"
         },
         "agent": {
             "title": "Boréale agent",
-            "blurb": "Boréale agent: shared by every Boréale homebrew. It keeps the connection to your broker up while PlayGuard is closed, receives orders and checks for updates.",
             "other_protocol": "hij spreekt protocol {}",
             "offer_body": "De agent voor de verbinding op afstand op de SD-kaart is niet die van deze PlayGuard (versie {}). Nu bijwerken? Hij stopt even, en de vorige wordt teruggezet als de nieuwe niet antwoordt.",
             "offer_refused": "Hij spreekt een ouder protocol: de verbinding op afstand werkt pas als hij is bijgewerkt."
@@ -1767,6 +1773,10 @@
         "tag_pctl": "Ouderlijk toezicht gewijzigd",
         "hidden": "Tussenliggende versies niet getoond: {}. Bekijk ze online.",
         "installed_missing": "De opmerkingen bij de geïnstalleerde versie ({}) staan niet in de lijst: bekijk ze online.",
+        "aio_download": "Downloaden met AIO Switch Updater",
+        "aio_update": "Bijwerken met AIO Switch Updater",
+        "daybreak": "Installeren met Daybreak",
+        "tool_manual": "Open AIO Switch Updater / Daybreak via het homebrew-menu.",
         "online": "Online bekijken",
         "online_body": "Scan deze code om de opmerkingen op je telefoon te lezen.",
         "fetched": "Opmerkingen opgehaald op {}.",
@@ -1780,6 +1790,7 @@
         "title": "Meldingen",
         "hint": "Meldingen",
         "hint_count": "Meldingen ({})",
+        "summary": "{} meldingen, waarvan {} op tabbladen",
         "none": "Niets vraagt je aandacht.",
         "section_todo": "Te doen",
         "section_info": "Ter informatie",
@@ -2079,7 +2090,7 @@
         "remove": "Verwijderen",
         "removed": "Gepland profiel verwijderd.",
         "soon": "Met Home Assistant",
-        "soon_note": "PlayGuard draait alleen terwijl het open is, dus kan het niet zelf op de juiste dag van profiel wisselen. Home Assistant kan dat wel: Console › Toegang op afstand verbindt de console ermee, en een automatisering kiest het profiel (zijn keuzelijst Profiel) vanuit een agenda of de schoolvakanties."
+        "soon_note": "PlayGuard draait alleen terwijl het open is, dus kan het niet zelf op de juiste dag van profiel wisselen. Home Assistant kan dat wel: Boréale › Toegang op afstand verbindt de console ermee, en een automatisering kiest het profiel (zijn keuzelijst Profiel) vanuit een agenda of de schoolvakanties."
     },
     "sigpatch": {
         "set_aside": "De sigpatch-bestanden opzijzetten",
@@ -2089,7 +2100,6 @@
         "done": "De sigpatch-bestanden zijn opzijgezet. Start de console opnieuw op en probeer de forwarder daarna nog eens."
     },
     "boreale": {
-        "intro": "De homebrews van de Boréale-familie op deze console: elk voegt zich hier toe bij het starten. A op een ervan opent het.",
         "this_app": "Deze app",
         "open_manual": "Open {} via het homebrewmenu."
     },

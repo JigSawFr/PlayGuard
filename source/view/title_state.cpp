@@ -36,12 +36,12 @@ static void open_read_only()
         if (hooks.open_firmware_screen) hooks.open_firmware_screen();
         return;
     }
-    // Else the developer switch turned it on: Help & diagnostics, on that switch.
+    // Else the developer switch turned it on: the Developer screen, on that switch.
     if (!hooks.make_help_tab) return;
     aurore::View* help = hooks.make_help_tab();
-    ui::open_screen(help, kit_text::str("prefs/help"));
+    ui::open_screen(help, "playguard/dev/section"_i18n);
     aurore::sync([help]() {
-        aurore::View* cell = help->getView("hp_dev_read_only");
+        aurore::View* cell = help->getView("dv_read_only");
         if (cell && cell->getVisibility() == aurore::Visibility::VISIBLE) aurore::Application::giveFocus(cell);
     });
 }

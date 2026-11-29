@@ -27,7 +27,7 @@
 #include "activity/lock_activity.hpp"
 #include "activity/main_activity.hpp"
 #include "activity/notices_activity.hpp"
-#include "tab/help_tab.hpp"
+#include "tab/dev_tab.hpp"
 #include "app.hpp"
 #include "core/sim_env.h"
 #include "core/sysinfo.h"
@@ -174,7 +174,8 @@ const std::pair<const char*, int> TABS[] = {
     { "tab/dashboard", ui::tab::dashboard },       { "tab/play_timer", ui::tab::play_timer },
     { "tab/activity", ui::tab::activity },         { "tab/restrictions", ui::tab::restrictions },
     { "tab/security", ui::tab::security },         { "tab/history", ui::tab::history },
-    { "tab/console", ui::tab::console },           { "tab/preferences", ui::tab::preferences },
+    { "tab/console", ui::tab::console },           { "tab/boreale_hub", ui::tab::boreale },
+    { "tab/preferences", ui::tab::preferences },
     { "tab/about", ui::tab::about },
 };
 }   // namespace
@@ -204,10 +205,10 @@ void install_screen_hooks()
         return -1;
     };
     h.settings_tab = []() { return ui::tab::preferences; };
-    // main.xml's order: Today | timer, activity, restrictions, security, history | console | preferences, about.
+    // main.xml's order: Today | timer, activity, restrictions, security, history | console, boreale | preferences, about.
     h.rail_icons = []() {
         return std::vector<std::string>{ "today", "", "timer", "activity", "shield", "lock",
-                                         "history", "", "chip", "", "settings", "info" };
+                                         "history", "", "chip", "sparkle", "", "settings", "info" };
     };
     // The lines of PlayGuard's own screens that Cadran dresses, and their icons.
     h.screen_icons = []() {
@@ -273,7 +274,8 @@ void install_screen_hooks()
     ui::app_hooks::Hooks& a = ui::app_hooks::get();
     a.open_notices = []() { NoticesActivity::open(); };
     a.open_firmware_screen = []() { aurore::Application::pushActivity(new FirmwareGateActivity()); };
-    a.make_help_tab = []() -> aurore::View* { return new HelpTab(); };
+    // The hook is boreale-kit's name for "the screen of the developer switches".
+    a.make_help_tab = []() -> aurore::View* { return new DevTab(); };
     a.note_write = [](const char* what, bool ok) { notices::note_write(what, ok); };
     a.lock_screen_up = []() {
         for (aurore::Activity* act : aurore::Application::getActivitiesStack())
