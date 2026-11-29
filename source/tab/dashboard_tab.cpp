@@ -58,6 +58,7 @@ DashboardTab::DashboardTab()
     pills->setWrap(aurore::Wrap::WRAP);
     this->build_outside_card(column, at);
     this->build_steps_card(column, at);
+    this->build_moved_card(column, at);
 
     // What stops play first, under the time played.
     this->next = new aurore::Box(aurore::Axis::ROW);
@@ -330,6 +331,7 @@ void DashboardTab::refresh()
     this->show_low(unlocked);
     this->show_outside_card(outside_notes);
     this->show_steps_card(has_pin);
+    this->show_moved_card();
 }
 
 bool DashboardTab::home_counts() const

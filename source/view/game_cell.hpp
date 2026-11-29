@@ -5,7 +5,10 @@
 #pragma once
 
 #include <aurore.hpp>
+#include <cstdint>
 #include <vector>
+
+#include "view/waiting_image.hpp"
 
 class GameCell : public aurore::DetailCell
 {
@@ -16,6 +19,8 @@ class GameCell : public aurore::DetailCell
     // frees it; otherwise someone else owns and keeps it (the icon
     // cache). Nothing happens without an icon slot or with no image.
     void set_icon_texture(int texture, bool owned);
+    // The game whose icon this is: the slot breathes until it is read.
+    void set_icon_game(uint64_t app_id) { if (this->icon) this->icon->set_game(app_id); }
     // The image it shows now (0: none, or no icon slot).
     int icon_texture() const { return this->icon ? this->icon->getTexture() : 0; }
 
@@ -34,7 +39,7 @@ class GameCell : public aurore::DetailCell
     void set_marks(const std::vector<Mark>& marks);
 
   private:
-    aurore::Image* icon = nullptr;
+    WaitingImage*  icon = nullptr;
     aurore::Box*   slot = nullptr;    // the icon and its badge
     aurore::Box*   badge = nullptr;
     aurore::Box*   marks = nullptr;   // set_marks()'s row

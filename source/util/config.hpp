@@ -81,6 +81,10 @@ struct Config : kit_settings::Settings
     bool notices_others     = true;   // the other Boréale homebrews' notices in the bell, counted on it
     bool look_shared        = true;   // the look shared with the other Boréale homebrews (action/shared_look)
     std::string summary_seen;
+    // The screens' layout the parent was told about (Today's "Settings have
+    // moved" card): 0 never, else SCREENS_LAYOUT of the version that told
+    // them. A first run starts at the current one (nothing moved for it).
+    int screens_seen = 0;
 
     // Console lock (PIN › Block all games): every day's limit set to 0, so a
     // PIN is needed to play. console_lock is whether it is on; console_lock_prev
@@ -134,6 +138,9 @@ struct Config : kit_settings::Settings
 };
 
 constexpr int    SCHEMA             = 1;    // "schema" in config.json
+// The layout of the tabs: rises when settings move to another tab, so that
+// Today tells those who knew the previous one (config::Config::screens_seen).
+constexpr int    SCREENS_LAYOUT     = 1;
 // The languages PlayGuard is translated into, after "system" (the console's
 // own): Aurore's Cadran's (ui::LANGUAGES), each with
 // resources/i18n/<code>/playguard.json here. tools/check_resources.py checks
@@ -148,7 +155,7 @@ inline constexpr const auto& TEXT_SIZES = ui::TEXT_SIZES;
 inline constexpr const auto& EFFECTS = ui::EFFECTS;
 // What start_tab may be, in the sidebar's order.
 constexpr const char* START_TABS[] = { "dashboard", "play_timer", "activity", "restrictions",
-                                       "security", "history", "console", "preferences", "about" };
+                                       "security", "history", "console", "boreale", "preferences", "about" };
 // What extra_amounts may be (the Play timer tab's picker offers these sets).
 constexpr int EXTRA_SETS[][3] = { { 15, 30, 60 }, { 10, 20, 30 }, { 30, 60, 90 }, { 5, 10, 15 } };
 constexpr int BACKUP_KEEP[]   = { 0, 5, 10, 20 };

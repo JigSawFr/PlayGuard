@@ -72,6 +72,9 @@ int console_count();   // the console's entries to do
 // or for information: an information entry goes once marked as read, an
 // ignored one is not listed), with the other homebrews' to do or failed.
 int bell_count();
+// The part of the bell's number that the sidebar's badges show (the entries to
+// do that belong to a tab): the rest is information, other homebrews' notices.
+int tabbed_count();
 int tab_count(const std::string& tab);   // the entries to do of a tab (notice_logic::tab_of): its sidebar badge
 int count_of(const std::vector<std::string>& ids);   // the entries to do among `ids`: a row's badge in its tab
 // What the first entry to do among `ids` is about, in a few words, said by

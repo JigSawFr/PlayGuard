@@ -193,6 +193,7 @@ DEVBUILD = SCENARIO == "devbuild"
 UPDATE = SCENARIO == "update"
 LIBRARY = SCENARIO == "library"
 OUTSIDE = SCENARIO == "outside"
+MOVED = SCENARIO == "moved"
 LOADING = SCENARIO == "loading"
 ALARM = SCENARIO == "alarm"
 SYSNOTES = SCENARIO == "sysnotes"
@@ -280,7 +281,7 @@ if GATE:
     os.makedirs(os.path.dirname(sphaira), exist_ok=True)
     open(sphaira, "w").write("NRO0")
 if DEVBUILD:
-    # Help & diagnostics › Developer › Install another build, against a simulated GitHub: the
+    # About › Developer › Install another build, against a simulated GitHub: the
     # releases (one a pre-release), then (once signed in, simulated device flow) two commits
     # of main and an open pull request whose artifact is a local zip holding
     # playguard.nro.
@@ -746,6 +747,11 @@ if SYSNOTES or AGENTLATEST:
     # 22.5.0 (23.0.0 and 23.0.1 are out).
     sim_notes = os.path.join(run_dir, "sys_notes_sim")
     os.makedirs(sim_notes, exist_ok=True)
+    # The update homebrews on the SD card: their buttons show on a newer version.
+    for nro in ("aio-switch-updater/aio-switch-updater.nro", "daybreak.nro"):
+        path = os.path.join(run_dir, "playguard_data", "sd", "switch", nro)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "wb").write(b"NRO0")
     def release(repo, tag, date, body):
         return {"tag_name": tag, "html_url": f"https://github.com/{repo}/releases/tag/{tag}", "draft": False,
                 "prerelease": False, "published_at": date, "body": body.replace("\n", "\r\n")}
@@ -915,6 +921,20 @@ if ROLLBACK:
         print("SMOKE FAILED:", refused)
         print(text[-3000:])
         sys.exit(1)
+# Today's "Settings have moved" card is for a config.json from before the
+# key: the scenarios that seed one tell it already seen (their screenshots
+# stay as they were), "moved" seeds one that did not, and a language to read it in.
+if MOVED:
+    os.makedirs(os.path.dirname(config_file), exist_ok=True)
+    json.dump({"schema": 1, "language": os.environ.get("PLAYGUARD_SMOKE_LANGUAGE", "en-US")}, open(config_file, "w"))
+elif os.path.exists(config_file):
+    try:
+        seeded = json.load(open(config_file))
+        if isinstance(seeded, dict) and "screens_seen" not in seeded:
+            seeded["screens_seen"] = 1
+            json.dump(seeded, open(config_file, "w"))
+    except ValueError:
+        pass   # a damaged file on purpose: left as it is
 # A session of its own: finish() stops the app with its wrappers (stopping
 # only dbus-run-session would leave PlayGuard running).
 proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -1236,7 +1256,7 @@ if not LOADING and not LOCK:
     if not m or int(m.group(1)) < 2000:
         fail("the first screen came before the end of the intro: " + (ready[0].strip() if ready else "no line"))
 
-tabs = ["dashboard", "play_timer", "activity", "restrictions", "security", "history", "console", "preferences", "about"]
+tabs = ["dashboard", "play_timer", "activity", "restrictions", "security", "history", "console", "boreale", "preferences", "about"]
 
 
 def steps(a, b):
@@ -1288,14 +1308,16 @@ if GATE:
     key("Right")
     key("y", 7)
     shot("04_dev_enabled")
-    # The developer tools are at the end of About › Help & diagnostics:
+    # The developer tools have their own entry in About, Developer:
     # press like a hand.
     key("Left")
     key("Right")
     key_to_end("Down", hold=0.15) # its last line: the funding QR codes
-    key("Up", 3)               # past Credits and Boréale homebrews: Help & diagnostics
+    key("Up", 2)               # past Credits: Developer
+    shot("04b_about_help_dev")  # Help, then Developer (only with developer mode)
     key("Return")
-    key_to_end("Down", hold=0.15) # the Developer section, down to its last cell
+    shot("05_dev_top")         # the modes, the system, the reports
+    key_to_end("Down", hold=0.15) # down to its last cell
     shot("05_dev_tools")
     # Run the migrations again (its last cell), two of the four chosen: a
     # diagnostic report saved in the logs/ layout before its subfolders, left
@@ -1330,7 +1352,7 @@ if GATE:
         fail("no migrations line in the log; messages: " + repr(messages()))
     # Turning a developer switch off asks first; B keeps it on (the end of
     # the scenario checks developer mode was saved on).
-    key("Up", 14)              # past Install another build, the self-test, the cleanup cells, the glow switch, the two encryption cells, the statistics switch and the recorder: Read-only mode
+    key("Up", 15)              # past Install another build, the firmware cells, the measures, the cleanup cells and the reports' ones: Read-only mode
     key("Return")
     shot("06a_read_only_off")  # untested firmware: the "own risk" warning
     key("Escape")
@@ -1338,11 +1360,16 @@ if GATE:
     key("Return")
     shot("06b_dev_mode_off")
     key("Escape")
-    key("Down", 9)             # Read-only, the recorder, the statistics switch, the two encryption cells, the glow switch, the two cleanup cells: Show the diagnostic report
+    key("Down", 2)             # Read-only: Show the diagnostic report
     key("Return")
     shot("06_dev_report")
     key("Escape")
-    key("Down")                # Console self-test
+    key("Down")                # Reports kept: its own screen
+    key("Return")
+    shot("06_logs_keep")       # the three limits and where they apply
+    key("Escape")
+    time.sleep(0.6)            # the Developer screen back, its focus restored
+    key("Down", 8)             # the two cleanup cells, the measures (five), Console self-test
     key("Return")
     time.sleep(1)
     shot("06_self_test")       # the console, the forwarders, the homebrew menu: each checked; the report written
@@ -1362,7 +1389,7 @@ if GATE:
     # nothing on the console changes): a confirmation, then a result screen.
     # The log files go but the upload links and the block reference just saved;
     # the cache's files go, its folder stays.
-    key("Up", 3)               # the self-test, the report: Delete the log files
+    key("Up", 7)               # the self-test, the measures (five): Delete the log files
     key("Return")
     shot("06c_clear_logs")     # how many files, what goes, what stays; Delete in red
     key("Right")               # Delete
@@ -1386,7 +1413,7 @@ if GATE:
     app_log = open(os.path.join(OUT, "app.log"), errors="replace").read()
     if "cleanup (clear cache)" not in app_log or "cleanup (clear logs)" not in app_log:
         fail("no cleanup line in the log; messages: " + repr(messages()))
-    key("Down", 6)             # the report, the self-test, the block, the firmware screen: Forget the firmware choice
+    key("Down", 10)            # the log files, the measures, the self-test, the block, the firmware screen: Forget the firmware choice
     key("Return")
     shot("06g_forget")
     key("Right")               # Forget
@@ -1429,9 +1456,9 @@ if DEVBUILD:
     key("Left")
     key("Right")
     key_to_end("Down", hold=0.15) # its last line: the funding QR codes
-    key("Up", 3)               # past Credits and Boréale homebrews: Help & diagnostics
+    key("Up", 2)               # past Credits: Developer
     key("Return")
-    key_to_end("Down", hold=0.15) # the Developer section, down to its last cell (Run the migrations again)
+    key_to_end("Down", hold=0.15) # down to its last cell (Run the migrations again)
     key("Up")                  # Install another build
     key("Return")              # signed out, the releases and "Sign in"
     time.sleep(1)              # once fetched (the simulated GitHub takes 0.6 s an answer)
@@ -1564,7 +1591,8 @@ if UPDATE:
 if ERRORS:
     shot("01_limit_reached")   # Today: today's limit reached
     key("Down")                # Play timer: the state line says the limit is reached
-    key("Right")               # the profile chip
+    key("Right")               # the line marked to do (Network clock)
+    key("Up", 12)              # to the top: the profile chip
     key("Right")               # Same limit every day
     key("Return")
     shot("02_picker")          # the days differ: "Custom…" is selected
@@ -1576,9 +1604,9 @@ if ERRORS:
     shot("04_unlock_failed")   # a dialog, not a toast
     key("Return")              # OK
     key("Left", 2)             # the profile chip, then the sidebar
-    key("Down", steps("play_timer", "console"))
-    key("Right")               # Network clock, its own screen
-    key("Return")
+    key("Right")               # back into Play timer, on the profile chip
+    go_to("Network clock", most=40)   # Play timer › Reliability
+    key("Return")              # its own screen
     shot("05_clock_autosync_off")
     # No time server answers: measuring offers the console clock instead,
     # behind the same confirmation as a measured time.
@@ -1780,10 +1808,9 @@ if SYNC:
     wait_for("the discovery again", lambda: len(discoveries()) > before)
 
     shot("01_overview")        # Today after the remote change (1 h 30 every day)
-    key("Down", steps("dashboard", "console"))
-    key("Right")               # Network clock, the first tool
-    go_to("Remote access")     # the tools' second row
-    shot("02_console_tools")
+    key("Down", steps("dashboard", "boreale"))
+    key("Right")               # Remote access, the Boréale tab's first line
+    shot("02_boreale_tab")
     key("Return")
     shot("03_remote_access")   # the link online
     # The broker's settings are boreale-kit's screen (link.conf): the same host and port
@@ -1829,8 +1856,13 @@ if SYNC:
     wait_for("the integration's document removed", lambda: not os.path.exists(integration_json), 10)
     # What is published: the games turned off, their document goes from the
     # broker and their entities from the discovery.
-    go_to("Publish the games (the list, each one's play time)")
+    # (its own screen, "Published data", opened from Remote access's line)
+    go_to("Published data")
+    shot("07_published_line")   # the line and its count on Remote access
+    key("Return")
+    pause(KEY_BEFORE)
     shot("07_published")
+    go_to("Publish the games (the list, each one's play time)")
     key("Return")
     wait_for("publish_games saved off", lambda: "publish_games=0" in open(sync_conf).read(), 10)
     wait_for("the games document cleared", lambda: mqtt_get(f"{MOD}/games", 1) is None, 20)
@@ -1841,6 +1873,7 @@ if SYNC:
     key("Return")
     wait_for("publish_icons saved off", lambda: "publish_icons=0" in open(sync_conf).read(), 10)
     wait_for("the icons cleared", lambda: not icons(), 20)
+    key("Escape")
 
     def checked():
         try:
@@ -1909,9 +1942,8 @@ if AGENT:
         fail("the agent's events were not taken: " + agent_events)
 
     shot("01_overview")        # Today after the order (1 h 30 every day)
-    key("Down", steps("dashboard", "console"))
-    key("Right")               # Network clock, the first tool
-    go_to("Remote access")     # the tools' second row
+    key("Down", steps("dashboard", "boreale"))
+    key("Right")               # Remote access, the Boréale tab's first line
     key("Return")
     shot("02_remote_access")   # online, through the agent
     # Quit the way a user does (B twice on the sidebar): the session must end.
@@ -1975,18 +2007,16 @@ if MODULES:
         fail("the module's folder is still there after Remove")
     key("Escape")                # back on Security's tab
     key("Left")                  # the sidebar
-    key("Down", steps("security", "console"))
-    key("Right")
-    go_to("Remote access", most=40)      # the second row of tiles
-    key("Right")                 # Optional modules
-    key("Return")                # the overview: the intro, then a cell per module
+    key("Down", steps("security", "boreale"))
+    key("Right")                 # Remote access
+    key("Down")                  # the recovery module, first of the Optional modules
     time.sleep(0.5)
-    shot("07_overview")          # each module's state
+    shot("07_overview")          # each module's state, on the Boréale tab
     key("Right")                 # the agent, the tile beside it
     key("Return")                # Ⓐ opens boreale-kit's screen for it
     time.sleep(0.5)
     shot("08_agent")             # its state, Install (the app carries no copy here: the screen says so)
-    key("Escape")                # back on the overview, the agent's cell
+    key("Escape")                # back on the Boréale tab, the agent's tile
     key("Left")                  # the recovery module
     key("Return")                # Ⓐ opens that module's screen
     time.sleep(0.5)
@@ -2030,10 +2060,10 @@ if FORWARDERS:
         except (OSError, ValueError):
             return []
     self_id = "050537e2542e2000"   # forwarder_id() of sdmc:/switch/playguard/playguard.nro
-    key("Down", steps("dashboard", "console"))
-    key("Right")               # Network clock, the first tool
-    key("Right", 2)            # past Check the installed games: Forwarders
-    shot("00_console")
+    key("Down", steps("dashboard", "security"))
+    key("Right")
+    go_to("Forwarders", most=40)   # Security › Forwarders, after the homebrew menu's lock
+    shot("00_security")
     key("Return")
     shot("01_forwarders")      # Save Keeper (another app's), PlayGuard to add, no signature patches
     key("Return")              # Save Keeper: Details or Delete
@@ -2135,9 +2165,9 @@ if HBMENU:
         fail("the gate's log was not taken: " + repr(refused))
     if len(recorded("hbmenu_lock_removed")) != 1 or os.path.exists(hbmenu_state):
         fail("the lock taken away outside PlayGuard was not told")
-    key("Down", steps("dashboard", "console"))
-    key("Right")               # Network clock, the first tool
-    key("Right", 2)            # past Check the installed games: Forwarders
+    key("Down", steps("dashboard", "security"))
+    key("Right")
+    go_to("Forwarders", most=40)   # Security › Forwarders, after the homebrew menu's lock
     key("Return")
     key("Down", 4)             # PlayGuard's line, Another homebrew, Install them all again, Lock the homebrew menu
     key("Return")
@@ -2265,9 +2295,9 @@ if HOMEBREW:
             return open(os.path.join(data_dir, name)).read()
         except OSError:
             return ""
-    key("Down", steps("dashboard", "console"))
-    key("Right")               # Network clock, the first tool
-    key("Right", 2)            # past Check the installed games: Forwarders
+    key("Down", steps("dashboard", "security"))
+    key("Right")
+    go_to("Forwarders", most=40)   # Security › Forwarders, after the homebrew menu's lock
     key("Return")
     shot("01_in_use")          # the card, the groups, the badges, sphaira paused
     key("Down")                # sphaira
@@ -2414,6 +2444,19 @@ if LIBRARY:
     if listed()[-1] != f"{total} of {total} games (list)":
         fail("Y did not switch to the list: " + repr(listed()))
     finish()
+if MOVED:
+    shot("01_moved")           # the teal card above the ring: the four settings, where they are now
+    key("Right")               # out of the sidebar, onto the card, the first line to focus
+    shot("01b_moved_focused")
+    key("Return")              # Ⓐ on the card: dismissed for good
+    shot("02_dismissed")
+    try:
+        seen = json.load(open(config_file)).get("screens_seen")
+    except (OSError, ValueError) as e:
+        fail(f"no config.json written: {e}")
+    if seen != 1:
+        fail(f"screens_seen is {seen!r} after the card was dismissed, not 1")
+    finish()
 if OUTSIDE:
     def log_text():
         log.flush()
@@ -2499,15 +2542,14 @@ if CADRAN:
         shot(f"{i:02d}_{tab}_end")
         key("Left")            # back to the sidebar
 
-    # About › Boréale homebrews: PlayGuard, then the made-up Lantern.
-    key("Right")               # About, where the loop above left it: its end
-    key("Up", 12)              # its first line, Version
-    key("Down", 3)             # past Check for updates and Help
-    key("Return")
+    # Boréale tab › the Boréale homebrews, listed: PlayGuard, then the made-up Lantern.
+    key("Up", steps("boreale", "about"))   # the sidebar, from About up to Boréale
+    key("Right")               # its first line, Remote access
+    key("Down", 2)             # past the two optional modules (side by side): Lantern
     time.sleep(0.6)
-    shot("10_boreale")
-    key("Escape")
-    key("Left")
+    shot("10_homebrews")
+    key("Left")                # the sidebar
+    key("Down", steps("boreale", "about"))  # back on About, as the lines below expect
 
     # The child screen, then back to the parent's with the PIN (the simulated
     # PIN screen accepts at once), which pauses parental controls while
@@ -2531,7 +2573,8 @@ if CADRAN:
     # the timer needs no unlock (the "smoke" scenario has that dialog).
     key("Left", 3)             # the sidebar (Escape there would ask to quit)
     key("Down", steps("dashboard", "play_timer"))
-    key("Right")               # the profile chip
+    key("Right")               # the line marked to do (Network clock)
+    key("Up", 12)              # to the top: the profile chip
     key("Down")                # the week, on Monday
     key("Return")              # A: edit the day
     key("Up", 2)               # +30 min
@@ -2582,8 +2625,9 @@ if CADRAN:
 
     # Console › Network clock: both clocks large.
     key("Left", 3)
-    key("Up", steps("console", "preferences"))
-    key("Right")               # Network clock, the first line
+    key("Up", steps("play_timer", "preferences"))
+    key("Right")
+    go_to("Network clock", most=40)   # Play timer › Reliability
     key("Return")
     time.sleep(1)              # the screen's own entrance over
     shot("18_clock")
@@ -2591,7 +2635,7 @@ if CADRAN:
 
     # Activity: a game's own screen from its card.
     key("Left")
-    key("Up", steps("activity", "console"))
+    key("Down", steps("play_timer", "activity"))
     key("Right")               # Every account, the first chip
     key("Down")                # the first game's card
     key("Return")
@@ -2700,7 +2744,7 @@ if CADRANLARGE:
     key("Right")
     shot("07_about")
     key_to_end("Down", hold=0.15) # its last line: the funding QR codes
-    key("Up", 3)               # past Credits and Boréale homebrews: Help & diagnostics
+    key("Up", 2)               # past Credits: Help & diagnostics
     key("Return")
     time.sleep(0.6)
     shot("08_help")            # its title after where it opened from
@@ -2748,11 +2792,14 @@ if SYSNOTES:
     key("Down", steps("dashboard", "console"))
     key("Right")               # Network clock
     shot("01_tools_console")   # the tiles: 2 versions behind, and 23.0.1 needs hekate 6.5.4 first
-    key("Up")                  # Firmware, the first of the system's tiles, above the tools
+    go_to("Firmware", direction="Up")   # the first of the system's tiles, above the tools
     key("Return")
     wait_logged("release notes: firmware fetched", "firmware notes")
     shot("02_firmware_next")   # the closest newer one, 23.0.0: security fixes, parental controls changed
-    key("Left")                # the installed one's tab
+    key("Right")               # 23.0.1, the newest: what it needs first, AIO Switch Updater and Daybreak
+    key("Return")
+    shot("02b_firmware_newest")
+    key("Left", 2)             # the installed one's tab: no advice, no update buttons
     key("Return")
     shot("03_firmware_installed")
     key("Escape")
@@ -2916,7 +2963,8 @@ if not GAMES:
     # Monday–Friday picker first), a day's picker there and an exact
     # duration with the stepper, discarded. (Extra time is Today's.)
     key("Up", steps("play_timer", tabs[-1]))   # from the last tab back to Play timer
-    key("Right")               # the profile chip
+    key("Right")               # the first line marked to do (Network clock), else the profile chip
+    key("Up", 12)              # to the top: the profile chip
     key("Down", 3)             # the week, the bedtime chip: Weekdays and weekend
     key("Return")
     shot("21_split")           # the editor, Monday–Friday picker open
@@ -3037,7 +3085,7 @@ if not GAMES:
                 return True
             time.sleep(0.25)
         return False
-    go_to("Changes made with PlayGuard", "Up")
+    go_to("Changes", "Up")
     key("Return")
     shot("27_history")
     if not history_listed("2 of 2 changes"):
@@ -3075,9 +3123,9 @@ saved = saved_reports()
 key("Down", steps("dashboard", "about"))
 key("Right")
 key_to_end("Down", hold=0.15) # its last line: the funding QR codes
-key("Up", 3)               # past Credits and Boréale homebrews: Help & diagnostics
+key("Up", 2)               # past Credits: Help & diagnostics
 key("Return")
-key("Right")               # past First steps: Send a report online, the tile beside it
+key("Down")                # past First steps: Send a report online
 key("Return")
 if saved:                  # reports saved by an earlier local run: this report is the first choice
     key("Return")
