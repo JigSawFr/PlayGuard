@@ -67,7 +67,17 @@ std::string status_text(sys_notes::Which which, bool* newer);
 
 // What updating to the newest firmware needs first, from the notes of
 // Atmosphère and hekate (one line each, "" when nothing: no newer firmware,
-// supported already, nothing said in the notes, or not read yet).
-std::string firmware_advice();
+// supported already, nothing said in the notes, or not read yet). `version`:
+// the firmware to update to ("" the newest) — the screen asks for the one on its tab.
+std::string firmware_advice(const std::string& version = "");
+
+// The homebrews that update the console: AIO Switch Updater (downloads the
+// firmware, Atmosphère and hekate) and Daybreak (installs a firmware from the
+// SD card). Present when their .nro is on the SD card; open_tool() hands over
+// to one (hbloader starts it once PlayGuard exits) and returns false when it
+// cannot (not started through hbloader, desktop).
+enum class Tool { Aio, Daybreak };
+bool tool_present(Tool tool);
+bool open_tool(Tool tool);
 
 }   // namespace sys_notes_flow
