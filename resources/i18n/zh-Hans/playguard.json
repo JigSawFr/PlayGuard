@@ -674,9 +674,7 @@
         "advanced": "显示游戏时间的高级操作",
         "section_console": "主机",
         "storage": "存储",
-        "blank": "序列号已隐藏",
         "serial": "序列号",
-        "blank_yes": "是（{}）",
         "serial_how_system": "{}\n\n系统给出的序列号：Atmosphère 在此系统上没有隐藏它。",
         "serial_how_unread": "系统没有给出序列号。",
         "serial_how_backup": "{}\n\nAtmosphère 在此系统上隐藏了序列号（系统看到的是 XAW00000000000）。这是真实的序列号，读取自 Atmosphère 在隐藏前保存到 SD 卡的主机校准数据（PRODINFO）副本，其证书表明它属于这台主机：{}",
@@ -725,6 +723,7 @@
         "upload_note": "将报告发送到你 GitHub 账号中的私密 gist（如需要先登录），并显示其链接和二维码：把它交给帮助你的人，或用它提交错误报告。",
         "storage_note_emummc": "当前为emuMMC：sysMMC有自己的家长控制，PlayGuard在这里无法看到。请在那边也进行设置，或隐藏hekate的启动菜单。",
         "storage_note_sysmmc": "当前为sysMMC，且此SD卡上设置了emuMMC：它有自己的家长控制，PlayGuard在这里无法看到。请在那边也进行设置，或隐藏hekate的启动菜单。",
+        "games_ok": "{} 款游戏，全部正常",
         "patches_note_mixed": "sys-patch已生效，而SD卡上还有签名补丁文件（{}）：两个工具在修补同样的检查，这是转发器无法启动的已知原因。请将它们移到一旁（A），然后重新启动主机。"
     },
     "games": {

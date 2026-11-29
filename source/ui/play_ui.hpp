@@ -38,7 +38,6 @@ std::string other_storage_note(const SysInfo& info);
 // The serial-number warning only applies on emuMMC: on sysMMC the real serial
 // is normal (online play), blanking it would cut Nintendo's services.
 bool        serial_warning(const SysInfo& info);
-std::string blank_text(const SysInfo& info, const char** color = nullptr);
 // The console's real serial number: the system's when Atmosphère does not
 // blank it, else read from its PRODINFO backup on the SD card
 // (util/prodinfo.hpp). `note` says where it comes from, the whole number in

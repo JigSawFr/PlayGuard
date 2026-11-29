@@ -674,9 +674,7 @@
         "advanced": "Mostra le azioni avanzate del tempo di gioco",
         "section_console": "Console",
         "storage": "Memoria",
-        "blank": "Numero di serie oscurato",
         "serial": "Numero di serie",
-        "blank_yes": "Sì ({})",
         "serial_how_system": "{}\n\nIl numero di serie fornito dal sistema: Atmosphère non lo oscura su questo sistema.",
         "serial_how_unread": "Il sistema non ha fornito il numero di serie.",
         "serial_how_backup": "{}\n\nAtmosphère oscura il numero di serie su questo sistema (vede XAW00000000000). Questo è quello vero, letto dalla copia dei dati di calibrazione della console (PRODINFO) che Atmosphère ha salvato sulla scheda SD prima di oscurarlo, il cui certificato mostra che è di questa console: {}",
@@ -725,6 +723,7 @@
         "upload_note": "Invia un rapporto in un gist segreto del tuo account GitHub (accedi prima, se serve) e ne mostra il link con un codice QR: dallo a chi ti aiuta, o apri una segnalazione di bug con esso.",
         "storage_note_emummc": "Sei sulla emuMMC: la sysMMC ha un proprio filtro famiglia, che PlayGuard non può vedere da qui. Impostalo anche lì, oppure nascondi il menu di avvio di hekate.",
         "storage_note_sysmmc": "Sei sulla sysMMC e su questa scheda SD è configurata una emuMMC: ha un proprio filtro famiglia, che PlayGuard non può vedere da qui. Impostalo anche lì, oppure nascondi il menu di avvio di hekate.",
+        "games_ok": "{} giochi, tutti a posto",
         "patches_note_mixed": "sys-patch è attivo, e sulla scheda SD ci sono anche file sigpatch ({}): due strumenti che applicano patch agli stessi controlli, una causa nota di forwarder che non è stato possibile avviare. Mettili da parte (A), poi riavvia la console."
     },
     "games": {

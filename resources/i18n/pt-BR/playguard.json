@@ -674,9 +674,7 @@
         "advanced": "Mostrar ações avançadas do tempo de jogo",
         "section_console": "Console",
         "storage": "Armazenamento",
-        "blank": "Número de série ocultado",
         "serial": "Número de série",
-        "blank_yes": "Sim ({})",
         "serial_how_system": "{}\n\nO número de série que o sistema informa: o Atmosphère não o oculta neste sistema.",
         "serial_how_unread": "O sistema não informou seu número de série.",
         "serial_how_backup": "{}\n\nO Atmosphère oculta o número de série neste sistema (ele vê XAW00000000000). Este é o verdadeiro, lido da cópia dos dados de calibração do console (PRODINFO) que o Atmosphère salvou no cartão SD antes de ocultá-lo, cujo certificado mostra que é deste console: {}",
@@ -725,6 +723,7 @@
         "upload_note": "Envia um relatório para um gist secreto da sua conta do GitHub (faça login antes, se precisar) e mostra o link com um QR code: passe-o para quem está ajudando ou abra um relatório de bug com ele.",
         "storage_note_emummc": "Você está na emuMMC: a sysMMC tem seu próprio controle dos pais, que o PlayGuard não consegue ver daqui. Configure-o lá também ou oculte o menu de inicialização do hekate.",
         "storage_note_sysmmc": "Você está na sysMMC e há uma emuMMC configurada neste cartão SD: ela tem seu próprio controle dos pais, que o PlayGuard não consegue ver daqui. Configure-o lá também ou oculte o menu de inicialização do hekate.",
+        "games_ok": "{} jogos, todos OK",
         "patches_note_mixed": "O sys-patch está ativo, e também há arquivos de sigpatch ({}) no cartão SD: duas ferramentas aplicando patches nas mesmas verificações, uma causa conhecida de forwarders que não puderam ser iniciados. Deixe-os de lado (A) e reinicie o console."
     },
     "games": {

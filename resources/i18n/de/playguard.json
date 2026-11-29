@@ -674,9 +674,7 @@
         "advanced": "Erweiterte Spielzeit-Aktionen anzeigen",
         "section_console": "Konsole",
         "storage": "Speicher",
-        "blank": "Seriennummer anonymisiert",
         "serial": "Seriennummer",
-        "blank_yes": "Ja ({})",
         "serial_how_system": "{}\n\nDie Seriennummer, die das System angibt: Atmosphère anonymisiert sie auf diesem System nicht.",
         "serial_how_unread": "Das System hat seine Seriennummer nicht angegeben.",
         "serial_how_backup": "{}\n\nAtmosphère anonymisiert die Seriennummer auf diesem System (es sieht XAW00000000000). Dies ist die echte, gelesen aus der Kopie der Kalibrierungsdaten der Konsole (PRODINFO), die Atmosphère vor dem Anonymisieren auf der SD-Karte gespeichert hat und deren Gerätezertifikat zu dieser Konsole gehört: {}",
@@ -725,6 +723,7 @@
         "upload_note": "Sendet einen Bericht in einen geheimen Gist Ihres GitHub-Kontos (bei Bedarf zuerst anmelden) und zeigt seinen Link mit einem QR-Code: Geben Sie ihn an die Person weiter, die Ihnen hilft, oder eröffnen Sie damit einen Fehlerbericht.",
         "storage_note_emummc": "Dies ist die emuMMC: Die sysMMC hat eigene Altersbeschränkungen, die PlayGuard von hier aus nicht sieht. Legen Sie sie dort ebenfalls fest oder blenden Sie das Startmenü von hekate aus.",
         "storage_note_sysmmc": "Dies ist die sysMMC, und auf dieser SD-Karte ist eine emuMMC eingerichtet: Sie hat eigene Altersbeschränkungen, die PlayGuard von hier aus nicht sieht. Legen Sie sie dort ebenfalls fest oder blenden Sie das Startmenü von hekate aus.",
+        "games_ok": "{} Spiele, alle in Ordnung",
         "patches_note_mixed": "sys-patch ist aktiv, und auf der SD-Karte liegen auch Sigpatch-Dateien ({}): zwei Werkzeuge patchen dieselben Prüfungen, eine bekannte Ursache für Forwarder, die nicht gestartet werden konnten. Legen Sie sie beiseite (A) und starten Sie die Konsole neu."
     },
     "games": {
