@@ -326,7 +326,7 @@ Time per game **today**, in the **last 7 days** and **in all**, from the console
 
 *[Try it in the simulator ›](https://guard.boreale.dev/simulator/?tab=security&utm_source=github&utm_medium=docs)*
 
-- **At the top**, three tiles: the PIN (*PIN ›*), the companion app (*Nintendo Switch Parental Controls app ›*) and the homebrew menu, each with a teal check when it is as it should be (a PIN set, locked) or an amber warning when it needs you (no PIN; a companion app that would overwrite the limits); the homebrew menu says *Open* or *Locked* (a check once locked: open is fine without forwarders).
+- **At the top**, three tiles: the PIN (*PIN ›*), the companion app (*Nintendo Parental Controls app ›*) and the homebrew menu, each with a teal check when it is as it should be (a PIN set, locked) or an amber warning when it needs you (no PIN; a companion app that would overwrite the limits); the homebrew menu says *Open* or *Locked* (a check once locked: open is fine without forwarders).
 - **PIN ›**, a screen of its own, holds everything about the PIN: set or change it (system PIN screen), show it, protect PlayGuard with it, ask it again, pause parental controls while you are in PlayGuard.
 - **Show the PIN** (*Security › PIN*): after a warning and the PIN itself, asked every time; recorded in the history, then a new PIN is offered.
 - **Unlock temporarily**, and whether PlayGuard turns them back on by itself right after a change that needed the unlock (on by default).
@@ -356,7 +356,7 @@ The PIN in PlayGuard itself:
 
 ### Companion app
 
-- On its own screen (*Security › Nintendo Switch Parental Controls app*): whether the Nintendo Switch Parental Controls app is linked, its last sync, and **unlink** (otherwise its next sync overwrites the limits set here: while it is linked, every change PlayGuard asks to confirm says so).
+- On its own screen (*Security › Nintendo Parental Controls app*): whether the Nintendo Switch Parental Controls app is linked, its last sync, and **unlink** (otherwise its next sync overwrites the limits set here: while it is linked, every change PlayGuard asks to confirm says so).
 - When Atmosphère's DNS redirection (`atmosphere/hosts`) sends Nintendo's parental-control server elsewhere, the app cannot synchronize: PlayGuard then says *sync blocked (DNS)* here and mentions the app nowhere else (no note in the dialogs, no bell entry, no first-steps step, no pill on *Today*, no help to decode, and unlinking asks without saying what the app would overwrite).
 - While it is linked and can sync, *Before unlinking: help decode…* opens the block comparison (see [CONTRIBUTING.md](../CONTRIBUTING.md#no-code-needed)).
 

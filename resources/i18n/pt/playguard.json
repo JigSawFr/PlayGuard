@@ -526,7 +526,7 @@
         "dns_note": "Nesta consola, o redirecionamento DNS do Atmosphère (atmosphere/hosts) bloqueia o servidor de hora da Nintendo: o relógio de rede não se acerta sozinho."
     },
     "pairing": {
-        "section": "Aplicação Controlo Parental Nintendo Switch",
+        "section": "Aplicação Nintendo Controlo Parental",
         "active": "Vinculada a um telemóvel",
         "updated": "Última sincronização",
         "unlink": "Desvincular a aplicação móvel…",
@@ -1556,7 +1556,7 @@
     "sync": {
         "title": "Acesso remoto",
         "intro": "Liga esta consola a um broker MQTT (a aplicação Mosquitto do Home Assistant, ou outro qualquer): o Home Assistant mostra então o seu estado e o tempo de jogo, e pode enviar-lhe ordens. A ligação funciona enquanto o PlayGuard está aberto, ou sempre com o agente opcional (Boréale › Boréale agent). As definições do broker são guardadas em {}, o resto em {}.",
-        "section_status": "Ligação",
+        "section_status": "Ligação Home Assistant (MQTT)",
         "status": "Estado",
         "sync_now": "Sincronizar agora",
         "sync_now_done": "Está tudo a ser publicado de novo.",

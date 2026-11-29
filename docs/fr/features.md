@@ -327,7 +327,7 @@ Temps passé sur chaque jeu **aujourd'hui**, sur les **7 derniers jours** et **d
 
 *[L'essayer dans le simulateur ›](https://guard.boreale.dev/simulator/?tab=security&utm_source=github&utm_medium=docs)*
 
-- **En haut**, trois tuiles : le code PIN (*PIN ›*), l'application mobile (*Application Contrôle parental Nintendo Switch ›*) et le menu homebrew, chacune avec une coche turquoise quand tout est comme il faut (code PIN défini, verrouillé) ou un triangle orange quand il faut intervenir (pas de code PIN ; une application mobile qui écraserait les limites) ; le menu homebrew dit *Ouvert* ou *Verrouillé* (une coche une fois verrouillé : ouvert convient sans forwarders).
+- **En haut**, trois tuiles : le code PIN (*PIN ›*), l'application mobile (*Appli Nintendo Contrôle parental ›*) et le menu homebrew, chacune avec une coche turquoise quand tout est comme il faut (code PIN défini, verrouillé) ou un triangle orange quand il faut intervenir (pas de code PIN ; une application mobile qui écraserait les limites) ; le menu homebrew dit *Ouvert* ou *Verrouillé* (une coche une fois verrouillé : ouvert convient sans forwarders).
 - **PIN ›**, un écran à part, réunit tout ce qui touche au code PIN : le définir ou le changer (écran système), l'afficher, protéger PlayGuard par le code PIN, le redemander, mettre le contrôle parental en pause dans PlayGuard.
 - **Afficher le code PIN** (*Sécurité › PIN*) : après un avertissement et le code PIN lui-même, demandé à chaque fois ; noté dans l'historique, puis un nouveau code PIN est proposé.
 - **Déverrouiller temporairement**, et si PlayGuard le réactive de lui-même juste après une modification qui a demandé le déverrouillage (activé par défaut).
@@ -357,7 +357,7 @@ Le code PIN dans PlayGuard lui-même :
 
 ### Application mobile
 
-- Sur son écran (*Sécurité › Application Contrôle parental Nintendo Switch*) : association de l'application Contrôle parental Nintendo Switch, dernière synchronisation, et **dissociation** (sinon sa prochaine synchronisation écrase les limites réglées ici : tant qu'elle est associée, chaque modification que PlayGuard fait confirmer le rappelle).
+- Sur son écran (*Sécurité › Appli Nintendo Contrôle parental*) : association de l'application Contrôle parental Nintendo Switch, dernière synchronisation, et **dissociation** (sinon sa prochaine synchronisation écrase les limites réglées ici : tant qu'elle est associée, chaque modification que PlayGuard fait confirmer le rappelle).
 - Quand la redirection DNS d'Atmosphère (`atmosphere/hosts`) détourne le serveur du contrôle parental de Nintendo, l'application ne peut pas se synchroniser : PlayGuard indique alors *synchro bloquée (DNS)* ici et ne la mentionne nulle part ailleurs (pas de note dans les dialogues, pas d'entrée dans la cloche, pas d'étape dans les premiers pas, pas de pastille sur *Aujourd'hui*, pas d'aide au décodage, et la dissociation se confirme sans dire ce que l'application écraserait).
 - Tant qu'elle est associée et peut se synchroniser, *Avant de dissocier : aidez à décoder…* ouvre la comparaison du bloc (voir [CONTRIBUTING.md](../../CONTRIBUTING.md#no-code-needed), en anglais).
 

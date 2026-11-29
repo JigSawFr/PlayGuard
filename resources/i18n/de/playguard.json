@@ -526,7 +526,7 @@
         "dns_note": "Auf dieser Konsole blockiert die DNS-Umleitung von Atmosphère (atmosphere/hosts) Nintendos Zeitserver: Die Netzwerkuhr kann sich nicht selbst stellen."
     },
     "pairing": {
-        "section": "App für die Nintendo Switch-Altersbeschränkungen",
+        "section": "Nintendo-App Altersbeschränkungen",
         "active": "Mit einem Smart-Gerät verknüpft",
         "updated": "Zuletzt synchronisiert",
         "unlink": "Smart-Geräte-App trennen…",
@@ -1556,7 +1556,7 @@
     "sync": {
         "title": "Fernzugriff",
         "intro": "Verbindet diese Konsole mit einem MQTT-Broker (der Mosquitto-App von Home Assistant oder einem anderen): Home Assistant zeigt dann ihren Status und ihre Spielzeit an und kann ihr Befehle senden. Die Verbindung läuft, solange PlayGuard geöffnet ist, oder ständig mit dem optionalen Agenten (Boréale › Boréale agent). Die Einstellungen des Brokers werden in {} gespeichert, die übrigen in {}.",
-        "section_status": "Verbindung",
+        "section_status": "Home-Assistant-Verbindung (MQTT)",
         "status": "Status",
         "sync_now": "Jetzt synchronisieren",
         "sync_now_done": "Alles wird erneut veröffentlicht.",
