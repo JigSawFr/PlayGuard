@@ -532,7 +532,7 @@
         "dns_note": "在这台主机上，Atmosphère 的 DNS 重定向（atmosphere/hosts）拦截了任天堂的时间服务器：网络时钟无法自行校准。"
     },
     "pairing": {
-        "section": "“Nintendo Switch家长控制”应用",
+        "section": "Nintendo「家长控制」应用",
         "active": "已关联手机",
         "updated": "上次同步",
         "unlink": "解除手机应用的关联…",
@@ -1562,7 +1562,7 @@
     "sync": {
         "title": "远程访问",
         "intro": "把这台主机连接到 MQTT broker（Home Assistant 的 Mosquitto 应用，或其他任何 broker）：Home Assistant 随后会显示它的状态和游戏时间，并可以向它发送指令。连接在 PlayGuard 打开期间运行，安装可选的代理程序后则始终运行（Boréale › Boréale agent）。Broker 的设置保存在 {} 中，其余保存在 {} 中。",
-        "section_status": "连接",
+        "section_status": "Home Assistant 连接 (MQTT)",
         "status": "状态",
         "sync_now": "立即同步",
         "sync_now_done": "正在重新发布所有内容。",
