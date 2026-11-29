@@ -5,6 +5,7 @@
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
+#include <aurore/cadran/ui/text_size.hpp>
 #include <aurore/cadran/view/tab_badge.hpp>
 
 #include "action/agent_update.hpp"
@@ -310,7 +311,9 @@ void MainActivity::update_title(const aurore::View* just_opened)
     auto* frame = dynamic_cast<aurore::AppletFrame*>(this->getContentView());
     if (!frame) return;
     const std::string tab = open_tab_name(this->getView("main_tabs"), just_opened);
-    frame->setTitle(tab.empty() ? "playguard/title"_i18n : "playguard/title"_i18n + "  ·  " + tab);
+    // With the larger text, the tab's name alone: the app's name before it
+    // pushes the version out of the header in some languages (cut-text check).
+    frame->setTitle(tab.empty() ? "playguard/title"_i18n : text_size::larger() ? tab : "playguard/title"_i18n + "  ·  " + tab);
     // The header's pill says when parental controls are unlocked or the app
     // read-only, on every screen.
     cadran::refresh_pill();
