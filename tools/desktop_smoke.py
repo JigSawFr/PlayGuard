@@ -1348,6 +1348,7 @@ if GATE:
     key("Return")
     shot("06_logs_keep")       # the three limits and where they apply
     key("Escape")
+    time.sleep(0.6)            # the Developer screen back, its focus restored
     key("Down", 8)             # the two cleanup cells, the measures (five), Console self-test
     key("Return")
     time.sleep(1)
