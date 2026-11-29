@@ -527,6 +527,7 @@
     },
     "pairing": {
         "section": "Aplicação Controlo Parental Nintendo Switch",
+        "tile": "App Controlo Parental",
         "active": "Vinculada a um telemóvel",
         "updated": "Última sincronização",
         "unlink": "Desvincular a aplicação móvel…",
