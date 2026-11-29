@@ -493,6 +493,7 @@ void GameCheckActivity::show()
                     tile->app_id = b.game.app_id;
                     tile->clear_icon();
                 }
+                tile->set_icon_game(b.game.app_id);
                 tile->set_name(line_names[b.game.app_id]);
                 tile->set_selected(picked);
                 tile->set_detail(short_text(b.game, b.issue));
