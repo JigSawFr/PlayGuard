@@ -23,10 +23,10 @@ float WaitingImage::pulse_alpha(aurore::Time phase_us)
     return LOW + (1.0f - LOW) * (0.5f - 0.5f * std::cos(t * TWO_PI));
 }
 
-void WaitingImage::arrive(int texture, bool owned)
+void WaitingImage::arrive(int tex, bool owned)
 {
-    if (texture == 0) return;
-    this->innerSetImage(texture);
+    if (tex == 0) return;
+    this->innerSetImage(tex);
     this->setFreeTexture(owned);
     if (this->pulsing && effects::motion()) {
         this->arrived_at = motion::now();

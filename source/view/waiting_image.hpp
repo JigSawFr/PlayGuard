@@ -18,7 +18,7 @@ class WaitingImage : public aurore::Image
 
     // The icon's texture: as Image::innerSetImage + setFreeTexture(owned),
     // fading in when it replaces a wait.
-    void arrive(int texture, bool owned);
+    void arrive(int tex, bool owned);
 
     void draw(NVGcontext* vg, float x, float y, float width, float height, aurore::Style style,
               aurore::FrameContext* ctx) override;
