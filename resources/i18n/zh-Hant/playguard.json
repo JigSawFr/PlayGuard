@@ -1568,7 +1568,7 @@
     },
     "sync": {
         "title": "遠端存取",
-        "intro": "將這台主機連線到 MQTT broker（Home Assistant 的 Mosquitto 應用程式，或其他任何 broker）：Home Assistant 隨後會顯示它的狀態和遊玩時間，並可以向它傳送指令。連線在 PlayGuard 開啟期間運作，安裝選用的代理程式後則會一直運作（Boréale › Boréale agent）。Broker 的設定儲存在 {} 中，其餘儲存在 {} 中。",
+        "intro": "將這台主機連線到 MQTT broker（Home Assistant 的 Mosquitto 應用程式，或其他任何 broker）：Home Assistant 隨後會顯示它的狀態和遊玩時間，並可以向它傳送指令。連線在 PlayGuard 開啟期間運作，安裝選用的代理程式後則會一直運作（Boréale › Boréale 代理程式）。Broker 的設定儲存在 {} 中，其餘儲存在 {} 中。",
         "section_status": "Home Assistant 連線 (MQTT)",
         "status": "狀態",
         "sync_now": "立即同步",
@@ -1634,7 +1634,7 @@
         "status_agent": "代理程式 {} 負責維持連線：PlayGuard 把讀取到的內容交給它，並執行它轉交的指令。",
         "status_agent_read_only": "代理程式單獨執行時不會變更任何設定：PlayGuard 上次處於唯讀模式，或自 PlayGuard 上次執行以來韌體已變更。",
         "state_agent": "{} · 透過代理程式",
-        "state_agent_refused": "代理程式 {} 需要更新（Boréale › Boréale agent）",
+        "state_agent_refused": "代理程式 {} 需要更新（Boréale › Boréale 代理程式）",
         "ask_body": "透過遠端連線收到一則指令：{}。\n\n要在這台主機上執行嗎？",
         "ask_confirm": "執行",
         "done": "遠端指令已執行：{}。",
@@ -1739,9 +1739,9 @@
             "short_title": "復原模組"
         },
         "agent": {
-            "title": "Boréale agent",
+            "title": "Boréale 代理程式",
             "other_protocol": "它使用通訊協定 {}",
-            "offer_body": "SD 卡上的Boréale agent不是這個 PlayGuard 附帶的版本（版本 {}）。要現在更新嗎？它會短暫停止；如果新版本沒有回應，會改回先前的版本。",
+            "offer_body": "SD 卡上的Boréale 代理程式不是這個 PlayGuard 附帶的版本（版本 {}）。要現在更新嗎？它會短暫停止；如果新版本沒有回應，會改回先前的版本。",
             "offer_refused": "它使用較舊的通訊協定：更新之前，遠端連線無法運作。"
         }
     },

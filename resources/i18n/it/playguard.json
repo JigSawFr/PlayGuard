@@ -1568,7 +1568,7 @@
     },
     "sync": {
         "title": "Accesso remoto",
-        "intro": "Collega questa console a un broker MQTT (l'app Mosquitto di Home Assistant, o un altro): Home Assistant mostra allora il suo stato e il suo tempo di gioco, e può inviarle comandi. Il collegamento funziona mentre PlayGuard è aperto, o sempre con l'agente facoltativo (Boréale › Boréale agent). Le impostazioni del broker sono conservate in {}, il resto in {}.",
+        "intro": "Collega questa console a un broker MQTT (l'app Mosquitto di Home Assistant, o un altro): Home Assistant mostra allora il suo stato e il suo tempo di gioco, e può inviarle comandi. Il collegamento funziona mentre PlayGuard è aperto, o sempre con l'agente facoltativo (Boréale › Agente Boréale). Le impostazioni del broker sono conservate in {}, il resto in {}.",
         "section_status": "Collegamento Home Assistant (MQTT)",
         "status": "Stato",
         "sync_now": "Sincronizza ora",
@@ -1634,7 +1634,7 @@
         "status_agent": "L'agente {} gestisce il collegamento: PlayGuard gli passa ciò che legge ed esegue i comandi che gli trasmette.",
         "status_agent_read_only": "Da solo, l'agente non cambia nulla: PlayGuard era in modalità sola lettura, o il firmware è cambiato dall'ultimo avvio di PlayGuard.",
         "state_agent": "{} · tramite l'agente",
-        "state_agent_refused": "L'agente {} deve essere aggiornato (Boréale › Boréale agent)",
+        "state_agent_refused": "L'agente {} deve essere aggiornato (Boréale › Agente Boréale)",
         "ask_body": "È arrivato un comando dal collegamento remoto: {}.\n\nEseguirlo su questa console?",
         "ask_confirm": "Esegui",
         "done": "Comando remoto eseguito: {}.",
@@ -1739,9 +1739,9 @@
             "short_title": "Modulo di ripristino"
         },
         "agent": {
-            "title": "Boréale agent",
+            "title": "Agente Boréale",
             "other_protocol": "usa il protocollo {}",
-            "offer_body": "L'Boréale agent sulla scheda SD non è quello contenuto in questo PlayGuard (versione {}). Aggiornarlo ora? Si ferma un istante, e il precedente viene rimesso se il nuovo non risponde.",
+            "offer_body": "L'agente Boréale sulla scheda SD non è quello contenuto in questo PlayGuard (versione {}). Aggiornarlo ora? Si ferma un istante, e il precedente viene rimesso se il nuovo non risponde.",
             "offer_refused": "Usa un protocollo più vecchio: il collegamento remoto non funziona finché non viene aggiornato."
         }
     },
