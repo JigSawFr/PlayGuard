@@ -369,6 +369,20 @@ static void test_preferences()
         config::load();
         CHECK(config::get().start_tab == "console");
     }
+    // "Start on" falls back to Today for any value it does not know: empty,
+    // another case, a tab that was never one, or the wrong type.
+    for (const char* bad : { R"({"start_tab": ""})", R"({"start_tab": "Console"})", R"({"start_tab": "rescue"})",
+                             R"({"start_tab": 3})", R"({"start_tab": null})", R"({"start_tab": ["about"]})" }) {
+        write_config(bad);
+        config::load();
+        CHECK(config::get().start_tab == "dashboard");
+    }
+    // Every tab of the list is kept as it is.
+    for (const char* tab : config::START_TABS) {
+        write_config(std::string(R"({"start_tab": ")") + tab + "\"}");
+        config::load();
+        CHECK(config::get().start_tab == tab);
+    }
     // The History tab, a tab again.
     write_config(R"({"start_tab": "history"})");
     config::load();
