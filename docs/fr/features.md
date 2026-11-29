@@ -35,7 +35,7 @@ Les captures montrent le thème sombre, celui par défaut (en anglais).
 L'application est organisée en onglets, comme les paramètres de la console ; chacun a sa section ci-dessous.
 
 - **Ce qui a échoué est dit dans une boîte de dialogue, ce qui a réussi dans une notification.** Un dialogue ne dit que ce qui s'applique à cette console maintenant : que le jeu en cours serait suspendu, seulement quand un jeu est ouvert ; que l'application compagnon pourrait écraser une modification, seulement quand elle est associée et peut se synchroniser.
-- **L'en-tête** indique, sur chaque onglet, que le contrôle parental est déverrouillé temporairement (sa pastille), et que l'application est en lecture seule (sa pastille dit alors *Lecture seule*, les actions qui écriraient sont grisées et refusées en disant où la désactiver) ; la toucher mène là où on l'annule (*Aujourd'hui › Réactiver*, l'écran du firmware ou *Aide et diagnostic*). Le pied de page indique les touches qui les ouvrent depuis n'importe quel onglet : ⊖ pour la langue et le thème, Ⓨ pour les notifications (avec leur nombre).
+- **L'en-tête** indique, sur chaque onglet, que le contrôle parental est déverrouillé temporairement (sa pastille), et que l'application est en lecture seule (sa pastille dit alors *Lecture seule*, les actions qui écriraient sont grisées et refusées en disant où la désactiver) ; la toucher mène là où on l'annule (*Aujourd'hui › Réactiver*, l'écran du firmware ou *Développeur*). Le pied de page indique les touches qui les ouvrent depuis n'importe quel onglet : ⊖ pour la langue et le thème, Ⓨ pour les notifications (avec leur nombre).
 - **En lecture seule**, les actions restent à leur place, grisées, et disent pourquoi quand on les choisit.
 
 ## L'apparence : Cadran
@@ -527,10 +527,19 @@ La section *Homebrews* de l'onglet *Boréale* liste les homebrews de la famille 
 
 Sous *Aide* : *Premiers pas*, puis *Aide et diagnostic ›*, un écran à part :
 
-- **En haut**, sous *Pour commencer*, deux tuiles : *Premiers pas* et *Envoyer un rapport…* ; puis *Diagnostic*.
+- **Pour commencer** : *Premiers pas* et *Envoyer un rapport…* (ce qu'il fait est dit dessous).
 - **Premiers pas** rouvre le guide (avec une étape *Dissocier l'application mobile* tant qu'elle est associée, une étape *Réactiver l'alarme « temps écoulé »* tant qu'elle est désactivée, une étape *Protéger PlayGuard* une fois le code PIN défini — le choix *Protéger PlayGuard par le code PIN* —, et un interrupteur pour qu'il ne s'ouvre plus au lancement). Sous *Fermer*, *Soutenir PlayGuard* affiche les QR codes de soutien.
-- Comment PlayGuard a été lancé (une application par-dessus un jeu ou par son icône HOME, ou une applet) et son dossier des données.
-- **Exporter un rapport de diagnostic**, ou **l'envoyer en ligne** (*Envoyer un rapport…* ; voir [Signaler un bug](troubleshooting.md#signaler-un-bug)) ; combien de rapports enregistrés, de fichiers de plantage, de journaux de session et de liens des rapports envoyés en ligne sont gardés, par nombre, âge ou taille.
+- **Diagnostic** : **Exporter un rapport de diagnostic**, ou **l'envoyer en ligne** (*Envoyer un rapport…* ; voir [Signaler un bug](troubleshooting.md#signaler-un-bug)), et le *Compte GitHub* avec lequel il part (affiché une fois connecté ; se déconnecter le retire de la console).
+
+### Développeur
+
+*Développeur ›*, sous *Aide*, une fois le mode développeur activé (sept appuis sur Ⓨ sur *À propos › Version* ; l'interrupteur *Mode développeur* de l'écran le désactive). Un écran à part, en sections :
+
+- **Développeur** : *Mode développeur* et *Mode lecture seule*.
+- **Système** : les versions du firmware, d'Atmosphère et de PlayGuard, comment PlayGuard a été lancé (une application par-dessus un jeu ou par son icône HOME, ou une applet) et son dossier des données.
+- **Rapports** : le rapport de diagnostic, *Rapports conservés ›* (un écran : combien de rapports enregistrés, de fichiers de plantage, de journaux de session et de liens des rapports envoyés en ligne sont gardés, par nombre, âge ou taille), vider le cache et supprimer les fichiers journaux.
+- **Mesures** : l'enregistrement du minuteur, les statistiques d'image, la lueur d'arrière-plan, le chiffrement et son test de vitesse.
+- **Firmware et builds** : l'auto-test de la console, la comparaison du bloc du temps de jeu, l'écran du firmware, les migrations rejouées et l'installation d'un autre build. Voir [Mode développeur](troubleshooting.md#mode-développeur-examiner-un-nouveau-firmware).
 
 ### Crédits
 
