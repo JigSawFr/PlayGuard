@@ -232,6 +232,7 @@ void NoticesActivity::rebuild()
     if (listed > tabbed) {
         auto* line = detail_label(aurore::getStr("playguard/notices/summary", listed, tabbed));
         line->setMarginTop(0);
+        line->setMarginBottom(4);
         box->addView(line);
     }
     for (const notices::Entry& e : all) parental |= e.item.group == notice_logic::Group::Parental;
