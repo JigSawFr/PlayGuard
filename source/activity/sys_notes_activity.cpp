@@ -128,6 +128,16 @@ void SysNotesActivity::onContentAvailable()
         sys_notes_flow::refresh(w, true);
         return true;
     });
+    cadran::style_button(aio.getView());
+    cadran::style_button(daybreak.getView());
+    aio->registerClickAction([this](aurore::View*) {
+        this->open_tool(sys_notes_flow::Tool::Aio);
+        return true;
+    });
+    daybreak->registerClickAction([this](aurore::View*) {
+        this->open_tool(sys_notes_flow::Tool::Daybreak);
+        return true;
+    });
     cadran::style_button(online.getView());   // a pill, as every button of the boards
     online->registerClickAction([this](aurore::View*) {
         this->show_page();
@@ -196,10 +206,9 @@ void SysNotesActivity::fill()
     const bool tabs_came = !tabs_go && tabs->getVisibility() != aurore::Visibility::VISIBLE;
     ui::set_visible(tabs.getView(), !tabs_go);
 
-    // The firmware: what updating to the newest one needs first.
-    const std::string need = this->which == Which::Firmware ? sys_notes_flow::firmware_advice() : "";
-    advice->setText(need);
-    ui::set_visible(advice.getView(), !need.empty());
+    // The chosen version, when it is newer than the one running (the firmware's
+    // advice and the update buttons are about that one only).
+    std::string newer_version;
 
     mark->clearViews();
     tags->clearViews();
@@ -245,6 +254,8 @@ void SysNotesActivity::fill()
         if (r.pctl) tags->addView(tag_view({ "playguard/sys_notes/tag_pctl"_i18n, "cadran/amber" }, 18));
         ui::set_visible(tags.getView(), !tags->getChildren().empty());
 
+        if (!mine.empty() && (int)this->shown[this->tab] != installed_at && this->tab >= newer_from) newer_version = r.version;
+
         header->setTitle(title_of(this->which) + " " + r.version);
         header->setSubtitle(r.date);
         ui::set_visible(header.getView(), true);
@@ -264,6 +275,21 @@ void SysNotesActivity::fill()
         ui::set_visible(empty.getView(), !any);
     }
     ui::set_visible(notes.getView(), !notes->getChildren().empty());
+
+    // The firmware: what updating to the chosen version needs first.
+    const std::string need = this->which == Which::Firmware && !newer_version.empty()
+                                 ? sys_notes_flow::firmware_advice(newer_version) : "";
+    advice->setText(need);
+    ui::set_visible(advice.getView(), !need.empty());
+
+    // On a newer version of the firmware, Atmosphère or hekate: the homebrews
+    // that update it, each only when it is on the SD card.
+    const bool updatable = !newer_version.empty() && (this->which == Which::Firmware || this->which == Which::Atmosphere ||
+                                                      this->which == Which::Hekate);
+    ui::set_visible_all({ { aio.getView(), updatable && sys_notes_flow::tool_present(sys_notes_flow::Tool::Aio) },
+                          { daybreak.getView(), updatable && this->which == Which::Firmware &&
+                                                     sys_notes_flow::tool_present(sys_notes_flow::Tool::Daybreak) } });
+    aio->setText(this->which == Which::Firmware ? "playguard/sys_notes/aio_download"_i18n : "playguard/sys_notes/aio_update"_i18n);
 
     // What the tabs leave out: newer versions in between, the installed one
     // when it is older than the list.
@@ -311,6 +337,12 @@ void SysNotesActivity::next_tab(int step)
     this->show_tab((size_t)at);
     // From the notes, the focus stays there (at their top).
     if (!on_tabs && notes->getVisibility() == aurore::Visibility::VISIBLE) aurore::Application::giveFocus(notes.getView());
+}
+
+void SysNotesActivity::open_tool(sys_notes_flow::Tool tool)
+{
+    if (sys_notes_flow::open_tool(tool)) return;
+    ui::info("playguard/sys_notes/tool_manual"_i18n);
 }
 
 void SysNotesActivity::show_page()

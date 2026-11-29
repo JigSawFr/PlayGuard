@@ -13,7 +13,6 @@
 namespace
 {
 constexpr float MARGIN = 8;
-constexpr float FADE_US = 180000.0f;   // a cover's arrival
 constexpr float PADDING = 8;
 constexpr float COVER = GameTile::WIDTH - 2 * MARGIN - 2 * PADDING;   // 144
 }   // namespace
@@ -29,7 +28,7 @@ GameTile::GameTile()
     this->setHighlightCornerRadius(12);
     this->setFocusable(true);
 
-    this->icon = new aurore::Image();
+    this->icon = new WaitingImage();
     this->icon->setWidth(COVER);
     this->icon->setHeight(COVER);
     this->icon->setCornerRadius(8);
@@ -81,27 +80,16 @@ void GameTile::set_icon_texture(int texture, bool owned)
 {
     if (texture == 0) return;
     // The one shown before is freed only if it was this tile's own: the flag
-    // still says so while it is replaced.
+    // still says so while it is replaced. Arriving in place of the wait, the
+    // cover fades in.
     this->icon->setScalingType(aurore::ImageScalingType::FIT);
-    this->icon->innerSetImage(texture);
-    this->icon->setFreeTexture(owned);
-    // Arriving in place of the placeholder: the cover fades in.
-    if (!this->iconed && effects::motion()) {
-        this->icon_since = motion::now();
-        this->icon->setAlpha(0.02f);
-    }
+    this->icon->arrive(texture, owned);
     this->iconed = true;
 }
 
-void GameTile::draw(NVGcontext* vg, float x, float y, float width, float height, aurore::Style style,
-                    aurore::FrameContext* ctx)
+void GameTile::set_icon_game(uint64_t app_id)
 {
-    if (this->icon_since) {
-        const float t = motion::progress(this->icon_since, FADE_US);
-        this->icon->setAlpha(std::max(0.02f, motion::ease_out(t)));
-        if (t >= 1.0f) this->icon_since = 0;
-    }
-    aurore::Box::draw(vg, x, y, width, height, style, ctx);
+    this->icon->set_game(app_id);
 }
 
 void GameTile::clear_icon()
@@ -109,6 +97,5 @@ void GameTile::clear_icon()
     if (!this->iconed) return;
     this->icon->clear();
     this->icon->setAlpha(1.0f);
-    this->icon_since = 0;
     this->iconed = false;
 }

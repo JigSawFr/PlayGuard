@@ -193,6 +193,7 @@ DEVBUILD = SCENARIO == "devbuild"
 UPDATE = SCENARIO == "update"
 LIBRARY = SCENARIO == "library"
 OUTSIDE = SCENARIO == "outside"
+MOVED = SCENARIO == "moved"
 LOADING = SCENARIO == "loading"
 ALARM = SCENARIO == "alarm"
 SYSNOTES = SCENARIO == "sysnotes"
@@ -280,7 +281,7 @@ if GATE:
     os.makedirs(os.path.dirname(sphaira), exist_ok=True)
     open(sphaira, "w").write("NRO0")
 if DEVBUILD:
-    # Help & diagnostics › Developer › Install another build, against a simulated GitHub: the
+    # About › Developer › Install another build, against a simulated GitHub: the
     # releases (one a pre-release), then (once signed in, simulated device flow) two commits
     # of main and an open pull request whose artifact is a local zip holding
     # playguard.nro.
@@ -746,6 +747,11 @@ if SYSNOTES or AGENTLATEST:
     # 22.5.0 (23.0.0 and 23.0.1 are out).
     sim_notes = os.path.join(run_dir, "sys_notes_sim")
     os.makedirs(sim_notes, exist_ok=True)
+    # The update homebrews on the SD card: their buttons show on a newer version.
+    for nro in ("aio-switch-updater/aio-switch-updater.nro", "daybreak.nro"):
+        path = os.path.join(run_dir, "playguard_data", "sd", "switch", nro)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "wb").write(b"NRO0")
     def release(repo, tag, date, body):
         return {"tag_name": tag, "html_url": f"https://github.com/{repo}/releases/tag/{tag}", "draft": False,
                 "prerelease": False, "published_at": date, "body": body.replace("\n", "\r\n")}
@@ -915,6 +921,20 @@ if ROLLBACK:
         print("SMOKE FAILED:", refused)
         print(text[-3000:])
         sys.exit(1)
+# Today's "Settings have moved" card is for a config.json from before the
+# key: the scenarios that seed one tell it already seen (their screenshots
+# stay as they were), "moved" seeds one that did not, and a language to read it in.
+if MOVED:
+    os.makedirs(os.path.dirname(config_file), exist_ok=True)
+    json.dump({"schema": 1, "language": os.environ.get("PLAYGUARD_SMOKE_LANGUAGE", "en-US")}, open(config_file, "w"))
+elif os.path.exists(config_file):
+    try:
+        seeded = json.load(open(config_file))
+        if isinstance(seeded, dict) and "screens_seen" not in seeded:
+            seeded["screens_seen"] = 1
+            json.dump(seeded, open(config_file, "w"))
+    except ValueError:
+        pass   # a damaged file on purpose: left as it is
 # A session of its own: finish() stops the app with its wrappers (stopping
 # only dbus-run-session would leave PlayGuard running).
 proc = subprocess.Popen(cmd, cwd=run_dir, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -1288,14 +1308,16 @@ if GATE:
     key("Right")
     key("y", 7)
     shot("04_dev_enabled")
-    # The developer tools are at the end of About › Help & diagnostics:
+    # The developer tools have their own entry in About, Developer:
     # press like a hand.
     key("Left")
     key("Right")
     key_to_end("Down", hold=0.15) # its last line: the funding QR codes
-    key("Up", 2)               # past Credits: Help & diagnostics
+    key("Up", 2)               # past Credits: Developer
+    shot("04b_about_help_dev")  # Help, then Developer (only with developer mode)
     key("Return")
-    key_to_end("Down", hold=0.15) # the Developer section, down to its last cell
+    shot("05_dev_top")         # the modes, the system, the reports
+    key_to_end("Down", hold=0.15) # down to its last cell
     shot("05_dev_tools")
     # Run the migrations again (its last cell), two of the four chosen: a
     # diagnostic report saved in the logs/ layout before its subfolders, left
@@ -1330,7 +1352,7 @@ if GATE:
         fail("no migrations line in the log; messages: " + repr(messages()))
     # Turning a developer switch off asks first; B keeps it on (the end of
     # the scenario checks developer mode was saved on).
-    key("Up", 14)              # past Install another build, the self-test, the cleanup cells, the glow switch, the two encryption cells, the statistics switch and the recorder: Read-only mode
+    key("Up", 15)              # past Install another build, the firmware cells, the measures, the cleanup cells and the reports' ones: Read-only mode
     key("Return")
     shot("06a_read_only_off")  # untested firmware: the "own risk" warning
     key("Escape")
@@ -1338,11 +1360,16 @@ if GATE:
     key("Return")
     shot("06b_dev_mode_off")
     key("Escape")
-    key("Down", 9)             # Read-only, the recorder, the statistics switch, the two encryption cells, the glow switch, the two cleanup cells: Show the diagnostic report
+    key("Down", 2)             # Read-only: Show the diagnostic report
     key("Return")
     shot("06_dev_report")
     key("Escape")
-    key("Down")                # Console self-test
+    key("Down")                # Reports kept: its own screen
+    key("Return")
+    shot("06_logs_keep")       # the three limits and where they apply
+    key("Escape")
+    time.sleep(0.6)            # the Developer screen back, its focus restored
+    key("Down", 8)             # the two cleanup cells, the measures (five), Console self-test
     key("Return")
     time.sleep(1)
     shot("06_self_test")       # the console, the forwarders, the homebrew menu: each checked; the report written
@@ -1362,7 +1389,7 @@ if GATE:
     # nothing on the console changes): a confirmation, then a result screen.
     # The log files go but the upload links and the block reference just saved;
     # the cache's files go, its folder stays.
-    key("Up", 3)               # the self-test, the report: Delete the log files
+    key("Up", 7)               # the self-test, the measures (five): Delete the log files
     key("Return")
     shot("06c_clear_logs")     # how many files, what goes, what stays; Delete in red
     key("Right")               # Delete
@@ -1386,7 +1413,7 @@ if GATE:
     app_log = open(os.path.join(OUT, "app.log"), errors="replace").read()
     if "cleanup (clear cache)" not in app_log or "cleanup (clear logs)" not in app_log:
         fail("no cleanup line in the log; messages: " + repr(messages()))
-    key("Down", 6)             # the report, the self-test, the block, the firmware screen: Forget the firmware choice
+    key("Down", 10)            # the log files, the measures, the self-test, the block, the firmware screen: Forget the firmware choice
     key("Return")
     shot("06g_forget")
     key("Right")               # Forget
@@ -1429,9 +1456,9 @@ if DEVBUILD:
     key("Left")
     key("Right")
     key_to_end("Down", hold=0.15) # its last line: the funding QR codes
-    key("Up", 2)               # past Credits: Help & diagnostics
+    key("Up", 2)               # past Credits: Developer
     key("Return")
-    key_to_end("Down", hold=0.15) # the Developer section, down to its last cell (Run the migrations again)
+    key_to_end("Down", hold=0.15) # down to its last cell (Run the migrations again)
     key("Up")                  # Install another build
     key("Return")              # signed out, the releases and "Sign in"
     time.sleep(1)              # once fetched (the simulated GitHub takes 0.6 s an answer)
@@ -2411,6 +2438,19 @@ if LIBRARY:
     if listed()[-1] != f"{total} of {total} games (list)":
         fail("Y did not switch to the list: " + repr(listed()))
     finish()
+if MOVED:
+    shot("01_moved")           # the teal card above the ring: the four settings, where they are now
+    key("Right")               # out of the sidebar, onto the card, the first line to focus
+    shot("01b_moved_focused")
+    key("Return")              # Ⓐ on the card: dismissed for good
+    shot("02_dismissed")
+    try:
+        seen = json.load(open(config_file)).get("screens_seen")
+    except (OSError, ValueError) as e:
+        fail(f"no config.json written: {e}")
+    if seen != 1:
+        fail(f"screens_seen is {seen!r} after the card was dismissed, not 1")
+    finish()
 if OUTSIDE:
     def log_text():
         log.flush()
@@ -2750,7 +2790,10 @@ if SYSNOTES:
     key("Return")
     wait_logged("release notes: firmware fetched", "firmware notes")
     shot("02_firmware_next")   # the closest newer one, 23.0.0: security fixes, parental controls changed
-    key("Left")                # the installed one's tab
+    key("Right")               # 23.0.1, the newest: what it needs first, AIO Switch Updater and Daybreak
+    key("Return")
+    shot("02b_firmware_newest")
+    key("Left", 2)             # the installed one's tab: no advice, no update buttons
     key("Return")
     shot("03_firmware_installed")
     key("Escape")
@@ -3076,7 +3119,7 @@ key("Right")
 key_to_end("Down", hold=0.15) # its last line: the funding QR codes
 key("Up", 2)               # past Credits: Help & diagnostics
 key("Return")
-key("Right")               # past First steps: Send a report online, the tile beside it
+key("Down")                # past First steps: Send a report online
 key("Return")
 if saved:                  # reports saved by an earlier local run: this report is the first choice
     key("Return")

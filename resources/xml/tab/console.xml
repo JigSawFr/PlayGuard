@@ -36,7 +36,6 @@
             <aurore:Header title="@i18n/playguard/tools/section_console" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="cn_compat" title="@i18n/playguard/tools/compat"/>
             <aurore:DetailCell id="cn_storage" focusable="false" title="@i18n/playguard/tools/storage"/>
-            <aurore:DetailCell id="cn_blank" focusable="false" title="@i18n/playguard/tools/blank"/>
             <aurore:DetailCell id="cn_serial" title="@i18n/playguard/tools/serial"/>
             <aurore:DetailCell id="cn_patches" title="@i18n/playguard/tools/patches"/>
 
