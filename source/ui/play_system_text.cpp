@@ -53,19 +53,6 @@ bool serial_warning(const SysInfo& info)
     return sysinfo_storage(&info) == SysStorage_EmuMMC && info.blank_valid && !info.blank;
 }
 
-std::string blank_text(const SysInfo& info, const char** color)
-{
-    if (!info.blank_valid) {
-        if (color) *color = "cadran/text2";
-        return "cadran/common/unavailable"_i18n;
-    }
-    if (color) *color = info.blank ? "cadran/teal" : (serial_warning(info) ? "cadran/amber" : "cadran/text2");
-    if (!info.blank) return "cadran/common/no"_i18n;
-    // With what the system sees instead.
-    return info.serial_valid && info.serial[0] ? aurore::getStr("playguard/tools/blank_yes", std::string(info.serial))
-                                               : "cadran/common/yes"_i18n;
-}
-
 const RealSerial& real_serial(const SysInfo& info)
 {
     // Read once: the backups only change with a reboot (or the SD card out).

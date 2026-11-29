@@ -13,6 +13,7 @@
 #include "app.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/launcher.hpp"
 #include "util/paths.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "util/sys_updates.hpp"
@@ -257,9 +258,9 @@ std::string status_text(Which which, bool* newer)
     return behind > 1 ? aurore::getStr("playguard/sys_notes/behind", text, (int)behind) : text;
 }
 
-std::string firmware_advice()
+std::string firmware_advice(const std::string& version)
 {
-    const std::string fw = latest(Which::Firmware);
+    const std::string fw = version.empty() ? latest(Which::Firmware) : version;
     const std::string running = installed(Which::Firmware);
     if (fw.empty() || running.empty() || update::compare_versions(fw, running) <= 0) return "";
     // Nothing said before the notes kept are read (what shows it is refreshed then).
@@ -269,15 +270,43 @@ std::string firmware_advice()
         const std::string mine = installed(w);
         // hekate off the SD card: not used to boot, nothing to say.
         if (w == Which::Hekate && mine.empty()) continue;
-        std::string version;
-        const sys_notes::Need need = sys_notes::need_for(s_cache.of(w), mine, fw, &version);
+        std::string need_version;
+        const sys_notes::Need need = sys_notes::need_for(s_cache.of(w), mine, fw, &need_version);
         if (need == sys_notes::Need::Wait) {
-            lines.push_back(aurore::getStr("playguard/sys_notes/advice_wait", sys_notes::product(w), version, fw));
+            lines.push_back(aurore::getStr("playguard/sys_notes/advice_wait", sys_notes::product(w), need_version, fw));
         } else if (need == sys_notes::Need::Update) {
-            lines.push_back(aurore::getStr("playguard/sys_notes/advice_update", fw, sys_notes::product(w), version));
+            lines.push_back(aurore::getStr("playguard/sys_notes/advice_update", fw, sys_notes::product(w), need_version));
         }
     }
     return text::join(lines, "\n");
+}
+
+namespace
+{
+// Where each tool lives on the SD card (Daybreak: Atmosphère's own, or in a folder).
+std::string tool_nro(Tool tool)
+{
+    const std::string root = paths::sd_root();
+    const std::vector<std::string> candidates =
+        tool == Tool::Aio ? std::vector<std::string>{ "/switch/aio-switch-updater/aio-switch-updater.nro" }
+                          : std::vector<std::string>{ "/switch/daybreak.nro", "/switch/daybreak/daybreak.nro" };
+    for (const auto& c : candidates)
+        if (paths::file_exists(root + c)) return c;
+    return "";
+}
+}   // namespace
+
+bool tool_present(Tool tool)
+{
+    return !tool_nro(tool).empty();
+}
+
+bool open_tool(Tool tool)
+{
+    const std::string nro = tool_nro(tool);
+    if (nro.empty() || !launcher::can_launch() || !launcher::launch_nro(nro)) return false;
+    aurore::Application::quit();   // hbloader starts it as soon as PlayGuard exits
+    return true;
 }
 
 }   // namespace sys_notes_flow

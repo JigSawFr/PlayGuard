@@ -19,6 +19,7 @@ namespace
 {
 // Names in the entry's text; the others are counted.
 constexpr size_t NAMES = 3;
+int s_checked          = -1;
 }   // namespace
 
 void at_start()
@@ -35,6 +36,7 @@ void at_start()
 
 void note(const std::vector<GameFacts>& games, u32 hos)
 {
+    s_checked = (int)games.size();
     std::vector<std::string> names;
     for (const GameFacts& g : games) {
         if (gamecheck_classify(&g, hos) == GC_OK) continue;
@@ -51,6 +53,11 @@ void note(const std::vector<GameFacts>& games, u32 hos)
                                                 : aurore::getStr("playguard/notices/games", (int)names.size());
     notices::set("games", notices::Level::Action, title, list, "playguard/games/open"_i18n,
                  []() { aurore::Application::pushActivity(new GameCheckActivity()); });
+}
+
+int checked_count()
+{
+    return s_checked;
 }
 
 }   // namespace game_notice

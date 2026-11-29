@@ -226,6 +226,15 @@ void NoticesActivity::rebuild()
     aurore::View* first = nullptr;
     aurore::View* focus = nullptr;
     bool parental = false;
+    // The bell's number is not the sum of the tabs' badges (information and
+    // the other homebrews' notices have none): said once at the top.
+    const int listed = notices::bell_count(), tabbed = notices::tabbed_count();
+    if (listed > tabbed) {
+        auto* line = detail_label(aurore::getStr("playguard/notices/summary", listed, tabbed));
+        line->setMarginTop(0);
+        line->setMarginBottom(4);
+        box->addView(line);
+    }
     for (const notices::Entry& e : all) parental |= e.item.group == notice_logic::Group::Parental;
     // The console's entries: on one line until opened, unless they are all
     // there is.

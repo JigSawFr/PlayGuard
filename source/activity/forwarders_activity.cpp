@@ -512,6 +512,7 @@ void ForwardersActivity::load_icons()
     std::vector<u64> ids;
     for (const auto& c : this->cells) {
         bool owned = false;
+        c.second->set_icon_game(c.first);
         if (const int tex = game_icons::texture(c.first, owned)) c.second->set_icon_texture(tex, owned);
         else if (!game_icons::known(c.first)) ids.push_back(c.first);
     }

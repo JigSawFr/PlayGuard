@@ -33,6 +33,7 @@
   "notices_reminders": true,
   "notices_read": [],
   "summary_seen": "",
+  "screens_seen": 1,
   "dev_mode": false,
   "pt_log": false,
   "dev_builds_order": "newest",
