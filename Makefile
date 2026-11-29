@@ -219,18 +219,18 @@ timer_health_logic_SRC   := source/action/timer_health_logic.cpp tests/timer_hea
 notice_logic_SRC   := $(KIT)/util/date.cpp source/action/notice_logic.cpp tests/notice_logic/test.cpp
 sys_updates_SRC   := source/util/sys_updates.cpp tests/sys_updates/test.cpp
 sys_updates_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
-sys_updates_CSRC  := $(PG)/core/console_info_pure.c
-sys_updates_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+sys_updates_CSRC  := $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
+sys_updates_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 # The network half twice from one test: -D__SWITCH__ for the console's path
 # (a fake http::redirect in the test), without it for the desktop's simulation.
 sys_updates_net_SRC   := source/util/sys_updates.cpp source/util/sys_updates_net.cpp tests/sys_updates_net/test.cpp
-sys_updates_net_FLAGS := -std=c++23 -Isource -I$(PG) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -Itests/sysinfo -D__SWITCH__
-sys_updates_net_CSRC  := $(PG)/core/console_info_pure.c
-sys_updates_net_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+sys_updates_net_FLAGS := -std=c++23 -Isource -I$(PG) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -Itests/sysinfo -D__SWITCH__ -Ilibrary/boreale-link/source
+sys_updates_net_CSRC  := $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
+sys_updates_net_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 sys_updates_sim_SRC   := source/util/sys_updates.cpp source/util/sys_updates_net.cpp $(KIT)/sim/sim_net.cpp $(KIT)/sim/sim_env.cpp $(KIT)/util/paths.cpp tests/sys_updates_net/test.cpp
 sys_updates_sim_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
-sys_updates_sim_CSRC  := $(PG)/core/console_info_pure.c
-sys_updates_sim_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+sys_updates_sim_CSRC  := $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
+sys_updates_sim_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 agent_latest_SRC   := $(KIT)/util/paths.cpp source/util/agent_latest.cpp tests/agent_latest/test.cpp
 agent_latest_CSRC  := library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
 agent_latest_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
@@ -238,8 +238,8 @@ ntp_servers_SRC   := source/util/ntp_servers.cpp tests/ntp_servers/test.cpp
 dns_hosts_SRC   := source/util/dns_hosts.cpp tests/dns_hosts/test.cpp
 sys_notes_SRC   := $(KIT)/util/date.cpp $(C)/util/safe_text.cpp $(C)/util/markdown.cpp $(KIT)/util/update.cpp source/util/sys_updates.cpp source/util/sys_notes.cpp tests/sys_notes/test.cpp
 sys_notes_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
-sys_notes_CSRC  := $(CALENDAR_C) $(PG)/core/console_info_pure.c
-sys_notes_CFLAGS := $(CALENDAR_CFLAGS)
+sys_notes_CSRC  := $(CALENDAR_C) $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
+sys_notes_CFLAGS := $(CALENDAR_CFLAGS) -Ilibrary/boreale-link/source
 offline_clock_logic_SRC   := source/action/offline_clock_logic.cpp tests/offline_clock_logic/test.cpp
 clock_logic_SRC   := source/action/clock_logic.cpp tests/clock_logic/test.cpp
 icon_logic_SRC   := source/action/icon_logic.cpp tests/icon_logic/test.cpp

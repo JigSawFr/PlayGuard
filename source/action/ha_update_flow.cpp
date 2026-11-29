@@ -3,10 +3,12 @@
 #include "kit_text.hpp"
 
 #include <aurore.hpp>
+#include <ctime>
 
 #include "action/notices.hpp"
 #include "activity/ha_update_activity.hpp"
 #include "ui/play_ui.hpp"
+#include "util/agent_latest.hpp"
 #include "util/config.hpp"
 #include "util/paths.hpp"
 #include "util/sync_files.hpp"
@@ -22,9 +24,27 @@ namespace
 {
 constexpr const char* NOTICE = "ha_integration";
 
-bool s_loaded = false, s_checking = false;
+bool s_loaded = false, s_checking = false, s_fetching_notes = false;
 std::string s_doc;   // as on the SD card
 sync_files::Integration s_info;
+
+// What PlayGuard's own check found this session, when the agent's reading
+// (latest.conf) was absent or old: kept in memory only, the agent is the one
+// who keeps it on the SD card (as sys_update_flow does).
+std::string s_own;
+int64_t     s_own_at = 0;
+// The release whose changelog was asked for this session: one try each.
+std::string s_notes_tried;
+
+// The newest release: the agent's reading while it is fresh, unless a check
+// made here since is newer; else what that check found; else none known.
+std::string latest()
+{
+    const agent_latest::Reading r = agent_latest::read();
+    const int64_t now = (int64_t)std::time(nullptr);
+    if (agent_latest::versions_fresh(r, now) && r.checked >= s_own_at) return r.integration;
+    return s_own;
+}
 
 std::string changelog_file()
 {
@@ -39,22 +59,56 @@ void load()
     s_info = sync_files::parse_integration(s_doc);
 }
 
+// A check of its own only when the agent's reading is not fresh (the agent
+// off, not installed, or not running) and none was made since PlayGuard opened.
 bool due()
 {
-    const auto& cfg = config::get();
-    return cfg.update_daily && cfg.ha_checked != ui::today_date();
+    const int64_t now = (int64_t)std::time(nullptr);
+    return config::get().update_daily && !agent_latest::versions_fresh(agent_latest::read(), now) && s_own_at == 0;
+}
+
+// What changed since the installed version: the newer release's
+// CHANGELOG.md, unless kept already or tried already this session.
+void fetch_notes(const std::string& newer_release)
+{
+    if (s_fetching_notes || s_notes_tried == newer_release) return;
+    std::string kept;
+    if (!paths::read_file(changelog_file(), kept)) kept.clear();
+    if (!changelog::release_notes(kept, newer_release).empty()) return;
+    s_fetching_notes = true;
+    s_notes_tried = newer_release;
+    ui::in_background("integration changelog", [newer_release]() {
+        std::string md, error;
+        const bool fetched = sys_updates::fetch_integration_changelog(newer_release, &md, &error);
+        if (ui::quitting()) return;
+        aurore::sync([md, fetched, error]() {
+            s_fetching_notes = false;
+            if (!fetched) {
+                aurore::Logger::info("ha integration: changelog: {}", error);
+                return;
+            }
+            const std::string file = changelog_file();
+            ui::write_later("integration changelog", [file, md]() {
+                paths::ensure_dir(paths::cache_dir());
+                std::string err;
+                if (!paths::atomic_write(file, md, &err))
+                    aurore::Logger::warning("ha integration: changelog not kept: {}", err);
+            }, file);
+        });
+    });
 }
 
 void note()
 {
-    const std::string latest = newer();
-    if (latest.empty()) {
+    const std::string newest = newer();
+    if (newest.empty()) {
         notices::clear(NOTICE);
         return;
     }
-    notices::set(NOTICE, notices::Level::Info, aurore::getStr("playguard/notices/ha_integration", latest),
+    notices::set(NOTICE, notices::Level::Info, aurore::getStr("playguard/notices/ha_integration", newest),
                  aurore::getStr("playguard/notices/ha_integration_detail", s_info.version), kit_text::str("notices/whats_new"),
                  []() { open(); });
+    fetch_notes(newest);
 }
 
 void check()
@@ -62,37 +116,18 @@ void check()
     if (s_checking || s_info.version.empty()) return;
     s_checking = true;
     const std::string installed = s_info.version;
-    std::string kept;
-    if (!paths::read_file(changelog_file(), kept)) kept.clear();
-    ui::in_background("integration update check", [installed, kept]() {
+    ui::in_background("integration update check", [installed]() {
         std::string error;
-        const std::string latest = sys_updates::fetch_integration(&error);
-        // What changed since: the newer release's CHANGELOG.md, unless kept already.
-        std::string md;
-        bool fetched = false;
-        if (!latest.empty() && update::compare_versions(latest, installed) > 0 &&
-            changelog::release_notes(kept, latest).empty())
-            fetched = sys_updates::fetch_integration_changelog(latest, &md, &error);
+        const std::string found = sys_updates::fetch_integration(&error);
         if (ui::quitting()) return;
-        aurore::sync([installed, latest, md, fetched, error]() {
+        aurore::sync([installed, found, error]() {
             s_checking = false;
             if (!error.empty()) aurore::Logger::info("ha integration: update check: {}", error);
-            if (latest.empty()) return;   // what the last check found stays
-            auto& cfg = config::get();
-            cfg.ha_latest = latest;
-            cfg.ha_checked = ui::today_date();
-            ui::save_config();
-            if (fetched) {
-                const std::string file = changelog_file();
-                ui::write_later("integration changelog", [file, md]() {
-                    paths::ensure_dir(paths::cache_dir());
-                    std::string err;
-                    if (!paths::atomic_write(file, md, &err))
-                        aurore::Logger::warning("ha integration: changelog not kept: {}", err);
-                }, file);
-            }
-            if (update::compare_versions(latest, installed) > 0)
-                aurore::Logger::info("ha integration: {} installed, {} available", installed, latest);
+            if (found.empty()) return;   // what the last check found stays
+            s_own = found;
+            s_own_at = (int64_t)std::time(nullptr);
+            if (update::compare_versions(found, installed) > 0)
+                aurore::Logger::info("ha integration: {} installed, {} available", installed, found);
             else
                 aurore::Logger::info("ha integration: {} installed, up to date", installed);
             note();
@@ -157,9 +192,9 @@ std::string homeassistant()
 std::string newer()
 {
     load();
-    const std::string& latest = config::get().ha_latest;
-    if (latest.empty() || s_info.version.empty() || update::compare_versions(latest, s_info.version) <= 0) return "";
-    return latest;
+    const std::string newest = latest();
+    if (newest.empty() || s_info.version.empty() || update::compare_versions(newest, s_info.version) <= 0) return "";
+    return newest;
 }
 
 void open()
@@ -171,8 +206,8 @@ std::vector<changelog::Line> changes()
 {
     ui::settle_writes(changelog_file());   // the changelog the check just kept
     std::string md;
-    const std::string latest = newer();
-    if (latest.empty() || !paths::read_file(changelog_file(), md) || changelog::release_notes(md, latest).empty())
+    const std::string newest = newer();
+    if (newest.empty() || !paths::read_file(changelog_file(), md) || changelog::release_notes(md, newest).empty())
         return {};
     return changelog::newer_than(md, s_info.version);
 }
