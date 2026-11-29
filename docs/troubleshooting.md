@@ -132,11 +132,11 @@ Everything is in `sd:/config/playguard/logs/`, plain text a computer opens:
   The crash files caught while PlayGuard runs end with the last 80 lines logged before the crash.
 - `reports/`, `uploads/`, `play_timer/` — the saved reports, the links of the reports sent online, the play-timer recording.
 
-*About › Help & diagnostics* sets how many reports, crash files, session logs and links are kept (each folder on its own; the newest always stays).
+*About › Developer* sets how many reports, crash files, session logs and links are kept (each folder on its own; the newest always stays).
 
 ## Developer mode (investigating a new firmware)
 
-Press Ⓨ seven times on *About › Version*; the developer tools appear at the end of *About › Help & diagnostics*. It adds:
+Press Ⓨ seven times on *About › Version*; *Developer* appears under *Help* in *About*. It adds:
 
 - a **read-only** switch — with it on, the app cannot change anything: the safe way to investigate a new firmware (the firmware screen offers it directly);
 - the diagnostic report on screen (Ⓨ saves it, Ⓧ sends it online), and a shortcut to export it from the Play timer tab;
