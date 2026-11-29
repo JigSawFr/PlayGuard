@@ -10,9 +10,11 @@
 
 #include "action/ha_update_flow.hpp"
 #include "action/pin_lock.hpp"
+#include "action/sync_conf_edit.hpp"
 #include "action/sync_flow.hpp"
 #include "activity/link_conf_activity.hpp"
 #include "activity/log_activity.hpp"
+#include "activity/published_activity.hpp"
 #include "bl_net.h"
 #include "ui/play_ui.hpp"
 #include "util/paths.hpp"
@@ -62,9 +64,11 @@ std::string problem_text(const SyncConf& c)
 
 void SyncActivity::onResume()
 {
-    if (this->broker_opened) {
-        // Back from the broker's screen: its settings may have changed.
+    if (this->broker_opened || this->published_opened) {
+        // Back from the broker's or the published data's screen: their
+        // settings may have changed.
         this->broker_opened = false;
+        this->published_opened = false;
         this->conf = sync_files::load();
         this->refresh();
     }
@@ -75,7 +79,6 @@ void SyncActivity::onContentAvailable()
 {
     intro->setSingleLine(false);
     note->setSingleLine(false);
-    published_note->setSingleLine(false);
     this->conf = sync_files::load();
 
     broker->registerClickAction([this](aurore::View*) {
@@ -140,18 +143,12 @@ void SyncActivity::onContentAvailable()
         return true;
     });
 
-    // What is published beside the parental controls (always): one switch
-    // each. The serial number is off by default and goes to the broker only,
-    // never into a report; it is shown with the versions and hardware.
-    for (const Published& p : this->published()) {
-        aurore::BooleanCell* cell = p.cell;
-        bool SyncConf::*flag = p.flag;
-        cell->init(aurore::getStr(p.title), conf.*flag, [this, cell, flag](bool on) {
-            SyncConf next = this->conf;
-            next.*flag = on;
-            if (!this->commit(next)) cell->setOn(this->conf.*flag, false);
-        });
-    }
+    // What is published beside the parental controls: its own screen.
+    published->registerClickAction([this](aurore::View*) {
+        this->published_opened = true;
+        aurore::Application::pushActivity(new PublishedActivity());
+        return true;
+    });
 
     status->registerClickAction([this](aurore::View*) {
         const sync_flow::Status st = sync_flow::status();
@@ -209,35 +206,10 @@ SyncActivity::~SyncActivity()
 
 bool SyncActivity::commit(SyncConf next)
 {
-    // The link can change the console: the same PIN as a console change.
-    if (!pin_lock::allow_change()) {
-        ui::notify(pin_lock::refusal_text());
+    return sync_conf_edit::commit(this->conf, next, this->alive, [this](const SyncConf& shown) {
+        this->conf = shown;
         this->refresh();
-        return false;
-    }
-    this->conf = next;
-    this->refresh();
-    // Written off the UI thread, then the link (and the agent) read it again.
-    const ui::Weak screen = this->alive;
-    ui::write_later("sync.conf", [this, screen, next]() {
-        std::string error;
-        const bool saved = sync_files::save(next, &error);
-        aurore::sync([this, screen, saved, error]() {
-            const auto reread = ui::guarded(screen, [this]() {
-                this->conf = sync_files::load();
-                this->refresh();
-            });
-            if (!saved) {
-                ui::error("playguard/sync/save_err"_i18n + " — " + error);
-                reread();
-                return;
-            }
-            sync_files::export_nro_state();
-            sync_flow::reload();
-            ui::guarded(screen, [this]() { this->refresh(); })();
-        });
-    }, "sync.conf");
-    return true;
+    });
 }
 
 void SyncActivity::install_broker_hooks()
@@ -286,28 +258,12 @@ void SyncActivity::refresh()
     policy->setDetailText(policy_text(conf.policy));
     timer->setOn(conf.remote_timer_writes, false);
     discovery->setOn(conf.ha_discovery, false);
-    for (const Published& p : this->published()) p.cell->setOn(conf.*p.flag, false);
-    serial->setVisibility(conf.publish_hardware ? aurore::Visibility::VISIBLE : aurore::Visibility::GONE);
-    published_note->setText("playguard/sync/published_note"_i18n);
+    published->setDetailText(PublishedActivity::summary(conf));
     char device[SYNC_ID_LEN + 1];
     sync_conf_device_id(&conf, device);
     id->setDetailText(device[0] ? std::string(device) : "playguard/sync/none"_i18n);
     note->setText("playguard/sync/note"_i18n);
     this->refresh_status();
-}
-
-std::vector<SyncActivity::Published> SyncActivity::published()
-{
-    return {
-        { pub_activity, "playguard/sync/publish_activity", &SyncConf::publish_activity },
-        { pub_games, "playguard/sync/publish_games", &SyncConf::publish_games },
-        { pub_icons, "playguard/sync/publish_icons", &SyncConf::publish_icons },
-        { pub_console, "playguard/sync/publish_console", &SyncConf::publish_console },
-        { pub_network, "playguard/sync/publish_network", &SyncConf::publish_network },
-        { pub_hardware, "playguard/sync/publish_hardware", &SyncConf::publish_hardware },
-        { serial, "playguard/sync/serial", &SyncConf::publish_serial },
-        { report, "playguard/sync/report", &SyncConf::publish_report },
-    };
 }
 
 void SyncActivity::refresh_ha_install()

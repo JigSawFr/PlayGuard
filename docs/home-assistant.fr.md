@@ -111,7 +111,7 @@ chaque jour, Âge de classification, Dernier ordre, Horloge réseau exacte, Expo
 diagnostic, Comptes utilisateurs, et celles de la console sauf l'espace libre,
 Batterie, En charge et Sur le dock.
 
-**Ce qui est publié** (*Accès à distance › Ce qui est publié*, derrière le
+**Données publiées** (*Accès à distance › Données publiées*, derrière le
 code PIN) : le contrôle parental et le minuteur le sont toujours ; le temps de
 jeu, les jeux, les icônes des jeux, l'état de la console (batterie, stockage, dock), le réseau
 (adresse IP, Wi-Fi), les versions et le matériel (modèle, firmware,
@@ -133,7 +133,7 @@ du menu HOME, celui de PlayGuard ou un autre) compte dans le temps de jeu en un
 seul total, les homebrews et les forwarders en nombres dans le document des
 jeux, et celui au premier plan est nommé dans *En cours de jeu*, jeu ou
 homebrew. **Le numéro de série** n'est publié qu'une fois *Accès à distance ›
-Ce qui est publié › Publier le numéro de série* activé (désactivé par défaut) : il part alors vers
+Données publiées › Publier le numéro de série* activé (désactivé par défaut) : il part alors vers
 le broker, et jamais dans un rapport. Sur une console dont le PRODINFO est
 masqué, c'est le vrai, tiré de la sauvegarde qu'Atmosphère en garde sur la
 carte SD. Son entité, et le nom du réseau Wi-Fi, sont désactivés dans Home
