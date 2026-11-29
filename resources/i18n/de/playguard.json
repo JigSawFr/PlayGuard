@@ -1790,6 +1790,7 @@
         "title": "Benachrichtigungen",
         "hint": "Benachrichtigungen",
         "hint_count": "Benachrichtigungen ({})",
+        "summary": "{} Benachrichtigungen, davon {} in Tabs",
         "none": "Nichts erfordert Ihre Aufmerksamkeit.",
         "section_todo": "Zu erledigen",
         "section_info": "Zur Information",

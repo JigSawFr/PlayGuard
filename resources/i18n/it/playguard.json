@@ -1790,6 +1790,7 @@
         "title": "Notifiche",
         "hint": "Notifiche",
         "hint_count": "Notifiche ({})",
+        "summary": "{} notifiche, di cui {} nelle schede",
         "none": "Niente richiede la tua attenzione.",
         "section_todo": "Da fare",
         "section_info": "Per informazione",

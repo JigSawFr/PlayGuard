@@ -1790,6 +1790,7 @@
         "title": "通知",
         "hint": "通知",
         "hint_count": "通知（{}）",
+        "summary": "{} 条通知，其中 {} 条在标签页上",
         "none": "没有需要处理的事项。",
         "section_todo": "待处理",
         "section_info": "供参考",

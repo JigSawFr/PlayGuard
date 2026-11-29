@@ -1790,6 +1790,7 @@
         "title": "Notificaciones",
         "hint": "Notificaciones",
         "hint_count": "Notificaciones ({})",
+        "summary": "{} notificaciones, {} de ellas en pestañas",
         "none": "Nada requiere tu atención.",
         "section_todo": "Pendiente",
         "section_info": "Para tu información",

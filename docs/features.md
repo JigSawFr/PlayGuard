@@ -59,7 +59,7 @@ PlayGuard's look is called Cadran: an icon rail for the tabs, a navy or cool-whi
 
 ## Notifications — what needs you, from any tab
 
-A bell in the header, left of the version, gathers what needs the parent; Ⓨ opens the list from any tab. Its badge counts every entry in the list, to do or for information (*5* for two things to do and three newer releases): amber while one is to do, grey when there is information alone. Marking an entry as read, or ignoring one, takes it off the count.
+A bell in the header, left of the version, gathers what needs the parent; Ⓨ opens the list from any tab. Its badge counts every entry in the list, to do or for information (*5* for two things to do and three newer releases): amber while one is to do, grey when there is information alone. Marking an entry as read, or ignoring one, takes it off the count. The tabs' badges count only the entries to do that belong to a tab, so their sum can be lower than the bell's number: the list says so on its first line (*7 notifications, 4 of them on tabs*).
 
 Left of the bell, the language (its code, *FR*, *EN*…) and the theme (a sun for light, a moon for dark, a half-filled circle when it follows the console), then the text size (**AA**, its large A in teal while the text is larger): a tap opens the same list as *Preferences*, and **−** offers them from any tab. A new theme or palette takes effect at once on every screen, nothing made again; a new language too, every screen made again on the same tab with the focus on the same line, Chinese and its own font included. The theme list ends with the palette ([below](#preferences)).
 

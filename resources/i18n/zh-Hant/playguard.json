@@ -1790,6 +1790,7 @@
         "title": "通知",
         "hint": "通知",
         "hint_count": "通知（{}）",
+        "summary": "{} 則通知，其中 {} 則在分頁上",
         "none": "沒有需要處理的事項。",
         "section_todo": "待處理",
         "section_info": "供參考",

@@ -1790,6 +1790,7 @@
         "title": "Meldingen",
         "hint": "Meldingen",
         "hint_count": "Meldingen ({})",
+        "summary": "{} meldingen, waarvan {} op tabbladen",
         "none": "Niets vraagt je aandacht.",
         "section_todo": "Te doen",
         "section_info": "Ter informatie",

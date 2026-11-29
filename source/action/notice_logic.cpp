@@ -224,6 +224,14 @@ int Store::tab_count(const std::string& tab) const
     return n;
 }
 
+int Store::tabbed_count() const
+{
+    int n = 0;
+    for (const auto& s : this->slots)
+        if (!s.dismissed && !s.acked && s.item.level == Level::Action && !tab_of(s.item.id).empty()) n++;
+    return n;
+}
+
 int Store::count_of(const std::vector<std::string>& ids) const
 {
     int n = 0;
