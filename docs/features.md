@@ -531,8 +531,8 @@ Under *Help*: *First steps*, then *Help & diagnostics ›*, a screen of its own:
 *Developer ›*, under *Help*, once developer mode is on (seven presses of Ⓨ on *About › Version*; the *Developer mode* switch there turns it off). A screen of its own, in sections:
 
 - **Developer**: *Developer mode* and *Read-only mode*.
-- **System**: how PlayGuard was launched (an application over a game or from its HOME icon, or an applet) and its data folder.
-- **Reports**: the diagnostic report, how many saved reports, crash files, session logs and links of reports sent online are kept (by number, age or size), clearing the cache and deleting the log files.
+- **System**: the firmware, Atmosphère and PlayGuard builds, how PlayGuard was launched (an application over a game or from its HOME icon, or an applet) and its data folder.
+- **Reports**: the diagnostic report, *Reports kept ›* (a screen with how many saved reports, crash files, session logs and links of reports sent online are kept, by number, age or size), clearing the cache and deleting the log files.
 - **Measures**: recording the play timer, frame statistics, the background glow, encryption and its benchmark.
 - **Firmware and builds**: the console self-test, the play-timer block comparison, the firmware screen again, the migrations again and installing another build. See [Developer mode](troubleshooting.md#developer-mode-investigating-a-new-firmware).
 

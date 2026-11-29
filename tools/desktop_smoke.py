@@ -1332,7 +1332,7 @@ if GATE:
         fail("no migrations line in the log; messages: " + repr(messages()))
     # Turning a developer switch off asks first; B keeps it on (the end of
     # the scenario checks developer mode was saved on).
-    key("Up", 17)              # past Install another build, the firmware cells, the measures, the cleanup cells and the reports' ones: Read-only mode
+    key("Up", 15)              # past Install another build, the firmware cells, the measures, the cleanup cells and the reports' ones: Read-only mode
     key("Return")
     shot("06a_read_only_off")  # untested firmware: the "own risk" warning
     key("Escape")
@@ -1344,7 +1344,11 @@ if GATE:
     key("Return")
     shot("06_dev_report")
     key("Escape")
-    key("Down", 11)            # the three limits, the two cleanup cells, the measures (five), Console self-test
+    key("Down")                # Reports kept: its own screen
+    key("Return")
+    shot("06_logs_keep")       # the three limits and where they apply
+    key("Escape")
+    key("Down", 8)             # the two cleanup cells, the measures (five), Console self-test
     key("Return")
     time.sleep(1)
     shot("06_self_test")       # the console, the forwarders, the homebrew menu: each checked; the report written

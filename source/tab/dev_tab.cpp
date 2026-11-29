@@ -9,7 +9,6 @@
 #include "action/cleanup_flow.hpp"
 #include "action/dev_build_flow.hpp"
 #include "action/fw_gate.hpp"
-#include "action/log_prune_flow.hpp"
 #include "action/migration_flow.hpp"
 #include "action/pairing_state.hpp"
 #include "action/pt_block_flow.hpp"
@@ -22,6 +21,7 @@
 #include "app.hpp"
 #include "kit_text.hpp"
 #include "core/sysinfo.h"
+#include "tab/logs_keep_tab.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/diagnostics.hpp"
@@ -31,61 +31,13 @@
 
 using namespace aurore::literals;
 
-namespace
-{
-// The limits of the reports and crash files kept (config logs_keep*).
-std::string logs_keep_text(int n)
-{
-    return n == 0 ? "playguard/tools/logs_keep_all"_i18n : aurore::getStr("playguard/tools/logs_keep_n", n);
-}
-std::string logs_days_text(int n)
-{
-    return n == 0 ? "playguard/tools/logs_days_never"_i18n : aurore::getStr("playguard/tools/logs_days_n", n);
-}
-std::string logs_mb_text(int n)
-{
-    return n == 0 ? "playguard/common/no_limit"_i18n : kit_text::str("dev/size_mb", n);
-}
-
-// A picker over `values` for `field`; the limits apply at once.
-template <size_t N>
-void pick_limit(const std::string& title, const int (&values)[N], int& field, std::string (*text)(int),
-                std::function<void()> done)
-{
-    std::vector<std::string> labels;
-    int selected = 0;
-    for (size_t i = 0; i < N; i++) {
-        labels.push_back(text(values[i]));
-        if (values[i] == field) selected = (int)i;
-    }
-    ui::pick(title, labels, selected, [&values, &field, done](int i) {
-        field = values[i];
-        ui::save_config();
-        log_prune_flow::run();
-        done();
-    });
-}
-}   // namespace
-
 DevTab::DevTab()
     : TabBase("xml/tab/dev.xml", false)
 {
-    // Only the SD card: also offered in read-only mode.
-    logs_note->setSingleLine(false);
-    logs_note->setText(aurore::getStr("playguard/tools/logs_note", paths::logs_dir()));
-    logs_keep->registerClickAction([this](aurore::View*) {
-        pick_limit("playguard/tools/logs_keep"_i18n, config::LOGS_KEEP, config::get().logs_keep, logs_keep_text,
-                   this->refresher());
-        return true;
-    });
-    logs_keep_days->registerClickAction([this](aurore::View*) {
-        pick_limit("playguard/tools/logs_keep_days"_i18n, config::LOGS_KEEP_DAYS, config::get().logs_keep_days,
-                   logs_days_text, this->refresher());
-        return true;
-    });
-    logs_keep_mb->registerClickAction([this](aurore::View*) {
-        pick_limit("playguard/tools/logs_keep_mb"_i18n, config::LOGS_KEEP_MB, config::get().logs_keep_mb, logs_mb_text,
-                   this->refresher());
+    // Reports kept: a screen of its own (it only reads the SD card, so also
+    // offered in read-only mode).
+    logs_keep->registerClickAction([](aurore::View*) {
+        ui::open_screen(new LogsKeepTab(), "playguard/tools/logs_keep"_i18n);
         return true;
     });
 
@@ -195,9 +147,8 @@ DevTab::DevTab()
     });
 
     cadran::List list(this, true);
-    list.apply({ { "dv_mode", "code" }, { "dv_read_only", "eye" }, { "dv_launch", "gamepad" }, { "dv_data", "folder" },
-                 { "dv_report", "file" }, { "dv_logs_keep", "folder" }, { "dv_logs_keep_days", "calendar" },
-                 { "dv_logs_keep_mb", "save" }, { "dv_clear_cache", "trash" }, { "dv_clear_logs", "trash" },
+    list.apply({ { "dv_mode", "code" }, { "dv_read_only", "eye" }, { "dv_firmware", "chip" }, { "dv_ams", "chip" }, { "dv_build_id", "info" }, { "dv_launch", "gamepad" }, { "dv_data", "folder" },
+                 { "dv_report", "file" }, { "dv_logs_keep", "folder" }, { "dv_clear_cache", "trash" }, { "dv_clear_logs", "trash" },
                  { "dv_pt_log", "list" }, { "dv_frame_stats", "activity" }, { "dv_glow", "sparkle" },
                  { "dv_crypto", "lock" }, { "dv_crypto_bench", "activity" },
                  { "dv_self_test", "check" }, { "dv_pt_block", "timer" }, { "dv_gate", "shield" },
@@ -214,9 +165,11 @@ void DevTab::refresh()
                         : si.forwarder ? "playguard/tools/mode_forwarder"_i18n
                                        : "playguard/tools/mode_app"_i18n);
     data->setDetailText(paths::data_dir());
-    logs_keep->setDetailText(logs_keep_text(cfg.logs_keep));
-    logs_keep_days->setDetailText(logs_days_text(cfg.logs_keep_days));
-    logs_keep_mb->setDetailText(logs_mb_text(cfg.logs_keep_mb));
+    firmware->setDetailText(ui::hos_text(si.hos_version));
+    ams->setDetailText(si.ams_valid ? std::format("{}.{}.{}", si.ams_major, si.ams_minor, si.ams_micro)
+                                    : "cadran/common/unavailable"_i18n);
+    build_id->setDetailText(app::commit().empty() ? app::version() : app::version() + " · " + app::commit());
+    logs_keep->setDetailText(logs_keep::summary());
     dev_mode->setOn(app::dev_mode(), false);
     dev_read_only->setOn(app::read_only(), false);
     dev_pt_log->setOn(cfg.pt_log, false);

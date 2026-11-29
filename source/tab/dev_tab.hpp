@@ -24,13 +24,13 @@ class DevTab : public TabBase
 
     AURORE_BIND(aurore::BooleanCell, dev_mode,    "dv_mode");
     AURORE_BIND(aurore::BooleanCell, dev_read_only, "dv_read_only");
+    AURORE_BIND(aurore::DetailCell,  firmware,    "dv_firmware");
+    AURORE_BIND(aurore::DetailCell,  ams,         "dv_ams");
+    AURORE_BIND(aurore::DetailCell,  build_id,    "dv_build_id");
     AURORE_BIND(aurore::DetailCell,  launch,      "dv_launch");
     AURORE_BIND(aurore::DetailCell,  data,        "dv_data");
     AURORE_BIND(aurore::DetailCell,  dev_report,  "dv_report");
     AURORE_BIND(aurore::DetailCell,  logs_keep,   "dv_logs_keep");
-    AURORE_BIND(aurore::DetailCell,  logs_keep_days, "dv_logs_keep_days");
-    AURORE_BIND(aurore::DetailCell,  logs_keep_mb, "dv_logs_keep_mb");
-    AURORE_BIND(aurore::Label,       logs_note,   "dv_logs_note");
     AURORE_BIND(aurore::DetailCell,  dev_clear_cache, "dv_clear_cache");
     AURORE_BIND(aurore::DetailCell,  dev_clear_logs, "dv_clear_logs");
     AURORE_BIND(aurore::BooleanCell, dev_pt_log,  "dv_pt_log");
