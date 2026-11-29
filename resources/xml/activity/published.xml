@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Console › Remote access › Published data: what PlayGuard publishes to the
+     broker beside the parental controls (always published), one switch each
+     (sync.conf). Filled by source/activity/published_activity.cpp. -->
+
+<aurore:AppletFrame
+    iconInterpolation="linear">
+
+    <ScrollView
+        title="@i18n/playguard/sync/published_data"
+        icon="@res/img/app_icon.png"
+        width="auto"
+        height="auto"
+        axis="column"
+        alignItems="stretch"
+        grow="1.0">
+
+        <aurore:Box
+            width="auto"
+            height="auto"
+            axis="column"
+            alignItems="stretch"
+            paddingTop="@style/aurore/sidebar/padding_top"
+            paddingRight="@style/aurore/sidebar/padding_right"
+            paddingBottom="@style/aurore/sidebar/padding_bottom"
+            paddingLeft="@style/aurore/sidebar/padding_left">
+
+            <aurore:Label id="pb_note" text="" fontSize="20" marginBottom="10" textColor="@theme/cadran/text3"/>
+            <aurore:BooleanCell id="pb_activity"/>
+            <aurore:BooleanCell id="pb_games"/>
+            <aurore:BooleanCell id="pb_icons"/>
+            <aurore:BooleanCell id="pb_console"/>
+            <aurore:BooleanCell id="pb_network"/>
+            <aurore:BooleanCell id="pb_hardware"/>
+            <aurore:BooleanCell id="pb_serial"/>
+            <aurore:BooleanCell id="pb_report"/>
+
+        </aurore:Box>
+
+    </ScrollView>
+
+</aurore:AppletFrame>
