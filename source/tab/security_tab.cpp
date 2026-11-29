@@ -7,6 +7,7 @@
 #include "action/console_actions.hpp"
 #include "action/hbmenu_lock.hpp"
 #include "action/history_flow.hpp"
+#include "action/notices.hpp"
 #include "action/pairing_state.hpp"
 #include "action/pt_flow.hpp"
 #include "action/session_pause.hpp"
@@ -106,7 +107,10 @@ void SecurityTab::refresh()
     // warning when it needs the parent; nothing when it could not be read.
     constexpr const char* OK = "cadran/teal_fill";
     constexpr const char* WARN = "cadran/amber_fill";
-    this->list.state("sc_pin", !s.pin_length_ok ? nullptr : s.pin_length ? OK : WARN);
+    // A PIN that is set but flagged (easy to guess, or the console opens without it)
+    // is not a check: the bell's own reason is on the tile, so its mark agrees.
+    const bool pin_flagged = notices::count_of({ "pin_missing", "pin_weak", "pin_lock_off" }) > 0;
+    this->list.state("sc_pin", !s.pin_length_ok ? nullptr : s.pin_length && !pin_flagged ? OK : WARN);
     // Open is how most consoles are, and fine without forwarders: no warning,
     // only a check once it is locked.
     const std::string hb_state = this->hbmenu_locked ? "playguard/hbmenu/state_locked"_i18n : "playguard/hbmenu/state_open"_i18n;
