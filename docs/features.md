@@ -351,7 +351,7 @@ The PIN in PlayGuard itself:
 - They come back on by themselves as soon as PlayGuard is left (HOME menu, sleep) or closed, from the HOME menu too (the exit waits for it), and while the child screen or the lock screen is up. Back in PlayGuard with the PIN still holding, they pause again.
 - Not from the album (the time does not count there, and a game may be left open behind), not in read-only mode, and never over an unlock made with *Unlock temporarily*, which stays as it is.
 - Recorded as any unlock: should PlayGuard stop without locking, its next start locks again, and a restart of the console does it by itself. It relies on the time not counting while unlocked, inferred but not measured yet ([below](#what-counts-as-play-time)).
-- **Lock the homebrew menu ›** opens *Security › Forwarders*, where it is locked after its checks (see [Forwarders](#forwarders)).
+- **Lock the homebrew menu ›** opens *Security › Forwarders*, where it is locked after its checks (see [Forwarders](#forwarders)). In *Security*, it and *Forwarders ›* sit together under *Homebrew menu*, below *Unlock temporarily*.
 - **Quitting** while parental controls are still unlocked asks whether to lock them again (*Turn back on and quit* also closes the game PlayGuard was opened over, back to the HOME menu rather than hbmenu); closed from the HOME menu instead, PlayGuard locks them again the next time it starts, and a restart of the console locks them by itself. PlayGuard's own pause asks nothing: it ends as PlayGuard closes.
 
 ### Companion app
