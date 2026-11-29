@@ -121,8 +121,7 @@ void SecurityTab::refresh()
     // Companion app: while linked, its next sync overwrites what is set here.
     const bool paired = s.pairing_active_ok && s.pairing_active;
     const bool syncs = pairing_state::syncs(s);
-    // Linked says what it is ("Linked to a phone"), not a bare Yes next to a warning.
-    std::string linked = ui::bool_text(s.pairing_active_ok, s.pairing_active, "playguard/pairing/active"_i18n, "cadran/common/no"_i18n);
+    std::string linked = ui::bool_text(s.pairing_active_ok, s.pairing_active, "cadran/common/yes"_i18n, "cadran/common/no"_i18n);
     if (paired && !syncs) linked += " · " + "playguard/pairing/dns_blocked"_i18n;
     ui::set_detail(companion, ui::opens(linked));
     this->list.state("sc_companion", !s.pairing_active_ok ? nullptr : paired && syncs ? WARN : OK);
