@@ -491,9 +491,14 @@ From the same 20:10 report:
    why a line was written off the 30 s tick: `recording started`, each change
    PlayGuard makes, as its change history words it (`limits per_day [120 …]
    -> [180 …]`, `clock`, `unlock` …), written right after it, and
-   `clock +1411 s vs elapsed` when the user clock moved more than the time
-   that went by (5 s of slack): a clock changed in System Settings, or the
-   console asleep in between. What is done outside PlayGuard (System
+   `play not counted for 1800 s` when the time spent (1952) moved at least
+   60 s less than the user clock since the line before: the console asleep,
+   the game closed or the HOME menu in between, since PlayGuard itself is not
+   running then. The two readings that follow the gap are the proof. A clock
+   moved forward in System Settings reads the same way. To test that sleep does not count: note
+   1952, put the console to sleep for a few minutes, open PlayGuard again
+   and read the first line after it. There is no line for the day's reset
+   (1952 going down). What is done outside PlayGuard (System
    Settings, the PIN typed in the HOME menu) is not named: note it down. Its last 48 KB go with *Send a
    report online*. PlayGuard does not run in the background: the recording
    stops while a game is open, and while the console sleeps.

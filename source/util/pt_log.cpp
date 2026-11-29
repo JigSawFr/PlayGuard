@@ -151,16 +151,16 @@ std::string row(const std::string& local, uint64_t posix, const PtSample& s, Pre
     return out + "\n";
 }
 
-std::string clock_moved(Clock* last, uint64_t posix, uint64_t steady_s)
+std::string not_counted(Spent* last, uint64_t posix, const PtSample& s)
 {
+    if (R_FAILED(s.spent_rc)) return "";   // keep the last good reading: the gap is measured from it
+    const uint64_t spent_s = s.spent_ns / 1000000000ULL;
     std::string out;
-    if (last->known) {
-        const int64_t gap = ((int64_t)posix - (int64_t)last->posix) - ((int64_t)steady_s - (int64_t)last->steady_s);
-        if (gap >= CLOCK_SLACK_S || gap <= -CLOCK_SLACK_S) {
-            out = std::format("clock {:+} s vs elapsed", gap);
-        }
+    if (last->known && posix >= last->posix && spent_s >= last->spent_s) {
+        const int64_t gap = (int64_t)(posix - last->posix) - (int64_t)(spent_s - last->spent_s);
+        if (gap >= NOT_COUNTED_MIN_S) out = std::format("play not counted for {} s", gap);
     }
-    *last = { true, posix, steady_s };
+    *last = { true, posix, spent_s };
     return out;
 }
 
