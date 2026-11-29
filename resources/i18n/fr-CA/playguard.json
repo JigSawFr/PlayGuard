@@ -1772,6 +1772,7 @@
         "title": "Notifications",
         "hint": "Notifications",
         "hint_count": "Notifications ({})",
+        "summary": "{} notifications, dont {} sur des onglets",
         "none": "Rien ne demande votre attention.",
         "section_todo": "À faire",
         "section_info": "Pour information",

@@ -1772,6 +1772,7 @@
         "title": "Notifications",
         "hint": "Notifications",
         "hint_count": "Notifications ({})",
+        "summary": "{} notifications, {} of them on tabs",
         "none": "Nothing needs your attention.",
         "section_todo": "To do",
         "section_info": "For information",

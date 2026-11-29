@@ -1772,6 +1772,7 @@
         "title": "알림",
         "hint": "알림",
         "hint_count": "알림 ({})",
+        "summary": "알림 {}개, 그중 탭에 {}개",
         "none": "확인이 필요한 항목이 없습니다.",
         "section_todo": "할 일",
         "section_info": "참고",

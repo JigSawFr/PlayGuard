@@ -85,7 +85,11 @@ static void test_tabs()
     CHECK(s.tab_count("security") == 2);
     CHECK(s.tab_count("console") == 1);
     CHECK(s.tab_count("play_timer") == 1);
+    // What the badges show of the bell's number: to do, on a tab; not the information.
+    CHECK(s.tabbed_count() == 4);
+    CHECK(s.unread_count() == 6);
     CHECK(s.ack("pin_weak"));
+    CHECK(s.tabbed_count() == 3);
     CHECK(s.tab_count("security") == 1);
     s.clear("pin_missing");
     CHECK(s.tab_count("security") == 0);
