@@ -648,8 +648,10 @@ void GameCheckActivity::show_verified(bool on, const game_check_text::Words& w)
     static_cast<CadranDigits*>(this->ok_link->getChildren()[0])->setText(
         this->ok_open ? "playguard/games/hide_verified"_i18n : aurore::getStr("playguard/games/see_verified", (int)count));
     if (!this->ok_open) return;
-    std::vector<std::string> names;
-    for (const GameFacts& g : this->cache.games) names.push_back(game_check_text::game_name(g, w.unnamed));
+    // By name, each with its version when the game says it.
+    std::vector<std::pair<std::string, std::string>> names;
+    for (const GameFacts& g : this->cache.games)
+        names.push_back({ game_check_text::game_name(g, w.unnamed), g.display_version[0] ? w.version(g.display_version) : "" });
     std::sort(names.begin(), names.end());
     for (size_t i = this->ok_box->getChildren().size(); i < names.size(); i++) {
         auto* cell = new aurore::DetailCell();
@@ -658,7 +660,11 @@ void GameCheckActivity::show_verified(bool on, const game_check_text::Words& w)
     }
     auto& cells = this->ok_box->getChildren();
     for (size_t i = 0; i < cells.size(); i++) {
-        if (i < names.size()) static_cast<aurore::DetailCell*>(cells[i])->setText(names[i]);
+        if (i < names.size()) {
+            auto* cell = static_cast<aurore::DetailCell*>(cells[i]);
+            cell->setText(names[i].first);
+            cell->setDetailText(names[i].second);
+        }
         ui::set_visible(cells[i], i < names.size());
     }
 }
