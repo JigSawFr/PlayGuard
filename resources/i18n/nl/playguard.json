@@ -680,9 +680,7 @@
         "advanced": "Geavanceerde speeltijdacties tonen",
         "section_console": "Console",
         "storage": "Opslag",
-        "blank": "Serienummer afgeschermd",
         "serial": "Serienummer",
-        "blank_yes": "Ja ({})",
         "serial_how_system": "{}\n\nHet serienummer dat het systeem geeft: Atmosphère schermt het op dit systeem niet af.",
         "serial_how_unread": "Het systeem gaf zijn serienummer niet.",
         "serial_how_backup": "{}\n\nAtmosphère schermt het serienummer op dit systeem af (het ziet XAW00000000000). Dit is het echte, gelezen uit de kopie van de kalibratiegegevens van de console (PRODINFO) die Atmosphère vóór het afschermen op de SD-kaart opsloeg en waarvan het certificaat laat zien dat het van deze console is: {}",
@@ -731,6 +729,7 @@
         "upload_note": "Stuurt een rapport naar een geheime gist in je GitHub-account (eerst inloggen indien nodig) en toont de link met een QR-code: geef die aan wie je helpt, of open er een bugmelding mee.",
         "storage_note_emummc": "Dit is de emuMMC: de sysMMC heeft een eigen ouderlijk toezicht, dat PlayGuard van hieruit niet kan zien. Stel het daar ook in, of verberg het opstartmenu van hekate.",
         "storage_note_sysmmc": "Dit is de sysMMC, en op deze SD-kaart is een emuMMC ingesteld: die heeft een eigen ouderlijk toezicht, dat PlayGuard van hieruit niet kan zien. Stel het daar ook in, of verberg het opstartmenu van hekate.",
+        "games_ok": "{} games, alle in orde",
         "patches_note_mixed": "sys-patch is actief, en er staan ook sigpatch-bestanden ({}) op de SD-kaart: twee tools die dezelfde controles patchen, een bekende oorzaak van forwarders die niet konden worden gestart. Zet ze opzij (A) en start de console opnieuw op."
     },
     "games": {

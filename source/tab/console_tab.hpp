@@ -23,11 +23,9 @@ class ConsoleTab : public TabBase
     cadran::List list;
     std::string storage_note;              // the other system's, shown by A on the storage row
     RowIcon*    storage_info = nullptr;
-    RowIcon*    blank_warn   = nullptr;    // the serial number not blanked on emuMMC, by A
-    RowIcon*    serial_info  = nullptr;    // where the real serial number comes from, by A
+    RowIcon*    serial_info  = nullptr;    // where the real serial number comes from (a warning when emuMMC does not blank it), by A
     std::string patches_note;              // what the game patches found, shown by A on their row
     RowIcon*    patches_icon = nullptr;
-    RowIcon*    fw_warn      = nullptr;    // a newer firmware not supported yet (its notes say why)
 
     AURORE_BIND(aurore::DetailCell,  games,        "cn_games");
     AURORE_BIND(aurore::DetailCell,  fw,           "cn_fw");
@@ -36,7 +34,6 @@ class ConsoleTab : public TabBase
     AURORE_BIND(aurore::DetailCell,  syspatch,     "cn_syspatch");
     AURORE_BIND(aurore::DetailCell,  compat,       "cn_compat");
     AURORE_BIND(aurore::DetailCell,  storage,      "cn_storage");
-    AURORE_BIND(aurore::DetailCell,  blank,        "cn_blank");
     AURORE_BIND(aurore::DetailCell,  serial,       "cn_serial");
     AURORE_BIND(aurore::DetailCell,  game_patches, "cn_patches");
 };

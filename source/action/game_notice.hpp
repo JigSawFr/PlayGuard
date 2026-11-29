@@ -23,4 +23,7 @@ void at_start();
 // What a check found (UI thread), on firmware `hos`.
 void note(const std::vector<GameFacts>& games, u32 hos);
 
+// How many games the last check looked at; -1 before any check.
+int checked_count();
+
 }   // namespace game_notice
