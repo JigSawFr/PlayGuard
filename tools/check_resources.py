@@ -614,9 +614,9 @@ for hexa, (ch, where) in sorted(missing_emoji.items()):
 
 # docs/config.md and the keys config.cpp reads and writes. The page's keys
 # are the first cell of its tables and its "## `key`" headings, up to the
-# watch.json section (another file).
+# activity-daily section (the archive format: its `title_id` is not a config key).
 config_cpp = read(f"{ROOT}/source/util/config.cpp")
-config_md = read(f"{ROOT}/docs/config.md").split("## `watch.json`")[0]
+config_md = read(f"{ROOT}/docs/config.md").split("## `activity-daily`")[0]
 code_read = set(re.findall(r'read_\w+\(\s*j\s*,\s*"(\w+)"', config_cpp)) | \
     set(re.findall(r'\bj\.find\(\s*"(\w+)"', config_cpp))
 code_written = set(re.findall(r'\b(?:j|st)\["(\w+)"\]', config_cpp))
