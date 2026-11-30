@@ -305,21 +305,21 @@
         "section_breaks": "Перерывы"
     },
     "week_budget": {
-        "title": "Weekly limit",
-        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
-        "budget": "Play time for the week",
-        "pick": "Weekly limit",
-        "status_off": "No weekly limit: each day keeps its own limit.",
-        "status": "{} played of {} this week",
-        "left": "{} left this week",
-        "none_left": "No more play time this week (until {})",
-        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
-        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
-        "apply": "Apply the weekly limit",
-        "remove": "Remove the weekly limit",
-        "apply_week": "Save the week",
-        "saved": "Weekly limit applied.",
-        "save_err": "Could not save the weekly limit"
+        "title": "Недельный лимит",
+        "intro": "Бюджет игрового времени на всю неделю в дополнение к лимиту каждого дня: например, не более 1 ч в день и 5 ч в неделю. Дни выбираются свободно; ни один из двух лимитов не превышается.",
+        "budget": "Игровое время недели",
+        "pick": "Недельный лимит",
+        "status_off": "Недельного лимита нет: у каждого дня свой лимит.",
+        "status": "Сыграно {} из {} на этой неделе",
+        "left": "Осталось {} на этой неделе",
+        "none_left": "Игрового времени на этой неделе больше нет (до {})",
+        "lowered_day": "{}: {} вместо {} (ограничено недельным лимитом)",
+        "note": "Консоль хранит только один лимит на день. Фоновый агент понижает лимит дня, чтобы уложиться в бюджет недели, а PlayGuard показывает это здесь; без агента установленные сейчас лимиты остаются как есть. Дополнительное время, выданное сегодня, учитывается в неделе. В режиме «Только предупредить» недельный лимит лишь предупреждает, как и дневной. Приложение «Родительский контроль Nintendo Switch» видит, что лимит дня изменился.",
+        "apply": "Применить недельный лимит",
+        "remove": "Убрать недельный лимит",
+        "apply_week": "Сохранить неделю",
+        "saved": "Недельный лимит применён.",
+        "save_err": "Не удалось сохранить недельный лимит"
     },
     "activity": {
         "section_totals": "Время игры",
@@ -1561,7 +1561,7 @@
             "bonus": "Доп. время запланировано",
             "restore_bonus": "Запланированное доп. время возвращено",
             "schedule_end": "Окончание запланированного профиля",
-            "week_budget": "Weekly limit"
+            "week_budget": "Недельный лимит"
         },
         "when": "Когда",
         "how": "Источник",
@@ -1635,7 +1635,7 @@
     },
     "sync": {
         "title": "Удалённый доступ",
-        "intro": "Связывает эту консоль с MQTT-брокером (приложением Mosquitto в Home Assistant или любым другим): Home Assistant показывает её состояние и время игры и может отправлять ей команды. Связь работает, пока PlayGuard открыт, или постоянно — с дополнительным агентом (Boréale › Агент Boréale). Настройки брокера хранятся в {}, остальные — в {}.",
+        "intro": "Связывает эту консоль с MQTT-брокером (приложением Mosquitto в Home Assistant или любым другим): Home Assistant показывает её состояние и время игры и может отправлять ей команды. Связь работает, пока PlayGuard открыт, или постоянно — с агентом Boréale (Boréale › Агент Boréale), который поддерживает её для всех homebrew Boréale. Настройки брокера хранятся в {}, остальные — в {}.",
         "section_status": "Связь с Home Assistant (MQTT)",
         "status": "Состояние",
         "sync_now": "Синхронизировать сейчас",
@@ -1737,8 +1737,8 @@
             "break_off": "выключить перерывы для глаз",
             "break_interval": "установить перерывы для глаз каждые {}",
             "break_pause": "установить длительность перерыва {}",
-            "week_budget_off": "turn the weekly limit off",
-            "week_budget": "set the weekly limit to {}"
+            "week_budget_off": "отключить недельный лимит",
+            "week_budget": "установить недельный лимит на {}"
         },
         "reasons": {
             "unknown_entity": "неизвестная команда",

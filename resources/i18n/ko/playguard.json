@@ -305,21 +305,21 @@
         "section_breaks": "휴식"
     },
     "week_budget": {
-        "title": "Weekly limit",
-        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
-        "budget": "Play time for the week",
-        "pick": "Weekly limit",
-        "status_off": "No weekly limit: each day keeps its own limit.",
-        "status": "{} played of {} this week",
-        "left": "{} left this week",
-        "none_left": "No more play time this week (until {})",
-        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
-        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
-        "apply": "Apply the weekly limit",
-        "remove": "Remove the weekly limit",
-        "apply_week": "Save the week",
-        "saved": "Weekly limit applied.",
-        "save_err": "Could not save the weekly limit"
+        "title": "주간 제한",
+        "intro": "하루 제한과 별도로 한 주 전체의 플레이 시간 예산을 정합니다. 예를 들어 하루 최대 1시간, 한 주에 5시간. 요일은 자유롭게 고를 수 있으며, 두 제한 모두 넘지 않습니다.",
+        "budget": "이번 주 플레이 시간",
+        "pick": "주간 제한",
+        "status_off": "주간 제한 없음: 각 요일은 자기 제한을 유지합니다.",
+        "status": "이번 주 {} / {} 플레이",
+        "left": "이번 주 {} 남음",
+        "none_left": "이번 주 플레이 시간이 더 없습니다({}까지)",
+        "lowered_day": "{}: {} ({}에서 주간 제한으로 낮춤)",
+        "note": "본체는 하루에 제한을 하나만 저장합니다. 백그라운드 에이전트가 주간 예산이 지켜지도록 그날의 제한을 낮추고, PlayGuard가 여기에 표시합니다. 에이전트가 없으면 지금 설정한 제한은 그대로 유지됩니다. 오늘 추가로 준 시간도 주간에 포함됩니다. \"알림만\"이면 주간 제한도 하루 제한처럼 알리기만 합니다. Nintendo Switch 자녀 보호 기능 앱에서는 그날의 제한이 바뀌는 것으로 보입니다.",
+        "apply": "주간 제한 적용",
+        "remove": "주간 제한 해제",
+        "apply_week": "한 주 저장",
+        "saved": "주간 제한을 적용했습니다.",
+        "save_err": "주간 제한을 저장하지 못했습니다"
     },
     "activity": {
         "section_totals": "플레이 시간",
@@ -1561,7 +1561,7 @@
             "bonus": "추가 시간 예정",
             "restore_bonus": "예정된 추가 시간 복원",
             "schedule_end": "예약된 프로필 종료",
-            "week_budget": "Weekly limit"
+            "week_budget": "주간 제한"
         },
         "when": "일시",
         "how": "경로",
@@ -1635,7 +1635,7 @@
     },
     "sync": {
         "title": "원격 접속",
-        "intro": "이 본체를 MQTT 브로커(Home Assistant의 Mosquitto 앱 또는 다른 브로커)에 연결합니다. 그러면 Home Assistant에서 본체의 상태와 플레이 시간을 보고 명령을 보낼 수 있습니다. 연결은 PlayGuard가 열려 있는 동안 작동하며, 선택 사항인 에이전트(Boréale › Boréale 에이전트)가 있으면 항상 작동합니다. 브로커 설정은 {}에, 나머지는 {}에 저장됩니다.",
+        "intro": "이 본체를 MQTT 브로커(Home Assistant의 Mosquitto 앱 또는 다른 브로커)에 연결합니다. 그러면 Home Assistant에서 본체의 상태와 플레이 시간을 보고 명령을 보낼 수 있습니다. 연결은 PlayGuard가 열려 있는 동안 작동하며, Boréale 에이전트(Boréale › Boréale 에이전트)가 있으면 항상 작동하고 모든 Boréale Homebrews의 연결을 유지합니다. 브로커 설정은 {}에, 나머지는 {}에 저장됩니다.",
         "section_status": "Home Assistant 연결 (MQTT)",
         "status": "상태",
         "sync_now": "지금 동기화",
@@ -1737,8 +1737,8 @@
             "break_off": "눈 휴식 끄기",
             "break_interval": "눈 휴식을 {}마다로 설정",
             "break_pause": "휴식 시간을 {}(으)로 설정",
-            "week_budget_off": "turn the weekly limit off",
-            "week_budget": "set the weekly limit to {}"
+            "week_budget_off": "주간 제한 끄기",
+            "week_budget": "주간 제한을 {}(으)로 설정"
         },
         "reasons": {
             "unknown_entity": "알 수 없는 명령",

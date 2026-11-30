@@ -305,21 +305,21 @@
         "section_breaks": "休息"
     },
     "week_budget": {
-        "title": "Weekly limit",
-        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
-        "budget": "Play time for the week",
-        "pick": "Weekly limit",
-        "status_off": "No weekly limit: each day keeps its own limit.",
-        "status": "{} played of {} this week",
-        "left": "{} left this week",
-        "none_left": "No more play time this week (until {})",
-        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
-        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
-        "apply": "Apply the weekly limit",
-        "remove": "Remove the weekly limit",
-        "apply_week": "Save the week",
-        "saved": "Weekly limit applied.",
-        "save_err": "Could not save the weekly limit"
+        "title": "每週上限",
+        "intro": "除了每天的上限，再為整週設定一個遊玩時間額度：例如每天最多 1 小時，一週最多 5 小時。日期可自由選擇；兩項上限都不會被超過。",
+        "budget": "本週遊玩時間",
+        "pick": "每週上限",
+        "status_off": "沒有每週上限：每天保留各自的上限。",
+        "status": "本週已玩 {} / {}",
+        "left": "本週還剩 {}",
+        "none_left": "本週沒有遊玩時間了（至 {}）",
+        "lowered_day": "{}：{}，原為 {}（受每週上限限制）",
+        "note": "主機每天只儲存一項上限。背景代理程式會調降當天的上限，讓整週額度得以遵守，PlayGuard 會在此顯示；沒有代理程式時，現在設定的上限維持原樣。今天給予的延長時間計入本週。選擇「僅提醒」時，每週上限只提醒，和每天的上限一樣。「Nintendo Switch 家長監護」應用程式會看到當天的上限改變。",
+        "apply": "套用每週上限",
+        "remove": "移除每週上限",
+        "apply_week": "儲存本週",
+        "saved": "已套用每週上限。",
+        "save_err": "無法儲存每週上限"
     },
     "activity": {
         "section_totals": "遊玩時間",
@@ -1561,7 +1561,7 @@
             "bonus": "排定延長",
             "restore_bonus": "已改回排定延長前的上限",
             "schedule_end": "排定設定檔結束",
-            "week_budget": "Weekly limit"
+            "week_budget": "每週上限"
         },
         "when": "時間",
         "how": "來源",
@@ -1635,7 +1635,7 @@
     },
     "sync": {
         "title": "遠端存取",
-        "intro": "將這台主機連線到 MQTT broker（Home Assistant 的 Mosquitto 應用程式，或其他任何 broker）：Home Assistant 隨後會顯示它的狀態和遊玩時間，並可以向它傳送指令。連線在 PlayGuard 開啟期間運作，安裝選用的代理程式後則會一直運作（Boréale › Boréale 代理程式）。Broker 的設定儲存在 {} 中，其餘儲存在 {} 中。",
+        "intro": "將這台主機連線到 MQTT broker（Home Assistant 的 Mosquitto 應用程式，或其他任何 broker）：Home Assistant 隨後會顯示它的狀態和遊玩時間，並可以向它傳送指令。連線在 PlayGuard 開啟期間運作，有 Boréale 代理程式（Boréale › Boréale 代理程式）時則會一直運作，並為所有 Boréale Homebrews 保持連線。Broker 的設定儲存在 {} 中，其餘儲存在 {} 中。",
         "section_status": "Home Assistant 連線 (MQTT)",
         "status": "狀態",
         "sync_now": "立即同步",
@@ -1737,8 +1737,8 @@
             "break_off": "關閉護眼休息",
             "break_interval": "將護眼休息設為每 {}",
             "break_pause": "將休息時長設為 {}",
-            "week_budget_off": "turn the weekly limit off",
-            "week_budget": "set the weekly limit to {}"
+            "week_budget_off": "關閉每週上限",
+            "week_budget": "將每週上限設為 {}"
         },
         "reasons": {
             "unknown_entity": "未知指令",
