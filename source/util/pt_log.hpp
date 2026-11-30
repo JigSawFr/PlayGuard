@@ -45,17 +45,20 @@ struct Previous
 std::string row(const std::string& local, uint64_t posix, const PtSample& s, Previous* prev,
                 const std::string& event = "");
 
-// The user clock against the time that really went by (a steady clock, in
-// seconds) since the last reading: "clock +1411 s vs elapsed" when they
-// differ by CLOCK_SLACK_S or more (the clock was changed, or the console
-// slept), "" otherwise and on the first reading. Updates *last.
-constexpr int64_t CLOCK_SLACK_S = 5;
-struct Clock
+// The time spent (1952) against the time that went by (the user clock, in
+// seconds) since the last reading: "play not counted for 1800 s" when 1952
+// moved by CLOCK_NOT_COUNTED_MIN_S or more less than the clock did, whatever
+// the reason (the console asleep, the HOME menu, a game closed). "" otherwise,
+// on the first reading, when the reading failed, and when 1952 went down
+// (the day's reset). Updates *last. A clock changed in System Settings reads
+// the same way for as long as it moved forward: note it down.
+constexpr int64_t NOT_COUNTED_MIN_S = 60;
+struct Spent
 {
     bool     known = false;
-    uint64_t posix = 0, steady_s = 0;
+    uint64_t posix = 0, spent_s = 0;
 };
-std::string clock_moved(Clock* last, uint64_t posix, uint64_t steady_s);
+std::string not_counted(Spent* last, uint64_t posix, const PtSample& s);
 
 // The end of `text` (a CSV of this format) in at most `max_bytes`, cut at a
 // line start, with the header line put back in front when it was cut off.

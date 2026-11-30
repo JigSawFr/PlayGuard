@@ -341,6 +341,68 @@ line; the order does not matter when it reads them:
 A file with only `{"pin_lock": "off"}` is valid too: every other key keeps its
 default.
 
+## `activity-daily`: the play-time history to exchange
+
+The format PlayGuard keeps and exchanges the **dated** play time in: one row
+per local date, game and account. A file in this format can come from another
+console, from the other system (sysMMC and emuMMC keep separate data), from a
+spreadsheet kept by hand or from another tool. Nothing in it is written to the
+console, and it never counts toward a limit. The code is
+`source/util/activity_log.cpp`; it only reads and writes text (the screens that
+import and export come later).
+
+A row:
+
+| Field | Type | Rule |
+|---|---|---|
+| `date` | `YYYY-MM-DD` | required, a real day |
+| `title_id` | 16 hex digits | optional when `name` is given; read in any case, kept in lower case |
+| `name` | text | optional when `title_id` is given; 256 bytes at most |
+| `account` | the account's nickname | empty: every account; 64 bytes at most |
+| `seconds` | integer ≥ 0 | or `minutes` when a hand-made file has no seconds; 7 days at most |
+
+**JSON**: `{"schema": 1, "source": "…", "rows": [ … ]}`, a row an object with the
+fields above (a time that is not a whole number is a bad row).
+
+```json
+{
+  "schema": 1,
+  "source": "spreadsheet",
+  "rows": [
+    {"date": "2026-11-01", "title_id": "0100aaaabbbbcccc", "name": "Star Meadow", "account": "Ana", "seconds": 3600},
+    {"date": "2026-11-02", "name": "Star Meadow", "minutes": 30}
+  ]
+}
+```
+
+**CSV**: a header line naming the columns, in any order and any case (`date`,
+`title_id`, `name`, `account`, `seconds` or `minutes`; other columns are ignored),
+then one row per line. The separator is `,` or `;` (whichever the header
+holds more of); a UTF-8 byte-order mark and Windows line endings are accepted;
+a text with a separator, a quote or a line break inside is quoted, with `""`
+for a quote. A name a spreadsheet would read as a formula (starting with `=`,
+`+`, `-` or `@`) is written with a leading `'`, which is taken off on reading.
+
+**How a file is read**
+
+- A missing `schema` counts as `1`. A file of a **newer** `schema` is refused
+  with that reason: no row is read and nothing is written over it.
+- A field PlayGuard does not know is ignored, and kept when the file is written
+  again (at the top level and in each row).
+- A row that is not valid (a date that is not a real day, no title ID and no
+  name, a title ID that is not 16 hex digits, a time missing, negative, decimal
+  or over 7 days, a name or an account too long) is **counted and skipped**,
+  with its reason; the others are read.
+- The same date, game and account twice in a file are **added up**. A row with a
+  name alone takes the title ID that the same name (exact) has in the file; with
+  none, the game stays a game of its own.
+- At most **2 MB** and **50 000 rows** a file; more is refused.
+
+**Merging** (the rule for duplicates, used by the import and the archive): for
+one date, one game and one account, the console's reading wins over an import;
+between two imports the first stays. A name with no title ID is matched to a
+game of that exact name; otherwise it stays apart.
+
 ## `watch.json`
 
 One per system, next to its `state.json`, in

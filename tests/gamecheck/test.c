@@ -947,6 +947,77 @@ static void test_every_problem(void)
     CHECK(issue_of(0x01000000000E0000ULL) == GC_NEEDS_VERIFY);
 }
 
+// A second check with the first one's facts: what an entry unchanged since
+// cannot have changed is not read again (names, program keys); what it can
+// (tickets, files) is.
+static void test_reuse(void)
+{
+    reset();
+    FakeGame *a = add_game(0x0100000000010000ULL, "Alpha");
+    a->uncached = false;
+    a->record_updated = 1000;
+    a->display_version = "1.0.0";
+    FakeMeta *m = add_meta(a, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
+    m->titlekey = true;
+    m->key_generation = 0x10;
+    add_ticket(m);
+    FakeGame *b = add_game(0x0100000000020000ULL, "Beta");
+    b->record_updated = 2000;
+    add_meta(b, NcmContentMetaType_Application, NcmStorageId_SdCard, 0)->key_generation = 0x11;
+    scan();
+    CHECK(C.control_cache_reads == 2 && C.rights_reads == 2);
+    CHECK(R.games[0].rights_count == 1 && R.games[0].title_index == 0 && R.games[1].rights_count == 1);
+    static GameFacts first[GAMECHECK_MAX], again[GAMECHECK_MAX];
+    memcpy(first, R.games, sizeof(R.games[0]) * R.count);
+
+    // Nothing changed: no name read, no file opened; the same facts.
+    C.control_cache_reads = C.rights_reads = 0;
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
+    all_closed();
+    CHECK(C.control_cache_reads == 0 && C.control_storage_reads == 0 && C.rights_reads == 0);
+    CHECK(strcmp(again[0].name, "Alpha") == 0 && strcmp(again[0].display_version, "1.0.0") == 0 && again[0].control_ok);
+    CHECK(again[0].key_generation == 0x10 && again[0].needs_ticket && !again[0].ticket_missing);
+    CHECK(again[1].key_generation == 0x11 && !again[1].needs_ticket && again[1].rights_count == 1);
+
+    // A ticket deleted: seen all the same, from the kept rights ID.
+    C.ticket_count = 0;
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
+    CHECK(again[0].needs_ticket && again[0].ticket_missing && C.rights_reads == 0);
+    // A file lost: seen too.
+    C.ticket_count = 1;
+    m->files_present = 0;
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
+    CHECK(again[0].files_missing);
+    m->files_present = 2;
+
+    // An entry that changed: read again.
+    R_records[0].updated = 1001;
+    a->name = "Alpha 2";
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
+    CHECK(strcmp(again[0].name, "Alpha 2") == 0 && C.control_cache_reads == 1 && C.rights_reads == 1);
+    R_records[0].updated = 1000;
+    a->name = "Alpha";
+
+    // Another console language: the names are read again.
+    C.control_cache_reads = 0;
+    C.language = SetLanguage_FR;
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
+    CHECK(C.control_cache_reads == 2);
+    C.language = SetLanguage_ENUS;
+
+    // A name that could not be read is tried again.
+    again[0] = first[0];
+    memset(&first[0].name, 0, sizeof first[0].name);
+    first[0].control_ok = false;
+    C.control_cache_reads = 0;
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
+    CHECK(C.control_cache_reads == 1 && strcmp(again[0].name, "Alpha") == 0);
+    // Facts of another game, or none: ignored.
+    GameFacts other = first[1];
+    CHECK(!gamecheck_prior_usable(&other, &R_records[0]) && !gamecheck_prior_usable(NULL, &R_records[0]));
+    all_closed();
+}
+
 // A game's name in the console language, as the Activity tab reads it
 // (core/nacp.h), else its first title entry; and American English when the
 // language cannot be read.
@@ -1437,6 +1508,7 @@ int main(void)
     test_rules();
     test_actions();
     test_every_problem();
+    test_reuse();
     test_names();
     test_sd_card_unreadable();
     test_without_services();

@@ -111,14 +111,26 @@ static void test_events()
     CHECK(line.find(",\"profile \"\"School, week\"\"\"\n") != std::string::npos);
     CHECK(count(pt_log::row("t", 3, s, &prev), ',') + 1 == 16);
 
-    // The clock against the time that went by: the evening of 2026-10-09.
-    pt_log::Clock c;
-    CHECK(pt_log::clock_moved(&c, 1791569454, 1000).empty());           // first reading
-    CHECK(pt_log::clock_moved(&c, 1791569484, 1030).empty());           // 30 s, 30 s
-    CHECK(pt_log::clock_moved(&c, 1791569518, 1060).empty());           // 4 s off: within the slack
-    CHECK(pt_log::clock_moved(&c, 1791570959, 1090) == "clock +1411 s vs elapsed");   // automatic correction on
-    CHECK(pt_log::clock_moved(&c, 1791569602, 1120) == "clock -1387 s vs elapsed");   // NTP: back
-    CHECK(c.known && c.posix == 1791569602 && c.steady_s == 1120);
+    // The time spent against the clock: 1952 behind it after a sleep.
+    auto at = [](uint64_t spent_s) {
+        PtSample r = reading();
+        r.spent_ns = spent_s * 1000000000ULL;
+        return r;
+    };
+    pt_log::Spent c;
+    CHECK(pt_log::not_counted(&c, 1791569454, at(5772)).empty());               // first reading
+    CHECK(pt_log::not_counted(&c, 1791569484, at(5802)).empty());               // 30 s, 30 s
+    CHECK(pt_log::not_counted(&c, 1791569514, at(5810)).empty());               // 22 s short: under the minimum
+    CHECK(pt_log::not_counted(&c, 1791569574, at(5812)).empty());               // 58 s: still under
+    CHECK(pt_log::not_counted(&c, 1791570000, at(5812)) == "play not counted for 426 s");   // asleep
+    CHECK(pt_log::not_counted(&c, 1791570030, at(5842)).empty());               // playing again
+    CHECK(c.known && c.posix == 1791570030 && c.spent_s == 5842);
+    // The day's reset (1952 goes down), a failed read and a clock gone back leave no line.
+    CHECK(pt_log::not_counted(&c, 1791570060, at(0)).empty());
+    PtSample bad = at(0);
+    bad.spent_rc = 0x701;
+    CHECK(pt_log::not_counted(&c, 1791579999, bad).empty() && c.posix == 1791570060);
+    CHECK(pt_log::not_counted(&c, 1791570000, at(30)).empty());
 }
 
 static void test_tail()
