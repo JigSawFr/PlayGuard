@@ -210,6 +210,7 @@ prodinfo_SRC   := $(KIT)/util/paths.cpp source/util/prodinfo.cpp tests/prodinfo/
 pt_logic_SRC   := source/action/pt_logic.cpp source/util/week_start.cpp $(KIT)/util/date.cpp tests/pt_logic/test.cpp
 pin_lock_logic_SRC   := source/action/pin_lock_logic.cpp tests/pin_lock_logic/test.cpp
 session_pause_logic_SRC   := source/action/session_pause_logic.cpp tests/session_pause_logic/test.cpp
+break_logic_SRC   := source/action/break_logic.cpp tests/break_logic/test.cpp
 console_lock_logic_SRC   := source/action/console_lock_logic.cpp tests/console_lock_logic/test.cpp
 history_logic_SRC   := $(KIT)/util/date.cpp source/action/history_logic.cpp tests/history_logic/test.cpp
 log_logic_SRC   := source/action/log_logic.cpp tests/log_logic/test.cpp
