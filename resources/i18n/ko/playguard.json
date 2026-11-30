@@ -1724,6 +1724,8 @@
             "console_locked": "모든 소프트웨어가 차단됨",
             "unsupported": "이 본체에서는 지원되지 않음",
             "bedtime_off": "취침 알람이 꺼져 있음",
+            "breaks_off": "눈 휴식이 꺼져 있음",
+            "no_rules": "본체에 휴식이 설정되어 있지 않음",
             "pctl_error": "본체가 거부함",
             "waiting_for_confirmation": "확인 대기 중",
             "busy": "PlayGuard가 지금은 처리할 수 없었음"

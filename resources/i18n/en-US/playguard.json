@@ -1724,6 +1724,8 @@
             "console_locked": "all games are blocked",
             "unsupported": "not supported on this console",
             "bedtime_off": "the bedtime alarm is off",
+            "breaks_off": "the eye-care pauses are off",
+            "no_rules": "the pauses are not set up on the console",
             "pctl_error": "the console refused",
             "waiting_for_confirmation": "waiting for a confirmation",
             "busy": "PlayGuard could not do it now"

@@ -1724,6 +1724,8 @@
             "console_locked": "tutti i giochi sono bloccati",
             "unsupported": "non supportato su questa console",
             "bedtime_off": "Sogni d'oro è disattivato",
+            "breaks_off": "le pause per gli occhi sono disattivate",
+            "no_rules": "le pause non sono impostate sulla console",
             "pctl_error": "la console ha rifiutato",
             "waiting_for_confirmation": "in attesa di una conferma",
             "busy": "PlayGuard non ha potuto farlo ora"
