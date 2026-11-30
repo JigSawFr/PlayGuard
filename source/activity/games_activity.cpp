@@ -174,7 +174,7 @@ void GamesActivity::pick_period()
         if (activity_summary::PERIODS[index] == this->period) return;
         this->period = activity_summary::PERIODS[index];
         this->show_all = false;
-        config::get().activity_period = index;   // the Activity tab's too
+        config::get().activity_period = this->period;   // the Activity tab's too
         ui::save_config();
         this->set_hints();
         this->rebuild();
@@ -186,11 +186,12 @@ void GamesActivity::rebuild()
     const play_data::Key key = play_data::key_of(this->account());
     const bool reading = play_data::busy(key);
     this->data = play_data::latest(key);
+    this->history = play_data::history(key);
     std::vector<const GameStat*> now;
     if (this->data) {
-        for (uint32_t i = 0; i < this->data->count; i++)
-            if (activity_summary::value(this->data->games[i], this->period) > 0) now.push_back(&this->data->games[i]);
-        activity_summary::sort_by_play(now, this->period, false);
+        this->extra = activity_summary::make_extra(*this->data, this->history.get());
+        now = activity_summary::ranked_games(*this->data, this->period, &this->extra);
+        activity_summary::sort_by_play(now, this->period, false, &this->extra);
     }
     ui::set_visible(progress.getView(), reading && now.empty());
 
@@ -350,7 +351,7 @@ void GamesActivity::add_more()
 
 void GamesActivity::fill(Entry& e, const GameStat& g) const
 {
-    const std::string time = ui::fmt_duration(activity_summary::value(g, this->period));
+    const std::string time = ui::fmt_duration(activity_summary::value(g, this->period, &this->extra));
     if (e.tile) {
         e.tile->set_name(play_data::game_name(g));
         e.tile->set_detail(time);
@@ -362,12 +363,13 @@ void GamesActivity::fill(Entry& e, const GameStat& g) const
     }
     const GameStat copy = g;
     const std::shared_ptr<const PlayStats> stats = this->data;
+    const std::shared_ptr<const activity_history::History> archive = this->history;
     const bool every = this->account_index < 0;
-    e.view->registerClickAction([copy, stats, every](aurore::View*) {
+    e.view->registerClickAction([copy, stats, archive, every](aurore::View*) {
         // Its own screen: the seven days as bars, the figures, each account.
         std::vector<unsigned char> bytes;
         if (const auto* b = game_icons::bytes(copy.app_id)) bytes = *b;
-        aurore::Application::pushActivity(new GameActivity(copy, stats, std::move(bytes), every));
+        aurore::Application::pushActivity(new GameActivity(copy, stats, std::move(bytes), every, archive));
         return true;
     });
 }
@@ -393,10 +395,13 @@ void GamesActivity::show_selected(const GameStat* g)
         return;
     }
     name->setText(play_data::game_name(*g));
-    const bool known = this->period == activity_summary::AllTime ? g->totals_ok
-                                                                  : this->data && activity_summary::period_read(*this->data, this->period);
-    period_value->setText(known ? ui::fmt_duration(activity_summary::value(*g, this->period)) : na);
-    total->setText(g->totals_ok ? ui::fmt_duration(g->total_s) : na);
+    const bool known = this->period == activity_summary::AllTime
+                           ? g->totals_ok || activity_summary::imported(*g, this->period, &this->extra) > 0
+                           : this->data && activity_summary::period_read(*this->data, this->period, &this->extra);
+    period_value->setText(known ? ui::fmt_duration(activity_summary::value(*g, this->period, &this->extra)) : na);
+    // The console's total, and what imports added to it.
+    const bool total_known = g->totals_ok || activity_summary::imported(*g, activity_summary::AllTime, &this->extra) > 0;
+    total->setText(total_known ? ui::fmt_duration(activity_summary::value(*g, activity_summary::AllTime, &this->extra)) : na);
     launches->setText(g->totals_ok ? std::to_string(g->launches) : na);
     last->setText(g->totals_ok && g->last_played ? ui::time_text(g->last_played) : "—");
     bool owned = false;
@@ -421,8 +426,10 @@ void GamesActivity::show_status()
         text = "";
     } else if (R_FAILED(this->data->rc)) {
         text = "playguard/activity/err_list"_i18n + " — " + ui::rc_text(this->data->rc);
-    } else if (this->period != activity_summary::AllTime && !activity_summary::period_read(*this->data, this->period)) {
-        text = "playguard/activity/err_log"_i18n + " — " + ui::rc_text(this->data->events_rc);
+    } else if (this->period != activity_summary::AllTime && !activity_summary::period_read(*this->data, this->period, &this->extra)) {
+        text = this->period == activity_summary::Year || this->period == activity_summary::History
+                   ? "playguard/activity/err_archive"_i18n
+                   : "playguard/activity/err_log"_i18n + " — " + ui::rc_text(this->data->events_rc);
     } else if (this->period == activity_summary::AllTime && R_FAILED(this->data->stats_rc)) {
         text = "playguard/activity/err_stats"_i18n + " — " + ui::rc_text(this->data->stats_rc);
     } else if (this->rows.empty()) {
@@ -441,7 +448,7 @@ void GamesActivity::load_icons(size_t i)
     const auto window = games_logic::icon_window(i, this->entries.size(), ICONS_BEHIND, ICONS_AHEAD);
     std::vector<u64> ids;
     for (size_t k = window.first; k < window.second; k++)
-        if (!game_icons::known(this->entries[k].app_id)) ids.push_back(this->entries[k].app_id);
+        if (this->entries[k].app_id && !game_icons::known(this->entries[k].app_id)) ids.push_back(this->entries[k].app_id);
     if (ids.empty()) return;
     game_icons::load(ids, ui::guarded(this->alive, [this]() {
         this->apply_icons();

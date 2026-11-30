@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "core/local_time.h"
+#include "action/play_data.hpp"
 #include "ui/play_ui.hpp"
 #include "util/activity_archive.hpp"
 #include "util/paths.hpp"
@@ -95,6 +96,7 @@ void confirm_import(std::shared_ptr<Read> read)
         ui::in_background("activity import", [read]() {
             const activity_archive::Outcome out = activity_archive::record(archive_dir(), read->doc.rows, read->source);
             aurore::sync([out, added = read->preview.merge.added]() {
+                play_data::reload_history();
                 if (out.refused) ui::error("playguard/activity/import_err"_i18n, out.error);
                 else ui::notify(aurore::getStr("playguard/activity/imported", (int)out.added ? (int)out.added : (int)added));
             });
@@ -194,6 +196,7 @@ void list_batches()
                                      size_t removed = 0;
                                      const activity_archive::Outcome out = activity_archive::remove_batch(archive_dir(), source, &removed);
                                      aurore::sync([out, removed]() {
+                                         play_data::reload_history();
                                          if (out.refused) ui::error("playguard/activity/import_err"_i18n, out.error);
                                          else ui::notify(aurore::getStr("playguard/activity/import_removed", (int)removed));
                                      });

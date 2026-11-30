@@ -330,6 +330,10 @@
         "week": "Letzte 7 Tage",
         "all_time": "Gesamt",
         "section_game_time": "Spielzeit",
+        "section_months": "Monat für Monat",
+        "total_imported": "{} (davon {} importiert)",
+        "imported_part": "davon {} importiert",
+        "err_archive": "Der Tagesverlauf konnte nicht gelesen werden",
         "section_accounts": "Nach Nutzer",
         "accounts_none": "Für dieses Spiel hat kein Nutzer einen Wert (gelöschte Spiele behalten nur ihre Gesamtwerte).",
         "section_games": "Spiele",
@@ -397,14 +401,18 @@
             "0": "Heute",
             "1": "Letzte 7 Tage",
             "2": "Gesamt",
-            "3": "Letzte 30 Tage"
+            "3": "Letzte 30 Tage",
+            "4": "Dieses Jahr",
+            "5": "Gesamter Verlauf"
         },
         "loading": "Spieldaten der Konsole werden gelesen…",
         "none": {
             "0": "Heute wurde kein Spiel gespielt.",
             "1": "In den letzten 7 Tagen wurde kein Spiel gespielt.",
             "2": "Noch kein Spiel gespielt.",
-            "3": "In den letzten 30 Tagen wurde kein Spiel gespielt."
+            "3": "In den letzten 30 Tagen wurde kein Spiel gespielt.",
+            "4": "In diesem Jahr wurde kein Spiel gespielt.",
+            "5": "Noch kein Spiel im Verlauf."
         },
         "err_list": "Spiele konnten nicht aufgelistet werden",
         "err_stats": "Spielstatistik konnte nicht gelesen werden",

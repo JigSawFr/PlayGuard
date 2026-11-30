@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "activity/game_activity.hpp"
 
+#include <format>
 #include <string>
 #include <vector>
 
@@ -13,8 +14,9 @@
 using namespace aurore::literals;
 
 GameActivity::GameActivity(GameStat shown, std::shared_ptr<const PlayStats> play_stats, std::vector<unsigned char> cover,
-                           bool all_accounts)
-    : game(shown), stats(std::move(play_stats)), icon_bytes(std::move(cover)), every_account(all_accounts)
+                           bool all_accounts, std::shared_ptr<const activity_history::History> archive)
+    : game(shown), stats(std::move(play_stats)), history(std::move(archive)), icon_bytes(std::move(cover)),
+      every_account(all_accounts)
 {
 }
 
@@ -33,7 +35,14 @@ void GameActivity::onContentAvailable()
     if (windows) days->show(g.day_s, this->stats->day_wday);
     today->setDetailText(windows ? ui::fmt_duration(g.today_s) : na);
     week->setDetailText(windows ? ui::fmt_duration(g.week_s) : na);
-    total->setDetailText(g.totals_ok ? ui::fmt_duration(g.total_s) : na);
+    // The console's total, and what imports added to it, said apart.
+    const activity_history::Totals archived = this->history ? this->history->figures(g.app_id, g.name) : activity_history::Totals();
+    if (archived.imported_s)
+        total->setDetailText(aurore::getStr("playguard/activity/total_imported", ui::fmt_duration((g.totals_ok ? g.total_s : 0) + archived.imported_s),
+                                            ui::fmt_duration(archived.imported_s)));
+    else
+        total->setDetailText(g.totals_ok ? ui::fmt_duration(g.total_s) : na);
+    this->show_months();
     launches->setDetailText(g.totals_ok ? std::to_string(g.launches) : na);
     first->setDetailText(g.totals_ok && g.first_played ? ui::time_text(g.first_played) : "—");
     last->setDetailText(g.totals_ok && g.last_played ? ui::time_text(g.last_played) : "—");
@@ -67,6 +76,34 @@ void GameActivity::onContentAvailable()
         if (ui::quitting()) return;
         aurore::sync(ui::guarded(weak, [this, found, rc]() { this->show_accounts(*found, rc); }));
     });
+}
+
+// The last twelve months the archive holds for the game, newest first (this
+// month's with today's play: the archive never holds today).
+void GameActivity::show_months()
+{
+    constexpr size_t SHOWN = 12;
+    std::vector<activity_history::MonthTotal> list =
+        this->history ? this->history->months(this->game.app_id, this->game.name) : std::vector<activity_history::MonthTotal>();
+    if (this->history && this->stats && this->stats->windows_ok && this->game.today_s) {
+        const auto& t = this->history->today;
+        bool found = false;
+        for (auto& m : list)
+            if (m.year == t.year && m.month == t.month) {
+                m.seconds += this->game.today_s;
+                found = true;
+            }
+        if (!found) list.push_back({ t.year, t.month, this->game.today_s });
+    }
+    for (size_t i = 0; i < list.size() && i < SHOWN; i++) {
+        const auto& m = list[list.size() - 1 - i];
+        auto* cell = new aurore::DetailCell();
+        cell->setFocusable(false);
+        cell->setText(aurore::getStr(std::format("cadran/months/{}", m.month)) + " " + std::to_string(m.year));
+        cell->setDetailText(ui::fmt_duration(m.seconds));
+        months->addView(cell);
+    }
+    ui::set_visible_all({ { months_header.getView(), !list.empty() }, { months.getView(), !list.empty() } });
 }
 
 void GameActivity::show_accounts(const std::vector<AccountPlay>& by_account, Result rc)

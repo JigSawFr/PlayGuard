@@ -69,13 +69,80 @@ static void test_periods()
     s->month_ok = true;
 
     // The order periods are offered in: Month between the week and all time.
-    CHECK(PERIOD_COUNT == 4 && PERIODS[0] == Today && PERIODS[1] == Week && PERIODS[2] == Month && PERIODS[3] == AllTime);
+    CHECK(PERIOD_COUNT == 6 && PERIODS[0] == Today && PERIODS[1] == Week && PERIODS[2] == Month && PERIODS[3] == Year &&
+          PERIODS[4] == AllTime && PERIODS[5] == History);
+    // The numbers saved in the config before Year and History keep their meaning.
+    CHECK(Today == 0 && Week == 1 && AllTime == 2 && Month == 3);
 
     Summary all = summarize(*s, AllTime);
     CHECK(all.known && all.total_s == 1000 * 60 && all.top == 0);
     CHECK(all.days == 100 && all.per_day_s == 600);      // 1000 min over 100 days
     CHECK(all.session_s == 1000 * 60 / 40);              // 25 min a launch
     CHECK(all.days_played == -1 && all.busiest == -1);
+}
+
+static activity_log::Row hrow(const char* date, const char* id, const char* name, uint64_t s, const char* source)
+{
+    activity_log::Row r;
+    r.date = date;
+    r.title_id = id;
+    r.name = name;
+    r.seconds = s;
+    r.source = source;
+    return r;
+}
+
+// Year and History come from the archive, today's play added; AllTime is the
+// console's total plus what imports gave; a game only the archive knows is listed.
+static void test_history()
+{
+    auto s = sample();   // Kart 0100000000011000 (today 30 min), Farm 0100000000012000
+    const date::Ymd today{ 2026, 11, 30 };
+    const auto h = activity_history::build(
+        {
+            hrow("2025-06-01", "0100000000011000", "Kart", 3600, "import:old.csv:2026-11-29"),
+            hrow("2026-02-01", "0100000000011000", "Kart", 1800, "import:old.csv:2026-11-29"),
+            hrow("2026-11-20", "0100000000011000", "Kart", 600, "console"),
+            hrow("2026-11-21", "0100000000012000", "Farm", 300, "console"),
+            hrow("2026-03-01", "", "Puzzle", 900, "import:old.csv:2026-11-29"),
+        },
+        "", today);
+    Extra x = make_extra(*s, &h);
+    CHECK(x.games.size() == 1 && std::string(x.games[0].name) == "Puzzle" && x.games[0].app_id == 0);
+
+    // Not read until the archive is: never a zero that looks like a figure.
+    CHECK(!period_read(*s, Year) && !period_read(*s, History) && !summarize(*s, Year).known);
+    CHECK(period_read(*s, Year, &x) && period_read(*s, History, &x));
+    CHECK(value(s->games[0], Year) == 0 && imported(s->games[0], AllTime) == 0);
+
+    CHECK(value(s->games[0], Year, &x) == 1800 + 600 + 30 * 60);                // 2025 is not this year; today added
+    CHECK(value(s->games[0], History, &x) == 3600 + 1800 + 600 + 30 * 60);
+    CHECK(value(s->games[1], Year, &x) == 300);
+    CHECK(value(s->games[0], AllTime, &x) == 600 * 60 + 3600 + 1800);            // the console's, plus the imports
+    CHECK(value(s->games[0], AllTime) == 600 * 60);                              // without the archive: the console's
+    CHECK(imported(s->games[0], AllTime, &x) == 5400 && imported(s->games[0], Year, &x) == 1800);
+    CHECK(value(s->games[0], Week, &x) == 70 * 60 && imported(s->games[0], Week, &x) == 0);   // the log's periods are the console's
+
+    Summary y = summarize(*s, Year, &x);
+    CHECK(y.known && y.total_s == (1800 + 600 + 1800) + 300 + 900);              // Kart, Farm, Puzzle (this year)
+    CHECK(y.imported_s == 1800 + 900 && y.top_game == &s->games[0] && y.top == 0);
+    CHECK(y.days == 334 && y.per_day_s == y.total_s / 334);                       // 1 January to 30 November
+    CHECK(y.days_played == -1 && y.busiest == -1 && y.session_s == 0);
+    Summary all = summarize(*s, AllTime, &x);
+    CHECK(all.total_s == 1000 * 60 + 3600 + 1800 + 900 && all.imported_s == 3600 + 1800 + 900);
+    Summary hs = summarize(*s, History, &x);
+    CHECK(hs.known && hs.days == 548 && hs.top_game == &s->games[0]);            // 1 June 2025 to 30 November 2026
+
+    // The archive's own games are listed, most played first; the console's order is kept on a tie.
+    const auto ranked = ranked_games(*s, History, &x);
+    CHECK(ranked.size() == 3 && ranked[0] == &s->games[0] && ranked[1] == &x.games[0] && ranked[2] == &s->games[1]);
+    CHECK(ranked_games(*s, Week, &x).size() == 2);                               // never in the log's periods
+    CHECK(ranked_games(*s, Year).empty());                                        // no archive: nothing to rank
+
+    // A game of the archive alone is the top when it is the most played.
+    const auto only = activity_history::build({ hrow("2026-03-01", "", "Puzzle", 90000, "import:o.csv:2026-11-29") }, "", today);
+    Extra y2 = make_extra(*s, &only);
+    CHECK(summarize(*s, Year, &y2).top_game == &y2.games[0] && summarize(*s, Year, &y2).top == -1);
 }
 
 static void test_week_trend()
@@ -419,6 +486,7 @@ static void test_start_account()
 int main()
 {
     test_periods();
+    test_history();
     test_week_trend();
     test_week_trend_words();
     test_today_and_days();

@@ -330,6 +330,10 @@
         "week": "Last 7 days",
         "all_time": "All time",
         "section_game_time": "Play time",
+        "section_months": "Month by month",
+        "total_imported": "{} (including {} imported)",
+        "imported_part": "including {} imported",
+        "err_archive": "Could not read the day-by-day history",
         "section_accounts": "By user account",
         "accounts_none": "No account has a figure for this game (deleted games keep only their totals).",
         "section_games": "Games",
@@ -397,14 +401,18 @@
             "0": "Today",
             "1": "Last 7 days",
             "2": "All time",
-            "3": "Last 30 days"
+            "3": "Last 30 days",
+            "4": "This year",
+            "5": "Whole history"
         },
         "loading": "Reading the console's play data…",
         "none": {
             "0": "No game played today.",
             "1": "No game played in the last 7 days.",
             "2": "No game played yet.",
-            "3": "No game played in the last 30 days."
+            "3": "No game played in the last 30 days.",
+            "4": "No game played this year.",
+            "5": "No game in the history yet."
         },
         "err_list": "Could not list the games",
         "err_stats": "Could not read the play statistics",

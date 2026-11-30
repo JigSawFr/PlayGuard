@@ -11,23 +11,44 @@
 #include <string>
 #include <vector>
 
+#include "util/activity_history.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "util/table_export.hpp"
 
 namespace activity_summary
 {
 
-// Month, added later, keeps the numbers config's activity_period saved:
-// PERIODS is the order they are offered in.
-enum Period { Today = 0, Week = 1, AllTime = 2, Month = 3 };
-constexpr int PERIODS[] = { Today, Week, Month, AllTime };
-constexpr int PERIOD_COUNT = 4;
+// Month, Year and History, added later, keep the numbers config's
+// activity_period saved: PERIODS is the order they are offered in.
+//   - AllTime is the console's own total, plus what imports added (the
+//     console's days before it kept any are not dated);
+//   - Year and History come from the dated archive (util/activity_history):
+//     this year, and every day it holds, today's play added.
+enum Period { Today = 0, Week = 1, AllTime = 2, Month = 3, Year = 4, History = 5 };
+constexpr int PERIODS[] = { Today, Week, Month, Year, AllTime, History };
+constexpr int PERIOD_COUNT = 6;
 
-// A game's play time over `period` (all time: 0 when its totals were not read).
-uint64_t value(const GameStat& g, int period);
+// The archive's side of Year and History, and of "imported" in AllTime. None
+// (a null `history`) until the archive was read: those figures are then unread.
+struct Extra
+{
+    const activity_history::History* history = nullptr;
+    // The archive's games that no game of the read is (deleted since, or an
+    // import's), as games with no totals: listed under Year, History and
+    // AllTime. Built by make_extra(); keep it as long as the pointers into it.
+    std::vector<GameStat> games;
+};
+// `history` may be null.
+Extra make_extra(const PlayStats& stats, const activity_history::History* history);
+
+// A game's play time over `period` (all time: 0 when its totals were not
+// read). Year and History: 0 without `extra`'s history.
+uint64_t value(const GameStat& g, int period, const Extra* extra = nullptr);
+// The part of value() that an import gave (AllTime, Year, History; 0 else).
+uint64_t imported(const GameStat& g, int period, const Extra* extra = nullptr);
 // The period's figures were read: the log for today, the week and the month,
-// the statistics for all time.
-bool period_read(const PlayStats& stats, int period);
+// the statistics for all time, the archive for the year and the history.
+bool period_read(const PlayStats& stats, int period, const Extra* extra = nullptr);
 
 struct Summary
 {
@@ -40,6 +61,11 @@ struct Summary
     int      days = 0;
     int      top = -1;        // index in PlayStats.games of the most played game, -1 none
     uint64_t top_s = 0;
+    // The most played game, one of the archive's too (Year, History, AllTime);
+    // null with none. `top` is its index in PlayStats.games, -1 when it is not there.
+    const GameStat* top_game = nullptr;
+    // What an import gave of total_s (AllTime, Year, History; 0 otherwise).
+    uint64_t imported_s = 0;
     // Last 7 days only (-1 otherwise): the days with any play, and the day
     // (k days ago, see PlayStats.day_s) with the most.
     int      days_played = -1;
@@ -49,7 +75,7 @@ struct Summary
     uint64_t session_s = 0;
 };
 
-Summary summarize(const PlayStats& stats, int period);
+Summary summarize(const PlayStats& stats, int period, const Extra* extra = nullptr);
 
 // When the last 7 days' play happened (PlayStats.hours): the sessions, the
 // longest one and its day (k days ago), the two hours in a row with the most
@@ -100,7 +126,7 @@ TodayPlay today_play(const PlayStats& stats);
 void day_totals(const PlayStats& stats, uint64_t (&out)[7]);
 
 // The games played in `period`, most played first: the tab's cards.
-std::vector<const GameStat*> ranked_games(const PlayStats& stats, int period);
+std::vector<const GameStat*> ranked_games(const PlayStats& stats, int period, const Extra* extra = nullptr);
 
 // Over the last 7 days, the game of the first `shown` of `ranked` whose play
 // grew most against the week before, by GREW_MIN at least (none for another
@@ -124,7 +150,7 @@ uint64_t unattributed_s(uint64_t total_s, const AccountPlay* accounts, size_t co
 // Most played in `period` first, a tie to the most recently played. The
 // export (`by_total`) breaks a tie by all-time play first (raw total_s), so
 // its unplayed games keep a useful order too.
-void sort_by_play(std::vector<const GameStat*>& games, int period, bool by_total);
+void sort_by_play(std::vector<const GameStat*>& games, int period, bool by_total, const Extra* extra = nullptr);
 
 // The account Activity starts on, as an index in `keys` (each account's
 // play_data key, in play_data::accounts() order), -1 every account. `setting`

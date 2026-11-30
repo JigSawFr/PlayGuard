@@ -27,6 +27,11 @@ namespace
 struct Entry
 {
     std::shared_ptr<const PlayStats> stats;
+    // The dated archive's figures for this account (Year, History), built
+    // after each read and after an import; null until then.
+    std::shared_ptr<const activity_history::History> history;
+    bool        has_account = false;   // a read of this run told whose nickname `nickname` is
+    std::string nickname;
     std::chrono::steady_clock::time_point read_at;   // never fresh when from the SD card
     bool busy = false;
 };
@@ -107,21 +112,47 @@ void save(const Key& key, const PlayStats& stats)
     s_saved[key] = hash;
 }
 
-// The complete days of a fresh read go into the year files (util/activity_archive),
-// written off the UI thread. Names are read here: title_names is for the UI thread.
-void archive_days(const PlayStats& stats, const std::string& account)
+bool local_today(u64 now, date::Ymd* out)
 {
-    if (!activity_archive::recordable(stats)) return;
     const TimeRule* rule = time_console_rule();
     LocalTime today;
-    if (!rule || !rule->to_local(rule->ctx, stats.now, &today)) return;
-    auto rows = activity_archive::day_rows(stats, date::Ymd{ today.year, today.month, today.day }, account,
-                                           [](const GameStat& g) { return known_name(g); });
-    if (rows.empty()) return;
-    aurore::async([rows = std::move(rows)]() {
-        const activity_archive::Outcome out = activity_archive::record(paths::nand_dir() + "/activity", rows);
-        if (out.refused) aurore::Logger::warning("play_data: activity archive: {}", out.error);
+    if (!rule || !rule->to_local(rule->ctx, now, &today)) return false;
+    *out = date::Ymd{ today.year, today.month, today.day };
+    return true;
+}
+
+// Off the UI thread: `rows` (the complete days of a fresh read, none after an
+// import) into the year files (util/activity_archive), then the archive's
+// figures for `account` read, kept for `key`, and the listeners told.
+void update_archive(const Key& key, const std::string& account, const date::Ymd& today, std::vector<activity_log::Row> rows)
+{
+    aurore::async([key, account, today, rows = std::move(rows)]() {
+        const std::string dir = paths::nand_dir() + "/activity";
+        if (!rows.empty()) {
+            const activity_archive::Outcome out = activity_archive::record(dir, rows);
+            if (out.refused) aurore::Logger::warning("play_data: activity archive: {}", out.error);
+        }
+        std::vector<activity_log::Row> all;
+        activity_archive::load_all(dir, &all);
+        auto history = std::make_shared<const activity_history::History>(activity_history::build(all, account, today));
+        if (playstats_cancelled()) return;
+        aurore::sync([key, history]() {
+            s_entries[key].history = history;
+            notify();
+        });
     });
+}
+
+// A fresh read's complete days go into the archive. Names are read here:
+// title_names is for the UI thread.
+void archive_days(const Key& key, const PlayStats& stats, const std::string& account)
+{
+    date::Ymd today;
+    if (!local_today(stats.now, &today)) return;
+    std::vector<activity_log::Row> rows;
+    if (activity_archive::recordable(stats))
+        rows = activity_archive::day_rows(stats, today, account, [](const GameStat& g) { return known_name(g); });
+    update_archive(key, account, today, std::move(rows));
 }
 }   // namespace
 
@@ -134,6 +165,21 @@ Key key_of(const PlayAccount* account)
 std::shared_ptr<const PlayStats> latest(const Key& key)
 {
     return entry(key).stats;
+}
+
+std::shared_ptr<const activity_history::History> history(const Key& key)
+{
+    auto it = s_entries.find(key);
+    return it == s_entries.end() ? nullptr : it->second.history;
+}
+
+void reload_history()
+{
+    for (auto& [key, e] : s_entries) {
+        date::Ymd today;
+        if (!e.has_account || !e.stats || !local_today(e.stats->now, &today)) continue;
+        update_archive(key, e.nickname, today, {});
+    }
 }
 
 bool fresh(const Key& key, std::chrono::seconds max_age)
@@ -172,8 +218,10 @@ void fetch(const PlayAccount* account)
         save(key, *data);
         aurore::sync([key, data, one, who]() {
             title_names::learn(*data);   // the forwarders' names, kept for when they are gone
-            archive_days(*data, one ? std::string(who.nickname) : std::string());
             Entry& done = s_entries[key];
+            done.has_account = true;
+            done.nickname    = one ? std::string(who.nickname) : std::string();
+            archive_days(key, *data, done.nickname);
             done.busy    = false;
             done.stats   = data;
             done.read_at = std::chrono::steady_clock::now();

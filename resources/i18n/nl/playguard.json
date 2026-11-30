@@ -330,6 +330,10 @@
         "week": "Afgelopen 7 dagen",
         "all_time": "Totaal",
         "section_game_time": "Speeltijd",
+        "section_months": "Maand per maand",
+        "total_imported": "{} (waarvan {} geïmporteerd)",
+        "imported_part": "waarvan {} geïmporteerd",
+        "err_archive": "De dagelijkse geschiedenis kon niet worden gelezen",
         "section_accounts": "Per gebruikersaccount",
         "accounts_none": "Geen enkel account heeft gegevens voor deze game (verwijderde games behouden alleen hun totalen).",
         "section_games": "Games",
@@ -397,14 +401,18 @@
             "0": "Vandaag",
             "1": "Afgelopen 7 dagen",
             "2": "Totaal",
-            "3": "Afgelopen 30 dagen"
+            "3": "Afgelopen 30 dagen",
+            "4": "Dit jaar",
+            "5": "Hele geschiedenis"
         },
         "loading": "Speelgegevens van de console lezen…",
         "none": {
             "0": "Vandaag geen game gespeeld.",
             "1": "De afgelopen 7 dagen geen game gespeeld.",
             "2": "Nog geen game gespeeld.",
-            "3": "De afgelopen 30 dagen geen game gespeeld."
+            "3": "De afgelopen 30 dagen geen game gespeeld.",
+            "4": "Dit jaar is geen spel gespeeld.",
+            "5": "Nog geen spel in de geschiedenis."
         },
         "err_list": "Kan de games niet weergeven",
         "err_stats": "Kan de speelstatistieken niet lezen",
