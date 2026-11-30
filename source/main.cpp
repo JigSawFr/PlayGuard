@@ -498,7 +498,8 @@ int main(int argc, char* argv[])
     ui::install_palette();
     // From 1 to 28 December: the garland and the firs over the screens, and
     // a greeting on the 24th to 26th (boreale-kit).
-    ui::festive_install();
+    // (not for the simulator's comparing screenshots, which must not change with the date)
+    if (!sim_env_flag("PLAYGUARD_SIM_NO_FESTIVE")) ui::festive_install();
 
     // Aurore starts Cadran itself: the preferences' language (in init()), then
     // their font and theme, the palettes after the design boards, the text
