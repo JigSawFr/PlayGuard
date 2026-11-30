@@ -5,6 +5,8 @@
 
 #include <aurore.hpp>
 
+#include <aurore/cadran/ui/guarded.hpp>
+
 class MainActivity : public aurore::Activity
 {
   public:
@@ -39,4 +41,8 @@ class MainActivity : public aurore::Activity
     aurore::RepeatingTimer notice_timer;
     int notice_listener = 0;
     void update_notice_hint();
+
+    // The checks of start-up, one per frame once the screen is drawn.
+    void start_steps();
+    ui::Alive alive = ui::make_alive();
 };

@@ -2,6 +2,9 @@
 #include "activity/main_activity.hpp"
 
 #include <cstdlib>
+#include <functional>
+#include <memory>
+#include <vector>
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
@@ -33,6 +36,7 @@
 #include "tab/tab_base.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/perf.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "view/title_state.hpp"
 
@@ -203,39 +207,14 @@ void MainActivity::onContentAvailable()
         pt_flow::offer_extra_time_restore();
         schedule_flow::check(true);   // a profile scheduled for a period: its start or its end
     });
-    // Background checks: a newer version (daily when opted in, and while one
-    // is known and not installed: its screen), a network clock off (opt-in).
-    update_flow::at_start(this);
-    clock_check::at_start();
-    game_notice::at_start();   // the installed games, off the main thread: the bell says which cannot start
+    // Background checks and what the bell shows, after the first frame: the
+    // screen is drawn first, then one step per frame, in this order (the
+    // firmware screen, the first steps, "What's new" and the reminders each
+    // claim the one start screen in turn: ui::claim_start_screen). Several
+    // read the SD card or the HOME menu (a second or more on a console), which
+    // the PIN's start waited for before the screen showed.
+    this->start_steps();
 
-    // Firmware newer than the verified one: the firmware screen (or the remembered choice).
-    fw_gate::on_main_screen();
-    // Nothing set up yet (no PIN): the first steps, once per start, unless the
-    // firmware screen opens (one screen per start: ui::claim_start_screen).
-    if (OnboardingActivity::wanted_at_start() && ui::claim_start_screen("first steps"))
-        aurore::sync([]() { aurore::Application::pushActivity(new OnboardingActivity()); });
-    // Settings, history or a recovery report found damaged, a build gone back
-    // from: in the notification bell.
-    data_notice::at_start();
-    rollback_flow::note_went_back();
-    notices::note_crash();
-    notices::publish();
-    rescue::note_version();
-    // The homebrew menu's lock and the forwarders made here (the bell).
-    hbmenu_lock::at_start([]() { aurore::Application::pushActivity(new ForwardersActivity()); });
-    // What Atmosphère's DNS.mitm redirects: the session log and the diagnostic report.
-    nintendo_dns::at_start();
-    // Then, with nothing else in front: "What's new" after an update, else the
-    // monthly "Support PlayGuard" reminder.
-    support_flow::at_start(this);
-    // The agent sysmodule on the SD card is not the one this PlayGuard
-    // carries: the offer to update it.
-    agent_update::at_start(this, bundled_modules::dir());
-
-    // What the bell shows, read now and every minute after that: Today
-    // reads the same every 5 s while it is shown.
-    aurore::sync([]() { notices::sweep(); });
     this->notice_timer.setPeriod(60000);
     this->notice_timer.setCallback([this]() {
         if (!app::in_focus() || !ui::on_top(this)) return;
@@ -259,6 +238,71 @@ void MainActivity::onContentAvailable()
         pt_flow::offer_extra_time_restore();
     });
     this->day_timer.start();
+}
+
+// The steps run one frame after the other, the first two frames after the
+// screen is built: drawn first. A step is timed for the diagnostic report.
+void MainActivity::start_steps()
+{
+    struct Step
+    {
+        const char* name;
+        std::function<void()> run;
+    };
+    auto steps = std::make_shared<std::vector<Step>>();
+    steps->push_back({ "Start-up: checks", [this]() {
+        // A newer version (daily when opted in, and while one is known and not
+        // installed: its screen), a network clock off (opt-in), the installed
+        // games (off the main thread: the bell says which cannot start).
+        update_flow::at_start(this);
+        clock_check::at_start();
+        game_notice::at_start();
+    } });
+    steps->push_back({ "Start-up: first screens", []() {
+        // Firmware newer than the verified one: the firmware screen (or the
+        // remembered choice). Nothing set up yet (no PIN): the first steps,
+        // once per start, unless the firmware screen opens (one screen per
+        // start).
+        fw_gate::on_main_screen();
+        if (OnboardingActivity::wanted_at_start() && ui::claim_start_screen("first steps"))
+            aurore::sync([]() { aurore::Application::pushActivity(new OnboardingActivity()); });
+    } });
+    steps->push_back({ "Start-up: data notices", []() {
+        // Settings, history or a recovery report found damaged, a build gone
+        // back from: in the notification bell.
+        data_notice::at_start();
+        rollback_flow::note_went_back();
+        notices::note_crash();
+        notices::publish();
+        rescue::note_version();
+    } });
+    steps->push_back({ "Start-up: homebrew menu", []() {
+        // The homebrew menu's lock and the forwarders made here (the bell).
+        hbmenu_lock::at_start([]() { aurore::Application::pushActivity(new ForwardersActivity()); });
+    } });
+    steps->push_back({ "Start-up: DNS.mitm", []() { nintendo_dns::at_start(); } });
+    steps->push_back({ "Start-up: reminders", [this]() {
+        // Then, with nothing else in front: "What's new" after an update, else
+        // the monthly "Support PlayGuard" reminder. The agent sysmodule on the
+        // SD card is not the one this PlayGuard carries: the offer to update it.
+        support_flow::at_start(this);
+        agent_update::at_start(this, bundled_modules::dir());
+    } });
+    // What the bell shows, read now and every minute after that: Today reads
+    // the same every 5 s while it is shown.
+    steps->push_back({ "Start-up: bell", []() { notices::sweep(); } });
+
+    auto next = std::make_shared<std::function<void(size_t)>>();
+    *next = [this, steps, next, alive = std::weak_ptr<bool>(this->alive)](size_t i) {
+        if (alive.expired() || i >= steps->size()) return;
+        {
+            perf::Timed timed((*steps)[i].name);
+            (*steps)[i].run();
+        }
+        aurore::sync([next, i]() { (*next)(i + 1); });
+    };
+    // Two frames first: the first one draws the screen.
+    aurore::sync([next]() { aurore::sync([next]() { (*next)(0); }); });
 }
 
 MainActivity::~MainActivity()
