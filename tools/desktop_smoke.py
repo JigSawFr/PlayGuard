@@ -199,6 +199,7 @@ ALARM = SCENARIO == "alarm"
 SYSNOTES = SCENARIO == "sysnotes"
 AGENTLATEST = SCENARIO == "agentlatest"
 ACTIVITY_IMPORT = SCENARIO == "activity_import"
+ACTIVITY_HISTORY = SCENARIO == "activity_history"
 ROLLBACK = SCENARIO == "rollback"
 GAMES = SCENARIO == "games"
 CADRAN = SCENARIO == "cadran"
@@ -2915,6 +2916,45 @@ if ACTIVITY_IMPORT:
     shot("06_activity_batch_removed")
     if batch_rows():
         fail("the batch was not taken out of the archive")
+    finish()
+if ACTIVITY_HISTORY:
+    # Activity › This year and Whole history, from the made-up archive and the spreadsheet
+    # imported (old-console.csv): the periods, the total with "including … imported", and a
+    # game's months.
+    time.sleep(3)
+    key("Down", steps("dashboard", "activity"))
+    key("Right")               # Every account, the first chip
+    key("Return")              # the imported rows have no account: they belong to every account
+    time.sleep(1)
+    key_to_end("Right")        # the row's last chip: Export
+    key("Left")                # Import
+    key("Return")              # the files of the folder
+    key("Return")              # old-console.csv
+    key("Right")               # Import (Cancel has the focus)
+    key("Return")
+    time.sleep(2)
+    shot("01_activity_all_time")     # the total tile with its imported part
+    key_to_end("Right")
+    key("Left", 2)             # the period
+    key("Return")
+    shot("02_activity_periods")
+    key("Up", 6)               # the picker keeps the last choice: back to Today
+    key("Down", 3)             # This year
+    key("Return")
+    time.sleep(1)
+    shot("03_activity_year")
+    key("Return")
+    key("Up", 6)
+    key("Down", 5)             # Whole history
+    key("Return")
+    time.sleep(1)
+    shot("04_activity_history")
+    key("Down")                # the first card: Star Kart Racers
+    key("Return")
+    time.sleep(1)
+    shot("05_activity_game")
+    key("Down", 12)
+    shot("06_activity_game_months")
     finish()
 if LOADING:
     shot("01_loading")         # the icon, the wordmark, the bar at its last step

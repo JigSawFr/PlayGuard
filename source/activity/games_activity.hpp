@@ -16,6 +16,7 @@
 
 #include <aurore/cadran/view/scroll_view.hpp>
 
+#include "util/activity_summary.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "view/game_cell.hpp"
 #include "view/game_tile.hpp"
@@ -25,7 +26,7 @@ class GamesActivity : public aurore::Activity
   public:
     CONTENT_FROM_XML_RES("activity/games.xml");
 
-    // `period` as the Activity tab's (0 today, 1 last 7 days, 2 all time);
+    // `period` as the Activity tab's (activity_summary::Period);
     // `account`: an index in play_data::accounts(), -1 for every account.
     GamesActivity(int period, int account);
     ~GamesActivity() override;
@@ -72,6 +73,10 @@ class GamesActivity : public aurore::Activity
     bool grid = true;
     bool show_all = false;
     std::shared_ptr<const PlayStats> data;
+    // The dated archive's side (Year, History, imports): kept with the games
+    // of it that `data` has not, which `rows` may point into.
+    std::shared_ptr<const activity_history::History> history;
+    activity_summary::Extra extra;
     std::vector<const GameStat*> rows;   // the games of the period, most played first (into `data`)
     std::vector<Entry> entries;          // on screen, in the same order
     aurore::View* more = nullptr;          // "Show every game", after them, when rows are left out

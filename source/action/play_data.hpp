@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "util/activity_history.hpp"
 #include "util/pctl_ops_c.hpp"
 
 namespace play_data
@@ -26,6 +27,13 @@ Key key_of(const PlayAccount* account);   // nullptr: every account
 // The last read for `key` (the last run's, from the SD card, before this
 // run's first), or null when there is none.
 std::shared_ptr<const PlayStats> latest(const Key& key = "");
+// The dated archive's figures for `key`'s account (the Year and History
+// periods, a game's months, what imports gave), read after each read of the
+// play data; null until then. Listeners are told when it arrives.
+std::shared_ptr<const activity_history::History> history(const Key& key = "");
+// Reads the archive again for every account read this run, after an import or
+// the removal of one; listeners are told.
+void reload_history();
 // The last read for `key` was made by this run and is at most `max_age` old.
 bool fresh(const Key& key, std::chrono::seconds max_age);
 // A read for `key` is queued or running.

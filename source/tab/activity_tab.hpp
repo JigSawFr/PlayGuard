@@ -26,6 +26,7 @@
 #include <aurore/cadran/view/cadran_digits.hpp>
 
 #include "tab/tab_base.hpp"
+#include "util/activity_summary.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "view/play_days.hpp"
 #include "view/play_hours.hpp"
@@ -50,12 +51,17 @@ class ActivityTab : public TabBase
     void refresh() override;
 
   private:
-    enum Period { Today = 0, Week = 1, AllTime = 2, Month = 3 };   // as activity_summary's
+    enum Period { Today = 0, Week = 1, AllTime = 2, Month = 3, Year = 4, History = 5 };   // as activity_summary's
     int period = Week;
+    // The dated archive's side of the shown account (Year, History, imports),
+    // and its games that the read has not: the cards may point into `extra`.
+    std::shared_ptr<const activity_history::History> history;
+    activity_summary::Extra extra;
     // A game card: its icon, name, time today and over the period, its week.
     struct Card
     {
         uint64_t      app_id = 0;
+        const GameStat* game = nullptr;   // in the read, or in `extra`
         aurore::Box*    box    = nullptr;
         WaitingImage*   icon   = nullptr;
         aurore::Label*  name   = nullptr;

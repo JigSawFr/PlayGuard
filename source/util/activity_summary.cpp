@@ -3,30 +3,75 @@
 #include "util/title_id.hpp"
 
 #include <algorithm>
+#include <cstdio>
 
 namespace activity_summary
 {
 
-uint64_t value(const GameStat& g, int period)
+namespace
+{
+uint64_t parse_id(const std::string& hex)
+{
+    uint64_t id = 0;
+    for (char c : hex) id = (id << 4) | (uint64_t)(c <= '9' ? c - '0' : (c | 0x20) - 'a' + 10);
+    return hex.size() == 16 ? id : 0;   // already checked as 16 hex digits by the log's reader
+}
+
+activity_history::Totals figures(const GameStat& g, const Extra* x)
+{
+    return x && x->history ? x->history->figures(g.app_id, g.name) : activity_history::Totals();
+}
+}   // namespace
+
+Extra make_extra(const PlayStats& s, const activity_history::History* history)
+{
+    Extra x;
+    x.history = history;
+    if (!history) return x;
+    std::vector<activity_history::Known> known;
+    for (uint32_t i = 0; i < s.count && i < PLAYSTATS_MAX; i++) known.push_back({ s.games[i].app_id, s.games[i].name });
+    for (const activity_history::Game* g : history->unmatched(known)) {
+        GameStat e = {};
+        e.app_id = parse_id(g->title_id);
+        std::snprintf(e.name, sizeof e.name, "%s", g->name.c_str());
+        x.games.push_back(e);
+    }
+    return x;
+}
+
+uint64_t value(const GameStat& g, int period, const Extra* x)
 {
     switch (period) {
         case Today: return g.today_s;
         case Week:  return g.week_s;
         case Month: return g.month_s;
-        default:    return g.totals_ok ? g.total_s : 0;
+        case Year:  return x && x->history ? figures(g, x).year_s + g.today_s : 0;
+        case History: return x && x->history ? figures(g, x).seconds + g.today_s : 0;
+        default:    return (g.totals_ok ? g.total_s : 0) + figures(g, x).imported_s;
     }
 }
 
-bool period_read(const PlayStats& s, int period)
+uint64_t imported(const GameStat& g, int period, const Extra* x)
+{
+    switch (period) {
+        case Year:    return figures(g, x).year_imported_s;
+        case History:
+        case AllTime: return figures(g, x).imported_s;
+        default:      return 0;
+    }
+}
+
+bool period_read(const PlayStats& s, int period, const Extra* x)
 {
     if (period == AllTime) return R_SUCCEEDED(s.stats_rc);
+    if (period == Year || period == History) return x && x->history;
     return s.windows_ok && (period != Month || s.month_ok);
 }
 
-Summary summarize(const PlayStats& s, int period)
+Summary summarize(const PlayStats& s, int period, const Extra* x)
 {
     Summary out;
-    out.known = period_read(s, period);
+    out.known = period_read(s, period, x);
     if (R_FAILED(s.rc) || !out.known) {
         out.known = false;
         return out;
@@ -35,12 +80,14 @@ Summary summarize(const PlayStats& s, int period)
     uint64_t per_day[7] = {};
     for (uint32_t i = 0; i < s.count && i < PLAYSTATS_MAX; i++) {
         const GameStat& g = s.games[i];
-        const uint64_t v = value(g, period);
+        const uint64_t v = value(g, period, x);
         out.total_s += v;
+        out.imported_s += imported(g, period, x);
         // The most played, the latest played first on a tie (as the list).
-        if (v > 0 && (out.top < 0 || v > out.top_s || (v == out.top_s && g.last_played > s.games[out.top].last_played))) {
+        if (v > 0 && (!out.top_game || v > out.top_s || (v == out.top_s && g.last_played > out.top_game->last_played))) {
             out.top = (int)i;
             out.top_s = v;
+            out.top_game = &g;
         }
         if (g.totals_ok) {
             launches += g.launches;
@@ -48,7 +95,22 @@ Summary summarize(const PlayStats& s, int period)
         }
         for (int k = 0; k < 7; k++) per_day[k] += g.day_s[k];
     }
-    if (period == Week) {
+    // The archive's games with none in the read: a game of the past.
+    if (x && x->history && period != Today && period != Week && period != Month)
+        for (const GameStat& g : x->games) {
+            const uint64_t v = value(g, period, x);
+            out.total_s += v;
+            out.imported_s += imported(g, period, x);
+            if (v > 0 && (!out.top_game || v > out.top_s)) {
+                out.top = -1;
+                out.top_s = v;
+                out.top_game = &g;
+            }
+        }
+    if (period == Year || period == History) {
+        out.days = period == Year ? x->history->days_this_year() : x->history->days_since_first();
+        if (out.days > 0) out.per_day_s = out.total_s / (uint64_t)out.days;
+    } else if (period == Week) {
         out.days = 7;
         out.per_day_s = out.total_s / 7;
         out.days_played = 0;
@@ -139,13 +201,16 @@ void day_totals(const PlayStats& s, uint64_t (&out)[7])
         for (int k = 0; k < 7; k++) out[k] += s.games[g].day_s[k];
 }
 
-std::vector<const GameStat*> ranked_games(const PlayStats& s, int period)
+std::vector<const GameStat*> ranked_games(const PlayStats& s, int period, const Extra* x)
 {
     std::vector<const GameStat*> games;
     for (uint32_t g = 0; g < s.count; g++)
-        if (value(s.games[g], period) > 0) games.push_back(&s.games[g]);
-    std::sort(games.begin(), games.end(), [period](const GameStat* a, const GameStat* b) {
-        return value(*a, period) > value(*b, period);
+        if (value(s.games[g], period, x) > 0) games.push_back(&s.games[g]);
+    if (x && period != Today && period != Week && period != Month)
+        for (const GameStat& g : x->games)
+            if (value(g, period, x) > 0) games.push_back(&g);
+    std::stable_sort(games.begin(), games.end(), [period, x](const GameStat* a, const GameStat* b) {
+        return value(*a, period, x) > value(*b, period, x);
     });
     return games;
 }
@@ -173,10 +238,10 @@ uint64_t unattributed_s(uint64_t total_s, const AccountPlay* accounts, size_t co
     return gap >= UNATTRIBUTED_MIN_S ? gap : 0;
 }
 
-void sort_by_play(std::vector<const GameStat*>& games, int period, bool by_total)
+void sort_by_play(std::vector<const GameStat*>& games, int period, bool by_total, const Extra* x)
 {
-    std::sort(games.begin(), games.end(), [period, by_total](const GameStat* a, const GameStat* b) {
-        const uint64_t va = value(*a, period), vb = value(*b, period);
+    std::sort(games.begin(), games.end(), [period, by_total, x](const GameStat* a, const GameStat* b) {
+        const uint64_t va = value(*a, period, x), vb = value(*b, period, x);
         if (va != vb) return va > vb;
         if (by_total && a->total_s != b->total_s) return a->total_s > b->total_s;
         return a->last_played > b->last_played;

@@ -161,7 +161,7 @@ void sanitize(Config& c)
     for (const auto& set : EXTRA_SETS)
         set_ok |= c.extra_amounts == std::vector<int>(std::begin(set), std::end(set));
     if (!set_ok) c.extra_amounts = { 15, 30, 60 };
-    if (c.activity_period < 0 || c.activity_period > 3) c.activity_period = 1;
+    if (c.activity_period < 0 || c.activity_period > 5) c.activity_period = 1;
     if (c.week_start < 0 || c.week_start > 6) c.week_start = -1;   // not a day: the language's
     if (c.activity_account != "last" && !account_key_ok(c.activity_account)) c.activity_account = "last";
     if (!account_key_ok(c.activity_account_last)) c.activity_account_last.clear();

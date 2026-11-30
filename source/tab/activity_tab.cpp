@@ -78,11 +78,6 @@ std::shared_ptr<const PlayStats> shown_stats()
     return play_data::latest(play_data::key_of(chosen_account()));
 }
 
-uint64_t value_of(const GameStat& g, int period)
-{
-    return activity_summary::value(g, period);
-}
-
 // Seven bars, oldest first, today last (teal); `values[k]`: k days ago.
 template <typename T>
 void show_bars(const std::vector<aurore::View*>& bars, const T* values, float most)
@@ -242,6 +237,9 @@ void ActivityTab::rebuild()
     const std::shared_ptr<const PlayStats> data = shown_stats();
     if (!data) {
         // Nothing read for this account yet: no figures, not the previous ones.
+        this->extra = activity_summary::Extra();
+        this->history.reset();
+        for (Card& c : this->cards) c.game = nullptr;
         games->setDetailText(ui::opens());
         ui::set_visible(capped, false);
         this->show_summary(nullptr);
@@ -251,12 +249,17 @@ void ActivityTab::rebuild()
         return;
     }
     const PlayStats& s = *data;
+    this->history = play_data::history(play_data::key_of(who));
+    this->extra   = activity_summary::make_extra(s, this->history.get());
     this->show_totals(s, who);
 
     // The games played in the chosen period: All games lists them.
     size_t played = 0;
     for (uint32_t i = 0; i < s.count; i++)
-        if (value_of(s.games[i], this->period) > 0) played++;
+        if (activity_summary::value(s.games[i], this->period, &this->extra) > 0) played++;
+    if (this->period == Year || this->period == History || this->period == AllTime)
+        for (const GameStat& g : this->extra.games)
+            if (activity_summary::value(g, this->period, &this->extra) > 0) played++;
     games->setDetailText(ui::opens(std::to_string(played)));
     ui::set_visible(progress.getView(), reading && this->spinner);
     // Under it: the games the read itself could not hold (PLAYSTATS_MAX),
@@ -293,8 +296,9 @@ void ActivityTab::show_status(const PlayStats& s, bool none_played)
     bool error = true;
     if (R_FAILED(s.rc))
         text = "playguard/activity/err_list"_i18n + " — " + ui::rc_text(s.rc);
-    else if (p != AllTime && !activity_summary::period_read(s, p))
-        text = "playguard/activity/err_log"_i18n + " — " + ui::rc_text(s.events_rc);
+    else if (p != AllTime && !activity_summary::period_read(s, p, &this->extra))
+        text = p == Year || p == History ? "playguard/activity/err_archive"_i18n
+                                         : "playguard/activity/err_log"_i18n + " — " + ui::rc_text(s.events_rc);
     else if (p == AllTime && R_FAILED(s.stats_rc))
         text = "playguard/activity/err_stats"_i18n + " — " + ui::rc_text(s.stats_rc);
     else if (none_played) {
@@ -319,14 +323,14 @@ const PtState& ActivityTab::play_timer()
 
 void ActivityTab::show_summary(const std::shared_ptr<const PlayStats>& data)
 {
-    const activity_summary::Summary sum = data ? activity_summary::summarize(*data, this->period)
+    const activity_summary::Summary sum = data ? activity_summary::summarize(*data, this->period, &this->extra)
                                                : activity_summary::Summary();
     const int p = this->period;
     if (sum.known && sum.days > 0) {
         per_day->setDetailText(p == AllTime ? ui::fmt_per_day_over(sum.per_day_s, sum.days) : ui::fmt_duration(sum.per_day_s));
     }
-    if (sum.known && sum.top >= 0)
-        top->setDetailText(play_data::game_name(data->games[sum.top]) + " · " + ui::fmt_duration(sum.top_s));
+    if (sum.known && sum.top_game)
+        top->setDetailText(play_data::game_name(*sum.top_game) + " · " + ui::fmt_duration(sum.top_s));
     if (sum.known && sum.days_played >= 0)
         days_played->setDetailText(aurore::getStr("playguard/activity/summary/days_played_value", sum.days_played));
     if (sum.known && sum.busiest >= 0)
@@ -335,7 +339,7 @@ void ActivityTab::show_summary(const std::shared_ptr<const PlayStats>& data)
     if (sum.known && sum.session_s > 0) session->setDetailText(ui::fmt_duration(sum.session_s));
     ui::set_visible_all({
         { per_day.getView(), sum.known && sum.days > 0 },
-        { top.getView(), sum.known && sum.top >= 0 },
+        { top.getView(), sum.known && sum.top_game },
         { days_played.getView(), sum.known && sum.days_played >= 0 },
         { busiest.getView(), sum.known && sum.busiest >= 0 },
         { session.getView(), sum.known && sum.session_s > 0 },
@@ -464,14 +468,11 @@ void ActivityTab::build_cards()
         // The game's own screen, as All games opens it.
         c.box->registerClickAction([this, i](aurore::View*) {
             const auto data = shown_data();
-            if (!data) return true;
-            for (uint32_t g = 0; g < data->count; g++) {
-                if (data->games[g].app_id != this->cards[i].app_id) continue;
-                std::vector<unsigned char> bytes;
-                if (const auto* b = game_icons::bytes(data->games[g].app_id)) bytes = *b;
-                aurore::Application::pushActivity(new GameActivity(data->games[g], data, std::move(bytes), shown_account() < 0));
-                break;
-            }
+            const GameStat* g = this->cards[i].game;
+            if (!data || !g) return true;
+            std::vector<unsigned char> bytes;
+            if (const auto* b = game_icons::bytes(g->app_id)) bytes = *b;
+            aurore::Application::pushActivity(new GameActivity(*g, data, std::move(bytes), shown_account() < 0, this->history));
             return true;
         });
         this->cards.push_back(c);
@@ -630,15 +631,20 @@ void ActivityTab::show_top()
     show_bars(week_bars->getChildren(), day_total, WEEK_BAR_MAX);
 
     // All time, and the game most played.
-    const auto all = activity_summary::summarize(s, activity_summary::AllTime);
+    const auto all = activity_summary::summarize(s, activity_summary::AllTime, &this->extra);
     total_value->setText(all.known ? ui::fmt_duration(all.total_s) : "—");
-    total_sub->setText(all.known && all.top >= 0 ? aurore::getStr("playguard/cadran/activity/top", play_data::game_name(s.games[all.top])) : "");
+    std::string total_text = all.known && all.top_game ? aurore::getStr("playguard/cadran/activity/top", play_data::game_name(*all.top_game)) : "";
+    // What imports added to the console's total, said apart.
+    if (all.known && all.imported_s)
+        total_text += (total_text.empty() ? "" : "\n") + aurore::getStr("playguard/activity/imported_part", ui::fmt_duration(all.imported_s));
+    total_sub->setSingleLine(false);
+    total_sub->setText(total_text);
 
     // The games of the period, most played first.
-    const std::vector<const GameStat*> ranked = activity_summary::ranked_games(s, p);
+    const std::vector<const GameStat*> ranked = activity_summary::ranked_games(s, p, &this->extra);
     // Unread (the line under All games says why), or nothing played: the
     // empty card says so instead of that line.
-    const bool unread = R_FAILED(s.rc) || !activity_summary::period_read(s, p);
+    const bool unread = R_FAILED(s.rc) || !activity_summary::period_read(s, p, &this->extra);
     const bool none   = ranked.empty() && !unread;
     ui::set_visible(games_note, false);
     ui::set_visible(this->empty.box, none);
@@ -659,13 +665,14 @@ void ActivityTab::show_top()
             ui::set_text(c.grew, aurore::getStr("playguard/cadran/activity/grew", ui::fmt_duration(grew.more_s)));
         const GameStat& g = *ranked[i];
         c.app_id = g.app_id;
-        ids.push_back(g.app_id);
+        c.game   = &g;
+        if (g.app_id) ids.push_back(g.app_id);
         c.name->setText(play_data::game_name(g));
         c.today->setText(s.windows_ok && g.today_s ? ui::fmt_duration(g.today_s) : "—");
         c.today->setThemeColor("textColor", g.today_s ? "cadran/text" : "cadran/text3");
         // The period is the section's title: "in all" over it.
         c.rest->setText(p == Today ? "playguard/cadran/activity/card_today"_i18n
-                                   : aurore::getStr("playguard/cadran/activity/card_total", ui::fmt_duration(activity_summary::value(g, p))));
+                                   : aurore::getStr("playguard/cadran/activity/card_total", ui::fmt_duration(activity_summary::value(g, p, &this->extra))));
         std::vector<aurore::View*> bars(std::begin(c.bars), std::end(c.bars));
         show_bars(bars, g.day_s, SPARK_MAX);
     }
@@ -701,7 +708,8 @@ void ActivityTab::export_to_sd() const
 {
     // The figures on screen, or the day-by-day history kept on the SD card.
     const std::shared_ptr<const PlayStats> data = shown_stats();
-    const int p = this->period;
+    // The figures exported are the console's: the archive has its own export.
+    const int p = this->period == Year || this->period == History ? (int)AllTime : this->period;
     const PlayAccount* account = chosen_account();
     const std::vector<std::string> kinds = { "playguard/activity/export_figures"_i18n, "playguard/activity/export_daily"_i18n };
     ui::pick("playguard/activity/export_what"_i18n, kinds, 0, [data, p, account](int index) {

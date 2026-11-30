@@ -312,6 +312,10 @@
         "week": "7 derniers jours",
         "all_time": "Depuis toujours",
         "section_game_time": "Temps de jeu",
+        "section_months": "Mois par mois",
+        "total_imported": "{} (dont {} importées)",
+        "imported_part": "dont {} importées",
+        "err_archive": "Impossible de lire l'historique jour par jour",
         "section_accounts": "Par compte utilisateur",
         "accounts_none": "Aucun compte n'a de chiffre pour ce jeu (un jeu supprimé ne garde que ses totaux).",
         "section_games": "Jeux",
@@ -379,14 +383,18 @@
             "0": "Aujourd'hui",
             "1": "7 derniers jours",
             "2": "Depuis toujours",
-            "3": "30 derniers jours"
+            "3": "30 derniers jours",
+            "4": "Cette année",
+            "5": "Tout l'historique"
         },
         "loading": "Lecture des données de jeu de la console…",
         "none": {
             "0": "Aucun jeu joué aujourd'hui.",
             "1": "Aucun jeu joué ces 7 derniers jours.",
             "2": "Aucun jeu joué pour l'instant.",
-            "3": "Aucun jeu joué ces 30 derniers jours."
+            "3": "Aucun jeu joué ces 30 derniers jours.",
+            "4": "Aucun jeu joué cette année.",
+            "5": "Aucun jeu dans l'historique pour l'instant."
         },
         "err_list": "Impossible de lister les jeux",
         "err_stats": "Impossible de lire les statistiques de jeu",

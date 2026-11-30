@@ -378,7 +378,7 @@ static void test_preferences()
 
     // Anything else goes back to the default: no 7-minute keep, no 999-minute
     // extra time, no tab that does not exist.
-    write_config(R"({"start_tab": "hidden", "extra_amounts": [15, 30, 999], "activity_period": 5, "effects": "some", "rail": "hidden",
+    write_config(R"({"start_tab": "hidden", "extra_amounts": [15, 30, 999], "activity_period": 9, "effects": "some", "rail": "hidden",
                     "activity_account": "first", "activity_account_last": "0123456789abcdef0123456789abcdef",
                     "export_format": -1, "backup_keep": 7, "update_checked": "yesterday", "dev_builds_order": "size",
                     "logs_keep": 3, "logs_keep_days": -7, "logs_keep_mb": "5",
