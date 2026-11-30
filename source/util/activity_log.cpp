@@ -12,6 +12,12 @@
 namespace activity_log
 {
 
+bool plausible_date(const std::string& date)
+{
+    date::Ymd d;
+    return date::parse_valid(date, &d) && d.year >= MIN_YEAR && d.year <= MAX_YEAR;
+}
+
 namespace
 {
 using nlohmann::json;
@@ -65,7 +71,7 @@ bool validate(const Raw& raw, Row* out, Skip* why)
 {
     Row r;
     r.date = raw.date;
-    if (!date::parse_valid(r.date)) return *why = Skip::BadDate, false;
+    if (!plausible_date(r.date)) return *why = Skip::BadDate, false;
     r.title_id = lower(raw.title_id);
     r.name     = raw.name;
     r.account  = raw.account;
