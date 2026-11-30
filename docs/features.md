@@ -310,6 +310,7 @@ Time per game **today**, in the **last 7 days** and **in all**, from the console
 ### Export
 
 - **Export to the SD card** (*Export*) as CSV, JSON, XLSX (Excel) or PDF, one column per day, then the last 7 days, the last 30 days and all time.
+- **The day-by-day log** (*Export › The day-by-day log*): every day PlayGuard has kept, one row per day, game and account, in the same four formats. PlayGuard adds the six complete days before today to its own history (on the SD card, one file per year and system) each time it reads the play data, since the console remembers only the last 7; open the app at least every six days to leave no hole. CSV and JSON are the [`activity-daily` format](config.md#activity-daily-the-play-time-history-to-exchange), readable by a spreadsheet or another tool.
 - Opens at once on the last figures read (kept on the SD card between runs), refreshed in the background when over a minute old; Ⓧ reads them again now, with a spinner.
 - Times are approximate if the console clock was changed.
 

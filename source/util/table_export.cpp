@@ -63,14 +63,19 @@ std::string render(const Table& t, Format f)
 
 std::string save(const Table& t, Format f, const std::string& dir, const std::string& base, std::string* error)
 {
+    return save_text(render(t, f), extension(f), dir, base, error);
+}
+
+std::string save_text(const std::string& content, const char* ext, const std::string& dir, const std::string& base,
+                      std::string* error)
+{
     const std::tm now = detail::local_now();
     char stamp[32];
     std::strftime(stamp, sizeof(stamp), "%Y%m%d_%H%M%S", &now);
-    const std::string content = render(t, f);
     for (unsigned i = 0; i < 100; ++i) {
         std::string path = dir + "/" + base + "_" + stamp;
         if (i > 0) path += "_" + std::to_string(i);
-        path += std::string(".") + extension(f);
+        path += std::string(".") + ext;
         struct stat st;
         if (stat(path.c_str(), &st) == 0) continue;   // taken (not read: an export can be large)
         return paths::atomic_write(path, content, error) ? path : "";

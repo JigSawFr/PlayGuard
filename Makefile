@@ -280,6 +280,7 @@ game_cache_SRC   := source/util/game_cache.cpp tests/game_cache/test.cpp
 game_cache_CSRC   := source/core/gamecheck_rules.c
 game_cache_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 activity_summary_SRC   := source/util/activity_summary.cpp tests/activity_summary/test.cpp
+activity_archive_SRC   := $(KIT)/util/date.cpp $(KIT)/util/paths.cpp source/util/activity_log.cpp source/util/activity_archive.cpp tests/activity_archive/test.cpp
 activity_log_SRC   := $(KIT)/util/date.cpp source/util/activity_log.cpp tests/activity_log/test.cpp
 # PlayGuard's text helpers that only translate, over
 # Cadran's ui/tr.hpp stand-in for Aurore's getStr (the

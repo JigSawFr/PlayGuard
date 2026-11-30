@@ -693,7 +693,30 @@ void ActivityTab::show_icons()
 // numbers, so a spreadsheet can add them up.
 void ActivityTab::export_to_sd() const
 {
-    export_stats(shown_stats(), this->period, chosen_account());
+    // The figures on screen, or the day-by-day history kept on the SD card.
+    const std::shared_ptr<const PlayStats> data = shown_stats();
+    const int p = this->period;
+    const PlayAccount* account = chosen_account();
+    const std::vector<std::string> kinds = { "playguard/activity/export_figures"_i18n, "playguard/activity/export_daily"_i18n };
+    ui::pick("playguard/activity/export_what"_i18n, kinds, 0, [data, p, account](int index) {
+        if (index == 0) export_stats(data, p, account);
+        else export_journal();
+    });
+}
+
+// Every day the archive holds, whatever the account or period on screen.
+void ActivityTab::export_journal()
+{
+    activity_archive::JournalText text;
+    text.title    = "PlayGuard — " + "playguard/activity/journal_title"_i18n;
+    text.subtitle = ui::now_stamp();
+    text.sheet    = "playguard/activity/journal_title"_i18n;
+    text.date     = "playguard/activity/journal_date"_i18n;
+    text.game     = "playguard/activity/columns/game"_i18n;
+    text.id       = "playguard/activity/columns/id"_i18n;
+    text.account  = "playguard/activity/journal_account"_i18n;
+    text.seconds  = "playguard/activity/journal_seconds"_i18n;
+    export_flow::choose_journal(text, "playguard/activity/journal_none"_i18n);
 }
 
 void ActivityTab::export_stats(std::shared_ptr<const PlayStats> data, int p, const PlayAccount* account)

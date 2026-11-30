@@ -10,6 +10,7 @@
 #include <string>
 #include <unistd.h>
 
+#include "util/paths.hpp"
 #include "util/table_export.hpp"
 
 using table_export::Format;
@@ -208,6 +209,11 @@ static void test_save()
     CHECK(!a.empty() && !b.empty() && a != b && err.empty());
     CHECK(a.size() > 4 && a.compare(a.size() - 4, 4, ".csv") == 0 && has(a, "/exports/activity_"));
     CHECK(std::string(table_export::extension(Format::Xlsx)) == "xlsx");
+    // A file already encoded keeps its text and gets the stamp and the extension.
+    const std::string c = table_export::save_text("a,b\n", "csv", tmp.path() + "/exports", "journal_daily", &err);
+    std::string text;
+    CHECK(!c.empty() && has(c, "/exports/journal_daily_") && c.compare(c.size() - 4, 4, ".csv") == 0);
+    CHECK(paths::read_file(c, text) && text == "a,b\n");
     CHECK(tmp.remove());
 }
 

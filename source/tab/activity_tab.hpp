@@ -42,6 +42,9 @@ class ActivityTab : public TabBase
     // `period` first) to the exports folder; `account` says whose figures
     // they are (nullptr: every account).
     static void export_stats(std::shared_ptr<const PlayStats> data, int period, const PlayAccount* account);
+    // Asks for a format, then writes the day-by-day history kept on the SD
+    // card (util/activity_archive), all of it.
+    static void export_journal();
 
   protected:
     void refresh() override;
