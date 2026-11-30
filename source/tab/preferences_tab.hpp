@@ -23,6 +23,7 @@ class PreferencesTab : public TabBase
     cadran::List list;
     AURORE_BIND(aurore::DetailCell,  language,      "pf_language");
     AURORE_BIND(aurore::DetailCell,  theme,         "pf_theme");
+    AURORE_BIND(aurore::DetailCell,  week_start,    "pf_week_start");
     AURORE_BIND(aurore::DetailCell,  palette,       "pf_palette");
     AURORE_BIND(aurore::DetailCell,  start_tab,     "pf_start_tab");
     AURORE_BIND(aurore::DetailCell,  text_size,     "pf_text_size");

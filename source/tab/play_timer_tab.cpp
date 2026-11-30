@@ -25,6 +25,7 @@
 #include "util/date.hpp"
 #include "util/perf.hpp"
 #include "util/profiles.hpp"
+#include "util/week_start.hpp"
 
 using namespace aurore::literals;
 
@@ -433,11 +434,13 @@ void PlayTimerTab::rerender()
 
     // The changes not saved yet: how many, the first one.
     int changed = 0, first = -1;
-    for (int d : { 1, 2, 3, 4, 5, 6, 0 })   // Monday first
+    for (int i = 0; i < 7; i++) {   // from the week's first day
+        const int d = week_start::day_at(i, ui::week_first());
         if (timer.valid && this->pending[d] != timer.day_min[d]) {
             changed++;
             if (first < 0) first = d;
         }
+    }
     if (changed) {
         pending_text->setText((changed == 1 ? "playguard/play_timer/perday/unsaved_count_one"_i18n : aurore::getStr("playguard/play_timer/perday/unsaved_count", changed)) + " · " +
                               aurore::getStr("playguard/cadran/week/first_change",

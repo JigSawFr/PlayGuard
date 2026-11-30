@@ -162,6 +162,7 @@ void sanitize(Config& c)
         set_ok |= c.extra_amounts == std::vector<int>(std::begin(set), std::end(set));
     if (!set_ok) c.extra_amounts = { 15, 30, 60 };
     if (c.activity_period < 0 || c.activity_period > 3) c.activity_period = 1;
+    if (c.week_start < 0 || c.week_start > 6) c.week_start = -1;   // not a day: the language's
     if (c.activity_account != "last" && !account_key_ok(c.activity_account)) c.activity_account = "last";
     if (!account_key_ok(c.activity_account_last)) c.activity_account_last.clear();
     if (c.export_format < 0 || c.export_format > 3) c.export_format = 0;
@@ -353,6 +354,7 @@ static void load_shared()
     read_string(j, "update_snooze_until", c.update_snooze_until);
     read_string(j, "start_tab", c.start_tab);
     read_int(j, "activity_period", c.activity_period);
+    read_int(j, "week_start", c.week_start);
     read_bool(j, "games_grid", c.games_grid);
     read_bool(j, "check_grid", c.check_grid);
     read_string(j, "activity_account", c.activity_account);
@@ -498,6 +500,8 @@ bool snapshot(Snapshot& snap)
     j["start_tab"]       = s_config.start_tab;
     j["extra_amounts"]   = s_config.extra_amounts;
     j["activity_period"] = s_config.activity_period;
+    if (s_config.week_start >= 0) j["week_start"] = s_config.week_start;
+    else j.erase("week_start");   // the file is the base of a save: a value no longer chosen must go
     j["games_grid"]      = s_config.games_grid;
     j["check_grid"]      = s_config.check_grid;
     j["activity_account"]      = s_config.activity_account;

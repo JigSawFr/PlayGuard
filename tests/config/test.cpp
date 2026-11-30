@@ -7,6 +7,8 @@
 #include "fs.hpp"
 #include "temp_dir.hpp"
 #include <csignal>
+#include <fstream>
+#include <iterator>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -285,6 +287,7 @@ static void test_preferences()
     // Defaults.
     config::Config d;
     CHECK(d.start_tab == "dashboard" && d.extra_amounts == std::vector<int>({ 15, 30, 60 }));
+    CHECK(d.week_start == -1);   // follows the language until chosen
     CHECK(d.activity_period == 1 && d.games_grid && !d.check_grid && d.export_format == 0 && d.backup_keep == 0);
     CHECK(d.activity_account == "last" && d.activity_account_last.empty());
     CHECK(d.logs_keep == 20 && d.logs_keep_days == 0 && d.logs_keep_mb == 0);
@@ -339,6 +342,30 @@ static void test_preferences()
     CHECK(c.activity_period == 3 && !c.games_grid && c.check_grid && c.export_format == 3 && c.backup_keep == 10);
     CHECK(c.look.effects == "full" && c.look.rail == "icons");
     CHECK(c.activity_account == "0123456789ABCDEF0123456789ABCDEF" && c.activity_account_last.empty());
+    // The week's first day: a day is kept, anything else follows the language.
+    for (int day = 0; day < 7; day++) {
+        write_config("{\"week_start\": " + std::to_string(day) + "}");
+        config::load();
+        CHECK(config::get().week_start == day);
+    }
+    for (const char* bad : { R"({"week_start": 7})", R"({"week_start": -1})", R"({"week_start": "1"})", R"({"week_start": 1.5})",
+                             R"({"week_start": null})", R"({"week_start": [1]})", R"({"unknown": 3})", "{}" }) {
+        write_config(bad);
+        config::load();
+        CHECK(config::get().week_start == -1);
+    }
+    // Written only once chosen, and kept with its neighbours; an unknown key is not a reason to lose it.
+    config::get().week_start = 0;
+    CHECK(save_config());
+    config::load();
+    CHECK(config::get().week_start == 0);
+    config::get().week_start = -1;
+    CHECK(save_config());
+    {
+        std::ifstream f(paths::config_file());
+        const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+        CHECK(text.find("week_start") == std::string::npos);
+    }
     write_config(R"({"effects": "reduced"})");
     config::load();
     CHECK(config::get().look.effects == "reduced");

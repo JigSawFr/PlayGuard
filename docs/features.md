@@ -292,7 +292,7 @@ Time per game **today**, in the **last 7 days** and **in all**, from the console
 
 - **A chart of the last seven days** (today on the right, a legend under it), with this week's limit for each day as a line and the time over it in amber, marked !; today's, the week's and all-time totals.
 - **A summary** over the chosen period (today, the last 7 days, the **last 30 days** or all time), for the account shown: average per day, the most played game, the days played and the busiest one (last 7 days), the average session (all time).
-- **Hours played, last 7 days**: a square for each hour of each day, Monday first, the stronger the more was played (every game, the account shown); then the sessions (play with breaks under 5 minutes is one session, a game changed included) and their average length, the longest one and its day, the two busiest hours in a row, and the time played between 21:00 and 06:00.
+- **Hours played, last 7 days**: a square for each hour of each day, from the day the week starts on (*Preferences*; Monday by default in most of Europe), the stronger the more was played (every game, the account shown); then the sessions (play with breaks under 5 minutes is one session, a game changed included) and their average length, the longest one and its day, the two busiest hours in a row, and the time played between 21:00 and 06:00.
 
 ### All games and a game's page
 
@@ -501,6 +501,7 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
 
 - What sets PlayGuard itself up:
   - As tiles first: language (every console language, or the console's own), theme (dark by default, light, or the console's), text size (automatic / normal / larger) and the tab to start on.
+  - **The week starts on**: the first day of the week, which the days of the play timer, the hours played over the last 7 days and the bedtime alarms by day follow. Until you choose, it is the day the language gives (Sunday for English, Canadian French, Japanese, Korean, Portuguese and Chinese; Monday for German, Spanish, French, Italian, Dutch and Russian); changing it moves the days, not the limits.
   - **The palette**: PlayGuard's own colours (*Default*), the palettes that come with it (high contrast dark and light, Ocean, Amethyst, Sand, one for each season and feast, and *Seasonal*, which follows the calendar) or a theme of your own copied to `config/playguard/themes/` on the SD card, applied at once: a file, or a folder with pictures (a background behind every screen, a logo, the loading screen's picture, decorations, particles that drift only when *Visual effects* allows movement). Each row of the list shows the palette's colours and its motif. How to write one: [themes.md](themes.md).
   - **Same look as the other Boréale homebrews** (on by default): the language, the theme, the text size and the visual effects are shared with the other Boréale homebrews on the console (`config/boreale/prefs.conf`). At start-up PlayGuard takes the ones another homebrew chose, and a change made here reaches the others when they next start. Off, PlayGuard keeps its own.
   - **The intro** at start-up: the loading screen (its icon with the ring turning, the bar, Cadran's dial on the right) for 2 seconds (on by default; Ⓐ or Ⓑ skips it; off, PlayGuard opens as soon as it is ready).

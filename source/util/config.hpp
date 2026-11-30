@@ -25,6 +25,10 @@ struct Config : kit_settings::Settings
     bool pt_log = false;               // Developer › record the play timer (action/pt_log_flow)
     std::string start_tab = "dashboard";   // tab shown at start-up (main.xml order: START_TABS)
     std::vector<int> extra_amounts = { 15, 30, 60 };   // "Extra time today" choices, minutes
+    // Preferences › The week starts on: 0 Sunday to 6 Saturday, or -1 until
+    // chosen (the day CLDR gives the language: util/week_start). Not in the
+    // file while it follows the language.
+    int  week_start      = -1;
     int  activity_period = 1;          // Activity's period: 0 today, 1 last 7 days, 2 all time, 3 last 30 days
     bool games_grid      = true;       // Activity › All games as covers (false: a list)
     bool check_grid      = false;      // Console › Check the installed games as covers (false: a list)

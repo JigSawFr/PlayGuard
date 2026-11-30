@@ -1271,6 +1271,7 @@
     },
     "prefs": {
         "section_app": "앱",
+        "week_start": "한 주의 시작 요일",
         "intro": "인트로를 2초 동안 표시",
         "support_reminder": "한 달에 한 번 PlayGuard 후원 알림 표시",
         "section_notices": "알림",

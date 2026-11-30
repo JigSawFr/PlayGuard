@@ -10,6 +10,7 @@
 
 #include "action/pt_logic.hpp"
 #include "ui/play_ui.hpp"
+#include "util/week_start.hpp"
 
 using namespace aurore::literals;
 
@@ -58,12 +59,6 @@ class CadranWeekView::Column : public aurore::Box
     int day;
 };
 
-namespace
-{
-// Monday first, Sunday last.
-constexpr int ORDER[7] = { 1, 2, 3, 4, 5, 6, 0 };
-}   // namespace
-
 CadranWeekView::CadranWeekView()
 {
     this->setAxis(aurore::Axis::ROW);
@@ -72,8 +67,10 @@ CadranWeekView::CadranWeekView()
     this->setHeight(COL_HEIGHT);
     this->setFocusable(false);
 
+    // The days from the week's first day (Preferences › The week starts on).
+    this->first_day = ui::week_first();
     for (int i = 0; i < 7; i++) {
-        const int d = ORDER[i];
+        const int d = week_start::day_at(i, this->first_day);
         Col& c = this->cols[d];
         c.box = new Column(this, d);
         c.box->setGrow(1.0f);
@@ -86,7 +83,7 @@ CadranWeekView::CadranWeekView()
         c.box->setFocusable(true);
         c.box->setHideHighlightBackground(true);
         c.box->setHighlightCornerRadius(18);
-        if (i < 6) c.box->setMarginRight(8);
+        c.box->setMarginRight(i < 6 ? 8 : 0);
 
         c.up = new CadranIcon();
         c.up->setIcon("caret-up");
@@ -261,12 +258,10 @@ void CadranWeekView::focus_day(int day)
 bool CadranWeekView::step(int day, int direction)
 {
     if (!this->edit) return false;
-    int at = 0;
-    while (at < 7 && ORDER[at] != day) at++;
-    const int next = at + direction;
+    const int next = week_start::place(day, this->first_day) + direction;
     if (next < 0 || next > 6) return true;   // the edit stays in the week
     this->moving = true;
-    aurore::Application::giveFocus(this->cols[ORDER[next]].box);
+    aurore::Application::giveFocus(this->cols[week_start::day_at(next, this->first_day)].box);
     this->moving = false;
     return true;
 }
@@ -324,8 +319,23 @@ void CadranWeekView::onThemeChanged()
     if (this->bars_set) this->render();
 }
 
+// The week's first day changed (Preferences): the days take their new places.
+void CadranWeekView::reorder()
+{
+    const int first = ui::week_first();
+    if (first == this->first_day) return;
+    this->first_day = first;
+    for (const Col& c : this->cols) this->removeView(c.box, false);
+    for (int i = 0; i < 7; i++) {
+        Column* box = this->cols[week_start::day_at(i, first)].box;
+        box->setMarginRight(i < 6 ? 8 : 0);
+        this->addView(box);
+    }
+}
+
 void CadranWeekView::render()
 {
+    this->reorder();
     aurore::Theme theme = aurore::Application::getTheme();
     const int today = ui::today_weekday();
     uint16_t top = 180;
@@ -388,7 +398,7 @@ void CadranWeekView::render()
     // outward from the focused day, when several do (a copy); at once when
     // one does, or the first time, or with the motion off.
     const aurore::Time now = motion::now();
-    const auto place = [](int d) { return (d + 6) % 7; };   // Monday first
+    const auto place = [this](int d) { return week_start::place(d, this->first_day); };
     int changed = 0;
     for (int d = 0; d < 7; d++) changed += target[d] != this->bars[d].to ? 1 : 0;
     for (int d = 0; d < 7; d++) {
@@ -440,9 +450,8 @@ void CadranWeekView::draw(NVGcontext* vg, float x, float y, float width, float h
 
 bool CadranWeekView::last_week(int day)
 {
-    // Monday first: Sunday (0) is the week's last day.
-    const auto place = [](int d) { return (d + 6) % 7; };
-    return place(day) > place(ui::today_weekday());
+    const int first = ui::week_first();
+    return week_start::place(day, first) > week_start::place(ui::today_weekday(), first);
 }
 
 aurore::View* CadranWeekView::create() { return new CadranWeekView(); }
