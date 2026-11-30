@@ -301,7 +301,25 @@
         "bedtime_weekend": "토요일과 일요일",
         "bedtime_days_title": "취침 알람: {}",
         "bedtime_days_confirm": "{}: 취침 알람을 {}(으)로 설정할까요?\n\n{}부터 다시 플레이할 수 있습니다.",
-        "bedtime_days_confirm_off": "{}: 취침 알람을 끌까요?"
+        "bedtime_days_confirm_off": "{}: 취침 알람을 끌까요?",
+        "section_breaks": "휴식"
+    },
+    "week_budget": {
+        "title": "Weekly limit",
+        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
+        "budget": "Play time for the week",
+        "pick": "Weekly limit",
+        "status_off": "No weekly limit: each day keeps its own limit.",
+        "status": "{} played of {} this week",
+        "left": "{} left this week",
+        "none_left": "No more play time this week (until {})",
+        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
+        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
+        "apply": "Apply the weekly limit",
+        "remove": "Remove the weekly limit",
+        "apply_week": "Save the week",
+        "saved": "Weekly limit applied.",
+        "save_err": "Could not save the weekly limit"
     },
     "activity": {
         "section_totals": "플레이 시간",
@@ -1542,7 +1560,8 @@
             "rescue": "복구",
             "bonus": "추가 시간 예정",
             "restore_bonus": "예정된 추가 시간 복원",
-            "schedule_end": "예약된 프로필 종료"
+            "schedule_end": "예약된 프로필 종료",
+            "week_budget": "Weekly limit"
         },
         "when": "일시",
         "how": "경로",
@@ -1714,7 +1733,12 @@
             "sns_off": "SNS 게시 허용",
             "comm_on": "다른 플레이어와의 커뮤니케이션 제한",
             "comm_off": "다른 플레이어와의 커뮤니케이션 허용",
-            "export_report": "진단 보고서 저장"
+            "export_report": "진단 보고서 저장",
+            "break_off": "눈 휴식 끄기",
+            "break_interval": "눈 휴식을 {}마다로 설정",
+            "break_pause": "휴식 시간을 {}(으)로 설정",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "알 수 없는 명령",
@@ -1732,6 +1756,8 @@
             "console_locked": "모든 소프트웨어가 차단됨",
             "unsupported": "이 본체에서는 지원되지 않음",
             "bedtime_off": "취침 알람이 꺼져 있음",
+            "breaks_off": "눈 휴식이 꺼져 있음",
+            "no_rules": "본체에 휴식이 설정되어 있지 않음",
             "pctl_error": "본체가 거부함",
             "waiting_for_confirmation": "확인 대기 중",
             "busy": "PlayGuard가 지금은 처리할 수 없었음"
@@ -2168,5 +2194,20 @@
             "confirm_gist": "GitHub 계정의 비밀 Gist: GitHub에서 삭제할 때까지 링크가 있는 사람은 누구나 읽을 수 있습니다. PIN이나 일련번호는 포함되지 않습니다.",
             "done": "보고서를 보냈습니다\n\n버그를 신고하려면 오른쪽 코드를 스캔하세요. 이미 도와주는 사람이 있다면 왼쪽 코드를 전달하세요.\n\n링크는 알림에 남아 있습니다. 보고서를 삭제하려면 gist.github.com에 로그인하세요."
         }
+    },
+    "breaks": {
+        "title": "눈 휴식",
+        "note": "이 시간 동안 연속으로 플레이하면 본체가 시간 종료 메시지를 표시해 쉬라고 알려 줍니다. 게임은 계속됩니다. 휴식은 아래 시간 이상 플레이하지 않은 시간이며, HOME 메뉴, 절전, 전원 꺼짐도 포함됩니다.",
+        "interval": "알림까지의 시간",
+        "pause": "휴식 최소 시간",
+        "other": "기타…",
+        "summary": "{}마다, 휴식 {}",
+        "blocked_suspend": "휴식에는 “알림만”이(가) 필요합니다(플레이 타이머 › 시간이 다 되면). 그렇지 않으면 본체가 휴식할 때마다 게임을 멈춥니다.",
+        "blocked_alarm": "“\"시간 종료\" 알람” 알람을 켜세요(플레이 타이머 › 고급). 꺼져 있으면 본체가 메시지를 표시하지 않습니다.",
+        "blocked_agent": "휴식은 Boréale 에이전트가 적용하는데 설치되어 있지 않습니다(Boréale › 추가 모듈). 없으면 쉬라고 알려 주지 않습니다.",
+        "range": "연속 플레이는 5분~4시간, 휴식은 1분~1시간이며 플레이 시간보다 짧아야 합니다.",
+        "no_week": "타이머의 주를 읽을 수 없어 아직 휴식을 설정할 수 없습니다.",
+        "newer": "휴식은 더 새로운 PlayGuard가 쓴 파일에 있습니다. 그대로 둡니다.",
+        "write_err": "휴식을 SD 카드에 저장할 수 없습니다."
     }
 }

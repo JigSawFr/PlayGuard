@@ -20,6 +20,8 @@
 
 #include <aurore/cadran/ui/hooks.hpp>
 
+#include "action/breaks_flow.hpp"
+#include "action/week_budget_flow.hpp"
 #include "action/game_scan.hpp"
 #include "action/ha_update_flow.hpp"
 #include "action/play_data.hpp"
@@ -837,6 +839,29 @@ void build_state()
     }
     s.profiles = profile_names;
     s.n_profiles = n_profiles;
+    // The eye-care pauses, as rules.json says them now (the agent may have
+    // rewritten it); when the next one is due, only the agent knows.
+    bool rules_ok = false;
+    const break_logic::Settings pauses = breaks_flow::load(&rules_ok);
+    SyncBreaksView breaks_view{};
+    breaks_view.enabled = pauses.enabled;
+    breaks_view.interval_min = pauses.interval_min;
+    breaks_view.pause_min = pauses.pause_min;
+    if (rules_ok) s.breaks = &breaks_view;
+    // The weekly budget, as rules.json says it now, with what was played this
+    // week when the plan can be worked out (the agent publishes the same).
+    SyncWeekView week_view{};
+    if (rules_ok) {
+        const week_budget_flow::Status wk = week_budget_flow::status(pt);
+        week_view.enabled = wk.rules_on && wk.budget_min > 0;
+        week_view.budget_min = week_view.enabled ? wk.budget_min : 0;
+        week_view.week_known = week_view.enabled && wk.played_ok && wk.plan.active;
+        if (week_view.week_known) {
+            week_view.played_min = (int)(wk.plan.played_week_s / 60);
+            week_view.left_min = wk.plan.left_min;
+        }
+        s.week = &week_view;
+    }
     // The profile in effect: the saved one whose seven limits are the timer's.
     const std::string profile_now = pt.fw_supported && pt.valid ? profiles::match(pt.day_min) : "";
     s.profile_now = profile_now.empty() ? nullptr : profile_now.c_str();

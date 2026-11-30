@@ -484,7 +484,7 @@ jobs:
           - shard: default
             scenarios: smoke forged
           - shard: games
-            scenarios: games bedtime
+            scenarios: games bedtime breaks
           - shard: cadran
             scenarios: cadran lock loading
           - shard: states

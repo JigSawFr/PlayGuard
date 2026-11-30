@@ -101,7 +101,7 @@ constexpr std::string_view KINDS[] = { "limits", "level", "custom", "org", "vr",
                               "hbmenu_lock_removed", "gate_open", "gate_free", "gate_refused", "gate_hours", "gate_paused", "gate_closed",
                               "gate_closed_hours", "gate_pause", "gate_pause_lifted", "gate_limit", "gate_limit_set",
                               "forwarder_options", "module" };
-constexpr std::string_view SOURCES[] = { "uniform", "day", "per_day", "extra", "stop", "restore_extra", "bonus", "restore_bonus", "schedule_end",
+constexpr std::string_view SOURCES[] = { "uniform", "day", "per_day", "week_budget", "extra", "stop", "restore_extra", "bonus", "restore_bonus", "schedule_end",
                                 "remove", "backup", "undo", "first_steps", "overview", "console_lock", "notices",
                                 "rescue", "remote", "remote_extra", "remote_stop", "remote_console_lock",
                                 "remote_restore_extra" };

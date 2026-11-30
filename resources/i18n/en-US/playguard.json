@@ -301,7 +301,25 @@
         "bedtime_weekend": "Saturday and Sunday",
         "bedtime_days_title": "Bedtime alarm: {}",
         "bedtime_days_confirm": "{}: set the bedtime alarm to {}?\n\nPlay is allowed again at {}.",
-        "bedtime_days_confirm_off": "{}: turn off the bedtime alarm?"
+        "bedtime_days_confirm_off": "{}: turn off the bedtime alarm?",
+        "section_breaks": "Pauses"
+    },
+    "week_budget": {
+        "title": "Weekly limit",
+        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
+        "budget": "Play time for the week",
+        "pick": "Weekly limit",
+        "status_off": "No weekly limit: each day keeps its own limit.",
+        "status": "{} played of {} this week",
+        "left": "{} left this week",
+        "none_left": "No more play time this week (until {})",
+        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
+        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
+        "apply": "Apply the weekly limit",
+        "remove": "Remove the weekly limit",
+        "apply_week": "Save the week",
+        "saved": "Weekly limit applied.",
+        "save_err": "Could not save the weekly limit"
     },
     "activity": {
         "section_totals": "Play time",
@@ -1542,7 +1560,8 @@
             "rescue": "Recovery",
             "bonus": "Extra time planned",
             "restore_bonus": "Planned extra time put back",
-            "schedule_end": "End of a scheduled profile"
+            "schedule_end": "End of a scheduled profile",
+            "week_budget": "Weekly limit"
         },
         "when": "When",
         "how": "From",
@@ -1714,7 +1733,12 @@
             "sns_off": "allow posting to social media",
             "comm_on": "restrict communication with other players",
             "comm_off": "allow communication with other players",
-            "export_report": "save a diagnostic report"
+            "export_report": "save a diagnostic report",
+            "break_off": "turn the eye-care pauses off",
+            "break_interval": "set the eye-care pauses to every {}",
+            "break_pause": "set the length of a pause to {}",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "unknown order",
@@ -1732,6 +1756,8 @@
             "console_locked": "all games are blocked",
             "unsupported": "not supported on this console",
             "bedtime_off": "the bedtime alarm is off",
+            "breaks_off": "the eye-care pauses are off",
+            "no_rules": "the pauses are not set up on the console",
             "pctl_error": "the console refused",
             "waiting_for_confirmation": "waiting for a confirmation",
             "busy": "PlayGuard could not do it now"
@@ -2168,5 +2194,20 @@
             "confirm_gist": "A secret gist in your GitHub account: anyone with the link can read it, until you delete it on GitHub. It never contains the PIN or the serial number.",
             "done": "Report sent\n\nTo report a bug, scan the code on the right. If someone is already helping you, give them the one on the left.\n\nThe link stays in the notifications. To delete the report, sign in on gist.github.com."
         }
+    },
+    "breaks": {
+        "title": "Eye-care pauses",
+        "note": "After this much play in a row, the console shows its time’s-up message, as a reminder to rest. Play carries on. A pause is a stretch without play at least as long as the length below: the HOME menu, sleep and the console turned off all count.",
+        "interval": "Remind me after",
+        "pause": "A pause lasts at least",
+        "other": "Other…",
+        "summary": "Every {}, {} pause",
+        "blocked_suspend": "Pauses need “Warning only” (Play timer › When the time is up): the console would stop the game at each pause.",
+        "blocked_alarm": "Turn on the “\"Time's up\" alarm” alarm (Play timer › Advanced): without it the console shows no message.",
+        "blocked_agent": "The Boréale agent applies the pauses, and it is not installed (Boréale › Optional modules). Without it nothing reminds anyone to rest.",
+        "range": "Play in a row is 5 min to 4 h, a pause 1 min to 1 h, and shorter than the play.",
+        "no_week": "The play timer’s week could not be read: the pauses cannot be set up yet.",
+        "newer": "The pauses are kept in a file written by a newer PlayGuard: it is left as it is.",
+        "write_err": "The pauses could not be saved to the SD card."
     }
 }

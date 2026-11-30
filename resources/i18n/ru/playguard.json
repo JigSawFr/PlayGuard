@@ -301,7 +301,25 @@
         "bedtime_weekend": "Суббота и воскресенье",
         "bedtime_days_title": "Сигнал «Пора спать»: {}",
         "bedtime_days_confirm": "{}: установить сигнал «Пора спать» на {}?\n\nИграть снова можно с {}.",
-        "bedtime_days_confirm_off": "{}: выключить сигнал «Пора спать»?"
+        "bedtime_days_confirm_off": "{}: выключить сигнал «Пора спать»?",
+        "section_breaks": "Перерывы"
+    },
+    "week_budget": {
+        "title": "Weekly limit",
+        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
+        "budget": "Play time for the week",
+        "pick": "Weekly limit",
+        "status_off": "No weekly limit: each day keeps its own limit.",
+        "status": "{} played of {} this week",
+        "left": "{} left this week",
+        "none_left": "No more play time this week (until {})",
+        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
+        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
+        "apply": "Apply the weekly limit",
+        "remove": "Remove the weekly limit",
+        "apply_week": "Save the week",
+        "saved": "Weekly limit applied.",
+        "save_err": "Could not save the weekly limit"
     },
     "activity": {
         "section_totals": "Время игры",
@@ -1542,7 +1560,8 @@
             "rescue": "Восстановление",
             "bonus": "Доп. время запланировано",
             "restore_bonus": "Запланированное доп. время возвращено",
-            "schedule_end": "Окончание запланированного профиля"
+            "schedule_end": "Окончание запланированного профиля",
+            "week_budget": "Weekly limit"
         },
         "when": "Когда",
         "how": "Источник",
@@ -1714,7 +1733,12 @@
             "sns_off": "разрешить публикации в соцсетях",
             "comm_on": "ограничить общение с другими игроками",
             "comm_off": "разрешить общение с другими игроками",
-            "export_report": "сохранить диагностический отчёт"
+            "export_report": "сохранить диагностический отчёт",
+            "break_off": "выключить перерывы для глаз",
+            "break_interval": "установить перерывы для глаз каждые {}",
+            "break_pause": "установить длительность перерыва {}",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "неизвестная команда",
@@ -1732,6 +1756,8 @@
             "console_locked": "все игры заблокированы",
             "unsupported": "не поддерживается на этой консоли",
             "bedtime_off": "сигнал «Пора спать» выключен",
+            "breaks_off": "перерывы для глаз выключены",
+            "no_rules": "перерывы не настроены на консоли",
             "pctl_error": "консоль отказала",
             "waiting_for_confirmation": "ожидается подтверждение",
             "busy": "PlayGuard не смог сделать это сейчас"
@@ -2168,5 +2194,20 @@
             "confirm_gist": "Секретный gist в вашем аккаунте GitHub: любой, у кого есть ссылка, может читать его, пока вы не удалите его на GitHub. Он никогда не содержит PIN-код и серийный номер.",
             "done": "Отчёт отправлен\n\nЧтобы сообщить об ошибке, отсканируйте код справа. Если вам уже кто-то помогает, передайте ему код слева.\n\nСсылка останется в уведомлениях. Чтобы удалить отчёт, войдите на gist.github.com."
         }
+    },
+    "breaks": {
+        "title": "Перерывы для глаз",
+        "note": "После такого времени игры подряд консоль показывает сообщение об окончании времени — как напоминание отдохнуть. Игра продолжается. Перерыв — это время без игры не короче указанного ниже: меню HOME, спящий режим и выключенная консоль считаются.",
+        "interval": "Напомнить через",
+        "pause": "Перерыв длится не менее",
+        "other": "Другое…",
+        "summary": "Каждые {}, перерыв {}",
+        "blocked_suspend": "Для перерывов нужен режим «Только предупредить» (Таймер › Когда время вышло): иначе консоль останавливала бы игру при каждом перерыве.",
+        "blocked_alarm": "Включите сигнал «Сигнал «Время вышло»» (Таймер › Дополнительно): без него консоль не покажет сообщение.",
+        "blocked_agent": "Перерывы применяет агент Boréale, а он не установлен (Boréale › Дополнительные модули). Без него ничто не напомнит об отдыхе.",
+        "range": "Игра подряд — от 5 мин до 4 ч, перерыв — от 1 мин до 1 ч и короче игры.",
+        "no_week": "Не удалось прочитать неделю таймера: перерывы пока нельзя настроить.",
+        "newer": "Перерывы хранятся в файле более новой версии PlayGuard: он остаётся как есть.",
+        "write_err": "Не удалось сохранить перерывы на SD-карту."
     }
 }

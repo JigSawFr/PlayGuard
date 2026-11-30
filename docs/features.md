@@ -232,6 +232,15 @@ In larger text, Today still fits on one screen: the line above the headline says
 - **Extra time or no more play today ›** opens *Today*, where both are. A note under it says what the console does at the limit. While parental controls are temporarily unlocked, play time *may* not be counted: that is still open ([docs](parental-controls.md#still-open)).
 - Every confirmation lists the days that change, before → after.
 
+### Eye-care pauses
+
+*Play timer › Pauses* asks for a break after a stretch of play in a row (*Remind me after*: off, 30, 45, 60 or 90 min, or another duration from 5 min to 4 h), for a break that counts from a minimum length (*A pause lasts at least*: 5, 10 or 15 min, or another from 1 min to 1 h, always shorter than the stretch). A typical day: two hours in four blocks of 30 minutes, 5 minutes apart.
+
+- **How it works.** The console has one limit per day and nothing can be drawn over a game, so the reminder is the console's own *time's up* message: the Boréale agent sets the day's limit to the end of the current block, then back once a pause was taken or the game went on past it (another reminder comes one stretch later). A pause is the play time not moving for at least the pause's length, whatever the reason: the HOME menu, sleep or the console turned off. Time in sleep does not count as play, so a rest in sleep costs nothing. The day's real limit, when it comes first, is the limit as usual.
+- **Needs *When the time is up › Warning only*,** or the console would stop the game at every reminder (the screen is greyed with that reason), and the *time's up* alarm on (*Play timer › Advanced*), or the console shows no message. The agent has to be installed (*Boréale › Optional modules*): PlayGuard does not run while the console is played.
+- **The Nintendo Switch Parental Controls app sees the limit change** at each block: about one write per block, four for two hours in blocks of 30 minutes.
+- **Where it is kept:** in `rules.json` of the system's folder (`breaks`, [formats](contributing/formats.md)), read again every time, so a change made from Home Assistant (*Pause interval*, *Pause length*) is the one shown. The first time, the file is started from the console's current week as the week the parent set.
+
 ### Profiles
 
 - **Profiles** saved on the SD card: apply (a profile already in force just says so), edit, rename or delete one; save the current limits or make a new one.
@@ -256,6 +265,17 @@ In larger text, Today still fits on one screen: the line above the headline says
 
 - **Extra time:** the amounts offered (+15/+30/+1 h, +10/+20/+30 min …) and putting the usual limit back without asking after *No more play today* (extra time always comes back without asking). Either is done the next time PlayGuard is opened, from the next day on: a console it is not opened on keeps the limit of that day.
 - **Advanced ›**, a screen of its own: the switch for the debug-class actions and, while it is on, the "time's up" alarm on/off and pause / resume the countdown. The same switch lets a backup or the history put the alarm back.
+
+### Weekly limit
+
+*Weekly limit ›*, a screen of its own, sets a budget of play time for the whole week on top of each day's limit: 1 h a day at most and 5 h in the week, for instance, with the days chosen freely. Neither limit is passed.
+
+- The budget is *Off*, 3 h, 5 h, 7 h, 10 h or any duration; changing it asks for the PIN like any raise of a limit. The week begins on the day *Preferences › The week begins on* gives.
+- The screen shows what was played this week (every account) against the budget, what is left, and the days the budget lowers (*Thursday: 40 min instead of 1 h*). When nothing is left, play stops until the week's first day.
+- The console only keeps one limit per weekday, so the budget acts by lowering a day's limit: today's limit is the smaller of the day's own and what is left of the week, and the days to come are lowered ahead so that midnight is covered. The agent (the background module) does it, once a day and each time the budget changes; without it, the limits set when the budget was chosen stay as they are.
+- While a budget applies, the week on *Play timer* is the week you set, not the one the budget lowered; saving it also saves the week the budget holds for it (the limits are never above the budget). *Off* puts your week back at once. The Nintendo Switch Parental Controls app sees the day's limit change.
+- The settings live in `nand/<system>/rules.json` (`week_budget_min`, `week_first_day`), read by the agent; History lists the writes as *Weekly limit*.
+- Home Assistant sets it with the *Weekly limit* number (minutes, 0 = none) and sees *Played this week* and *Left this week*. The order changes `week_budget_min` only, whether PlayGuard is open or the agent takes it; the limits follow at the agent's next reading (within a minute).
 
 ### Network clock
 

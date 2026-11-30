@@ -301,7 +301,25 @@
         "bedtime_weekend": "周六和周日",
         "bedtime_days_title": "就寝提醒：{}",
         "bedtime_days_confirm": "{}：将就寝提醒设为 {}？\n\n{} 起可再次游玩。",
-        "bedtime_days_confirm_off": "{}：关闭就寝提醒？"
+        "bedtime_days_confirm_off": "{}：关闭就寝提醒？",
+        "section_breaks": "休息"
+    },
+    "week_budget": {
+        "title": "Weekly limit",
+        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
+        "budget": "Play time for the week",
+        "pick": "Weekly limit",
+        "status_off": "No weekly limit: each day keeps its own limit.",
+        "status": "{} played of {} this week",
+        "left": "{} left this week",
+        "none_left": "No more play time this week (until {})",
+        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
+        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
+        "apply": "Apply the weekly limit",
+        "remove": "Remove the weekly limit",
+        "apply_week": "Save the week",
+        "saved": "Weekly limit applied.",
+        "save_err": "Could not save the weekly limit"
     },
     "activity": {
         "section_totals": "游戏时间",
@@ -1542,7 +1560,8 @@
             "rescue": "恢复",
             "bonus": "计划加时",
             "restore_bonus": "已恢复计划加时前的限制",
-            "schedule_end": "计划配置结束"
+            "schedule_end": "计划配置结束",
+            "week_budget": "Weekly limit"
         },
         "when": "时间",
         "how": "来源",
@@ -1714,7 +1733,12 @@
             "sns_off": "允许发布到社交媒体",
             "comm_on": "限制与其他玩家交流",
             "comm_off": "允许与其他玩家交流",
-            "export_report": "保存诊断报告"
+            "export_report": "保存诊断报告",
+            "break_off": "关闭护眼休息",
+            "break_interval": "将护眼休息设为每 {}",
+            "break_pause": "将休息时长设为 {}",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "未知指令",
@@ -1732,6 +1756,8 @@
             "console_locked": "所有游戏已被阻止",
             "unsupported": "这台主机不支持",
             "bedtime_off": "就寝提醒已关闭",
+            "breaks_off": "护眼休息已关闭",
+            "no_rules": "主机上未设置休息",
             "pctl_error": "主机拒绝了",
             "waiting_for_confirmation": "等待确认",
             "busy": "PlayGuard 现在无法执行"
@@ -2168,5 +2194,20 @@
             "confirm_gist": "你 GitHub 账户中的私密 Gist：在你于 GitHub 上删除之前，任何拥有链接的人都可以查看。报告中从不包含 PIN 或序列号。",
             "done": "报告已发送\n\n要报告错误，请扫描右侧的二维码。如果已经有人在帮助你，请把左侧的二维码给对方。\n\n链接会保留在通知中。要删除报告，请登录 gist.github.com。"
         }
+    },
+    "breaks": {
+        "title": "护眼休息",
+        "note": "连续游玩这么久后，主机会显示时间到的提示，提醒休息。游戏会继续。休息是指不玩的时间，至少与下面的时长一样长：HOME 菜单、睡眠和关机都算。",
+        "interval": "连续游玩后提醒",
+        "pause": "一次休息至少",
+        "other": "其他…",
+        "summary": "每 {}，休息 {}",
+        "blocked_suspend": "休息需要“仅提醒”（游玩计时 › 时间到时）：否则主机会在每次休息时停止游戏。",
+        "blocked_alarm": "请开启““时间到”提醒”提示（游玩计时 › 高级）：关闭时主机不会显示提示。",
+        "blocked_agent": "休息由 Boréale 代理执行，但它尚未安装（Boréale › 可选模块）。没有它，就没有休息提醒。",
+        "range": "连续游玩为 5 分钟至 4 小时，休息为 1 分钟至 1 小时，且短于游玩时间。",
+        "no_week": "无法读取计时器的一周设置：暂时无法设置休息。",
+        "newer": "休息保存在更新版 PlayGuard 写入的文件中：保持原样。",
+        "write_err": "无法将休息设置保存到 SD 卡。"
     }
 }

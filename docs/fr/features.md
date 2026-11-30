@@ -233,6 +233,15 @@ En texte plus grand, *Aujourd'hui* tient toujours sur un écran : la ligne au-de
 - **Temps en plus ou arrêter le jeu aujourd'hui ›** ouvre *Aujourd'hui*, où sont les deux. Une note en dessous dit ce que fait la console à la limite. Pendant un déverrouillage temporaire du contrôle parental, le temps de jeu n'est *peut-être* pas décompté : la question reste ouverte ([docs, en anglais](../parental-controls.md#still-open)).
 - Chaque confirmation liste les jours qui changent, avant → après.
 
+### Pauses pour les yeux
+
+*Temps de jeu › Pauses* demande une pause après un temps de jeu d'affilée (*Me rappeler après* : désactivées, 30, 45, 60 ou 90 min, ou une autre durée de 5 min à 4 h) et fixe la durée minimale d'une pause (*Une pause dure au moins* : 5, 10 ou 15 min, ou une autre de 1 min à 1 h, toujours plus courte que le temps de jeu). Exemple : deux heures de jeu en quatre blocs de 30 minutes, séparés de 5 minutes.
+
+- **Comment ça marche.** La console n'a qu'une limite par jour et rien ne peut s'afficher par-dessus un jeu : le rappel est donc le message de fin de temps de la console. L'agent Boréale règle la limite du jour sur la fin du bloc en cours, puis la remet après une pause, ou quand le jeu continue au-delà (un autre rappel revient un temps de jeu plus tard). Une pause, c'est le temps de jeu qui n'avance plus pendant au moins la durée de pause, quelle qu'en soit la raison : menu HOME, veille ou console éteinte. Le temps en veille ne compte pas comme du jeu : se reposer en veille ne coûte rien. La vraie limite du jour, quand elle arrive la première, reste la limite habituelle.
+- **Demande *Quand le temps est écoulé › Avertir seulement*,** sinon la console arrêterait le jeu à chaque rappel (l'écran est grisé avec cette raison), et l'alarme « temps écoulé » activée (*Temps de jeu › Avancé*), sinon la console n'affiche aucun message. L'agent doit être installé (*Boréale › Modules facultatifs*) : PlayGuard ne tourne pas pendant qu'on joue.
+- **L'appli Nintendo Switch Parental Controls voit la limite changer** à chaque bloc : environ une écriture par bloc, quatre pour deux heures en blocs de 30 minutes.
+- **Où c'est gardé :** dans `rules.json` du dossier du système (`breaks`, [formats, en anglais](../contributing/formats.md)), relu à chaque fois : un changement fait depuis Home Assistant (*Intervalle de pause*, *Durée de pause*) est celui qu'on voit. La première fois, le fichier part de la semaine actuelle de la console, comme la semaine réglée par le parent.
+
 ### Profils
 
 - **Profils** enregistrés sur la carte SD : appliquer (un profil déjà en vigueur le dit simplement), modifier, renommer ou supprimer un profil ; enregistrer les limites actuelles ou en créer un nouveau.
@@ -257,6 +266,17 @@ En texte plus grand, *Aujourd'hui* tient toujours sur un écran : la ligne au-de
 
 - **Temps en plus :** les montants proposés (+15/+30/+1 h, +10/+20/+30 min…) et la remise d'office de la limite habituelle après *Arrêter le jeu pour aujourd'hui* (le temps en plus revient toujours sans rien demander). L'une comme l'autre se fait la prochaine fois que PlayGuard est ouvert, à partir du lendemain : tant qu'il n'est pas ouvert, la console garde la limite de ce jour-là.
 - **Avancé ›**, un écran à part : l'interrupteur des actions de débogage et, tant qu'il est activé, l'alarme « temps écoulé » et la pause / reprise du décompte. Le même interrupteur permet à une sauvegarde ou à l'historique de remettre l'alarme.
+
+### Limite de la semaine
+
+*Limite de la semaine ›*, un écran à part, fixe un budget de temps de jeu pour toute la semaine, en plus de la limite de chaque jour : 1 h par jour au plus et 5 h sur la semaine, par exemple, les jours se choisissant librement. Aucune des deux limites n'est dépassée.
+
+- Le budget est *Désactivée*, 3 h, 5 h, 7 h, 10 h ou une durée au choix ; le changer demande le code PIN comme toute hausse de limite. La semaine commence le jour que donne *Préférences › La semaine commence le*.
+- L'écran montre ce qui a été joué cette semaine (tous les comptes) contre le budget, ce qui reste, et les jours que le budget abaisse (*Jeudi : 40 min au lieu de 1 h*). Quand il ne reste rien, le jeu s'arrête jusqu'au premier jour de la semaine.
+- La console ne garde qu'une limite par jour de la semaine : le budget agit donc en abaissant la limite d'un jour. Celle d'aujourd'hui est la plus petite de la limite du jour et de ce qui reste de la semaine, et les jours à venir sont abaissés d'avance pour couvrir minuit. C'est l'agent (le module en arrière-plan) qui le fait, une fois par jour et à chaque changement du budget ; sans lui, les limites réglées au choix du budget restent telles quelles.
+- Tant qu'un budget s'applique, la semaine de *Minuteur de jeu* est celle que vous avez réglée, pas celle que le budget a abaissée ; l'enregistrer enregistre aussi la semaine que le budget tient pour elle (les limites ne dépassent jamais le budget). *Désactivée* remet votre semaine tout de suite. L'appli Nintendo Switch Contrôle parental voit la limite du jour changer.
+- Les réglages sont dans `nand/<système>/rules.json` (`week_budget_min`, `week_first_day`), lu par l'agent ; l'Historique range les écritures sous *Limite de la semaine*.
+- Home Assistant la règle avec le nombre *Limite de la semaine* (minutes, 0 = aucune) et voit *Joué cette semaine* et *Reste cette semaine*. L'ordre ne change que `week_budget_min`, que PlayGuard soit ouvert ou que l'agent le prenne ; les limites suivent à la lecture suivante de l'agent (dans la minute).
 
 ### Horloge réseau
 

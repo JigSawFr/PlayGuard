@@ -301,7 +301,25 @@
         "bedtime_weekend": "Samstag und Sonntag",
         "bedtime_days_title": "Gute-Nacht-Alarm: {}",
         "bedtime_days_confirm": "{}: Gute-Nacht-Alarm auf {} stellen?\n\nSpielen ist ab {} wieder erlaubt.",
-        "bedtime_days_confirm_off": "{}: Gute-Nacht-Alarm ausschalten?"
+        "bedtime_days_confirm_off": "{}: Gute-Nacht-Alarm ausschalten?",
+        "section_breaks": "Pausen"
+    },
+    "week_budget": {
+        "title": "Weekly limit",
+        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
+        "budget": "Play time for the week",
+        "pick": "Weekly limit",
+        "status_off": "No weekly limit: each day keeps its own limit.",
+        "status": "{} played of {} this week",
+        "left": "{} left this week",
+        "none_left": "No more play time this week (until {})",
+        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
+        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
+        "apply": "Apply the weekly limit",
+        "remove": "Remove the weekly limit",
+        "apply_week": "Save the week",
+        "saved": "Weekly limit applied.",
+        "save_err": "Could not save the weekly limit"
     },
     "activity": {
         "section_totals": "Spielzeit",
@@ -1542,7 +1560,8 @@
             "rescue": "Wiederherstellung",
             "bonus": "Zusatzzeit geplant",
             "restore_bonus": "Geplante Zusatzzeit zurückgesetzt",
-            "schedule_end": "Ende eines geplanten Profils"
+            "schedule_end": "Ende eines geplanten Profils",
+            "week_budget": "Weekly limit"
         },
         "when": "Wann",
         "how": "Quelle",
@@ -1714,7 +1733,12 @@
             "sns_off": "Posten in sozialen Netzwerken erlauben",
             "comm_on": "Kommunikation mit anderen Spielern sperren",
             "comm_off": "Kommunikation mit anderen Spielern erlauben",
-            "export_report": "einen Diagnosebericht speichern"
+            "export_report": "einen Diagnosebericht speichern",
+            "break_off": "die Augenpausen ausschalten",
+            "break_interval": "die Augenpausen auf alle {} setzen",
+            "break_pause": "die Pausendauer auf {} setzen",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "unbekannter Befehl",
@@ -1732,6 +1756,8 @@
             "console_locked": "alle Spiele sind gesperrt",
             "unsupported": "auf dieser Konsole nicht unterstützt",
             "bedtime_off": "der Gute-Nacht-Alarm ist aus",
+            "breaks_off": "die Augenpausen sind aus",
+            "no_rules": "die Pausen sind auf der Konsole nicht eingerichtet",
             "pctl_error": "die Konsole hat abgelehnt",
             "waiting_for_confirmation": "wartet auf eine Bestätigung",
             "busy": "PlayGuard konnte es gerade nicht tun"
@@ -2168,5 +2194,20 @@
             "confirm_gist": "Ein geheimer Gist in Ihrem GitHub-Konto: Jeder mit dem Link kann ihn lesen, bis Sie ihn auf GitHub löschen. Er enthält nie die PIN oder die Seriennummer.",
             "done": "Bericht gesendet\n\nUm einen Fehler zu melden, scannen Sie den rechten Code. Wenn Ihnen schon jemand hilft, geben Sie ihm den linken.\n\nDer Link bleibt in den Benachrichtigungen. Um den Bericht zu löschen, melden Sie sich auf gist.github.com an."
         }
+    },
+    "breaks": {
+        "title": "Augenpausen",
+        "note": "Nach dieser Spielzeit am Stück zeigt die Konsole ihre Meldung „Zeit abgelaufen“, als Erinnerung an eine Pause. Das Spiel läuft weiter. Eine Pause ist eine Zeit ohne Spiel, mindestens so lang wie die Dauer unten: das HOME-Menü, der Ruhemodus und die ausgeschaltete Konsole zählen.",
+        "interval": "Erinnern nach",
+        "pause": "Eine Pause dauert mindestens",
+        "other": "Andere…",
+        "summary": "Alle {}, {} Pause",
+        "blocked_suspend": "Pausen brauchen „Nur warnen“ (Spielzeit › Wenn die Zeit um ist): Die Konsole würde das Spiel bei jeder Pause anhalten.",
+        "blocked_alarm": "Schalte den Alarm „Alarm „Zeit ist um““ ein (Spielzeit › Erweitert): Ohne ihn zeigt die Konsole keine Meldung.",
+        "blocked_agent": "Der Boréale-Agent wendet die Pausen an und ist nicht installiert (Boréale › Optionale Module). Ohne ihn erinnert nichts an eine Pause.",
+        "range": "Spielzeit am Stück: 5 Min. bis 4 Std., Pause: 1 Min. bis 1 Std. und kürzer als die Spielzeit.",
+        "no_week": "Die Woche des Timers konnte nicht gelesen werden: Die Pausen lassen sich noch nicht einrichten.",
+        "newer": "Die Pausen stehen in einer Datei einer neueren PlayGuard-Version: Sie bleibt unverändert.",
+        "write_err": "Die Pausen konnten nicht auf der SD-Karte gespeichert werden."
     }
 }

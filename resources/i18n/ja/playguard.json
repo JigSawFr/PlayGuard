@@ -301,7 +301,25 @@
         "bedtime_weekend": "土曜日・日曜日",
         "bedtime_days_title": "おやすみアラーム：{}",
         "bedtime_days_confirm": "{}：おやすみアラームを{}に設定しますか？\n\n{}から再び遊べます。",
-        "bedtime_days_confirm_off": "{}：おやすみアラームをOFFにしますか？"
+        "bedtime_days_confirm_off": "{}：おやすみアラームをOFFにしますか？",
+        "section_breaks": "休憩"
+    },
+    "week_budget": {
+        "title": "Weekly limit",
+        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
+        "budget": "Play time for the week",
+        "pick": "Weekly limit",
+        "status_off": "No weekly limit: each day keeps its own limit.",
+        "status": "{} played of {} this week",
+        "left": "{} left this week",
+        "none_left": "No more play time this week (until {})",
+        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
+        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
+        "apply": "Apply the weekly limit",
+        "remove": "Remove the weekly limit",
+        "apply_week": "Save the week",
+        "saved": "Weekly limit applied.",
+        "save_err": "Could not save the weekly limit"
     },
     "activity": {
         "section_totals": "プレイ時間",
@@ -1542,7 +1560,8 @@
             "rescue": "復旧",
             "bonus": "延長を予定",
             "restore_bonus": "予定の延長を元に戻した",
-            "schedule_end": "予約プリセットの終了"
+            "schedule_end": "予約プリセットの終了",
+            "week_budget": "Weekly limit"
         },
         "when": "日時",
         "how": "操作元",
@@ -1714,7 +1733,12 @@
             "sns_off": "SNSへの投稿を許可する",
             "comm_on": "他のプレイヤーとのコミュニケーションを制限する",
             "comm_off": "他のプレイヤーとのコミュニケーションを許可する",
-            "export_report": "診断レポートを保存する"
+            "export_report": "診断レポートを保存する",
+            "break_off": "目の休憩をオフにする",
+            "break_interval": "目の休憩を{}ごとに設定する",
+            "break_pause": "休憩の長さを{}に設定する",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "不明な指示",
@@ -1732,6 +1756,8 @@
             "console_locked": "すべてのソフトがブロック中",
             "unsupported": "この本体では非対応",
             "bedtime_off": "おやすみアラームがオフ",
+            "breaks_off": "目の休憩がオフ",
+            "no_rules": "本体に休憩が設定されていない",
             "pctl_error": "本体が拒否した",
             "waiting_for_confirmation": "確認待ち",
             "busy": "PlayGuard が今は実行できなかった"
@@ -2168,5 +2194,20 @@
             "confirm_gist": "GitHub アカウントのシークレット Gist：GitHub で削除するまで、リンクを知っている人は誰でも閲覧できます。PIN やシリアル番号は含まれません。",
             "done": "レポートを送信しました\n\nバグを報告するには、右のコードを読み取ってください。すでに誰かがサポートしてくれている場合は、左のコードを渡してください。\n\nリンクは通知に残ります。レポートを削除するには、gist.github.com にサインインしてください。"
         }
+    },
+    "breaks": {
+        "title": "目の休憩",
+        "note": "この時間続けて遊ぶと、本体が時間切れのメッセージを表示し、休憩を促します。ゲームは続けられます。休憩とは、下の長さ以上プレイしない時間のことで、HOMEメニュー、スリープ、電源オフも含まれます。",
+        "interval": "次の時間で知らせる",
+        "pause": "休憩の長さ（最低）",
+        "other": "その他…",
+        "summary": "{}ごと、休憩{}",
+        "blocked_suspend": "休憩には「知らせるだけ」が必要です（プレイタイマー › 時間になったとき）。そうしないと休憩のたびに本体がゲームを停止します。",
+        "blocked_alarm": "「「時間です」アラーム」アラームをオンにしてください（プレイタイマー › 詳細）。オフだと本体はメッセージを表示しません。",
+        "blocked_agent": "休憩はBoréaleエージェントが適用しますが、インストールされていません（Boréale › 追加モジュール）。なければ休憩は知らされません。",
+        "range": "続けて遊ぶ時間は5分〜4時間、休憩は1分〜1時間で、遊ぶ時間より短くします。",
+        "no_week": "タイマーの週を読み取れませんでした。休憩はまだ設定できません。",
+        "newer": "休憩は新しいPlayGuardが書いたファイルにあります。そのままにしておきます。",
+        "write_err": "休憩をSDカードに保存できませんでした。"
     }
 }

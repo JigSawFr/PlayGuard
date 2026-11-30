@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Play timer › Weekly limit: the budget (a line that picks it), what was
+     played this week against it, the days it lowers, and the notes on how it
+     acts. Filled by source/activity/week_budget_activity.cpp. -->
+
+<aurore:AppletFrame
+    iconInterpolation="linear">
+
+    <ScrollView
+        title="@i18n/playguard/week_budget/title"
+        icon="@res/img/app_icon.png"
+        width="auto"
+        height="auto"
+        axis="column"
+        alignItems="stretch"
+        grow="1.0">
+
+        <aurore:Box
+            width="auto"
+            height="auto"
+            axis="column"
+            alignItems="stretch"
+            paddingTop="@style/aurore/sidebar/padding_top"
+            paddingRight="@style/aurore/sidebar/padding_right"
+            paddingBottom="@style/aurore/sidebar/padding_bottom"
+            paddingLeft="@style/aurore/sidebar/padding_left">
+
+            <aurore:Label id="wb_intro" text="@i18n/playguard/week_budget/intro" fontSize="20" marginBottom="12" textColor="@theme/cadran/text3"/>
+            <aurore:DetailCell id="wb_budget" title="@i18n/playguard/week_budget/budget"/>
+            <aurore:Label id="wb_status" text="" fontSize="22" marginTop="16" marginBottom="6"/>
+            <aurore:Label id="wb_lowered" text="" fontSize="20" marginTop="6" marginBottom="6" textColor="@theme/cadran/amber"/>
+            <aurore:Label id="wb_note" text="@i18n/playguard/week_budget/note" fontSize="20" marginTop="16" marginBottom="6" textColor="@theme/cadran/text3"/>
+
+        </aurore:Box>
+
+    </ScrollView>
+
+</aurore:AppletFrame>
