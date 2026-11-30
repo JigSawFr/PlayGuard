@@ -4,7 +4,6 @@
 #include <atomic>
 #include <format>
 #include <aurore.hpp>
-#include <chrono>
 
 #include "app.hpp"
 #include "ui/play_ui.hpp"
@@ -23,13 +22,7 @@ aurore::RepeatingTimer* s_timer = nullptr;   // made at the first start: Aurore 
 bool s_running = false;
 pt_log::Previous s_prev;
 std::atomic<bool> s_warned{ false };   // one log line when the SD card refuses, not one every 30 s
-pt_log::Clock s_clock;   // the last reading's clocks, to see the user clock move
-
-uint64_t steady_s()
-{
-    return (uint64_t)std::chrono::duration_cast<std::chrono::seconds>(
-               std::chrono::steady_clock::now().time_since_epoch()).count();
-}
+pt_log::Spent s_spent;   // the last reading's 1952 and clock, to see time that did not count
 
 // A line now. `event`: why, when it is not the 30 s tick.
 void record(std::string event = "")
@@ -40,10 +33,10 @@ void record(std::string event = "")
     const std::string stamp = local ? std::format("{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d}", (int)l.year,
                                                   (int)l.month, (int)l.day, (int)l.hour, (int)l.minute, (int)l.second)
                                     : std::string("?");
-    const std::string moved = pt_log::clock_moved(&s_clock, posix, steady_s());
-    if (!moved.empty()) event = event.empty() ? moved : event + "; " + moved;
     PtSample s;
     pctl_play_timer_sample(&s);
+    const std::string idle = pt_log::not_counted(&s_spent, posix, s);
+    if (!idle.empty()) event = event.empty() ? idle : event + "; " + idle;
     // Read here, written off the UI thread (with the other SD-card writes, in order).
     const std::string line = pt_log::row(stamp, posix, s, &s_prev, event);
     ui::append_later("pt_log", "pt_log", [line]() {
@@ -57,7 +50,7 @@ void start()
 {
     if (s_running) return;
     s_prev = {};   // the first line of a run carries both hex columns
-    s_clock = {};
+    s_spent = {};
     s_running = true;
     record("recording started");
     if (!s_timer) {
