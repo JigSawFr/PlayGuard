@@ -90,6 +90,7 @@ class GamesActivity : public aurore::Activity
     AURORE_BIND(aurore::Label,      last,           "gs_last");
     AURORE_BIND(aurore::DetailCell, view_cell,      "gs_view");
     AURORE_BIND(aurore::DetailCell, period_cell,    "gs_period_cell");
+    AURORE_BIND(aurore::DetailCell, check_cell,     "gs_check");
     AURORE_BIND(aurore::Box,        content,        "gs_content");
     AURORE_BIND(aurore::Box,        progress,       "gs_progress");
     AURORE_BIND(aurore::Box,        list,           "gs_list");

@@ -4,7 +4,7 @@ of the child screen is cut short ("…"), in the console's 15 languages, at the
 normal text size and the larger one.
 
 For each language and size, starts the desktop build (build-desktop/playguard)
-on the tabs, shows every tab of the rail, then, from Today, Stop for today:
+on the tabs, shows every tab of the rail and, from About, its Developer screen (top to bottom), then, from Today, Stop for today:
 its picker, the confirmation of the unlock it needs and the failure dialog
 of that unlock (PLAYGUARD_SIM_FAIL=unlock); then Show the child. It reads
 what PLAYGUARD_SIM_CUT_TEXT=1 gathered in the run folder's cut_text.txt
@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "build-desktop", "playguard")
 ALLOWED = os.path.join(ROOT, "tests", "cut_text", "allowed.txt")
 SIZES = ("normal", "large")
-TABS = 9                 # the rail: Today … About
+TABS = 10                # the rail: Today … About
 TAB_WAIT_S = 1.3         # a tab drawn, then a sample (once a second)
 # The failure dialog's line in the log (ui::error), whatever the language:
 # the simulated service's refusal, as rc_text gives it.
@@ -98,7 +98,7 @@ def run(out, lang, size):
     data = os.path.join(base, "run", "playguard_data")
     os.makedirs(data)
     with open(os.path.join(data, "config.json"), "w") as f:
-        f.write('{"schema": 1, "language": "%s", "theme": "dark", "text_size": "%s", "screens_seen": 1}'
+        f.write('{"schema": 1, "language": "%s", "theme": "dark", "text_size": "%s", "screens_seen": 1, "dev_mode": true}'
                 % (lang, size))
     cuts = os.path.join(base, "run", "cut_text.txt")   # the app's working directory
     log = os.path.join(base, "app.log")
@@ -128,6 +128,18 @@ def run(out, lang, size):
         for _ in range(TABS - 1):
             key("Down")
             time.sleep(TAB_WAIT_S)
+        # About, last of the rail: its Developer screen (dev_mode in the
+        # config). In, down to the last line, up past Credits to Developer,
+        # open it, down to its last line, back out to the rail.
+        press("Right")
+        subprocess.run(["xdotool", "key", "--delay", "40"] + ["Down"] * 40, check=False)
+        subprocess.run(["xdotool", "key", "--delay", "60", "Up", "Up"], check=False)
+        press("Return")
+        time.sleep(TAB_WAIT_S)
+        subprocess.run(["xdotool", "key", "--delay", "40"] + ["Down"] * 40, check=False)
+        time.sleep(TAB_WAIT_S)
+        press("Escape")
+        press("Left")
         # Today's hero: Extra time, then Stop for today below it.
         for name in ["Up"] * (TABS - 1) + ["Right", "Down", "Return"]:
             press(name)

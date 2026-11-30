@@ -32,6 +32,7 @@
 #include <aurore/cadran/view/cadran_digits.hpp>
 #include "view/game_tile.hpp"
 #include "activity/game_check_parts.hpp"
+#include "activity/games_activity.hpp"
 
 using namespace aurore::literals;
 using namespace game_check_parts;
@@ -41,6 +42,13 @@ void GameCheckActivity::onContentAvailable()
     note->setSingleLine(false);
     status->setSingleLine(false);
     hint->setSingleLine(false);
+    // The games played, as the Activity tab lists them (all time, every
+    // account): the other screen about the installed games.
+    all_games->registerClickAction([](aurore::View*) {
+        aurore::Application::pushActivity(new GamesActivity(2, -1));
+        return true;
+    });
+    cadran::List::row(all_games, "list", true);
     // A list or covers, as All games: Ⓡ, out of the way of the games.
     this->grid = config::get().check_grid;
     this->view_action = this->getContentView()->registerAction(view_label(!this->grid), aurore::BUTTON_RB, [this](aurore::View*) {

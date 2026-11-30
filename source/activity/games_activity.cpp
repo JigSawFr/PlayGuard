@@ -13,6 +13,7 @@
 #include "action/games_logic.hpp"
 #include "action/play_data.hpp"
 #include "activity/game_activity.hpp"
+#include "activity/game_check_activity.hpp"
 #include "ui/play_ui.hpp"
 #include "util/activity_summary.hpp"
 #include "util/config.hpp"
@@ -81,6 +82,13 @@ void GamesActivity::onContentAvailable()
     head->setBorderThickness(1);
     cadran::List::row(view_cell, "list", true);
     cadran::List::row(period_cell, "calendar", true);
+    // The games the HOME menu cannot start: the other screen about the
+    // installed games (Console › Installed games), one A away.
+    check_cell->registerClickAction([](aurore::View*) {
+        aurore::Application::pushActivity(new GameCheckActivity());
+        return true;
+    });
+    cadran::List::row(check_cell, "check", true);
     this->set_hints();
     this->listener = play_data::listen([this]() {
         if (!ui::on_top(this)) {

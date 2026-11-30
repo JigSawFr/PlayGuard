@@ -2612,18 +2612,19 @@ if CADRAN:
     key("Left", 3)
     key("Down", steps("restrictions", "preferences"))
     key("Right")               # Language, the first tile
-    key("Right", 2)            # Text size
+    key("Right", 3)            # Text size, after Theme and Palette
     key("Return")
     shot("17_text_size")
     key("Escape")
-    # Start on: the tabs as a grid of tiles; down keeps the column.
-    key("Right")               # Start on, after Text size
+    # Start on: the tabs as a grid of tiles; down keeps the column. Its line
+    # sits above the intro's, below the shared look's.
+    go_to("Start on")
     key("Return")
     key("Down")                # PIN, under Today
     key("Right", 2)            # Preferences
     shot("17_start_on")
     key("Escape")
-    key("Left")                # back on Text size
+    key("Left")                # the sidebar
 
     # Console › Network clock: both clocks large.
     key("Left", 3)
@@ -2672,7 +2673,7 @@ if CADRAN:
     # Preferences › Palette, applied at once too: the presets listed, then
     # Amethyst (it styles both variants: still light), then PlayGuard's own
     # colours again.
-    go_to("Palette")
+    key("Right")               # Palette, after Theme
     key("Return")
     time.sleep(1)
     shot("21a_palettes")       # Default, then Aurore's presets
@@ -2686,8 +2687,6 @@ if CADRAN:
     go_to("Default", "Up")
     key("Return")
     time.sleep(1)
-    key("Up")                  # The week starts on, the list's first line
-    key("Up")                  # the tiles
     go_to("Language", "Left", most=4)
     key("Return")
     go_to("Français (France)")

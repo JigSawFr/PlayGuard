@@ -296,7 +296,7 @@ Time per game **today**, in the **last 7 days** and **in all**, from the console
 
 ### All games and a game's page
 
-- **All games**, on a screen of their own: every game played over the period, most played first, as a **grid of covers** or a **list** (Ⓨ switches, and the choice is kept), with the selected game's figures always on top: its icon and name, the period's play time, all time, launches and last play. Ⓧ picks the period (the Activity tab follows).
+- **All games**, on a screen of their own: every game played over the period, most played first, as a **grid of covers** or a **list** (Ⓨ switches, and the choice is kept), with the selected game's figures always on top: its icon and name, the period's play time, all time, launches and last play. Ⓧ picks the period (the Activity tab follows). A line under them opens *Console › Installed games*.
 - Icons are read around the selected game (not in applet mode, to spare memory); a grey controller stands in until one arrives, and for a game without one.
 - A large library shows its first 50 games, then *Show every game* (100 games at most in applet mode); the export always holds them all. PlayGuard reads 256 games at most (this week's first): beyond that, the Activity tab, All games and the export (not CSV) say that some are missing, and the all-time total leaves them out.
 - **Ⓐ on a game:** its last seven days as bars, launches, first and last play, time per user account. Deleted games keep their all-time figures, even one deleted before PlayGuard was installed as long as the console's play log still names it, and their name once PlayGuard has seen it (else *Deleted game* and its title ID). The console's own programs (the HOME menu, the Album, the eShop…) are never counted as games: should one of their title IDs show, it is called by its name rather than as an unknown game.
@@ -446,6 +446,8 @@ Last in the tab: the optional recovery module, for a forgotten PIN with a 0-minu
 
 ### Installed games
 
+A line at the end of the screen opens *All games* (every game played, all accounts, all time).
+
 *Installed games* (a tile under *Console › Tools*) finds the games the HOME menu cannot start or draw — an icon that keeps loading, a "!", a dotted frame — with what is wrong and what to do, under the game's icon, and how many installed games have a problem.
 
 **What it finds:** name and icon unreadable, the game itself missing behind its update, nothing installed any more, files missing, corrupt data the console found, a newer firmware needed by the game or only by its update, keys too new for the firmware, a missing license (ticket), the console asking for an update that was removed, the SD card unreadable, a launch the console refuses.
@@ -501,10 +503,11 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
 *[Try it in the simulator ›](https://guard.boreale.dev/simulator/?tab=preferences&utm_source=github&utm_medium=docs)*
 
 - What sets PlayGuard itself up:
-  - As tiles first: language (every console language, or the console's own), theme (dark by default, light, or the console's), text size (automatic / normal / larger) and the tab to start on.
+  - As tiles first: language (every console language, or the console's own), theme (dark by default, light, or the console's), text size (automatic / normal / larger) and the palette.
   - **The week starts on**: the first day of the week, which the days of the play timer, the hours played over the last 7 days and the bedtime alarms by day follow. Until you choose, it is the day the language gives (Sunday for English, Canadian French, Japanese, Korean, Portuguese and Chinese; Monday for German, Spanish, French, Italian, Dutch and Russian); changing it moves the days, not the limits.
-  - **The palette**: PlayGuard's own colours (*Default*), the palettes that come with it (high contrast dark and light, Ocean, Amethyst, Sand, one for each season and feast, and *Seasonal*, which follows the calendar) or a theme of your own copied to `config/playguard/themes/` on the SD card, applied at once: a file, or a folder with pictures (a background behind every screen, a logo, the loading screen's picture, decorations, particles that drift only when *Visual effects* allows movement). Each row of the list shows the palette's colours and its motif. How to write one: [themes.md](themes.md).
+  - **The palette** (a tile, with the theme): PlayGuard's own colours (*Default*), the palettes that come with it (high contrast dark and light, Ocean, Amethyst, Sand, one for each season and feast, and *Seasonal*, which follows the calendar) or a theme of your own copied to `config/playguard/themes/` on the SD card, applied at once: a file, or a folder with pictures (a background behind every screen, a logo, the loading screen's picture, decorations, particles that drift only when *Visual effects* allows movement). Each row of the list shows the palette's colours and its motif. How to write one: [themes.md](themes.md).
   - **Same look as the other Boréale homebrews** (on by default): the language, the theme, the text size and the visual effects are shared with the other Boréale homebrews on the console (`config/boreale/prefs.conf`). At start-up PlayGuard takes the ones another homebrew chose, and a change made here reaches the others when they next start. Off, PlayGuard keeps its own.
+  - **Start on**, just above the intro: the tab PlayGuard opens on (*Today* by default; a value this version does not know falls back to *Today*).
   - **The intro** at start-up: the loading screen (its icon with the ring turning, the bar, Cadran's dial on the right) for 2 seconds (on by default; Ⓐ or Ⓑ skips it; off, PlayGuard opens as soon as it is ready).
 - The messages it shows:
   - The kinds of notifications (see [above](#how-entries-behave)).

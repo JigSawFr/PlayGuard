@@ -1,7 +1,7 @@
-// PreferencesTab — PlayGuard itself: language, theme, text size and start
-// tab as tiles, visual effects, the sidebar and the intro; the kinds of notifications and
+// PreferencesTab — PlayGuard itself: language, theme, palette and text
+// size as tiles, visual effects, the sidebar, the start tab and the intro; the kinds of notifications and
 // the monthly "Support PlayGuard" reminder. A setting that shapes one feature lives in that feature's
-// tab; the change history and backups have their own (History), checking
+// tab; the change history and backups have their own (History & backups), checking
 // how PlayGuard updates, the first steps and Help & diagnostics are in About.
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once

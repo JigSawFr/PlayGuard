@@ -77,6 +77,9 @@
                     <aurore:DetailCell id="gs_view" title="@i18n/playguard/library/view" grow="1.0" marginRight="16"/>
                     <aurore:DetailCell id="gs_period_cell" title="@i18n/playguard/activity/period" grow="1.0"/>
                 </aurore:Box>
+                <aurore:Box axis="row" alignItems="stretch" marginBottom="8">
+                    <aurore:DetailCell id="gs_check" title="@i18n/playguard/games/open" grow="1.0"/>
+                </aurore:Box>
                 <aurore:Box id="gs_progress" axis="row" alignItems="center" marginTop="10" marginBottom="6" marginLeft="16" marginRight="16">
                     <aurore:ProgressSpinner width="30" height="30" marginRight="14"/>
                     <aurore:Label text="@i18n/playguard/activity/loading" fontSize="20" grow="1.0" textColor="@theme/cadran/text3"/>
