@@ -45,7 +45,10 @@
   system fonts are not free, the console has its own;
 - no file of the repository (Aurore's included) is a console's key file
   (prod.keys, title.keys…) or a game package or one of its parts (.nsp, .xci,
-  .nca, .tik…): PlayGuard never carries what belongs to the console or a game.
+  .nca, .tik…): PlayGuard never carries what belongs to the console or a game;
+- every emoji a heading or a bullet of CHANGELOG.md or
+  .github/release-notes/ opens on has its img/emoji/<hex>.png (without it
+  the console shows a bar in place of the icon).
 
 It also warns, without failing:
 - about sentence-like values a catalog still has in English (English is a
@@ -58,9 +61,6 @@ It also warns, without failing:
   resources/img nothing names (the emoji of img/emoji/ aside: a palette for
   the release notes, kept whole on purpose; and the forwarder icons of
   img/forwarder/, named by forwarder_library's ids);
-- about an emoji a heading or a bullet of CHANGELOG.md or
-  .github/release-notes/ opens on that has no img/emoji/<hex>.png (it shows
-  no icon on the console);
 - about a key docs/config.md documents that source/util/config.cpp neither
   reads nor writes, and one config.cpp reads or writes that the page leaves
   out;
@@ -610,7 +610,7 @@ for path in notes:
             if not os.path.exists(f"{ROOT}/resources/img/emoji/{hexa}.png"):
                 missing_emoji.setdefault(hexa, (lead[0], os.path.relpath(path, ROOT)))
 for hexa, (ch, where) in sorted(missing_emoji.items()):
-    warnings.append(f"{where}: {ch} has no resources/img/emoji/{hexa}.png (see its README)")
+    errors.append(f"{where}: {ch} has no resources/img/emoji/{hexa}.png (a card of the What's new screen would show a bar instead of an icon; see its README)")
 
 # docs/config.md and the keys config.cpp reads and writes. The page's keys
 # are the first cell of its tables and its "## `key`" headings, up to the
