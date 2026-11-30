@@ -43,4 +43,9 @@ std::string render(const Table& t, Format f);
 std::string save(const Table& t, Format f, const std::string& dir, const std::string& base,
                  std::string* error = nullptr);
 
+// The same for a file already encoded (`content`, with the extension `ext`
+// without its dot): <dir>/<base>_<YYYYMMDD_HHMMSS>.<ext>.
+std::string save_text(const std::string& content, const char* ext, const std::string& dir, const std::string& base,
+                      std::string* error = nullptr);
+
 }   // namespace table_export

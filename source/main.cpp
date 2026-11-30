@@ -16,6 +16,8 @@
 #ifndef __SWITCH__
 #include <fcntl.h>
 #include <unistd.h>
+
+#include "sim/sim_archive.hpp"
 #endif
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -62,6 +64,7 @@
 #include "tab/preferences_tab.hpp"
 #include "tab/restrictions_tab.hpp"
 #include "tab/security_tab.hpp"
+#include "ui/festive_overlay.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/crash_dump.h"
@@ -324,6 +327,9 @@ void select_nand_and_log_system()
                               : storage == SysStorage_EmuMMC ? nand::Storage::EmuMMC
                                                              : nand::Storage::Unknown));
     migration_flow::for_system();
+#ifndef __SWITCH__
+    sim_seed_activity_archive();   // four made-up months of day-by-day history
+#endif
     const std::string system = system_line(si);
     aurore::Logger::info("start-up: {}, {}", build_name(), system);
     crash_report::prepare(paths::crashes_dir(), build_name(), system, session_log::current_name());
@@ -495,6 +501,10 @@ int main(int argc, char* argv[])
     // PlayGuard's own colours, before the window reads the theme file that
     // may change them.
     ui::install_palette();
+    // From 1 to 28 December: the garland and the firs over the screens, and
+    // a greeting on the 24th to 26th (boreale-kit).
+    // (not for the simulator's comparing screenshots, which must not change with the date)
+    if (!sim_env_flag("PLAYGUARD_SIM_NO_FESTIVE")) ui::festive_install();
 
     // Aurore starts Cadran itself: the preferences' language (in init()), then
     // their font and theme, the palettes after the design boards, the text

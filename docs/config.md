@@ -57,6 +57,7 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 | `text_size` | string | `"auto"` (larger while the console is docked, on a TV), `"normal"` or `"large"`; larger text draws every label 25 % bigger, the sidebar's too, and the header's and the footer's 15 to 20 %, at once (no restart) | `"auto"` | Preferences › Text size, the header's AA |
 | `rail` | string | the main screen's sidebar: `"auto"` (on its icons while a tab has the focus, open over the tab, which keeps its width, while the focus is on the sidebar), `"open"` (always open, the names beside the icons) or `"icons"` (always on its icons, the tab wider) | `"auto"` | Preferences › Sidebar |
 | `start_tab` | string | the tab shown at start-up: `"dashboard"` (Today), `"play_timer"`, `"activity"`, `"restrictions"`, `"security"` (Security), `"console"`, `"history"`, `"preferences"`, `"about"`; `"clock"` and `"tools"`, from before they became Console, read as `"console"` | `"dashboard"` | Preferences |
+| `week_start` | integer | the first day of the week, `0` Sunday to `6` Saturday: the days of the play timer, the hours of the week and the bedtime runs follow it. Absent until chosen, it is the language's (CLDR): Sunday for English, Canadian French, Japanese, Korean, Portuguese, Chinese; Monday for German, Spanish, French, Italian, Dutch, Russian. A value that is not a day reads as absent. | absent | Preferences (*The week starts on*) |
 | `advanced` | boolean | shows the play timer's debug-class actions | `false` | Play timer › Advanced |
 | `auto_relock` | boolean | turns parental controls back on right after a change that needed the temporary unlock | `true` | Security |
 | `pin_ask_again` | boolean | the PIN, once entered, holds 5 minutes instead of until PlayGuard closes: *Before a change* asks again after them, *To open PlayGuard* locks again after 5 minutes or more out of focus | `false` | Security (*Ask for the PIN again after 5 minutes*) |
@@ -348,8 +349,8 @@ per local date, game and account. A file in this format can come from another
 console, from the other system (sysMMC and emuMMC keep separate data), from a
 spreadsheet kept by hand or from another tool. Nothing in it is written to the
 console, and it never counts toward a limit. The code is
-`source/util/activity_log.cpp`; it only reads and writes text (the screens that
-import and export come later).
+`source/util/activity_log.cpp`; it only reads and writes text. The archive and
+the export below use it; the import comes later.
 
 A row:
 
@@ -402,6 +403,26 @@ for a quote. A name a spreadsheet would read as a formula (starting with `=`,
 one date, one game and one account, the console's reading wins over an import;
 between two imports the first stays. A name with no title ID is matched to a
 game of that exact name; otherwise it stays apart.
+
+**The archive.** The console gives, day by day, only the last 7 days. So each
+time PlayGuard reads the play data it adds the six **complete** days before
+today to its own history, `sd:/config/playguard/nand/<system>/activity/<YYYY>.json`
+(one file per year and per system, in this format, `source` `PlayGuard`, each
+row `console`): today is never kept, as it is not over, and a day is read again
+(and replaced) at each reading until it leaves the 7 days. A read of every
+account gives rows with no `account`; a read of one account gives rows with its
+nickname, so an account's rows and the every-account rows are different rows
+(an account renamed starts new ones). Nothing is kept for a day PlayGuard was
+not open on within the 7 days before. A file of a newer `schema`, or over the
+limits above, is never written over (the log says so); a damaged one is put
+aside as `<YYYY>.json.bad` and the year starts again. The rest of the file,
+unknown keys included, is kept as it is.
+
+**The export.** *Activity › Export › The day-by-day log* writes the whole
+archive (every year, every account) to `exports/journal_daily_<date>_<time>.<csv|json|xlsx|pdf>`.
+The CSV and the JSON are this format itself, so another PlayGuard, a spreadsheet
+or a script reads them back unchanged; the XLSX and the PDF are tables in the
+language shown, for reading.
 
 ## `watch.json`
 

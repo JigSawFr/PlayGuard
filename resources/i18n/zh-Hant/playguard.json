@@ -317,6 +317,14 @@
         "section_games": "遊戲",
         "period": "期間",
         "export_title": "匯出格式",
+        "export_what": "匯出內容",
+        "export_figures": "所顯示的數據",
+        "export_daily": "按日記錄",
+        "journal_title": "按日記錄",
+        "journal_none": "尚無已記錄的日期。每次讀取遊戲資料時都會儲存日期。",
+        "journal_date": "日期",
+        "journal_account": "帳戶",
+        "journal_seconds": "秒",
         "formats": {
             "0": "CSV（試算表）",
             "1": "JSON",
@@ -1271,6 +1279,7 @@
     },
     "prefs": {
         "section_app": "應用程式",
+        "week_start": "每週的第一天",
         "intro": "顯示開場畫面 2 秒",
         "support_reminder": "每月提醒一次支持 PlayGuard",
         "section_notices": "通知",

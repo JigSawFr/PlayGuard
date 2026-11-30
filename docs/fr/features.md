@@ -293,7 +293,7 @@ Temps passé sur chaque jeu **aujourd'hui**, sur les **7 derniers jours** et **d
 
 - **Un graphique des sept derniers jours** (aujourd'hui à droite, une légende dessous), avec la limite de cette semaine pour chaque jour en trait et le temps au-delà en orange, marqué ! ; totaux du jour, de la semaine et depuis toujours.
 - **Un résumé** sur la période choisie (aujourd'hui, les 7 derniers jours, les **30 derniers jours** ou depuis toujours), pour le compte affiché : moyenne par jour, le jeu le plus joué, les jours joués et le plus chargé (7 derniers jours), la session moyenne (depuis toujours).
-- **Heures de jeu, 7 derniers jours** : un carré par heure de chaque jour, lundi en premier, plus il est vif plus on a joué (tous les jeux, le compte affiché) ; puis les sessions (le jeu entrecoupé de pauses de moins de 5 minutes compte pour une session, changement de jeu compris) et leur durée moyenne, la plus longue et son jour, les deux heures d'affilée les plus jouées, et le temps joué entre 21:00 et 06:00.
+- **Heures de jeu, 7 derniers jours** : un carré par heure de chaque jour, à partir du jour où la semaine commence (*Préférences* ; lundi par défaut dans une grande partie de l'Europe), plus il est vif plus on a joué (tous les jeux, le compte affiché) ; puis les sessions (le jeu entrecoupé de pauses de moins de 5 minutes compte pour une session, changement de jeu compris) et leur durée moyenne, la plus longue et son jour, les deux heures d'affilée les plus jouées, et le temps joué entre 21:00 et 06:00.
 
 ### Tous les jeux et la page d'un jeu
 
@@ -311,6 +311,7 @@ Temps passé sur chaque jeu **aujourd'hui**, sur les **7 derniers jours** et **d
 ### Export
 
 - **Export sur la carte SD** (*Exporter*) en CSV, JSON, XLSX (Excel) ou PDF, une colonne par jour, puis les 7 derniers jours, les 30 derniers jours et depuis toujours.
+- **Le journal par jour** (*Exporter › Le journal par jour*) : chaque jour que PlayGuard a gardé, une ligne par jour, jeu et compte, dans les mêmes quatre formats. À chaque lecture des données de jeu, PlayGuard ajoute à son propre historique (sur la carte SD, un fichier par année et par système) les six jours complets avant aujourd'hui, la console ne retenant que les 7 derniers ; ouvrez l'application au moins tous les six jours pour ne laisser aucun trou. Le CSV et le JSON sont le [format `activity-daily`](../config.md#activity-daily-the-play-time-history-to-exchange), lisible par un tableur ou un autre outil.
 - S'ouvre aussitôt sur les derniers chiffres lus (gardés sur la carte SD d'un lancement à l'autre), actualisés en arrière-plan au-delà d'une minute ; Ⓧ les relit tout de suite, avec un indicateur de chargement.
 - Durées approximatives si l'horloge de la console a été modifiée.
 
@@ -504,6 +505,7 @@ La section *Homebrews* de l'onglet *Boréale* liste les homebrews de la famille 
 
 - Ce qui règle PlayGuard lui-même :
   - En tuiles d'abord : langue (toutes celles de la console, ou celle de la console), thème (sombre par défaut, clair, ou celui de la console), taille du texte (automatique / normale / plus grande) et la palette.
+  - **La semaine commence le** : le premier jour de la semaine, que suivent les jours du minuteur de jeu, les heures de jeu des 7 derniers jours et les alarmes de coucher par jour. Tant qu'on n'a pas choisi, c'est le jour que donne la langue (dimanche pour l'anglais, le français canadien, le japonais, le coréen, le portugais et le chinois ; lundi pour l'allemand, l'espagnol, le français, l'italien, le néerlandais et le russe) ; le changer déplace les jours, pas les limites.
   - **La palette** (une tuile, avec le thème) : les couleurs de PlayGuard (*Par défaut*), les palettes fournies avec lui (contraste élevé sombre et clair, Océan, Améthyste, Sable, une par saison et par fête, et *Au fil des saisons*, qui suit le calendrier) ou un thème à vous copié dans `config/playguard/themes/` sur la carte SD, appliquée tout de suite : un fichier, ou un dossier avec des images (un fond derrière chaque écran, un logo, l'image de l'écran de chargement, des décorations, des particules qui ne bougent que si les *Effets visuels* permettent le mouvement). Chaque ligne de la liste montre les couleurs de la palette et son motif. Comment en écrire un : [themes.md](themes.md).
   - **Même apparence que les autres homebrews Boréale** (activé par défaut) : la langue, le thème, la taille du texte et les effets visuels sont partagés avec les autres homebrews Boréale de la console (`config/boreale/prefs.conf`). Au lancement, PlayGuard reprend ceux qu'un autre homebrew a choisis, et un changement fait ici gagne les autres à leur prochain lancement. Désactivé, PlayGuard garde les siens.
   - **Ouvrir sur**, juste au-dessus de l'intro : l'onglet sur lequel PlayGuard s'ouvre (*Aujourd'hui* par défaut ; une valeur que cette version ne connaît pas retombe sur *Aujourd'hui*).

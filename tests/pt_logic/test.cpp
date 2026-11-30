@@ -507,19 +507,31 @@ static void test_bedtime()
 
     // The runs, Monday first: Monday to Thursday at 21:00, Friday 22:30, the
     // weekend off (Saturday and Sunday one run, Sunday last).
-    auto runs = pt_logic::bedtime_runs(pt);
+    auto runs = pt_logic::bedtime_runs(pt, 1);
     CHECK(runs.size() == 3);
     CHECK(runs[0].first == 1 && runs[0].last == 4 && runs[0].bed.hour == 21);
     CHECK(runs[1].first == 5 && runs[1].last == 5 && runs[1].bed.minute == 30);
     CHECK(runs[2].first == 6 && runs[2].last == 0 && !runs[2].bed.on);
+    // Sunday first: the weekend off now splits around the week (Sunday opens
+    // the list, Saturday closes it), Monday to Thursday stay one run.
+    runs = pt_logic::bedtime_runs(pt, 0);
+    CHECK(runs.size() == 4);
+    CHECK(runs[0].first == 0 && runs[0].last == 0 && !runs[0].bed.on);
+    CHECK(runs[1].first == 1 && runs[1].last == 4 && runs[1].bed.hour == 21);
+    CHECK(runs[2].first == 5 && runs[2].last == 5);
+    CHECK(runs[3].first == 6 && runs[3].last == 6 && !runs[3].bed.on);
+    // Saturday first: Saturday and Sunday are one run again, at the front.
+    runs = pt_logic::bedtime_runs(pt, 6);
+    CHECK(runs.size() == 3 && runs[0].first == 6 && runs[0].last == 0 && !runs[0].bed.on);
+    CHECK(runs[1].first == 1 && runs[1].last == 4 && runs[2].first == 5);
     // The same alarm, another allowed-again time: still one run.
     pt_logic::bedtime_every_day(pt, true, 21, 0, out);
     for (int n = 0; n < 7; n++) pt.bed[n] = out[n];
     pt.bed[2].end_hour = 7;
-    runs = pt_logic::bedtime_runs(pt);
+    runs = pt_logic::bedtime_runs(pt, 1);
     CHECK(runs.size() == 1 && runs[0].first == 1 && runs[0].last == 0);
     pt.valid = false;
-    CHECK(pt_logic::bedtime_runs(pt).empty());
+    CHECK(pt_logic::bedtime_runs(pt, 1).empty());
 }
 
 // What the pickers start on (pt_flow's quick values, the per-day picker, the bedtimes).

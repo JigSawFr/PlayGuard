@@ -29,6 +29,10 @@ bool show_pin_dialog(std::function<void()> on_close = nullptr);
 // 24:00; "no limit" starts at 1 h). The callback only on confirm.
 void prompt_minutes(const std::string& header, uint16_t current, std::function<void(uint16_t)> on_value);
 
+// The first day of the week PlayGuard draws, 0 Sunday to 6 Saturday: the one
+// chosen in Preferences, else CLDR's for the language in use (util/week_start).
+int week_first();
+
 // Compatibility with the firmware, shown beside the firmware text.
 std::string compat_text(const SysInfo& info, const char** color = nullptr);
 

@@ -34,6 +34,7 @@
             <aurore:DetailCell id="pf_theme" title="@i18n/cadran/tools/theme"/>
             <aurore:DetailCell id="pf_palette" title="@i18n/cadran/tools/palette"/>
             <aurore:DetailCell id="pf_text_size" title="@i18n/playguard/tiles/text_size"/>
+            <aurore:DetailCell id="pf_week_start" title="@i18n/playguard/prefs/week_start"/>
             <aurore:DetailCell id="pf_effects" title="@i18n/playguard/prefs/effects"/>
             <aurore:DetailCell id="pf_rail" title="@i18n/cadran/prefs/rail"/>
             <aurore:BooleanCell id="pf_look_shared"/>

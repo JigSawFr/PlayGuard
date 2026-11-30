@@ -198,7 +198,7 @@ struct BedRun
     int       first, last;
     PtBedtime bed;
 };
-std::vector<BedRun> bedtime_runs(const PtState& pt);
+std::vector<BedRun> bedtime_runs(const PtState& pt, int first_day);
 
 // Play allowed again at hour:minute on every day whose bedtime is on. False
 // (out untouched) when none is.

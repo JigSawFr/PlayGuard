@@ -5,6 +5,7 @@
 #include <cstdlib>
 
 #include "util/date.hpp"
+#include "util/week_start.hpp"
 
 namespace pt_logic
 {
@@ -223,12 +224,12 @@ bool bedtime_shared(const PtState& pt, uint8_t days, PtBedtime* out)
     return true;
 }
 
-std::vector<BedRun> bedtime_runs(const PtState& pt)
+std::vector<BedRun> bedtime_runs(const PtState& pt, int first_day)
 {
     std::vector<BedRun> runs;
     if (!pt.valid) return runs;
     for (int i = 0; i < 7; i++) {
-        const int d = (i + 1) % 7;   // Monday first
+        const int d = week_start::day_at(i, first_day);
         const PtBedtime& b = pt.bed[d];
         if (!runs.empty()) {
             const PtBedtime& r = runs.back().bed;

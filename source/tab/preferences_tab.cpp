@@ -85,6 +85,20 @@ PreferencesTab::PreferencesTab()
         return true;
     });
 
+    // The week's first day: the days of the play timer, the week of the hours
+    // and the bedtime runs start there. Until one is chosen it is the
+    // language's.
+    week_start->registerClickAction([this](aurore::View*) {
+        std::vector<std::string> labels;
+        for (int d = 0; d < 7; d++) labels.push_back(ui::day_name(d));
+        ui::pick("playguard/prefs/week_start"_i18n, labels, ui::week_first(), [this](int d) {
+            config::get().week_start = d;
+            ui::save_config();
+            this->refresh();
+        });
+        return true;
+    });
+
     intro->init("playguard/prefs/intro"_i18n, config::get().intro, [](bool on) {
         config::get().intro = on;
         ui::save_config();
@@ -131,7 +145,7 @@ PreferencesTab::PreferencesTab()
 
     this->list.tiles({ { "pf_language", "language" }, { "pf_theme", "contrast" }, { "pf_palette", "palette" },
                        { "pf_text_size", "eye" } }, false);
-    this->list.apply({ { "pf_effects", "sparkle" }, { "pf_rail", "rail-auto" }, { "pf_look_shared", "palette" }, { "pf_start_tab", "home" }, { "pf_intro", "bolt" }, { "pf_notices_system", "chip" }, { "pf_notices_summary", "calendar" },
+    this->list.apply({ { "pf_week_start", "calendar" }, { "pf_effects", "sparkle" }, { "pf_rail", "rail-auto" }, { "pf_look_shared", "palette" }, { "pf_start_tab", "home" }, { "pf_intro", "bolt" }, { "pf_notices_system", "chip" }, { "pf_notices_summary", "calendar" },
                        { "pf_notices_reminders", "bell" }, { "pf_notices_ack_remind", "alert" }, { "pf_notices_others", "list" },
                        { "pf_support_reminder", "heart" } });
 }
@@ -145,6 +159,7 @@ void PreferencesTab::refresh()
     text_size->setDetailText(ui::text_size_name(true));
     effects->setDetailText(aurore::getStr("playguard/prefs/effects_values/" + std::string(config::EFFECTS[index_of(config::EFFECTS, cfg.look.effects)])));
     rail->setDetailText(ui::rail_name());
+    week_start->setDetailText(ui::day_name(ui::week_first()));
     start_tab->setDetailText(tab_name(config::START_TABS[index_of(config::START_TABS, cfg.start_tab)]));
     intro->setOn(cfg.intro, false);
     notices_system->setOn(cfg.notices_system, false);

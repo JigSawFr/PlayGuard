@@ -317,6 +317,14 @@
         "section_games": "Spiele",
         "period": "Zeitraum",
         "export_title": "Exportformat",
+        "export_what": "Was exportiert wird",
+        "export_figures": "Die angezeigten Werte",
+        "export_daily": "Das Tagesjournal",
+        "journal_title": "Tagesjournal",
+        "journal_none": "Noch kein Tag aufgezeichnet. Die Tage werden beim Lesen der Spieldaten gespeichert.",
+        "journal_date": "Datum",
+        "journal_account": "Konto",
+        "journal_seconds": "Sekunden",
         "formats": {
             "0": "CSV (Tabelle)",
             "1": "JSON",
@@ -1271,6 +1279,7 @@
     },
     "prefs": {
         "section_app": "App",
+        "week_start": "Die Woche beginnt am",
         "intro": "Intro 2 Sekunden lang zeigen",
         "support_reminder": "Einmal im Monat daran erinnern, PlayGuard zu unterstützen",
         "section_notices": "Benachrichtigungen",
