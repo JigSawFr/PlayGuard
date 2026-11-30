@@ -179,8 +179,6 @@ void sanitize(Config& c)
     if (!keep_ok) c.logs_keep_mb = 0;
     if (!is_date(c.update_checked)) c.update_checked.clear();
     if (c.update_latest.size() > 32) c.update_latest.clear();
-    if (c.ha_latest.size() > 32) c.ha_latest.clear();
-    if (!is_date(c.ha_checked)) c.ha_checked.clear();
     if (c.update_snooze_version.size() > 32 || !is_date(c.update_snooze_until))
         c.update_snooze_version.clear(), c.update_snooze_until.clear();
     if (!is_date(c.support_reminded)) c.support_reminded.clear();
@@ -351,8 +349,6 @@ static void load_shared()
     read_bool(j, "sphaira_entry", c.sphaira_entry);
     read_string(j, "update_checked", c.update_checked);
     read_string(j, "update_latest", c.update_latest);
-    read_string(j, "ha_latest", c.ha_latest);
-    read_string(j, "ha_checked", c.ha_checked);
     read_string(j, "update_snooze_version", c.update_snooze_version);
     read_string(j, "update_snooze_until", c.update_snooze_until);
     read_string(j, "start_tab", c.start_tab);
@@ -368,6 +364,7 @@ static void load_shared()
     read_int(j, "logs_keep_mb", c.logs_keep_mb);
     read_bool(j, "clock_check_at_start", c.clock_check_at_start);
     read_bool(j, "intro", c.intro);
+    read_bool(j, "redraw_on_demand", c.redraw_on_demand);
     read_string(j, "dev_builds_order", c.dev_builds_order);
     read_string(j, "pin_lock", c.pin_lock);
     read_bool(j, "pin_ask_again", c.pin_ask_again);
@@ -466,11 +463,14 @@ bool snapshot(Snapshot& snap)
     };
     nlohmann::json j = s_shared_read;
     // The one-time clean-up of keys retired when the newest versions moved to
-    // the agent's latest.conf (action/sys_update_flow): a save drops them.
-    // Remove these two lines in the second release after 1.3.0 (suivi.md of
-    // plans/playguard names it).
+    // the agent's latest.conf (action/sys_update_flow, action/ha_update_flow):
+    // a save drops them. Remove the two sys_ lines in the second release after
+    // 1.3.0 and the two ha_ lines in the second release after the one that
+    // retired them (suivi.md of plans/playguard names both).
     j.erase("sys_latest");
     j.erase("sys_checked");
+    j.erase("ha_latest");
+    j.erase("ha_checked");
     j["schema"]          = SCHEMA;
     j["language"]        = s_config.look.language;
     j["theme"]           = s_config.look.theme;
@@ -493,8 +493,6 @@ bool snapshot(Snapshot& snap)
     j["sphaira_entry"]   = s_config.sphaira_entry;
     j["update_checked"]  = s_config.update_checked;
     j["update_latest"]   = s_config.update_latest;
-    j["ha_latest"]       = s_config.ha_latest;
-    j["ha_checked"]      = s_config.ha_checked;
     j["update_snooze_version"] = s_config.update_snooze_version;
     j["update_snooze_until"]   = s_config.update_snooze_until;
     j["start_tab"]       = s_config.start_tab;
@@ -511,6 +509,7 @@ bool snapshot(Snapshot& snap)
     j["logs_keep_mb"]    = s_config.logs_keep_mb;
     j["clock_check_at_start"] = s_config.clock_check_at_start;
     j["intro"]           = s_config.intro;
+    j["redraw_on_demand"] = s_config.redraw_on_demand;
     j["dev_builds_order"] = s_config.dev_builds_order;
     j["pin_lock"]        = s_config.pin_lock;
     j["pin_ask_again"]   = s_config.pin_ask_again;

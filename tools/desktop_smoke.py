@@ -3230,7 +3230,7 @@ key("Return")              # Cancel: the corrupt game stays, as such
 time.sleep(1.5)            # both read again
 shot("27_games_after_verify")     # Forest Tales "Corrupt (checked)" in Reinstall, still picked
 with open(games_cache, "rb") as f:
-    if f.read(8)[4:8] != (2).to_bytes(4, "little"):
+    if f.read(8)[4:8] != (3).to_bytes(4, "little"):
         fail("the games cache is not the version that keeps what the check found")
 # The two games picked, removed at once (their list saved first).
 key("Up", 7)               # 2 games selected, at the top

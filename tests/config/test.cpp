@@ -231,6 +231,7 @@ static void test_round_trip()
     c.extra_value = 150;
     c.extra_auto_restore = true;
     c.intro = false;
+    c.redraw_on_demand = false;
     CHECK(save_config());
 
     std::string text;
@@ -241,7 +242,7 @@ static void test_round_trip()
     CHECK(c.ntp_server == "fr.pool.ntp.org");
     CHECK(c.custom_servers.size() == 1 && c.dev_mode && c.pt_log && c.relock_pending);
     CHECK(c.extra_weekday == 0 && c.extra_base == 120 && c.extra_value == 150 && c.extra_auto_restore);
-    CHECK(!c.intro);
+    CHECK(!c.intro && !c.redraw_on_demand);
 
     // Console lock: the flag and the seven saved limits round-trip.
     c = config::Config{};
@@ -288,7 +289,7 @@ static void test_preferences()
     CHECK(d.activity_account == "last" && d.activity_account_last.empty());
     CHECK(d.logs_keep == 20 && d.logs_keep_days == 0 && d.logs_keep_mb == 0);
     CHECK(!d.update_daily && d.update_checked.empty() && !d.clock_check_at_start && d.pin_lock == "changes" && !d.pin_ask_again && !d.pin_pauses);
-    CHECK(d.onboarding_at_start && d.intro && d.dev_builds_order == "newest");
+    CHECK(d.onboarding_at_start && d.intro && d.redraw_on_demand && d.dev_builds_order == "newest");
     CHECK(d.look.effects == "auto");
     CHECK(d.support_reminder && d.support_reminded.empty() && d.seen_version.empty());
     CHECK(d.sphaira_entry);
@@ -432,8 +433,6 @@ static void test_preferences()
     config::get().support_reminder = false;
     config::get().seen_version = "1.2.0";
     config::get().agent_update_skipped = std::string(64, 'a');
-    config::get().ha_latest = "0.2.0";
-    config::get().ha_checked = "2026-10-18";
     CHECK(save_config());
     config::get() = config::Config{};
     config::load();
@@ -442,22 +441,18 @@ static void test_preferences()
     CHECK(config::get().logs_keep == 50 && config::get().logs_keep_days == 365 && config::get().logs_keep_mb == 20);
     CHECK(!config::get().support_reminder && config::get().seen_version == "1.2.0");
     CHECK(config::get().agent_update_skipped == std::string(64, 'a'));
-    // The Home Assistant integration's newer release and the day it was checked.
-    CHECK(config::get().ha_latest == "0.2.0" && config::get().ha_checked == "2026-10-18");
-    write_config(R"({"ha_latest": ")" + std::string(33, '9') + R"(", "ha_checked": "18/10/2026"})");
-    config::load();
-    CHECK(config::get().ha_latest.empty() && config::get().ha_checked.empty());   // too long; not a date
     write_config(R"({"agent_update_skipped": ")" + std::string(65, 'b') + R"("})");
     config::load();
     CHECK(config::get().agent_update_skipped.empty());
     // The newest versions moved to the agent's latest.conf: the retired keys
     // are dropped by the next save, an unknown key is kept.
-    write_config(R"({"sys_latest": "hekate=6.5.4", "sys_checked": "2026-11-01", "from_newer": 1})");
+    write_config(R"({"sys_latest": "hekate=6.5.4", "sys_checked": "2026-11-01", "ha_latest": "0.2.0", "ha_checked": "2026-10-18", "from_newer": 1})");
     config::load();
     CHECK(save_config());
     std::string saved;
     CHECK(paths::read_file(paths::config_file(), saved));
     CHECK(saved.find("sys_latest") == std::string::npos && saved.find("sys_checked") == std::string::npos);
+    CHECK(saved.find("ha_latest") == std::string::npos && saved.find("ha_checked") == std::string::npos);
     CHECK(saved.find("from_newer") != std::string::npos);
 
     // The layout told about: a config.json from before the key (an update)

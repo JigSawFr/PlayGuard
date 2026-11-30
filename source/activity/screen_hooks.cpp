@@ -275,7 +275,7 @@ void install_screen_hooks()
     a.open_notices = []() { NoticesActivity::open(); };
     a.open_firmware_screen = []() { aurore::Application::pushActivity(new FirmwareGateActivity()); };
     // The hook is boreale-kit's name for "the screen of the developer switches".
-    a.make_help_tab = []() -> aurore::View* { return new DevTab(); };
+    a.make_dev_tab = []() -> aurore::View* { return new DevTab(); };
     a.note_write = [](const char* what, bool ok) { notices::note_write(what, ok); };
     a.lock_screen_up = []() {
         for (aurore::Activity* act : aurore::Application::getActivitiesStack())

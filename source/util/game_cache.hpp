@@ -44,6 +44,12 @@ bool expired(const Cache& cache, int64_t now, uint32_t hos);
 // Every record when expired().
 std::vector<GameRecord> to_check(Cache* cache, const std::vector<GameRecord>& records, int64_t now, uint32_t hos);
 
+// The cached facts of the games of `records` whose entry has not changed
+// since, aligned with `records` (an empty entry, app_id 0, for the others),
+// for gamecheck_check_reusing(). All empty on another firmware than the
+// cache's.
+std::vector<GameFacts> prior_for(const Cache& cache, const std::vector<GameRecord>& records, uint32_t hos);
+
 // What PlayGuard's integrity check found of the cached game with `game`'s
 // ID, copied into `game` (a scan never says it): kept while the same version
 // is installed, dropped once another is (the game updated or installed

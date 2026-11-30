@@ -11,12 +11,12 @@ Errors:
   (CMakeLists.txt, which leaves source/core/*.c out and adds those back by
   hand: the simulator shares them) unless NOT_ON_DESKTOP says why, or from
   the host tests' sources (Makefile); a name below that is no file any more;
-- library/aurore pointing at a commit that is no `vX.Y.Z` tag of Aurore (an
-  app follows a release, never a commit of main). Skipped, with a note, when
-  the tags cannot be listed (no network). With --allow-unreleased-aurore (the
-  host tests on a pull request) it is a warning: a branch may carry a commit
-  of Aurore to be tried, and the `aurore-pin` job, which runs without the
-  flag, keeps the pull request from merging until the pin is a release.
+- library/aurore pointing at a commit that is no `vX.Y.Z` tag of Aurore (a
+  release of the app follows a release of Aurore; main may follow a commit).
+  Skipped, with a note, when the tags cannot be listed (no network). With
+  --allow-unreleased-aurore (the host tests on a pull request) it is a
+  warning, and the `aurore-pin` job, which runs without the flag on release
+  pull requests only, keeps one from merging until the pin is a release.
 
 Usage: tools/check_sources.py [--allow-unreleased-aurore] [repo-root]
 """
@@ -149,9 +149,9 @@ def check_aurore_tag():
     release = re.compile(r"^refs/tags/v\d+\.\d+\.\d+(\^\{\})?$")
     if not any(line.split()[0] == sha for line in tags.stdout.splitlines() if release.match(line.split()[1])):
         message = (f"library/aurore points at {sha[:12]}, which is no vX.Y.Z tag of Aurore: "
-                   "an app follows a release of Aurore, never a commit of main")
+                   "a release of the app follows a release of Aurore")
         if ALLOW_UNRELEASED_AURORE:
-            print("WARNING:", message, "(allowed on a branch, not on main)")
+            print("WARNING:", message, "(allowed here, a release pull request needs a tag)")
         else:
             errors.append(message)
 

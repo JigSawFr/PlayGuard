@@ -219,18 +219,18 @@ timer_health_logic_SRC   := source/action/timer_health_logic.cpp tests/timer_hea
 notice_logic_SRC   := $(KIT)/util/date.cpp source/action/notice_logic.cpp tests/notice_logic/test.cpp
 sys_updates_SRC   := source/util/sys_updates.cpp tests/sys_updates/test.cpp
 sys_updates_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
-sys_updates_CSRC  := $(PG)/core/console_info_pure.c
-sys_updates_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+sys_updates_CSRC  := $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
+sys_updates_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 # The network half twice from one test: -D__SWITCH__ for the console's path
 # (a fake http::redirect in the test), without it for the desktop's simulation.
 sys_updates_net_SRC   := source/util/sys_updates.cpp source/util/sys_updates_net.cpp tests/sys_updates_net/test.cpp
-sys_updates_net_FLAGS := -std=c++23 -Isource -I$(PG) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -Itests/sysinfo -D__SWITCH__
-sys_updates_net_CSRC  := $(PG)/core/console_info_pure.c
-sys_updates_net_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+sys_updates_net_FLAGS := -std=c++23 -Isource -I$(PG) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -Itests/sysinfo -D__SWITCH__ -Ilibrary/boreale-link/source
+sys_updates_net_CSRC  := $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
+sys_updates_net_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 sys_updates_sim_SRC   := source/util/sys_updates.cpp source/util/sys_updates_net.cpp $(KIT)/sim/sim_net.cpp $(KIT)/sim/sim_env.cpp $(KIT)/util/paths.cpp tests/sys_updates_net/test.cpp
 sys_updates_sim_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
-sys_updates_sim_CSRC  := $(PG)/core/console_info_pure.c
-sys_updates_sim_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+sys_updates_sim_CSRC  := $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
+sys_updates_sim_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 agent_latest_SRC   := $(KIT)/util/paths.cpp source/util/agent_latest.cpp tests/agent_latest/test.cpp
 agent_latest_CSRC  := library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
 agent_latest_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
@@ -238,8 +238,8 @@ ntp_servers_SRC   := source/util/ntp_servers.cpp tests/ntp_servers/test.cpp
 dns_hosts_SRC   := source/util/dns_hosts.cpp tests/dns_hosts/test.cpp
 sys_notes_SRC   := $(KIT)/util/date.cpp $(C)/util/safe_text.cpp $(C)/util/markdown.cpp $(KIT)/util/update.cpp source/util/sys_updates.cpp source/util/sys_notes.cpp tests/sys_notes/test.cpp
 sys_notes_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
-sys_notes_CSRC  := $(CALENDAR_C) $(PG)/core/console_info_pure.c
-sys_notes_CFLAGS := $(CALENDAR_CFLAGS)
+sys_notes_CSRC  := $(CALENDAR_C) $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
+sys_notes_CFLAGS := $(CALENDAR_CFLAGS) -Ilibrary/boreale-link/source
 offline_clock_logic_SRC   := source/action/offline_clock_logic.cpp tests/offline_clock_logic/test.cpp
 clock_logic_SRC   := source/action/clock_logic.cpp tests/clock_logic/test.cpp
 icon_logic_SRC   := source/action/icon_logic.cpp tests/icon_logic/test.cpp
@@ -277,7 +277,10 @@ SECRET_BOX := $(KIT)/util/secret_box.cpp $(KIT)/util/aes.cpp $(KIT)/sim/sim_devi
 # http::redirect in the test (-D__SWITCH__ would reach date.cpp's switch.h).
 play_cache_SRC   := source/util/play_cache.cpp tests/play_cache/test.cpp
 game_cache_SRC   := source/util/game_cache.cpp tests/game_cache/test.cpp
+game_cache_CSRC   := source/core/gamecheck_rules.c
+game_cache_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 activity_summary_SRC   := source/util/activity_summary.cpp tests/activity_summary/test.cpp
+activity_log_SRC   := $(KIT)/util/date.cpp source/util/activity_log.cpp tests/activity_log/test.cpp
 # PlayGuard's text helpers that only translate, over
 # Cadran's ui/tr.hpp stand-in for Aurore's getStr (the
 # catalogs read by the test).
@@ -414,6 +417,8 @@ changelog_FUZZ_CSRC := $(CALENDAR_C)
 rescue_FUZZ        := $(filter-out tests/%,$(rescue_SRC)) tests/fuzz/rescue/fuzz.c
 config_FUZZ        := $(filter-out tests/%,$(config_SRC)) tests/fuzz/config/fuzz.cpp
 config_FUZZ_CSRC   := $(CALENDAR_C)
+activity_log_FUZZ  := $(filter-out tests/%,$(activity_log_SRC)) tests/fuzz/activity_log/fuzz.cpp
+activity_log_FUZZ_CSRC := $(CALENDAR_C)
 game_cache_FUZZ    := $(filter-out tests/%,$(game_cache_SRC)) tests/fuzz/game_cache/fuzz.cpp
 game_cache_FUZZ_CSRC := source/core/gamecheck_rules.c
 play_cache_FUZZ    := $(filter-out tests/%,$(play_cache_SRC)) tests/fuzz/play_cache/fuzz.cpp
@@ -449,7 +454,7 @@ fuzz:
 
 check: test
 	python3 tools/check_resources.py .
-	python3 tools/check_sources.py .
+	python3 tools/check_sources.py --allow-unreleased-aurore .
 	python3 tools/check_sync_json.py $(TESTOUT)/sync
 	python3 tools/gen_compat.py . $(BUILD)/compat.json
 

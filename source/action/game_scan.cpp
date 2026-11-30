@@ -127,7 +127,10 @@ void at_start(u32 hos, std::function<void(const game_cache::Cache&)> done)
         if (!check.empty()) {
             // Stopped at the next game when the app quits or a screen waits.
             std::vector<GameFacts> facts(check.size());
-            const u32 checked = gamecheck_check(check.data(), (u32)check.size(), facts.data(), keep_going, nullptr);
+            // The names and keys of games whose entry has not changed are not
+            // read again, even in a full check.
+            const std::vector<GameFacts> prior = game_cache::prior_for(*cache, check, hos);
+            const u32 checked = gamecheck_check_reusing(check.data(), (u32)check.size(), prior.data(), facts.data(), keep_going, nullptr);
             for (u32 i = 0; i < checked; i++) game_cache::put(cache.get(), facts[i]);
             complete = checked == check.size();
         }

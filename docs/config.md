@@ -63,6 +63,7 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 | `pin_pauses` | boolean | once the PIN is entered, parental controls are paused (unlocked temporarily) while PlayGuard is open and in focus, so the time spent in it does not take from the child's; they come back on as it is left. Off, entering the PIN changes nothing on the console | `false` | Security (*Pause parental controls while I'm in PlayGuard*) |
 | `onboarding_at_start` | boolean | *First steps* opens by itself at start-up while no PIN is set | `true` | First steps (*Show at start-up*) |
 | `clock_check_at_start` | boolean | measures the network clock at start-up and says when it is off | `false` | Play timer › Network clock |
+| `redraw_on_demand` | boolean | the screen is drawn when something changed (and at least once a second) instead of every frame: the same picture for a fraction of the work, so less heat and battery while PlayGuard is open. Off, every frame is drawn as before. Left as drawn every frame while *Frame statistics* is on, which measures frames | `true` | — (`config.json` only) |
 | `intro` | boolean | the loading screen stays 2 seconds at start-up (Ⓐ or Ⓑ skips it); off, the first screen comes as soon as it is ready | `true` | Preferences (*Show the intro for 2 seconds*) |
 | `activity_period` | integer | Activity's period: `0` today, `1` last 7 days, `3` last 30 days, `2` all time | `1` | Activity, Activity › All games |
 | `games_grid` | boolean | *Activity › All games* shows the games as a grid of covers; off, as a list | `true` | Activity › All games (Ⓨ) |
@@ -121,8 +122,6 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 | `sphaira_entry` | boolean | keeps `/config/sphaira/github/playguard.json` (PlayGuard in sphaira's *GitHub* menu) at start-up when sphaira is on the SD card; `false` removes it | `true` |
 | `update_checked` | string | `"YYYY-MM-DD"` of the last check; anything else is cleared | `""` |
 | `update_latest` | string | the latest release the last check found; while newer than the running version, start-up checks again and opens the update screen | `""` |
-| `ha_latest` | string | the latest release of PlayGuard's Home Assistant integration the last check found (checked only once the integration said which version Home Assistant runs); the notification bell says when it is newer; at most 32 characters | `""` |
-| `ha_checked` | string | `"YYYY-MM-DD"` of that check (once a day, with *Check for updates every day*); anything else is cleared | `""` |
 | `update_snooze_version` | string | the release whose screen *Later* postponed (cleared with `update_snooze_until` when either is malformed) | `""` |
 | `update_snooze_until` | string | `"YYYY-MM-DD"`: that release is offered again from that day (30 days at most; a farther date is ignored) | `""` |
 
@@ -270,6 +269,7 @@ line; the order does not matter when it reads them:
   "onboarding_at_start": true,
   "clock_check_at_start": false,
   "intro": true,
+  "redraw_on_demand": true,
   "activity_period": 1,
   "games_grid": true,
   "activity_account": "last",
@@ -288,8 +288,6 @@ line; the order does not matter when it reads them:
   "sphaira_entry": true,
   "update_checked": "",
   "update_latest": "",
-  "ha_latest": "",
-  "ha_checked": "",
   "update_snooze_version": "",
   "update_snooze_until": "",
   "support_reminder": true,
@@ -342,6 +340,68 @@ line; the order does not matter when it reads them:
 
 A file with only `{"pin_lock": "off"}` is valid too: every other key keeps its
 default.
+
+## `activity-daily`: the play-time history to exchange
+
+The format PlayGuard keeps and exchanges the **dated** play time in: one row
+per local date, game and account. A file in this format can come from another
+console, from the other system (sysMMC and emuMMC keep separate data), from a
+spreadsheet kept by hand or from another tool. Nothing in it is written to the
+console, and it never counts toward a limit. The code is
+`source/util/activity_log.cpp`; it only reads and writes text (the screens that
+import and export come later).
+
+A row:
+
+| Field | Type | Rule |
+|---|---|---|
+| `date` | `YYYY-MM-DD` | required, a real day |
+| `title_id` | 16 hex digits | optional when `name` is given; read in any case, kept in lower case |
+| `name` | text | optional when `title_id` is given; 256 bytes at most |
+| `account` | the account's nickname | empty: every account; 64 bytes at most |
+| `seconds` | integer ≥ 0 | or `minutes` when a hand-made file has no seconds; 7 days at most |
+
+**JSON**: `{"schema": 1, "source": "…", "rows": [ … ]}`, a row an object with the
+fields above (a time that is not a whole number is a bad row).
+
+```json
+{
+  "schema": 1,
+  "source": "spreadsheet",
+  "rows": [
+    {"date": "2026-11-01", "title_id": "0100aaaabbbbcccc", "name": "Star Meadow", "account": "Ana", "seconds": 3600},
+    {"date": "2026-11-02", "name": "Star Meadow", "minutes": 30}
+  ]
+}
+```
+
+**CSV**: a header line naming the columns, in any order and any case (`date`,
+`title_id`, `name`, `account`, `seconds` or `minutes`; other columns are ignored),
+then one row per line. The separator is `,` or `;` (whichever the header
+holds more of); a UTF-8 byte-order mark and Windows line endings are accepted;
+a text with a separator, a quote or a line break inside is quoted, with `""`
+for a quote. A name a spreadsheet would read as a formula (starting with `=`,
+`+`, `-` or `@`) is written with a leading `'`, which is taken off on reading.
+
+**How a file is read**
+
+- A missing `schema` counts as `1`. A file of a **newer** `schema` is refused
+  with that reason: no row is read and nothing is written over it.
+- A field PlayGuard does not know is ignored, and kept when the file is written
+  again (at the top level and in each row).
+- A row that is not valid (a date that is not a real day, no title ID and no
+  name, a title ID that is not 16 hex digits, a time missing, negative, decimal
+  or over 7 days, a name or an account too long) is **counted and skipped**,
+  with its reason; the others are read.
+- The same date, game and account twice in a file are **added up**. A row with a
+  name alone takes the title ID that the same name (exact) has in the file; with
+  none, the game stays a game of its own.
+- At most **2 MB** and **50 000 rows** a file; more is refused.
+
+**Merging** (the rule for duplicates, used by the import and the archive): for
+one date, one game and one account, the console's reading wins over an import;
+between two imports the first stays. A name with no title ID is matched to a
+game of that exact name; otherwise it stays apart.
 
 ## `watch.json`
 

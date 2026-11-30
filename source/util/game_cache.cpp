@@ -11,7 +11,7 @@ namespace game_cache
 namespace
 {
 constexpr char MAGIC[4] = { 'P', 'G', 'G', 'C' };
-constexpr uint32_t VERSION = 2;   // 2: what the integrity check found
+constexpr uint32_t VERSION = 3;   // 2: what the integrity check found; 3: name language and program keys
 constexpr uint32_t MAX_GAMES = GAMECHECK_MAX;
 
 struct Header
@@ -80,6 +80,7 @@ bool decode(const std::string& bytes, Cache* out)
         g.name[sizeof g.name - 1] = '\0';
         g.display_version[sizeof g.display_version - 1] = '\0';
         if (g.content_count > GAMECHECK_MAX_CONTENTS) g.content_count = GAMECHECK_MAX_CONTENTS;
+        if (g.rights_count > GAMECHECK_MAX_RIGHTS) g.rights_count = GAMECHECK_MAX_RIGHTS;
         for (bool* b : { &g.control_ok, &g.has_base, &g.has_patch, &g.card_only, &g.storage_unavailable,
                          &g.meta_missing, &g.files_missing, &g.needs_ticket, &g.ticket_missing, &g.view_ok,
                          &g.launch_checked })
@@ -110,6 +111,19 @@ std::vector<GameRecord> to_check(Cache* cache, const std::vector<GameRecord>& re
     }
     cache->games = std::move(kept);
     return check;
+}
+
+std::vector<GameFacts> prior_for(const Cache& cache, const std::vector<GameRecord>& records, uint32_t hos)
+{
+    std::vector<GameFacts> prior(records.size());
+    if (cache.hos != hos) return prior;   // another firmware: read everything again
+    std::map<uint64_t, const GameFacts*> known;
+    for (const GameFacts& g : cache.games) known[g.app_id] = &g;
+    for (size_t i = 0; i < records.size(); i++) {
+        auto it = known.find(records[i].app_id);
+        if (it != known.end() && gamecheck_prior_usable(it->second, &records[i])) prior[i] = *it->second;
+    }
+    return prior;
 }
 
 void carry_verified(const Cache& cache, GameFacts* game)

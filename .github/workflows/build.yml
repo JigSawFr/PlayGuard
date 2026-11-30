@@ -201,10 +201,12 @@ jobs:
             echo "Not needed by what this pull request changes: ${skipped#, }." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  # The pin of library/aurore is a release of Aurore. The host tests let a pull
-  # request try a commit of Aurore; this job does not, so such a pull request
-  # stays red here and does not merge until Aurore has a release it can follow.
+  # On main, library/aurore may point at a commit of Aurore (the host tests only
+  # warn). A release pull request (release-please's branch) must follow a
+  # release of Aurore: this job runs only for it, so the version can be tried
+  # before it merges, and it stays red until the pin is a vX.Y.Z tag.
   aurore-pin:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release-please--')
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
@@ -252,7 +254,7 @@ jobs:
           }
           check "Resources (i18n keys, translations, XML layouts)" python3 tools/check_resources.py .
           check "Remote link documents (Home Assistant discovery, state)" python3 tools/check_sync_json.py build/host-tests/sync
-          check "Sources (include layers, the desktop's and the host tests' core files)" python3 tools/check_sources.py ${{ github.event_name == 'pull_request' && '--allow-unreleased-aurore' || '' }} .
+          check "Sources (include layers, the desktop's and the host tests' core files)" python3 tools/check_sources.py --allow-unreleased-aurore .
           check "Web simulator's settings (every PLAYGUARD_SIM_* variable)" python3 tools/check_web_params.py .
           check "Web simulator's page logic (web/sim_logic.js)" node --test tests/web_page/*.test.js
           check "compat.json generator" python3 tools/gen_compat.py . build/compat.json
@@ -1110,7 +1112,7 @@ jobs:
       # the app published the release, so it is the discussion's author, and
       # GITHUB_TOKEN cannot edit another author's post. Optional: without it
       # (or without the app's Discussions permission) the post is left as is.
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         continue-on-error: true
         with:

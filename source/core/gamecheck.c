@@ -128,6 +128,7 @@ typedef struct {
     const Tickets *tickets;   // NULL when they could not be listed
     bool avm;
     u32 title_index;          // the console language's title entry (nacp_console_language)
+    const GameFacts *prior;   // this game's facts from an earlier check, NULL when none usable
 } Scan;
 
 // One content (the game or its update) on its storage: known there, its
@@ -171,10 +172,23 @@ static void check_meta(GameFacts *g, const NsApplicationContentMetaStatus *m, Sc
             // game share it): a title key needs a ticket. Reading it opens
             // the file, so only the program's is read.
             if (infos[i].content_type != NcmContentType_Program) continue;
+            // A file's ID is a hash of its content: what an earlier check
+            // read of it is still true.
             NcmRightsId rights;
             memset(&rights, 0, sizeof(rights));
-            if (R_FAILED(ncmContentStorageGetRightsIdFromContentId(&s->cs, &rights, &infos[i].content_id, FsContentAttributes_All)))
+            const GameRights *known = gamecheck_prior_rights(sc->prior, infos[i].content_id.c);
+            if (known) {
+                memcpy(&rights.rights_id, known->rights_id, sizeof(known->rights_id));
+                rights.key_generation = known->key_generation;
+            } else if (R_FAILED(ncmContentStorageGetRightsIdFromContentId(&s->cs, &rights, &infos[i].content_id, FsContentAttributes_All))) {
                 continue;
+            }
+            if (g->rights_count < GAMECHECK_MAX_RIGHTS) {
+                GameRights *kept = &g->rights[g->rights_count++];
+                memcpy(kept->content_id, infos[i].content_id.c, sizeof(kept->content_id));
+                memcpy(kept->rights_id, &rights.rights_id, sizeof(kept->rights_id));
+                kept->key_generation = rights.key_generation;
+            }
             if (rights.key_generation > g->key_generation) g->key_generation = rights.key_generation;
             if (!rights_id_set(&rights.rights_id)) continue;
             g->needs_ticket = true;
@@ -194,9 +208,20 @@ static void check_game(GameFacts *g, NsApplicationControlData *cd, Scan *sc)
 {
     u64 t = now_ns();
     u64 size = 0;
-    if (cd && nacp_read_control(g->app_id, cd, true, &size) &&
-        nacp_name(&cd->nacp, sizeof(cd->nacp), sc->title_index, g->name, sizeof(g->name))) {
-        g->control_ok = true;
+    const GameFacts *p = sc->prior;
+    if (p && p->control_ok && p->title_index == sc->title_index) {
+        // The entry has not changed since: neither has the name, the version
+        // or the ratings the game's control data holds (only the console's
+        // language moves them, hence the title entry).
+        memcpy(g->name, p->name, sizeof(g->name));
+        memcpy(g->display_version, p->display_version, sizeof(g->display_version));
+        memcpy(g->rating_age, p->rating_age, sizeof(g->rating_age));
+        g->control_ok   = true;
+        g->title_index = p->title_index;
+    } else if (cd && nacp_read_control(g->app_id, cd, true, &size) &&
+               nacp_name(&cd->nacp, sizeof(cd->nacp), sc->title_index, g->name, sizeof(g->name))) {
+        g->control_ok  = true;
+        g->title_index = sc->title_index;
         nacp_copy_utf8(g->display_version, sizeof(g->display_version), cd->nacp.display_version);
         nacp_rating_ages(&cd->nacp, sizeof(cd->nacp), g->rating_age);
     }
@@ -314,6 +339,12 @@ Result gamecheck_records(GameRecord *out, u32 max, u32 *count, bool *truncated)
 u32 gamecheck_check(const GameRecord *records, u32 count, GameFacts *out,
                     bool (*on_game)(void *ctx, const GameFacts *game, u32 done), void *ctx)
 {
+    return gamecheck_check_reusing(records, count, NULL, out, on_game, ctx);
+}
+
+u32 gamecheck_check_reusing(const GameRecord *records, u32 count, const GameFacts *prior, GameFacts *out,
+                            bool (*on_game)(void *ctx, const GameFacts *game, u32 done), void *ctx)
+{
     memset(out, 0, (size_t)count * sizeof(*out));
     memset(&s_timing, 0, sizeof(s_timing));
     if (!count || R_FAILED(nsInitialize())) return 0;
@@ -339,6 +370,7 @@ u32 gamecheck_check(const GameRecord *records, u32 count, GameFacts *out,
         g->app_id         = records[done].app_id;
         g->record_updated = records[done].updated;
         g->record_event   = records[done].event;
+        sc.prior = prior && gamecheck_prior_usable(&prior[done], &records[done]) ? &prior[done] : NULL;
         check_game(g, cd, &sc);
         done++;
         if (on_game && !on_game(ctx, g, done)) break;

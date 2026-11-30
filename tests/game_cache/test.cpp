@@ -196,6 +196,40 @@ void test_verified()
     game_cache::carry_verified(c, &own);
     CHECK(own.verified == GC_VERIFIED_CORRUPT);
 }
+
+// The facts an unchanged entry lets a check keep: aligned with the records,
+// empty for a changed or new entry, all empty on another firmware.
+void test_prior()
+{
+    game_cache::Cache c = fresh_cache();
+    GameFacts g = game(2, 200);
+    g.rights_count = 1;
+    g.rights[0].key_generation = 0x11;
+    game_cache::put(&c, g);
+    const std::vector<GameRecord> records = { record(1, 100), record(2, 200), record(3, 300), record(2, 201) };
+    auto prior = game_cache::prior_for(c, records, HOS);
+    CHECK(prior.size() == 4);
+    CHECK(prior[0].app_id == 1 && prior[1].app_id == 2 && prior[1].rights[0].key_generation == 0x11);
+    CHECK(prior[2].app_id == 3 && prior[3].app_id == 0);   // the entry of game 2 changed in the last record
+    prior = game_cache::prior_for(c, records, HOS + 1);
+    for (const GameFacts& p : prior) CHECK(p.app_id == 0);
+}
+
+// A cache of another version is not read (the keys and the name's language
+// came with version 3), a damaged key count is cut.
+void test_rights_count()
+{
+    game_cache::Cache c = fresh_cache();
+    GameFacts g = game(1, 100);
+    g.rights_count = 0x7FFFFFFF;
+    c.games = { g };
+    game_cache::Cache back;
+    CHECK(game_cache::decode(game_cache::encode(c), &back));
+    CHECK(back.games[0].rights_count == GAMECHECK_MAX_RIGHTS);
+    std::string bytes = game_cache::encode(c);
+    bytes[4] = 2;   // version 2
+    CHECK(!game_cache::decode(bytes, &back));
+}
 }   // namespace
 
 int main()
@@ -205,5 +239,7 @@ int main()
     test_to_check();
     test_put();
     test_verified();
+    test_prior();
+    test_rights_count();
     return CHECK_DONE("game cache assertions passed");
 }

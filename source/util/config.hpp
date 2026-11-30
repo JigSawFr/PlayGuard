@@ -23,10 +23,6 @@ struct Config : kit_settings::Settings
     bool auto_relock = true;           // lock again right after a change that needed an unlock
     bool dev_mode = false;             // developer tools (7 presses on About > Version)
     bool pt_log = false;               // Developer › record the play timer (action/pt_log_flow)
-    // PlayGuard's Home Assistant integration (action/ha_update_flow): its
-    // latest release the last check found, and the day of that check.
-    std::string ha_latest;
-    std::string ha_checked;
     std::string start_tab = "dashboard";   // tab shown at start-up (main.xml order: START_TABS)
     std::vector<int> extra_amounts = { 15, 30, 60 };   // "Extra time today" choices, minutes
     int  activity_period = 1;          // Activity's period: 0 today, 1 last 7 days, 2 all time, 3 last 30 days
@@ -41,6 +37,7 @@ struct Config : kit_settings::Settings
     int  backup_keep     = 0;          // backups kept after a new one (0: all of them)
     bool clock_check_at_start = false; // measure the network clock at start-up, say when it is off
     bool intro = true;                 // the loading screen stays 2 s at start-up (activity/loading_activity.hpp)
+    bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
     // PIN › Protect PlayGuard with the PIN: "off", "changes" (before the first
     // change) or "open" (to open PlayGuard). See pin_lock.hpp.
     // "changes" by default, and when the value is missing or unknown: a
