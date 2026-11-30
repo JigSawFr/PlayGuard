@@ -301,7 +301,8 @@
         "bedtime_weekend": "Saturday and Sunday",
         "bedtime_days_title": "Bedtime alarm: {}",
         "bedtime_days_confirm": "{}: set the bedtime alarm to {}?\n\nPlay is allowed again at {}.",
-        "bedtime_days_confirm_off": "{}: turn off the bedtime alarm?"
+        "bedtime_days_confirm_off": "{}: turn off the bedtime alarm?",
+        "section_breaks": "Pauses"
     },
     "activity": {
         "section_totals": "Play time",
@@ -1706,7 +1707,10 @@
             "sns_off": "allow posting to social media",
             "comm_on": "restrict communication with other players",
             "comm_off": "allow communication with other players",
-            "export_report": "save a diagnostic report"
+            "export_report": "save a diagnostic report",
+            "break_off": "turn the eye-care pauses off",
+            "break_interval": "set the eye-care pauses to every {}",
+            "break_pause": "set the length of a pause to {}"
         },
         "reasons": {
             "unknown_entity": "unknown order",
@@ -2162,5 +2166,20 @@
             "confirm_gist": "A secret gist in your GitHub account: anyone with the link can read it, until you delete it on GitHub. It never contains the PIN or the serial number.",
             "done": "Report sent\n\nTo report a bug, scan the code on the right. If someone is already helping you, give them the one on the left.\n\nThe link stays in the notifications. To delete the report, sign in on gist.github.com."
         }
+    },
+    "breaks": {
+        "title": "Eye-care pauses",
+        "note": "After this much play in a row, the console shows its time’s-up message, as a reminder to rest. Play carries on. A pause is a stretch without play at least as long as the length below: the HOME menu, sleep and the console turned off all count.",
+        "interval": "Remind me after",
+        "pause": "A pause lasts at least",
+        "other": "Other…",
+        "summary": "Every {}, {} pause",
+        "blocked_suspend": "Pauses need “Warning only” (Play timer › When the time is up): the console would stop the game at each pause.",
+        "blocked_alarm": "Turn on the “\"Time's up\" alarm” alarm (Play timer › Advanced): without it the console shows no message.",
+        "blocked_agent": "The Boréale agent applies the pauses, and it is not installed (Boréale › Optional modules). Without it nothing reminds anyone to rest.",
+        "range": "Play in a row is 5 min to 4 h, a pause 1 min to 1 h, and shorter than the play.",
+        "no_week": "The play timer’s week could not be read: the pauses cannot be set up yet.",
+        "newer": "The pauses are kept in a file written by a newer PlayGuard: it is left as it is.",
+        "write_err": "The pauses could not be saved to the SD card."
     }
 }

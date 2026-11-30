@@ -301,7 +301,8 @@
         "bedtime_weekend": "Samedi et dimanche",
         "bedtime_days_title": "Alarme du coucher : {}",
         "bedtime_days_confirm": "{} : régler l'alarme du coucher à {} ?\n\nLe jeu est de nouveau permis à {}.",
-        "bedtime_days_confirm_off": "{} : désactiver l'alarme du coucher ?"
+        "bedtime_days_confirm_off": "{} : désactiver l'alarme du coucher ?",
+        "section_breaks": "Pauses"
     },
     "activity": {
         "section_totals": "Temps de jeu",
@@ -1706,7 +1707,10 @@
             "sns_off": "autoriser la publication sur les réseaux sociaux",
             "comm_on": "restreindre la communication avec d'autres joueurs",
             "comm_off": "autoriser la communication avec d'autres joueurs",
-            "export_report": "enregistrer un rapport de diagnostic"
+            "export_report": "enregistrer un rapport de diagnostic",
+            "break_off": "désactiver les pauses pour les yeux",
+            "break_interval": "régler les pauses pour les yeux toutes les {}",
+            "break_pause": "régler la durée d’une pause à {}"
         },
         "reasons": {
             "unknown_entity": "ordre inconnu",
@@ -2162,5 +2166,20 @@
             "confirm_gist": "Un gist secret dans votre compte GitHub : toute personne qui a le lien peut le lire, jusqu'à ce que vous le supprimiez sur GitHub. Il ne contient jamais le code PIN ni le numéro de série.",
             "done": "Rapport envoyé\n\nPour signaler un bug, scannez le code de droite. Si quelqu'un vous aide déjà, donnez-lui celui de gauche.\n\nLe lien reste dans les notifications. Pour supprimer le rapport, connectez-vous sur gist.github.com."
         }
+    },
+    "breaks": {
+        "title": "Pauses pour les yeux",
+        "note": "Après cette durée de jeu d’affilée, la console affiche son message de fin de temps, comme rappel de se reposer. Le jeu continue. Une pause est un moment sans jeu au moins aussi long que la durée ci-dessous : le menu HOME, la veille et la console éteinte comptent.",
+        "interval": "Me rappeler après",
+        "pause": "Une pause dure au moins",
+        "other": "Autre…",
+        "summary": "Toutes les {}, pause de {}",
+        "blocked_suspend": "Les pauses demandent «Avertir seulement» (Temps de jeu › Quand le temps est écoulé) : la console arrêterait le jeu à chaque pause.",
+        "blocked_alarm": "Activez l’alarme «Alarme « temps écoulé »» (Temps de jeu › Avancé) : sans elle, la console n’affiche aucun message.",
+        "blocked_agent": "L’agent Boréale applique les pauses, et il n’est pas installé (Boréale › Modules facultatifs). Sans lui, rien ne rappelle de se reposer.",
+        "range": "Le jeu d’affilée va de 5 min à 4 h, une pause de 1 min à 1 h, et elle est plus courte que le jeu.",
+        "no_week": "La semaine du minuteur n’a pas pu être lue : les pauses ne peuvent pas encore être réglées.",
+        "newer": "Les pauses sont dans un fichier écrit par un PlayGuard plus récent : il est laissé tel quel.",
+        "write_err": "Les pauses n’ont pas pu être enregistrées sur la carte SD."
     }
 }

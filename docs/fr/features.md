@@ -233,6 +233,15 @@ En texte plus grand, *Aujourd'hui* tient toujours sur un écran : la ligne au-de
 - **Temps en plus ou arrêter le jeu aujourd'hui ›** ouvre *Aujourd'hui*, où sont les deux. Une note en dessous dit ce que fait la console à la limite. Pendant un déverrouillage temporaire du contrôle parental, le temps de jeu n'est *peut-être* pas décompté : la question reste ouverte ([docs, en anglais](../parental-controls.md#still-open)).
 - Chaque confirmation liste les jours qui changent, avant → après.
 
+### Pauses pour les yeux
+
+*Temps de jeu › Pauses* demande une pause après un temps de jeu d'affilée (*Me rappeler après* : désactivées, 30, 45, 60 ou 90 min, ou une autre durée de 5 min à 4 h) et fixe la durée minimale d'une pause (*Une pause dure au moins* : 5, 10 ou 15 min, ou une autre de 1 min à 1 h, toujours plus courte que le temps de jeu). Exemple : deux heures de jeu en quatre blocs de 30 minutes, séparés de 5 minutes.
+
+- **Comment ça marche.** La console n'a qu'une limite par jour et rien ne peut s'afficher par-dessus un jeu : le rappel est donc le message de fin de temps de la console. L'agent Boréale règle la limite du jour sur la fin du bloc en cours, puis la remet après une pause, ou quand le jeu continue au-delà (un autre rappel revient un temps de jeu plus tard). Une pause, c'est le temps de jeu qui n'avance plus pendant au moins la durée de pause, quelle qu'en soit la raison : menu HOME, veille ou console éteinte. Le temps en veille ne compte pas comme du jeu : se reposer en veille ne coûte rien. La vraie limite du jour, quand elle arrive la première, reste la limite habituelle.
+- **Demande *Quand le temps est écoulé › Avertir seulement*,** sinon la console arrêterait le jeu à chaque rappel (l'écran est grisé avec cette raison), et l'alarme « temps écoulé » activée (*Temps de jeu › Avancé*), sinon la console n'affiche aucun message. L'agent doit être installé (*Boréale › Modules facultatifs*) : PlayGuard ne tourne pas pendant qu'on joue.
+- **L'appli Nintendo Switch Parental Controls voit la limite changer** à chaque bloc : environ une écriture par bloc, quatre pour deux heures en blocs de 30 minutes.
+- **Où c'est gardé :** dans `rules.json` du dossier du système (`breaks`, [formats, en anglais](../contributing/formats.md)), relu à chaque fois : un changement fait depuis Home Assistant (*Intervalle de pause*, *Durée de pause*) est celui qu'on voit. La première fois, le fichier part de la semaine actuelle de la console, comme la semaine réglée par le parent.
+
 ### Profils
 
 - **Profils** enregistrés sur la carte SD : appliquer (un profil déjà en vigueur le dit simplement), modifier, renommer ou supprimer un profil ; enregistrer les limites actuelles ou en créer un nouveau.

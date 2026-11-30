@@ -6,7 +6,7 @@
 // time, no more play today), "Block all games" (every day's limit at 0),
 // when play is allowed again after bedtime, the extra-time
 // settings (amounts offered, the usual limit put back the next day by
-// itself) and a line to the advanced (debug-class) actions.
+// itself), a line to the eye-care pauses and a line to the advanced (debug-class) actions.
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once
 
@@ -59,6 +59,8 @@ class PlayTimerTab : public TabBase
     AURORE_BIND(aurore::Header,      bedtime_header,  "pt_bedtime_header");
     AURORE_BIND(aurore::DetailCell,  bedtime_reset,   "pt_bedtime_reset");
     AURORE_BIND(aurore::Label,       bedtime_note,    "pt_bedtime_note");
+    AURORE_BIND(aurore::Header,      breaks_header,   "pt_breaks_header");
+    AURORE_BIND(aurore::DetailCell,  breaks_cell,     "pt_breaks");
     AURORE_BIND(aurore::Header,      extra_header,    "pt_extra_header");
     AURORE_BIND(aurore::DetailCell,  extra_amounts,   "pt_extra_amounts");
     AURORE_BIND(aurore::BooleanCell, extra_auto,      "pt_extra_auto");

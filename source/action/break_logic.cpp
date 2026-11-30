@@ -3,6 +3,8 @@
 
 #include <algorithm>
 
+#include "util/rules_file.hpp"
+
 namespace break_logic
 {
 
@@ -75,6 +77,54 @@ void to_json(nlohmann::json& rules, const Settings& s)
     b["interval"] = s.interval_min;
     b["pause"] = s.pause_min;
     rules["breaks"] = b;
+}
+
+OrderResult apply_interval(Settings& s, int minutes)
+{
+    Settings n = s;
+    if (minutes == 0) {
+        n.enabled = false;
+    } else {
+        if (!n.enabled) n.pause_min = minutes > 5 ? 5 : minutes - 1;
+        n.interval_min = minutes;
+        n.enabled = true;
+    }
+    if (n.enabled && !valid(n)) return OrderResult::OutOfRange;
+    s = n;
+    return OrderResult::Applied;
+}
+
+OrderResult apply_pause(Settings& s, int minutes)
+{
+    if (!s.enabled) return OrderResult::BreaksOff;
+    Settings n = s;
+    n.pause_min = minutes;
+    if (!valid(n)) return OrderResult::OutOfRange;
+    s = n;
+    return OrderResult::Applied;
+}
+
+Write rules_with(const std::string& text, const Settings& s, const uint16_t (&week)[7], bool week_ok)
+{
+    const bool on = s.enabled && valid(s);
+    rules_file::Rules r = rules_file::parse(text);
+    if (r.newer) return { Write::Status::Newer, "" };
+    const bool had = r.valid;
+    if (!had) {
+        if (!on) return {};   // nothing to turn off
+        if (!week_ok) return { Write::Status::NoWeek, "" };
+        // Started from the console's week, keeping the keys of a file that was
+        // there (r.raw), none otherwise.
+        r.valid = true;
+        r.active = true;
+        for (int d = 0; d < 7; d++) r.nominal[d] = week[d];
+    }
+    const uint16_t interval = on ? static_cast<uint16_t>(s.interval_min) : 0;
+    const uint16_t pause = on ? static_cast<uint16_t>(s.pause_min) : 0;
+    if (had && interval == r.breaks_interval_min && pause == r.breaks_pause_min) return {};
+    r.breaks_interval_min = interval;
+    r.breaks_pause_min = pause;
+    return { Write::Status::Ok, rules_file::format(r) };
 }
 
 Block blocked(bool warn_only, bool alarm_on)

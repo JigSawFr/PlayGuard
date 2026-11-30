@@ -19,6 +19,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 #include <aurore/extern/nlohmann/json.hpp>
 
@@ -46,6 +47,40 @@ Settings from_json(const nlohmann::json& rules);
 // Writes the settings into the document, keeping every other key (a newer
 // version's too). Off removes the key.
 void to_json(nlohmann::json& rules, const Settings& s);
+
+// An order from Home Assistant (`break_interval`, `break_pause`) as the agent
+// takes it (boreale-link, exec_breaks), so that it ends the same with PlayGuard
+// open: an interval of 0 turns the pauses off; turned on from off, the pause is
+// the usual 5 minutes (shorter when the interval is); a pause needs the pauses
+// on; the result must stay valid (the pause shorter than the interval). `s` is
+// left as it was unless the result is Applied.
+enum class OrderResult
+{
+    Applied,
+    BreaksOff,    // a pause's length while the pauses are off
+    OutOfRange,   // the pause would not be shorter than the interval
+};
+OrderResult apply_interval(Settings& s, int minutes);
+OrderResult apply_pause(Settings& s, int minutes);
+
+// rules.json with the pauses set to `s`: what to write, or why nothing is.
+// `text` is the file as read ("" when there is none), `week` the console's
+// limits (Sunday first, 1440 = none) when `week_ok`: a file that is not there
+// (or not readable) is started from it, as the nominal week, only when the
+// pauses are being turned on. Every other key stays as it was, a newer
+// version's too; a newer schema is never written over.
+struct Write
+{
+    enum class Status
+    {
+        Ok,       // `text` is the file to write, or "" when it holds the settings already
+        NoWeek,   // there is no file and the console's week could not be read
+        Newer,    // a later schema wrote the file
+    };
+    Status status = Status::Ok;
+    std::string text;
+};
+Write rules_with(const std::string& text, const Settings& s, const uint16_t (&week)[7], bool week_ok);
 
 // Why the pauses cannot work now, in the order the screen says it.
 enum class Block

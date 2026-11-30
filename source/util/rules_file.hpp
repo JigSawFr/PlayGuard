@@ -8,7 +8,12 @@
 //
 //   nominal:         seven limits, Sunday first, minutes 0..1440, 1440 = none;
 //   active:          false puts the nominal week back (the rules are off);
-//   week_budget_min: the weekly budget in minutes, 0 or absent = none.
+//   week_budget_min: the weekly budget in minutes, 0 or absent = none;
+//   breaks:          {"interval":30,"pause":5}, the eye-care pauses (minutes
+//                    both); absent or unusable = off. The agent rewrites this
+//                    key on an order from Home Assistant (boreale-link,
+//                    sync_rules_set_breaks): read the file again before every
+//                    write, never write from a copy kept since the screen opened.
 //
 // Keys this version does not know stay as the file had them on a rewrite; a
 // newer schema reads as absent and is never written over
@@ -23,6 +28,8 @@ namespace rules_file
 {
 
 constexpr int SCHEMA = 1;
+constexpr int BREAKS_MIN_INTERVAL = 5, BREAKS_MAX_INTERVAL = 240;
+constexpr int BREAKS_MIN_PAUSE = 1, BREAKS_MAX_PAUSE = 60;
 
 struct Rules
 {
@@ -31,6 +38,10 @@ struct Rules
     bool active = true;
     uint16_t nominal[7] = {};
     uint16_t week_budget_min = 0;
+    // The eye-care pauses: minutes of play in a row and of rest; both 0 = off.
+    // The bounds are break_logic's (kept here because util sits below action/).
+    uint16_t breaks_interval_min = 0;
+    uint16_t breaks_pause_min = 0;
     std::string raw;               // the document as read, to keep what is not known
 };
 

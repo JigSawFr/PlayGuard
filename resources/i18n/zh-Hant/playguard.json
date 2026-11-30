@@ -301,7 +301,8 @@
         "bedtime_weekend": "週六和週日",
         "bedtime_days_title": "就寢鬧鐘：{}",
         "bedtime_days_confirm": "{}：將就寢鬧鐘設為 {}？\n\n{} 起可再次遊玩。",
-        "bedtime_days_confirm_off": "{}：關閉就寢鬧鐘？"
+        "bedtime_days_confirm_off": "{}：關閉就寢鬧鐘？",
+        "section_breaks": "休息"
     },
     "activity": {
         "section_totals": "遊玩時間",
@@ -1706,7 +1707,10 @@
             "sns_off": "允許在社群網站上發文",
             "comm_on": "限制與其他玩家交流",
             "comm_off": "允許與其他玩家交流",
-            "export_report": "儲存診斷報告"
+            "export_report": "儲存診斷報告",
+            "break_off": "關閉護眼休息",
+            "break_interval": "將護眼休息設為每 {}",
+            "break_pause": "將休息時長設為 {}"
         },
         "reasons": {
             "unknown_entity": "未知指令",
@@ -2162,5 +2166,20 @@
             "confirm_gist": "你 GitHub 帳戶中的秘密 Gist：在你於 GitHub 上刪除之前，任何擁有連結的人都能查看。報告中絕不包含 PIN 或序號。",
             "done": "報告已傳送\n\n要回報錯誤，請掃描右側的 QR 碼。如果已經有人在協助你，請把左側的 QR 碼給對方。\n\n連結會保留在通知中。要刪除報告，請登入 gist.github.com。"
         }
+    },
+    "breaks": {
+        "title": "護眼休息",
+        "note": "連續遊玩這麼久後，主機會顯示時間到的提示，提醒休息。遊戲會繼續。休息是指不玩的時間，至少與下面的時長一樣長：HOME 選單、睡眠和關機都算。",
+        "interval": "連續遊玩後提醒",
+        "pause": "一次休息至少",
+        "other": "其他…",
+        "summary": "每 {}，休息 {}",
+        "blocked_suspend": "休息需要「僅提醒」（遊玩計時 › 時間到時）：否則主機會在每次休息時停止遊戲。",
+        "blocked_alarm": "請開啟「「時間到」鬧鐘」提示（遊玩計時 › 進階）：關閉時主機不會顯示提示。",
+        "blocked_agent": "休息由 Boréale 代理執行，但尚未安裝（Boréale › 選用模組）。沒有它，就沒有休息提醒。",
+        "range": "連續遊玩為 5 分鐘至 4 小時，休息為 1 分鐘至 1 小時，且短於遊玩時間。",
+        "no_week": "無法讀取計時器的一週設定：暫時無法設定休息。",
+        "newer": "休息儲存在較新版 PlayGuard 寫入的檔案中：保持原樣。",
+        "write_err": "無法將休息設定儲存到 SD 卡。"
     }
 }
