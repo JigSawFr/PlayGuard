@@ -303,6 +303,23 @@
         "bedtime_days_confirm": "{} : régler l'alarme du coucher à {} ?\n\nLe jeu est de nouveau permis à {}.",
         "bedtime_days_confirm_off": "{} : désactiver l'alarme du coucher ?"
     },
+    "week_budget": {
+        "title": "Limite de la semaine",
+        "intro": "Un budget de temps de jeu pour toute la semaine, en plus de la limite de chaque jour : par exemple 1 h par jour au plus et 5 h sur la semaine. Les jours se choisissent librement ; aucune des deux limites n'est dépassée.",
+        "budget": "Temps de jeu de la semaine",
+        "pick": "Limite de la semaine",
+        "status_off": "Pas de limite de la semaine : chaque jour garde sa propre limite.",
+        "status": "{} jouées sur {} cette semaine",
+        "left": "Il reste {} cette semaine",
+        "none_left": "Plus de temps de jeu cette semaine (jusqu'à {})",
+        "lowered_day": "{} : {} au lieu de {} (plafonné par la limite de la semaine)",
+        "note": "La console ne garde qu'une limite par jour. L'agent en arrière-plan abaisse la limite du jour pour que le budget de la semaine tienne, et PlayGuard le montre ici ; sans l'agent, les limites réglées maintenant restent telles quelles. Le temps en plus donné aujourd'hui compte dans la semaine. En mode « avertissement seul », la limite de la semaine ne fait qu'avertir, comme celle du jour. L'appli Nintendo Switch Contrôle parental voit la limite du jour changer.",
+        "apply": "Appliquer la limite de la semaine",
+        "remove": "Retirer la limite de la semaine",
+        "apply_week": "Enregistrer la semaine",
+        "saved": "Limite de la semaine appliquée.",
+        "save_err": "Impossible d'enregistrer la limite de la semaine"
+    },
     "activity": {
         "section_totals": "Temps de jeu",
         "account_all": "Tous les comptes",
@@ -1534,7 +1551,8 @@
             "rescue": "Récupération",
             "bonus": "Temps en plus prévu",
             "restore_bonus": "Temps en plus prévu remis",
-            "schedule_end": "Fin d'un profil programmé"
+            "schedule_end": "Fin d'un profil programmé",
+            "week_budget": "Limite de la semaine"
         },
         "when": "Quand",
         "how": "Origine",

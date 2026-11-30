@@ -18,6 +18,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md). The host tests themsel
   - `rollback` — a build installed in place whose start never reached its first screen: the start-up offers the build before it, A with the PIN screen left takes nothing back, then A with the PIN takes it back.
   - `alarm` — *Today* and the Play timer tab past the limit while the console only warns.
   - `activity_import` — Activity › Import on the made-up spreadsheet of the import folder: the list, the preview, the batch in the archive, then the batch taken out again.
+  - `week_budget` — Play timer › Weekly limit: the screen with no budget, the picker, a 10 h budget (the days it changes in the confirmation, `rules.json` holding it), the week on Play timer, then the budget off and the nominal week put back.
   - `agentlatest` — a fresh `latest.conf` (the agent's checks) on the SD card and the simulated network cut: *Console* shows the versions it names and PlayGuard does not check for updates itself.
   - `sysnotes` — the release notes of the firmware, Atmosphère and hekate from *Console*, against a simulated GitHub and switchbrew.
   - `outside` — *Today*'s notices: changes made outside PlayGuard (a play time that started over, the clock, the limits) and, after 90 s on screen, a console that is not counting play time (it takes about two minutes).

@@ -303,6 +303,23 @@
         "bedtime_days_confirm": "{}：将就寝提醒设为 {}？\n\n{} 起可再次游玩。",
         "bedtime_days_confirm_off": "{}：关闭就寝提醒？"
     },
+    "week_budget": {
+        "title": "Weekly limit",
+        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
+        "budget": "Play time for the week",
+        "pick": "Weekly limit",
+        "status_off": "No weekly limit: each day keeps its own limit.",
+        "status": "{} played of {} this week",
+        "left": "{} left this week",
+        "none_left": "No more play time this week (until {})",
+        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
+        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
+        "apply": "Apply the weekly limit",
+        "remove": "Remove the weekly limit",
+        "apply_week": "Save the week",
+        "saved": "Weekly limit applied.",
+        "save_err": "Could not save the weekly limit"
+    },
     "activity": {
         "section_totals": "游戏时间",
         "account_all": "所有用户",
@@ -1534,7 +1551,8 @@
             "rescue": "恢复",
             "bonus": "计划加时",
             "restore_bonus": "已恢复计划加时前的限制",
-            "schedule_end": "计划配置结束"
+            "schedule_end": "计划配置结束",
+            "week_budget": "Weekly limit"
         },
         "when": "时间",
         "how": "来源",

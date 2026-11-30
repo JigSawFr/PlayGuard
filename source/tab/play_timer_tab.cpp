@@ -15,9 +15,11 @@
 #include "action/pt_flow.hpp"
 #include "action/pt_logic.hpp"
 #include "action/session_pause.hpp"
+#include "action/week_budget_flow.hpp"
 #include "activity/play_timer_advanced_activity.hpp"
 #include "activity/play_timer_perday_activity.hpp"
 #include "activity/profiles_activity.hpp"
+#include "activity/week_budget_activity.hpp"
 #include "app.hpp"
 #include "tab/clock_tab.hpp"
 #include "ui/play_ui.hpp"
@@ -89,7 +91,7 @@ PlayTimerTab::PlayTimerTab()
     // The keys and the bars' key on two lines when the text is larger.
     kit::wrap(this->getView("cpt_keys_idle"));
     kit::wrap(this->getView("pt_chips"));
-    this->list.apply({ { "pt_split", "calendar" }, { "pt_today", "today" }, { "pt_console_lock", "gamepad" }, { "pt_clock", "globe" },
+    this->list.apply({ { "pt_split", "calendar" }, { "pt_week_budget", "timer" }, { "pt_today", "today" }, { "pt_console_lock", "gamepad" }, { "pt_clock", "globe" },
                        { "pt_bedtime_reset", "moon" }, { "pt_extra_amounts", "plus" },
                        { "pt_extra_auto", "refresh" }, { "pt_advanced", "settings" }, { "pt_remove", "trash" } });
     // Removing the limit: last, apart, in coral (as Security's "Delete all").
@@ -212,6 +214,11 @@ PlayTimerTab::PlayTimerTab()
         aurore::Application::pushActivity(PlayTimerPerDayActivity::week_split());
         return true;
     });
+    week_budget->registerClickAction([](aurore::View*) {
+        if (ui::refuse_read_only()) return true;
+        aurore::Application::pushActivity(new WeekBudgetActivity());
+        return true;
+    });
     bedtime_reset->registerClickAction([this](aurore::View*) {
         pt_flow::choose_bedtime_end(this->pt, this->refresher());
         return true;
@@ -261,7 +268,7 @@ void PlayTimerTab::refresh()
     const bool writable = fw_ok && !app::read_only();
 
     ui::set_visible(fw_note.getView(), !fw_ok);
-    for (aurore::View* v : { (aurore::View*)limit_header.getView(), (aurore::View*)split.getView(),
+    for (aurore::View* v : { (aurore::View*)limit_header.getView(), (aurore::View*)split.getView(), (aurore::View*)week_budget.getView(),
                            (aurore::View*)today.getView(), (aurore::View*)limit_note.getView(),
                            (aurore::View*)lock_header.getView(), (aurore::View*)console_lock_cell.getView(),
                            (aurore::View*)console_lock_note.getView() })
@@ -271,7 +278,7 @@ void PlayTimerTab::refresh()
     ui::set_visible(time_up_chip.getView(), fw_ok && this->pt.valid && pt_configured(this->pt.block));
     const int wd = ui::today_weekday();
     // Read-only: the actions that write stay in sight, greyed (A says why).
-    for (aurore::DetailCell* c : { (aurore::DetailCell*)split.getView(), (aurore::DetailCell*)console_lock_cell.getView(),
+    for (aurore::DetailCell* c : { (aurore::DetailCell*)split.getView(), (aurore::DetailCell*)week_budget.getView(), (aurore::DetailCell*)console_lock_cell.getView(),
                                  (aurore::DetailCell*)bedtime_reset.getView(),
                                  (aurore::DetailCell*)extra_amounts.getView(), (aurore::DetailCell*)extra_auto.getView() })
         ui::show_writable(c, writable);
@@ -305,9 +312,17 @@ void PlayTimerTab::refresh()
             ? date::hh_mm(this->pt.bedtime_reset_hour, this->pt.bedtime_reset_minute) : na);
     }
 
+    // While a weekly budget applies the console holds the week it lowered:
+    // the editor shows and saves the week the parent set (rules.json's).
+    const week_budget_flow::Status budget = week_budget_flow::status(this->pt);
+    this->budget_on = budget.rules_on && budget.budget_min > 0;
+    for (int d = 0; d < 7; d++)
+        this->base[d] = this->budget_on ? (budget.nominal[d] >= 1440 ? PT_DAY_NOLIMIT : budget.nominal[d]) : this->pt.day_min[d];
+    ui::set_detail(week_budget, budget.budget_min > 0 ? ui::fmt_played(budget.budget_min) : "playguard/common/off"_i18n);
+
     this->list.sync();
     if (this->pt.valid && !keep)
-        for (int d = 0; d < 7; d++) this->pending[d] = this->pt.day_min[d];
+        for (int d = 0; d < 7; d++) this->pending[d] = this->base[d];
     ui::set_visible(top.getView(), this->pt.fw_supported);
     if (!this->pt.fw_supported) cadran::set_pill("playguard/play_timer/fw_too_old_short"_i18n, "alert", cadran::Tone::WARN);
     else if (!this->pt.valid || !pt_configured(this->pt.block)) cadran::set_pill("playguard/cadran/pill/timer_none"_i18n, "timer");
@@ -322,7 +337,7 @@ bool PlayTimerTab::changes() const
 {
     if (!this->pt.valid) return false;
     for (int d = 0; d < 7; d++)
-        if (this->pending[d] != this->pt.day_min[d]) return true;
+        if (this->pending[d] != this->base[d]) return true;
     return false;
 }
 
@@ -341,6 +356,12 @@ void PlayTimerTab::save()
     // (then the one dialog explains the temporary unlock).
     std::array<uint16_t, 7> snapshot;
     for (int d = 0; d < 7; d++) snapshot[d] = this->pending[d];
+    // A weekly budget applies: the week is the nominal one, the console
+    // gets what the budget holds for it (action/week_budget_flow).
+    if (this->budget_on) {
+        week_budget_flow::save_week(this->pt, snapshot.data(), this->refresher());
+        return;
+    }
     pt_flow::confirm_write("", "playguard/play_timer/confirm_set"_i18n, [this, snapshot](bool did_unlock) {
         Result rc = pt_flow::write_days(snapshot.data(), "per_day");
         pt_flow::finish_write(rc, did_unlock, "playguard/play_timer/written_days"_i18n,
@@ -355,7 +376,7 @@ void PlayTimerTab::discard()
         return;
     }
     ui::confirm("playguard/play_timer/perday/discard_body"_i18n, "playguard/play_timer/perday/discard_confirm"_i18n, [this]() {
-        for (int d = 0; d < 7; d++) this->pending[d] = this->pt.day_min[d];
+        for (int d = 0; d < 7; d++) this->pending[d] = this->base[d];
         this->rerender();
     }, nullptr, true);
 }
@@ -418,7 +439,7 @@ void PlayTimerTab::rerender()
     const PtState& timer = this->pt;
     cadran::kit::set_kicker(kicker, "playguard/play_timer/week_title"_i18n);
     summary->setText(timer.valid ? summary_of(this->pending) : "cadran/common/unavailable"_i18n);
-    if (timer.valid) week_editor->show(this->pending, timer.day_min);
+    if (timer.valid) week_editor->show(this->pending, this->base);
 
     // The profile these limits are, else the one the console's are or how
     // many are saved.
@@ -436,7 +457,7 @@ void PlayTimerTab::rerender()
     int changed = 0, first = -1;
     for (int i = 0; i < 7; i++) {   // from the week's first day
         const int d = week_start::day_at(i, ui::week_first());
-        if (timer.valid && this->pending[d] != timer.day_min[d]) {
+        if (timer.valid && this->pending[d] != this->base[d]) {
             changed++;
             if (first < 0) first = d;
         }
@@ -445,7 +466,7 @@ void PlayTimerTab::rerender()
         pending_text->setText((changed == 1 ? "playguard/play_timer/perday/unsaved_count_one"_i18n : aurore::getStr("playguard/play_timer/perday/unsaved_count", changed)) + " · " +
                               aurore::getStr("playguard/cadran/week/first_change",
                                            ui::day_short(first),
-                                           limit_text(timer.day_min[first]), limit_text(this->pending[first])));
+                                           limit_text(this->base[first]), limit_text(this->pending[first])));
         pending_text->setThemeColor("textColor", "cadran/amber");
     } else {
         // A bonus planned raises its day for now: said, so that day's bar is

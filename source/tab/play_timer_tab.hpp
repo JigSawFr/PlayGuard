@@ -32,6 +32,8 @@ class PlayTimerTab : public TabBase
     PtState pt = {};   // the state the last refresh read
     cadran::List list;
     uint16_t     pending[7] = {};
+    uint16_t     base[7] = {};      // the week the editor compares with: the console's, or the nominal one while a weekly budget applies
+    bool         budget_on = false;
     aurore::ActionIdentifier save_action = 0;   // + while there is something to save
     int          play_listener = -1;            // play_data: the week's time played
     uint32_t     played_min[7] = {};            // its minutes, per weekday
@@ -50,6 +52,7 @@ class PlayTimerTab : public TabBase
     AURORE_BIND(aurore::Label,       fw_note,         "pt_fw_note");
     AURORE_BIND(aurore::Header,      limit_header,    "pt_limit_header");
     AURORE_BIND(aurore::DetailCell,  split,           "pt_split");
+    AURORE_BIND(aurore::DetailCell,  week_budget,     "pt_week_budget");
     AURORE_BIND(aurore::DetailCell,  today,           "pt_today");
     AURORE_BIND(aurore::Label,       limit_note,      "pt_limit_note");
     AURORE_BIND(aurore::Header,      lock_header,     "pt_lock_header");

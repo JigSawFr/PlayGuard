@@ -303,6 +303,23 @@
         "bedtime_days_confirm": "{}: definir o alarme de hora de dormir para {}?\n\nPode voltar a jogar às {}.",
         "bedtime_days_confirm_off": "{}: desativar o alarme de hora de dormir?"
     },
+    "week_budget": {
+        "title": "Weekly limit",
+        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
+        "budget": "Play time for the week",
+        "pick": "Weekly limit",
+        "status_off": "No weekly limit: each day keeps its own limit.",
+        "status": "{} played of {} this week",
+        "left": "{} left this week",
+        "none_left": "No more play time this week (until {})",
+        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
+        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
+        "apply": "Apply the weekly limit",
+        "remove": "Remove the weekly limit",
+        "apply_week": "Save the week",
+        "saved": "Weekly limit applied.",
+        "save_err": "Could not save the weekly limit"
+    },
     "activity": {
         "section_totals": "Tempo de jogo",
         "account_all": "Todas as contas",
@@ -1534,7 +1551,8 @@
             "rescue": "Recuperação",
             "bonus": "Tempo extra previsto",
             "restore_bonus": "Tempo extra previsto restaurado",
-            "schedule_end": "Fim de um perfil agendado"
+            "schedule_end": "Fim de um perfil agendado",
+            "week_budget": "Weekly limit"
         },
         "when": "Quando",
         "how": "Origem",

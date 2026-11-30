@@ -4,11 +4,14 @@
 // (library/boreale-link, sync_rules) reads it. Plain C++ over a string, so a
 // host suite runs it (tests/rules_file); the caller reads and writes the file.
 //
-//   {"schema":1,"active":true,"nominal":[60,60,60,60,60,60,1440],"week_budget_min":300}
+//   {"schema":1,"active":true,"nominal":[60,60,60,60,60,60,1440],"week_budget_min":300,"week_first_day":1}
 //
 //   nominal:         seven limits, Sunday first, minutes 0..1440, 1440 = none;
 //   active:          false puts the nominal week back (the rules are off);
-//   week_budget_min: the weekly budget in minutes, 0 or absent = none.
+//   week_budget_min: the weekly budget in minutes, 0 or absent = none;
+//   week_first_day: the day the budget's week begins on, 0 Sunday to 6
+//                   Saturday (PlayGuard's "The week begins on", the language's
+//                   day until chosen); absent = Monday, as the agent reads it.
 //
 // Keys this version does not know stay as the file had them on a rewrite; a
 // newer schema reads as absent and is never written over
@@ -31,6 +34,7 @@ struct Rules
     bool active = true;
     uint16_t nominal[7] = {};
     uint16_t week_budget_min = 0;
+    int week_first_day = -1;       // 0..6, -1 absent (the agent takes Monday)
     std::string raw;               // the document as read, to keep what is not known
 };
 
@@ -42,5 +46,9 @@ Rules parse(const std::string& text);
 // The text to write: `r`'s known keys over `r.raw`'s others. "" when `r.newer`
 // (never written over).
 std::string format(const Rules& r);
+
+// Whether the document read carries `key` (another rule's: "breaks"), so that
+// switching the budget off does not switch those off with it.
+bool has_key(const Rules& r, const char* key);
 
 }   // namespace rules_file

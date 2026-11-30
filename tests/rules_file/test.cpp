@@ -23,6 +23,29 @@ static void test_reads()
     CHECK(r.week_budget_min == 7 * 24 * 60);
 }
 
+static void test_first_day()
+{
+    Rules r = parse(R"({"schema":1,"nominal":[1,1,1,1,1,1,1],"week_budget_min":300,"week_first_day":0})");
+    CHECK(r.valid && r.week_first_day == 0);
+    // Absent, out of range or not a number: absent (the agent takes Monday).
+    CHECK(parse(R"({"nominal":[1,1,1,1,1,1,1]})").week_first_day == -1);
+    CHECK(parse(R"({"nominal":[1,1,1,1,1,1,1],"week_first_day":7})").week_first_day == -1);
+    CHECK(parse(R"({"nominal":[1,1,1,1,1,1,1],"week_first_day":"1"})").week_first_day == -1);
+    // Written when set, the key gone when not.
+    r.week_first_day = 6;
+    CHECK(parse(format(r)).week_first_day == 6);
+    r.week_first_day = -1;
+    CHECK(format(r).find("week_first_day") == std::string::npos);
+}
+
+static void test_has_key()
+{
+    const Rules r = parse(R"({"schema":1,"nominal":[1,1,1,1,1,1,1],"breaks":{"interval":30,"pause":5}})");
+    CHECK(has_key(r, "breaks"));
+    CHECK(!has_key(r, "week_budget_min"));
+    CHECK(!has_key(Rules{}, "breaks"));
+}
+
 static void test_schema()
 {
     // No schema counts as 1.
@@ -68,6 +91,8 @@ static void test_rewrite_keeps_unknown()
 int main()
 {
     test_reads();
+    test_first_day();
+    test_has_key();
     test_schema();
     test_damaged();
     test_rewrite_keeps_unknown();

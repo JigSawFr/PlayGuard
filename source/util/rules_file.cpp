@@ -38,6 +38,9 @@ Rules parse(const std::string& text)
     int64_t budget = 0;
     if (json_util::integer_at(j, "week_budget_min", &budget) && budget > 0)
         r.week_budget_min = static_cast<uint16_t>(budget > BUDGET_MAX ? BUDGET_MAX : budget);
+    int64_t first = 0;
+    if (json_util::integer_at(j, "week_first_day", &first) && first >= 0 && first <= 6)
+        r.week_first_day = static_cast<int>(first);
     r.valid = true;
     return r;
 }
@@ -54,7 +57,15 @@ std::string format(const Rules& r)
     j["nominal"] = nominal;
     if (r.week_budget_min > 0) j["week_budget_min"] = r.week_budget_min;
     else j.erase("week_budget_min");
+    if (r.week_first_day >= 0 && r.week_first_day <= 6) j["week_first_day"] = r.week_first_day;
+    else j.erase("week_first_day");
     return j.dump() + "\n";
+}
+
+bool has_key(const Rules& r, const char* key)
+{
+    nlohmann::json j;
+    return json_util::parse(r.raw, &j) && j.is_object() && j.contains(key);
 }
 
 }   // namespace rules_file
