@@ -137,7 +137,7 @@ class GameCheckActivity : public aurore::Activity
     // Lists the console's entries, then checks what changed (`all`: every
     // game), and `also` (0: none) whatever its entry says.
     void refresh(bool all, u64 also);
-    void check(std::vector<GameRecord> records, bool full);
+    void check(std::vector<GameRecord> records, bool full, std::vector<GameFacts> prior);
     void status_text(const std::string& text);
     void status_text(const std::string& text, const char* color);
     // The check under way: in the card when it shows, else on the status line.

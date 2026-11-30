@@ -3,6 +3,8 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "gamecheck.h"
 
+#include <string.h>
+
 u32 gamecheck_sysver_to_hos(u32 v)
 {
     if (!v) return 0;
@@ -132,4 +134,19 @@ GameCategory gamecheck_category(const GameFacts *g, GameIssue issue, u32 current
     if (fix & (GA_RESET_LAUNCH | GA_REMOVE_UPDATE)) return GC_CAT_FIX;
     if (issue == GC_STORAGE_UNAVAILABLE || issue == GC_KEY_TOO_NEW || issue == GC_FIRMWARE_TOO_OLD) return GC_CAT_SYSTEM;
     return GC_CAT_REINSTALL;
+}
+
+bool gamecheck_prior_usable(const GameFacts *prior, const GameRecord *record)
+{
+    return prior && record && prior->app_id && prior->app_id == record->app_id &&
+           prior->record_updated == record->updated && prior->record_event == record->event;
+}
+
+const GameRights *gamecheck_prior_rights(const GameFacts *prior, const u8 content_id[16])
+{
+    if (!prior) return NULL;
+    const u32 n = prior->rights_count < GAMECHECK_MAX_RIGHTS ? prior->rights_count : GAMECHECK_MAX_RIGHTS;
+    for (u32 i = 0; i < n; i++)
+        if (memcmp(prior->rights[i].content_id, content_id, 16) == 0) return &prior->rights[i];
+    return NULL;
 }
