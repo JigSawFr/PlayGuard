@@ -301,7 +301,8 @@
         "bedtime_weekend": "Sábado e domingo",
         "bedtime_days_title": "Alarme de hora de dormir: {}",
         "bedtime_days_confirm": "{}: definir o alarme de hora de dormir para as {}?\n\nPode voltar a jogar às {}.",
-        "bedtime_days_confirm_off": "{}: desativar o alarme de hora de dormir?"
+        "bedtime_days_confirm_off": "{}: desativar o alarme de hora de dormir?",
+        "section_breaks": "Pausas"
     },
     "week_budget": {
         "title": "Weekly limit",
@@ -1724,7 +1725,10 @@
             "sns_off": "permitir as publicações nas redes sociais",
             "comm_on": "restringir a comunicação com outros jogadores",
             "comm_off": "permitir a comunicação com outros jogadores",
-            "export_report": "guardar um relatório de diagnóstico"
+            "export_report": "guardar um relatório de diagnóstico",
+            "break_off": "desativar as pausas para os olhos",
+            "break_interval": "definir as pausas para os olhos a cada {}",
+            "break_pause": "definir a duração de uma pausa em {}"
         },
         "reasons": {
             "unknown_entity": "ordem desconhecida",
@@ -2180,5 +2184,20 @@
             "confirm_gist": "Um gist secreto na sua conta GitHub: qualquer pessoa com a ligação pode lê-lo, até que o apague no GitHub. Nunca contém o PIN nem o número de série.",
             "done": "Relatório enviado\n\nPara comunicar um erro, digitalize o código da direita. Se alguém já o está a ajudar, dê-lhe o da esquerda.\n\nA ligação fica nas notificações. Para eliminar o relatório, inicie sessão em gist.github.com."
         }
+    },
+    "breaks": {
+        "title": "Pausas para os olhos",
+        "note": "Após este tempo de jogo seguido, a consola mostra a mensagem de fim de tempo, como lembrete para descansar. O jogo continua. Uma pausa é um período sem jogar pelo menos tão longo como a duração abaixo: o menu HOME, a suspensão e a consola desligada contam.",
+        "interval": "Lembrar-me após",
+        "pause": "Uma pausa dura pelo menos",
+        "other": "Outro…",
+        "summary": "A cada {}, pausa de {}",
+        "blocked_suspend": "As pausas precisam de «Só avisar» (Temporizador › Quando o tempo acabar): a consola pararia o jogo a cada pausa.",
+        "blocked_alarm": "Ative o alarme «Alarme \"Tempo esgotado\"» (Temporizador › Avançado): sem ele, a consola não mostra nenhuma mensagem.",
+        "blocked_agent": "O agente Boréale aplica as pausas e não está instalado (Boréale › Módulos opcionais). Sem ele, nada lembra de descansar.",
+        "range": "O jogo seguido vai de 5 min a 4 h, uma pausa de 1 min a 1 h, e é mais curta do que o jogo.",
+        "no_week": "Não foi possível ler a semana do temporizador: as pausas ainda não podem ser configuradas.",
+        "newer": "As pausas estão num ficheiro escrito por um PlayGuard mais recente: fica como está.",
+        "write_err": "Não foi possível guardar as pausas no cartão SD."
     }
 }

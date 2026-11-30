@@ -301,7 +301,8 @@
         "bedtime_weekend": "Zaterdag en zondag",
         "bedtime_days_title": "Bedtijdalarm: {}",
         "bedtime_days_confirm": "{}: bedtijdalarm op {} zetten?\n\nEr mag weer gespeeld worden vanaf {}.",
-        "bedtime_days_confirm_off": "{}: bedtijdalarm uitzetten?"
+        "bedtime_days_confirm_off": "{}: bedtijdalarm uitzetten?",
+        "section_breaks": "Pauzes"
     },
     "week_budget": {
         "title": "Weekly limit",
@@ -1724,7 +1725,10 @@
             "sns_off": "berichten op sociale media toestaan",
             "comm_on": "communicatie met andere spelers beperken",
             "comm_off": "communicatie met andere spelers toestaan",
-            "export_report": "een diagnoserapport opslaan"
+            "export_report": "een diagnoserapport opslaan",
+            "break_off": "de oogpauzes uitzetten",
+            "break_interval": "de oogpauzes instellen op elke {}",
+            "break_pause": "de duur van een pauze instellen op {}"
         },
         "reasons": {
             "unknown_entity": "onbekende opdracht",
@@ -2180,5 +2184,20 @@
             "confirm_gist": "Een geheime gist in je GitHub-account: iedereen met de link kan hem lezen, tot je hem op GitHub verwijdert. Hij bevat nooit de pincode of het serienummer.",
             "done": "Rapport verstuurd\n\nScan de rechtercode om een bug te melden. Helpt iemand je al, geef die dan de linker.\n\nDe link blijft in de meldingen staan. Log in op gist.github.com om het rapport te verwijderen."
         }
+    },
+    "breaks": {
+        "title": "Oogpauzes",
+        "note": "Na zoveel speeltijd achter elkaar toont de console haar bericht dat de tijd om is, als herinnering om te rusten. Het spel gaat door. Een pauze is een tijd zonder spelen die minstens zo lang duurt als de duur hieronder: het HOME-menu, slaapstand en een uitgeschakelde console tellen mee.",
+        "interval": "Herinner me na",
+        "pause": "Een pauze duurt minstens",
+        "other": "Anders…",
+        "summary": "Elke {}, {} pauze",
+        "blocked_suspend": "Pauzes vereisen “Alleen waarschuwen” (Speeltijd › Als de tijd om is): de console zou het spel bij elke pauze stoppen.",
+        "blocked_alarm": "Zet het alarm “Alarm \"Tijd is om\"” aan (Speeltijd › Geavanceerd): zonder dat toont de console geen bericht.",
+        "blocked_agent": "De Boréale-agent past de pauzes toe en is niet geïnstalleerd (Boréale › Optionele modules). Zonder hem herinnert niets aan rusten.",
+        "range": "Speeltijd achter elkaar is 5 min tot 4 u, een pauze 1 min tot 1 u en korter dan het spelen.",
+        "no_week": "De week van de timer kon niet worden gelezen: de pauzes kunnen nog niet worden ingesteld.",
+        "newer": "De pauzes staan in een bestand van een nieuwere PlayGuard: het blijft ongewijzigd.",
+        "write_err": "De pauzes konden niet op de SD-kaart worden opgeslagen."
     }
 }

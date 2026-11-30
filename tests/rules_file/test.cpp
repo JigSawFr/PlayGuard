@@ -38,14 +38,6 @@ static void test_first_day()
     CHECK(format(r).find("week_first_day") == std::string::npos);
 }
 
-static void test_has_key()
-{
-    const Rules r = parse(R"({"schema":1,"nominal":[1,1,1,1,1,1,1],"breaks":{"interval":30,"pause":5}})");
-    CHECK(has_key(r, "breaks"));
-    CHECK(!has_key(r, "week_budget_min"));
-    CHECK(!has_key(Rules{}, "breaks"));
-}
-
 static void test_schema()
 {
     // No schema counts as 1.
@@ -88,11 +80,41 @@ static void test_rewrite_keeps_unknown()
     CHECK(parse(format(fresh)).valid);
 }
 
+static void test_breaks()
+{
+    Rules r = parse(R"({"schema":1,"nominal":[60,60,60,60,60,60,1440],"breaks":{"interval":30,"pause":5,"x":1}})");
+    CHECK(r.valid && r.breaks_interval_min == 30 && r.breaks_pause_min == 5);
+    // Off: absent, or unusable (out of range, pause not shorter, not numbers).
+    for (const char* b : { "", ",\"breaks\":{\"interval\":4,\"pause\":1}", ",\"breaks\":{\"interval\":241,\"pause\":5}",
+                           ",\"breaks\":{\"interval\":30,\"pause\":0}", ",\"breaks\":{\"interval\":30,\"pause\":30}",
+                           ",\"breaks\":{\"interval\":\"30\",\"pause\":5}", ",\"breaks\":7", ",\"breaks\":{\"every\":45}" }) {
+        const Rules o = parse(std::string(R"({"schema":1,"nominal":[1,1,1,1,1,1,1])") + b + "}");
+        CHECK(o.valid && o.breaks_interval_min == 0 && o.breaks_pause_min == 0);
+    }
+    // Written: the other keys stay, and what a newer version added to `breaks`.
+    r.breaks_pause_min = 10;
+    const std::string out = format(r);
+    const Rules back = parse(out);
+    CHECK(back.breaks_interval_min == 30 && back.breaks_pause_min == 10);
+    CHECK(out.find("\"x\":1") != std::string::npos);
+    // Off removes the key; a file with no change keeps even an unusable one.
+    Rules off = back;
+    off.breaks_interval_min = off.breaks_pause_min = 0;
+    CHECK(format(off).find("breaks") == std::string::npos);
+    Rules odd = parse(R"({"schema":1,"nominal":[1,1,1,1,1,1,1],"breaks":{"every":45}})");
+    CHECK(format(odd).find("\"every\":45") != std::string::npos);
+    // On from nothing.
+    Rules fresh = parse(R"({"schema":1,"nominal":[1,1,1,1,1,1,1]})");
+    fresh.breaks_interval_min = 45;
+    fresh.breaks_pause_min = 5;
+    CHECK(parse(format(fresh)).breaks_interval_min == 45);
+}
+
 int main()
 {
+    test_breaks();
     test_reads();
     test_first_day();
-    test_has_key();
     test_schema();
     test_damaged();
     test_rewrite_keeps_unknown();

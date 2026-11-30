@@ -12,6 +12,11 @@
 //   week_first_day: the day the budget's week begins on, 0 Sunday to 6
 //                   Saturday (PlayGuard's "The week begins on", the language's
 //                   day until chosen); absent = Monday, as the agent reads it.
+//   breaks:          {"interval":30,"pause":5}, the eye-care pauses (minutes
+//                    both); absent or unusable = off. The agent rewrites this
+//                    key on an order from Home Assistant (boreale-link,
+//                    sync_rules_set_breaks): read the file again before every
+//                    write, never write from a copy kept since the screen opened.
 //
 // Keys this version does not know stay as the file had them on a rewrite; a
 // newer schema reads as absent and is never written over
@@ -26,6 +31,8 @@ namespace rules_file
 {
 
 constexpr int SCHEMA = 1;
+constexpr int BREAKS_MIN_INTERVAL = 5, BREAKS_MAX_INTERVAL = 240;
+constexpr int BREAKS_MIN_PAUSE = 1, BREAKS_MAX_PAUSE = 60;
 
 struct Rules
 {
@@ -35,6 +42,10 @@ struct Rules
     uint16_t nominal[7] = {};
     uint16_t week_budget_min = 0;
     int week_first_day = -1;       // 0..6, -1 absent (the agent takes Monday)
+    // The eye-care pauses: minutes of play in a row and of rest; both 0 = off.
+    // The bounds are break_logic's (kept here because util sits below action/).
+    uint16_t breaks_interval_min = 0;
+    uint16_t breaks_pause_min = 0;
     std::string raw;               // the document as read, to keep what is not known
 };
 
@@ -46,9 +57,5 @@ Rules parse(const std::string& text);
 // The text to write: `r`'s known keys over `r.raw`'s others. "" when `r.newer`
 // (never written over).
 std::string format(const Rules& r);
-
-// Whether the document read carries `key` (another rule's: "breaks"), so that
-// switching the budget off does not switch those off with it.
-bool has_key(const Rules& r, const char* key);
 
 }   // namespace rules_file

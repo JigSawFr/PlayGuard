@@ -301,7 +301,8 @@
         "bedtime_weekend": "Sabato e domenica",
         "bedtime_days_title": "Sogni d'oro: {}",
         "bedtime_days_confirm": "{}: impostare Sogni d'oro alle {}?\n\nSi può giocare di nuovo dalle {}.",
-        "bedtime_days_confirm_off": "{}: disattivare Sogni d'oro?"
+        "bedtime_days_confirm_off": "{}: disattivare Sogni d'oro?",
+        "section_breaks": "Pause"
     },
     "week_budget": {
         "title": "Weekly limit",
@@ -1724,7 +1725,10 @@
             "sns_off": "consentire la pubblicazione sui social media",
             "comm_on": "limitare la comunicazione con altri giocatori",
             "comm_off": "consentire la comunicazione con altri giocatori",
-            "export_report": "salvare un rapporto di diagnostica"
+            "export_report": "salvare un rapporto di diagnostica",
+            "break_off": "disattivare le pause per gli occhi",
+            "break_interval": "impostare le pause per gli occhi ogni {}",
+            "break_pause": "impostare la durata di una pausa a {}"
         },
         "reasons": {
             "unknown_entity": "comando sconosciuto",
@@ -2180,5 +2184,20 @@
             "confirm_gist": "Un gist segreto nel tuo account GitHub: chiunque abbia il link può leggerlo, finché non lo elimini su GitHub. Non contiene mai il PIN né il numero di serie.",
             "done": "Rapporto inviato\n\nPer segnalare un bug, scansiona il codice a destra. Se qualcuno ti sta già aiutando, dagli quello a sinistra.\n\nIl link resta nelle notifiche. Per eliminare il rapporto, accedi su gist.github.com."
         }
+    },
+    "breaks": {
+        "title": "Pause per gli occhi",
+        "note": "Dopo questo tempo di gioco continuato, la console mostra il messaggio di fine tempo, come promemoria per riposare. Il gioco continua. Una pausa è un periodo senza gioco lungo almeno quanto la durata qui sotto: il menu HOME, la sospensione e la console spenta contano.",
+        "interval": "Ricordami dopo",
+        "pause": "Una pausa dura almeno",
+        "other": "Altro…",
+        "summary": "Ogni {}, pausa di {}",
+        "blocked_suspend": "Le pause richiedono «Solo avviso» (Timer › Quando il tempo è scaduto): la console fermerebbe il gioco a ogni pausa.",
+        "blocked_alarm": "Attiva l’allarme «Avviso \"Tempo scaduto\"» (Timer › Avanzate): senza, la console non mostra alcun messaggio.",
+        "blocked_agent": "L’agente Boréale applica le pause e non è installato (Boréale › Moduli facoltativi). Senza, nulla ricorda di riposare.",
+        "range": "Il gioco continuato va da 5 min a 4 h, una pausa da 1 min a 1 h, ed è più breve del gioco.",
+        "no_week": "Non è stato possibile leggere la settimana del timer: le pause non possono ancora essere impostate.",
+        "newer": "Le pause sono in un file scritto da un PlayGuard più recente: resta com’è.",
+        "write_err": "Non è stato possibile salvare le pause sulla scheda SD."
     }
 }

@@ -138,7 +138,7 @@ void set_budget(const PtState& pt, uint16_t minutes, std::function<void()> done)
     r.week_budget_min = minutes;
     r.week_first_day = ui::week_first();
     // Another rule (the pauses) keeps the file on when the budget goes.
-    r.active = minutes > 0 || rules_file::has_key(r, "breaks");
+    r.active = minutes > 0 || (r.breaks_interval_min > 0 && r.breaks_pause_min > 0);
     const auto days = week_to_hold(pt, minutes, r.nominal);
     apply(pt, r, days, minutes > 0 ? "playguard/week_budget/apply"_i18n : "playguard/week_budget/remove"_i18n, done);
 }

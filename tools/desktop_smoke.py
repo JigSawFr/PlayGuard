@@ -207,6 +207,7 @@ CADRANSTATES = SCENARIO == "cadranstates"
 CADRANUNLOCKED = SCENARIO == "cadranunlocked"
 CADRANLARGE = SCENARIO == "cadranlarge"
 BEDTIME = SCENARIO == "bedtime"
+BREAKS = SCENARIO == "breaks"
 FORWARDERS = SCENARIO == "forwarders"
 HBMENU = SCENARIO == "hbmenu"
 HOMEBREW = SCENARIO == "homebrew"
@@ -666,6 +667,13 @@ if CADRANLARGE:
     # The text 25 % bigger, as the console docked draws it by default.
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
     json.dump({"schema": 1, "text_size": "large"}, open(config_file, "w"))
+if BREAKS:
+    # The timer only warns at the limit (the pauses need it), no rules.json yet
+    # and no agent on the card: the screen says so until the agent is there.
+    env.setdefault("PLAYGUARD_SIM_ALARM_ONLY", "1")
+    shutil.rmtree(AGENT_DIR, ignore_errors=True)
+    if os.path.exists(os.path.join(nand_dir, "rules.json")):
+        os.remove(os.path.join(nand_dir, "rules.json"))
 if BEDTIME:
     # 20:00 (above), an hour before the simulated bedtime (21:00 every day),
     # with 90 minutes left: the bedtime stops play first.
@@ -2770,6 +2778,56 @@ if BEDTIME:
     key("Return")
     time.sleep(1)              # the screen's own entrance over
     shot("02_child")           # the ring: 1 h until bedtime
+    finish()
+if BREAKS:
+    rules_file = os.path.join(nand_dir, "rules.json")
+    def rules():
+        try:
+            return json.load(open(rules_file))
+        except (OSError, ValueError):
+            return None
+    key("Down", steps("dashboard", "play_timer"))
+    key("Right")
+    go_to("Eye-care pauses", most=40)
+    shot("01_timer_line")       # Play timer, the line for the pauses: off
+    key("Return")
+    shot("02_off")              # the screen: off, the length greyed
+    key("Return")               # Remind me after
+    shot("03_picker")           # Off, 30, 45, 60, 90, Other…
+    key("Down", 2)              # 45 min
+    key("Return")
+    time.sleep(1)
+    r = rules()
+    if not r or r.get("breaks") != {"interval": 45, "pause": 5} or len(r.get("nominal", [])) != 7 or r.get("active") is not True:
+        fail("rules.json is not the console's week with the pauses every 45 min: %r" % (r,))
+    shot("04_on_no_agent")      # on: 45 min, a 5 min pause; says the agent is not installed
+    key("Down")                 # A pause lasts at least
+    key("Return")
+    key("Down")                 # 10 min
+    key("Return")
+    time.sleep(1)
+    if rules()["breaks"] != {"interval": 45, "pause": 10}:
+        fail("the pause is not 10 min in rules.json: %r" % (rules(),))
+    # The agent rewrites the key on an order from Home Assistant, and is installed.
+    os.makedirs(os.path.join(AGENT_DIR, "flags"), exist_ok=True)
+    open(os.path.join(AGENT_DIR, "exefs.nsp"), "wb").write(b"PFS0" + b"made-up agent" * 64)
+    open(os.path.join(AGENT_DIR, "version.txt"), "w").write("version=9.9.9\n")
+    r = rules()
+    r["breaks"] = {"interval": 60, "pause": 15}
+    json.dump(r, open(rules_file, "w"))
+    key("Escape")               # the screen is read again when it opens
+    key("Return")
+    time.sleep(1)
+    shot("05_adopted")          # 1 h and 15 min: the file's, not a copy kept
+    key("Return")               # Remind me after: Off, which turns the pauses off
+    key("Up", 3)
+    key("Return")
+    time.sleep(1)
+    if "breaks" in rules():
+        fail("the pauses are off but rules.json still has them: %r" % (rules(),))
+    if rules().get("nominal") != r["nominal"]:
+        fail("the week the parent set changed")
+    shot("06_off_again")
     finish()
 if ALARM:
     shot("01_overview_over")   # Today: the time over the limit, not a time left

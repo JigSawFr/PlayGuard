@@ -9,6 +9,8 @@
 #include <aurore/cadran/ui/cadran_frame.hpp>
 #include <aurore/cadran/ui/cadran_kit.hpp>
 
+#include "action/break_logic.hpp"
+#include "action/breaks_flow.hpp"
 #include "action/console_lock.hpp"
 #include "action/outside_watch.hpp"
 #include "action/play_data.hpp"
@@ -17,6 +19,7 @@
 #include "action/session_pause.hpp"
 #include "action/week_budget_flow.hpp"
 #include "activity/play_timer_advanced_activity.hpp"
+#include "activity/play_timer_breaks_activity.hpp"
 #include "activity/play_timer_perday_activity.hpp"
 #include "activity/profiles_activity.hpp"
 #include "activity/week_budget_activity.hpp"
@@ -92,7 +95,7 @@ PlayTimerTab::PlayTimerTab()
     kit::wrap(this->getView("cpt_keys_idle"));
     kit::wrap(this->getView("pt_chips"));
     this->list.apply({ { "pt_split", "calendar" }, { "pt_week_budget", "timer" }, { "pt_today", "today" }, { "pt_console_lock", "gamepad" }, { "pt_clock", "globe" },
-                       { "pt_bedtime_reset", "moon" }, { "pt_extra_amounts", "plus" },
+                       { "pt_bedtime_reset", "moon" }, { "pt_breaks", "eye" }, { "pt_extra_amounts", "plus" },
                        { "pt_extra_auto", "refresh" }, { "pt_advanced", "settings" }, { "pt_remove", "trash" } });
     // Removing the limit: last, apart, in coral (as Security's "Delete all").
     if (cadran::Card* danger = this->list.card_of("pt_remove"))
@@ -241,6 +244,10 @@ PlayTimerTab::PlayTimerTab()
         config::get().extra_auto_restore = on;
         ui::save_config();
     });
+    breaks_cell->registerClickAction([](aurore::View*) {
+        aurore::Application::pushActivity(new PlayTimerBreaksActivity());
+        return true;
+    });
     ui::set_detail(advanced, ui::opens());
     advanced->registerClickAction([](aurore::View*) {
         aurore::Application::pushActivity(new PlayTimerAdvancedActivity());
@@ -289,7 +296,13 @@ void PlayTimerTab::refresh()
     for (aurore::View* v : { (aurore::View*)bedtime_header.getView(), (aurore::View*)bedtime_reset.getView(),
                            (aurore::View*)bedtime_note.getView() })
         ui::set_visible(v, fw_ok);
-    for (aurore::View* v : { (aurore::View*)extra_header.getView(), (aurore::View*)extra_amounts.getView(),
+    // The pauses are a setting of the agent's rules.json: the line shows what is set.
+    const break_logic::Settings pauses = breaks_flow::load();
+    ui::set_detail(breaks_cell, pauses.enabled ? aurore::getStr("playguard/breaks/summary", ui::fmt_played(pauses.interval_min),
+                                                              ui::fmt_played(pauses.pause_min))
+                                              : "playguard/common/off"_i18n);
+    for (aurore::View* v : { (aurore::View*)breaks_header.getView(), (aurore::View*)breaks_cell.getView(),
+                           (aurore::View*)extra_header.getView(), (aurore::View*)extra_amounts.getView(),
                            (aurore::View*)extra_auto.getView(), (aurore::View*)advanced.getView(),
                            (aurore::View*)remove_cell.getView() })
         ui::set_visible(v, fw_ok);

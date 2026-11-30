@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Play timer › Pauses: the play time in a row after which the console asks
+     for a break, and the length of a break, then what keeps them from working.
+     Filled by source/activity/play_timer_breaks_activity.cpp. -->
+
+<aurore:AppletFrame
+    iconInterpolation="linear">
+
+    <ScrollView
+        title="@i18n/playguard/breaks/title"
+        icon="@res/img/app_icon.png"
+        width="auto"
+        height="auto"
+        axis="column"
+        alignItems="stretch"
+        grow="1.0">
+
+        <aurore:Box
+            width="auto"
+            height="auto"
+            axis="column"
+            alignItems="stretch"
+            paddingTop="@style/aurore/sidebar/padding_top"
+            paddingRight="@style/aurore/sidebar/padding_right"
+            paddingBottom="@style/aurore/sidebar/padding_bottom"
+            paddingLeft="@style/aurore/sidebar/padding_left">
+
+            <aurore:Label id="pb_note" text="@i18n/playguard/breaks/note" fontSize="20" marginBottom="12" textColor="@theme/cadran/text3"/>
+            <aurore:DetailCell id="pb_interval" title="@i18n/playguard/breaks/interval"/>
+            <aurore:DetailCell id="pb_pause" title="@i18n/playguard/breaks/pause"/>
+            <aurore:Label id="pb_state" text="" fontSize="20" marginTop="12" textColor="@theme/cadran/text3"/>
+
+        </aurore:Box>
+
+    </ScrollView>
+
+</aurore:AppletFrame>
