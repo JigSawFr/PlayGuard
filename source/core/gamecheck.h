@@ -46,6 +46,17 @@ typedef struct {
     u8  storage;   // GC_STORAGE_*
 } GameContent;
 
+// The key a program file of a game is encrypted with, by the file's ID. A
+// file's ID is a hash of its content, so what it says never changes: kept
+// with the game, the next check does not open the file again (the slowest
+// call of a check).
+#define GAMECHECK_MAX_RIGHTS 4   // the game's program and its update's, with room
+typedef struct {
+    u8 content_id[16];     // NcmContentId of the program file
+    u8 rights_id[16];      // its rights ID (all zero: no title key)
+    u8 key_generation;
+} GameRights;
+
 // What was found of one game. Filled by gamecheck_check(); the host tests and
 // the simulator fill it by hand.
 typedef struct {
@@ -55,6 +66,7 @@ typedef struct {
     int8_t rating_age[0x20];         // the age each rating organisation rates it for (pctl_rating_org_name's
                                      // order), -1 when it does not; read with the name (control_ok)
     bool control_ok;                 // name and icon read (what the HOME menu draws)
+    u32  title_index;                // the console language's title entry the name was read from
     u8   record_event;               // the HOME menu entry's last event (ns ApplicationRecord)
     u64  record_updated;             // when the entry last changed (its LastUpdated): a cached check of it is stale otherwise
 
@@ -71,6 +83,8 @@ typedef struct {
     u32  base_required_hos;          // MAKEHOSVERSION the game asks for, 0 when unknown
     u32  patch_required_hos;         // the same for its update
     u8   key_generation;             // the highest of the game's and its update's files, 0 when unknown
+    GameRights rights[GAMECHECK_MAX_RIGHTS];   // program files read, for the next check
+    u32  rights_count;
     bool needs_ticket;               // a file of the game or its update is encrypted with a title key
     bool ticket_missing;             // … and the console has no ticket for it (only when tickets were listed)
 
@@ -170,6 +184,21 @@ Result gamecheck_records(GameRecord *out, u32 max, u32 *count, bool *truncated);
 // Returns how many games were checked.
 u32 gamecheck_check(const GameRecord *records, u32 count, GameFacts *out,
                     bool (*on_game)(void *ctx, const GameFacts *game, u32 done), void *ctx);
+
+// The same, taking from `prior` (`count` facts, aligned with `records`; NULL
+// for none) what a game's entry unchanged since cannot have changed: its
+// name, version and ratings (while the console language is the same) and the
+// keys of its program files. What can change without the entry saying so
+// (files, tickets, launch check) is read again. An unusable fact (app_id 0
+// or another game's, or an entry that changed) is read again too.
+u32 gamecheck_check_reusing(const GameRecord *records, u32 count, const GameFacts *prior, GameFacts *out,
+                            bool (*on_game)(void *ctx, const GameFacts *game, u32 done), void *ctx);
+
+// Whether `prior` still says what a check of `record` would read: the same
+// game, the same entry (LastUpdated, LastEvent).
+bool gamecheck_prior_usable(const GameFacts *prior, const GameRecord *record);
+// The rights a check of the file `content_id` found, NULL when none.
+const GameRights *gamecheck_prior_rights(const GameFacts *prior, const u8 content_id[16]);
 
 // Where the last gamecheck_check() spent its time, by part (the log and the
 // developer mode say it): opening the services, the tickets and the view of

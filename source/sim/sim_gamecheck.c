@@ -297,6 +297,13 @@ void gamecheck_last_timing(GameCheckTiming *out)
     *out = s_sim_timing;
 }
 
+u32 gamecheck_check_reusing(const GameRecord *records, u32 count, const GameFacts *prior, GameFacts *out,
+                            bool (*on_game)(void *ctx, const GameFacts *game, u32 done), void *ctx)
+{
+    (void)prior;   // the simulated console is fast and its games fixed: nothing to reuse
+    return gamecheck_check(records, count, out, on_game, ctx);
+}
+
 u32 gamecheck_check(const GameRecord *records, u32 count, GameFacts *out,
                     bool (*on_game)(void *ctx, const GameFacts *game, u32 done), void *ctx)
 {
