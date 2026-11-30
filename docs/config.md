@@ -424,6 +424,16 @@ The CSV and the JSON are this format itself, so another PlayGuard, a spreadsheet
 or a script reads them back unchanged; the XLSX and the PDF are tables in the
 language shown, for reading.
 
+**The import.** *Activity › Import* reads a file of this format (JSON or CSV, at
+most 2 MB and 50 000 lines) from `sd:/config/playguard/import/`, or the other
+system's `activity/` folder, shows a preview, and on confirmation adds its rows
+to the year files with a `source` of `import:<file>:<date>`. For the same date,
+game and account the console's reading replaces an import, and between two
+imports the first stays; a game without a title ID is matched by its exact name.
+*Activity › Import › Imports made* takes a batch out again (the rows still
+carrying its `source`). Imported rows serve the history and its export only,
+never the limits or what is sent to Home Assistant.
+
 ## `watch.json`
 
 One per system, next to its `state.json`, in

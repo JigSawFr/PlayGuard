@@ -72,4 +72,23 @@ void sim_seed_activity_archive()
     }
     const activity_archive::Outcome out = activity_archive::record(dir, rows);
     (void)out;
+
+    // A spreadsheet from "another console", older than the archive: dates
+    // made up, one game by its name alone, a line that is no date.
+    std::string csv = "date;name;seconds\n";
+    size_t named = 0;
+    for (size_t i = 0; i < SIM_GAME_COUNT && named < 2; i++) {
+        const SimGame& g = SIM_GAMES[i];
+        if (!g.played || !g.name[0] || !g.play.total_min) continue;
+        named++;
+        for (int d = 0; d < 25; d++) {
+            if (mix(g.id, 1000 + d) % 100 >= 45) continue;
+            csv += date::format(date::civil_from_days(base - 150 + d)) + ";" + g.name + ";" +
+                   std::to_string((15 + mix(g.id, 2000 + d) % 90) * 60) + "\n";
+        }
+    }
+    csv += "last spring;Broken line;60\n";
+    std::string error;
+    if (paths::ensure_dir(paths::data_dir() + "/import"))
+        (void)paths::atomic_write(paths::data_dir() + "/import/old-console.csv", csv, &error);
 }

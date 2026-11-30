@@ -140,6 +140,7 @@ class ActivityTab : public TabBase
     AURORE_BIND(aurore::Box,        accounts_row, "ac_accounts");
     AURORE_BIND(aurore::Box,        period_chip,  "ac_period");
     AURORE_BIND(aurore::Label,      period_label, "ac_period_label");
+    AURORE_BIND(aurore::Box,        import_chip,  "ac_import");
     AURORE_BIND(aurore::Box,        export_chip,  "ac_export");
     AURORE_BIND(aurore::Label,      games_title,  "ac_games_title");
     AURORE_BIND(CadranDigits,     today_value,  "ac_today");

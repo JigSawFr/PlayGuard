@@ -198,6 +198,7 @@ LOADING = SCENARIO == "loading"
 ALARM = SCENARIO == "alarm"
 SYSNOTES = SCENARIO == "sysnotes"
 AGENTLATEST = SCENARIO == "agentlatest"
+ACTIVITY_IMPORT = SCENARIO == "activity_import"
 ROLLBACK = SCENARIO == "rollback"
 GAMES = SCENARIO == "games"
 CADRAN = SCENARIO == "cadran"
@@ -2869,6 +2870,51 @@ if AGENTLATEST:
     shot("01_tools_console")   # the tiles, from latest.conf: Atmosphère 1.12.2, hekate 6.5.5, firmware 23.0.1
     if logged("system update check"):
         fail("PlayGuard checked for updates itself with the agent's reading less than a day old")
+    finish()
+if ACTIVITY_IMPORT:
+    # Activity › Import: the made-up spreadsheet in the import folder (old-console.csv), the
+    # preview, the batch it makes, then the batch taken out again.
+    time.sleep(3)
+    nand_activity = os.path.join(run_dir, "playguard_data", "nand")
+    def batch_rows():
+        found = []
+        for root, _, names in os.walk(nand_activity):
+            if os.path.basename(root) != "activity":
+                continue
+            for n in names:
+                if n.endswith(".json"):
+                    with open(os.path.join(root, n), encoding="utf-8") as f:
+                        found += [r for r in json.load(f).get("rows", []) if r.get("source", "").startswith("import:")]
+        return found
+    key("Down", steps("dashboard", "activity"))
+    key("Right")               # Every account, the first chip
+    key_to_end("Right")        # the row's last chip: Export
+    key("Left")                # Import
+    key("Return")              # the files of the folder, then Imports made
+    shot("01_activity_import_files")
+    key("Return")              # old-console.csv
+    shot("02_activity_import_preview")
+    key("Right")               # Import (Cancel has the focus)
+    key("Return")
+    time.sleep(2)
+    shot("03_activity_imported")
+    rows = batch_rows()
+    if len(rows) < 10:
+        fail("the import did not land in the archive: %d rows" % len(rows))
+    key_to_end("Right")
+    key("Left")
+    key("Return")
+    key("Down")                # Imports made (the file stays listed above it)
+    key("Return")
+    shot("04_activity_batches")
+    key("Return")              # the batch
+    shot("05_activity_batch_remove")
+    key("Right")               # Remove
+    key("Return")
+    time.sleep(2)
+    shot("06_activity_batch_removed")
+    if batch_rows():
+        fail("the batch was not taken out of the archive")
     finish()
 if LOADING:
     shot("01_loading")         # the icon, the wordmark, the bar at its last step
