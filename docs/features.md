@@ -275,6 +275,7 @@ In larger text, Today still fits on one screen: the line above the headline says
 - The console only keeps one limit per weekday, so the budget acts by lowering a day's limit: today's limit is the smaller of the day's own and what is left of the week, and the days to come are lowered ahead so that midnight is covered. The agent (the background module) does it, once a day and each time the budget changes; without it, the limits set when the budget was chosen stay as they are.
 - While a budget applies, the week on *Play timer* is the week you set, not the one the budget lowered; saving it also saves the week the budget holds for it (the limits are never above the budget). *Off* puts your week back at once. The Nintendo Switch Parental Controls app sees the day's limit change.
 - The settings live in `nand/<system>/rules.json` (`week_budget_min`, `week_first_day`), read by the agent; History lists the writes as *Weekly limit*.
+- Home Assistant sets it with the *Weekly limit* number (minutes, 0 = none) and sees *Played this week* and *Left this week*. The order changes `week_budget_min` only, whether PlayGuard is open or the agent takes it; the limits follow at the agent's next reading (within a minute).
 
 ### Network clock
 

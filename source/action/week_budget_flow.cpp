@@ -8,6 +8,7 @@
 
 #include "action/play_data.hpp"
 #include "action/pt_flow.hpp"
+#include "app.hpp"
 #include "ui/play_ui.hpp"
 #include "util/date.hpp"
 #include "util/rules_store.hpp"
@@ -154,6 +155,48 @@ void save_week(const PtState& pt, const uint16_t nominal[7], std::function<void(
     r.week_first_day = ui::week_first();
     const auto days = week_to_hold(pt, r.week_budget_min, r.nominal);
     apply(pt, r, days, "playguard/week_budget/apply_week"_i18n, done);
+}
+
+SyncOutcome take_order(const SyncIntent& in, bool remote_timer_writes)
+{
+    SyncOutcome out;
+    sync_outcome_init(&out);
+    if (!remote_timer_writes) {
+        out.reason = SyncReason_TimerWritesDisabled;
+        return out;
+    }
+    if (app::read_only()) {
+        out.reason = SyncReason_ReadOnly;
+        return out;
+    }
+    PtState pt;
+    pctl_play_timer_query(&pt);
+    uint16_t week[7] = {};
+    const bool week_ok = pt.fw_supported && pt.valid;
+    if (week_ok)
+        for (int d = 0; d < 7; d++) week[d] = wire(pt.day_min[d]);
+    // Read again here: the agent may have rewritten the file since.
+    const auto res = week_budget_logic::order(rules_store::load(), in.minutes, week, week_ok, ui::week_first());
+    out.source = "remote_week_budget";
+    switch (res.status) {
+        case week_budget_logic::OrderStatus::OutOfRange: out.reason = SyncReason_OutOfRange; return out;
+        case week_budget_logic::OrderStatus::NoWeek:
+        case week_budget_logic::OrderStatus::Newer: out.reason = SyncReason_NoRules; return out;
+        case week_budget_logic::OrderStatus::Same: break;
+        case week_budget_logic::OrderStatus::Changed: {
+            std::string error;
+            if (!rules_store::save(res.rules, &error)) {
+                aurore::Logger::warning("week budget: rules.json not written: {}", error);
+                out.reason = SyncReason_Busy;
+                return out;
+            }
+            out.changed = true;
+            break;
+        }
+    }
+    out.applied = true;
+    out.reason = SyncReason_None;
+    return out;
 }
 
 }   // namespace week_budget_flow

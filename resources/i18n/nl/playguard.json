@@ -1728,7 +1728,9 @@
             "export_report": "een diagnoserapport opslaan",
             "break_off": "de oogpauzes uitzetten",
             "break_interval": "de oogpauzes instellen op elke {}",
-            "break_pause": "de duur van een pauze instellen op {}"
+            "break_pause": "de duur van een pauze instellen op {}",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "onbekende opdracht",

@@ -1728,7 +1728,9 @@
             "export_report": "save a diagnostic report",
             "break_off": "turn the eye-care pauses off",
             "break_interval": "set the eye-care pauses to every {}",
-            "break_pause": "set the length of a pause to {}"
+            "break_pause": "set the length of a pause to {}",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "unknown order",

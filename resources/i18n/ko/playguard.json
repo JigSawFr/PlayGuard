@@ -1728,7 +1728,9 @@
             "export_report": "진단 보고서 저장",
             "break_off": "눈 휴식 끄기",
             "break_interval": "눈 휴식을 {}마다로 설정",
-            "break_pause": "휴식 시간을 {}(으)로 설정"
+            "break_pause": "휴식 시간을 {}(으)로 설정",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "알 수 없는 명령",

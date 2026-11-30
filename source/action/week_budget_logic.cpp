@@ -188,4 +188,34 @@ int taken_off_min(const Plan& p, const Input& in, int weekday)
     return std::max(0, nominal - static_cast<int>(p.effective[weekday]));
 }
 
+OrderResult order(const rules_file::Rules& current, uint16_t minutes, const uint16_t console_week[7], bool week_ok,
+                  int first_day)
+{
+    OrderResult out;
+    if (current.newer) {
+        out.status = OrderStatus::Newer;
+        return out;
+    }
+    if (minutes > BUDGET_MAX) {
+        out.status = OrderStatus::OutOfRange;
+        return out;
+    }
+    const bool had = current.valid && current.active;
+    if ((had ? current.week_budget_min : 0) == minutes) return out;   // Same
+    out.rules = current;
+    if (!had) {
+        if (!week_ok) {
+            out.status = OrderStatus::NoWeek;
+            return out;
+        }
+        out.rules.valid = true;
+        for (int d = 0; d < 7; d++) out.rules.nominal[d] = std::min<uint16_t>(console_week[d], NOLIMIT);
+    }
+    out.rules.week_budget_min = minutes;
+    out.rules.week_first_day = first_day;
+    out.rules.active = minutes > 0 || (out.rules.breaks_interval_min > 0 && out.rules.breaks_pause_min > 0);
+    out.status = OrderStatus::Changed;
+    return out;
+}
+
 }   // namespace week_budget_logic

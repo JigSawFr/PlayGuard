@@ -26,6 +26,8 @@
 #include <string>
 #include <vector>
 
+#include "util/rules_file.hpp"
+
 namespace week_budget_logic
 {
 
@@ -104,5 +106,32 @@ Plan plan(const Input& in);
 // "Plafonné par la limite de la semaine": a day's limit is lowered by the budget.
 // The minutes the rule takes off a day, 0 when it does not.
 int taken_off_min(const Plan& p, const Input& in, int weekday);
+
+// An order from Home Assistant (`week_budget`: minutes, 0 = none) as the
+// agent takes it (boreale-link, exec_week_budget): rules.json's `week_budget_min`
+// only, every other key as it was.
+enum class OrderStatus
+{
+    Changed,      // `rules` is what to write
+    Same,         // already as asked: nothing to write
+    OutOfRange,   // above BUDGET_MAX
+    NoWeek,       // a budget to start the file with, and the console's week was not read
+    Newer,        // rules.json is a later version's: left as it is
+};
+
+struct OrderResult
+{
+    OrderStatus status = OrderStatus::Same;
+    rules_file::Rules rules;
+};
+
+// `current`: rules.json as read. `console_week`: the limits the console holds
+// (Sunday first, minutes, NOLIMIT for none), `week_ok` that they were read:
+// a budget set with no usable file (or with the rules off) starts the file
+// from them, as the screen does. `first_day`: the day the week begins on.
+// Turning the budget off with no file is done; the file stays on while
+// another rule (the pauses) needs it.
+OrderResult order(const rules_file::Rules& current, uint16_t minutes, const uint16_t console_week[7], bool week_ok,
+                  int first_day);
 
 }   // namespace week_budget_logic
