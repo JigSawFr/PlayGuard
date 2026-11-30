@@ -348,8 +348,8 @@ per local date, game and account. A file in this format can come from another
 console, from the other system (sysMMC and emuMMC keep separate data), from a
 spreadsheet kept by hand or from another tool. Nothing in it is written to the
 console, and it never counts toward a limit. The code is
-`source/util/activity_log.cpp`; it only reads and writes text (the screens that
-import and export come later).
+`source/util/activity_log.cpp`; it only reads and writes text. The archive and
+the export below use it; the import comes later.
 
 A row:
 
@@ -402,6 +402,26 @@ for a quote. A name a spreadsheet would read as a formula (starting with `=`,
 one date, one game and one account, the console's reading wins over an import;
 between two imports the first stays. A name with no title ID is matched to a
 game of that exact name; otherwise it stays apart.
+
+**The archive.** The console gives, day by day, only the last 7 days. So each
+time PlayGuard reads the play data it adds the six **complete** days before
+today to its own history, `sd:/config/playguard/nand/<system>/activity/<YYYY>.json`
+(one file per year and per system, in this format, `source` `PlayGuard`, each
+row `console`): today is never kept, as it is not over, and a day is read again
+(and replaced) at each reading until it leaves the 7 days. A read of every
+account gives rows with no `account`; a read of one account gives rows with its
+nickname, so an account's rows and the every-account rows are different rows
+(an account renamed starts new ones). Nothing is kept for a day PlayGuard was
+not open on within the 7 days before. A file of a newer `schema`, or over the
+limits above, is never written over (the log says so); a damaged one is put
+aside as `<YYYY>.json.bad` and the year starts again. The rest of the file,
+unknown keys included, is kept as it is.
+
+**The export.** *Activity › Export › The day-by-day log* writes the whole
+archive (every year, every account) to `exports/journal_daily_<date>_<time>.<csv|json|xlsx|pdf>`.
+The CSV and the JSON are this format itself, so another PlayGuard, a spreadsheet
+or a script reads them back unchanged; the XLSX and the PDF are tables in the
+language shown, for reading.
 
 ## `watch.json`
 

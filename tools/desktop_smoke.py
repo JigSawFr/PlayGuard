@@ -3321,11 +3321,33 @@ key("y")                   # covers again (the config keeps the choice)
 key("Escape")
 key_to_end("Up", hold=0.15)   # the top: the accounts' chips
 key_to_end("Right")        # the row's last chip: Export
+key("Return")              # what to export: the figures shown
+shot("29a_activity_export_what")
 key("Return")              # the formats
 go_to("PDF")
 key("Return")
 shot("29_activity_export")
 if not pdfs() - pdfs_before:
     fail("no new PDF export in " + exports)
+
+# The day-by-day log: the made-up months of the archive, as the exchange format.
+def journals():
+    return {f for f in (os.listdir(exports) if os.path.isdir(exports) else []) if f.startswith("journal_daily_") and f.endswith(".json")}
+journals_before = journals()
+key_to_end("Right")        # the row's last chip: Export
+key("Return")
+go_to("The day-by-day log")
+key("Return")
+go_to("JSON", "Up")   # the formats open on the last one chosen (PDF)
+key("Return")
+shot("29b_activity_export_journal")
+fresh = sorted(journals() - journals_before)
+if not fresh:
+    fail("no day-by-day log export in " + exports)
+with open(os.path.join(exports, fresh[-1]), encoding="utf-8") as f:
+    log = json.load(f)
+days = {r["date"] for r in log.get("rows", [])}
+if log.get("schema") != 1 or len(days) < 90 or not any(r.get("account") == "Alice" for r in log["rows"]):
+    fail("the day-by-day log is not the made-up history: schema %r, %d days" % (log.get("schema"), len(days)))
 
 finish()

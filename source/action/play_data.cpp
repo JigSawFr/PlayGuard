@@ -11,6 +11,7 @@
 #include <set>
 #include <vector>
 
+#include "util/activity_archive.hpp"
 #include "util/paths.hpp"
 #include "util/play_cache.hpp"
 #include "action/title_names.hpp"
@@ -105,6 +106,23 @@ void save(const Key& key, const PlayStats& stats)
     std::lock_guard<std::mutex> lock(s_saved_lock);
     s_saved[key] = hash;
 }
+
+// The complete days of a fresh read go into the year files (util/activity_archive),
+// written off the UI thread. Names are read here: title_names is for the UI thread.
+void archive_days(const PlayStats& stats, const std::string& account)
+{
+    if (!activity_archive::recordable(stats)) return;
+    const TimeRule* rule = time_console_rule();
+    LocalTime today;
+    if (!rule || !rule->to_local(rule->ctx, stats.now, &today)) return;
+    auto rows = activity_archive::day_rows(stats, date::Ymd{ today.year, today.month, today.day }, account,
+                                           [](const GameStat& g) { return known_name(g); });
+    if (rows.empty()) return;
+    aurore::async([rows = std::move(rows)]() {
+        const activity_archive::Outcome out = activity_archive::record(paths::nand_dir() + "/activity", rows);
+        if (out.refused) aurore::Logger::warning("play_data: activity archive: {}", out.error);
+    });
+}
 }   // namespace
 
 Key key_of(const PlayAccount* account)
@@ -152,8 +170,9 @@ void fetch(const PlayAccount* account)
         // Kept for the next run from here, off the UI thread: a slow SD card
         // must not hold a frame (one file per account, one read at a time).
         save(key, *data);
-        aurore::sync([key, data]() {
+        aurore::sync([key, data, one, who]() {
             title_names::learn(*data);   // the forwarders' names, kept for when they are gone
+            archive_days(*data, one ? std::string(who.nickname) : std::string());
             Entry& done = s_entries[key];
             done.busy    = false;
             done.stats   = data;

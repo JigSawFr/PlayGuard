@@ -16,6 +16,8 @@
 #ifndef __SWITCH__
 #include <fcntl.h>
 #include <unistd.h>
+
+#include "sim/sim_archive.hpp"
 #endif
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -324,6 +326,9 @@ void select_nand_and_log_system()
                               : storage == SysStorage_EmuMMC ? nand::Storage::EmuMMC
                                                              : nand::Storage::Unknown));
     migration_flow::for_system();
+#ifndef __SWITCH__
+    sim_seed_activity_archive();   // four made-up months of day-by-day history
+#endif
     const std::string system = system_line(si);
     aurore::Logger::info("start-up: {}, {}", build_name(), system);
     crash_report::prepare(paths::crashes_dir(), build_name(), system, session_log::current_name());
