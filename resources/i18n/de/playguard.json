@@ -1724,6 +1724,8 @@
             "console_locked": "alle Spiele sind gesperrt",
             "unsupported": "auf dieser Konsole nicht unterstützt",
             "bedtime_off": "der Gute-Nacht-Alarm ist aus",
+            "breaks_off": "die Augenpausen sind aus",
+            "no_rules": "die Pausen sind auf der Konsole nicht eingerichtet",
             "pctl_error": "die Konsole hat abgelehnt",
             "waiting_for_confirmation": "wartet auf eine Bestätigung",
             "busy": "PlayGuard konnte es gerade nicht tun"

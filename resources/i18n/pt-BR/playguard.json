@@ -1724,6 +1724,8 @@
             "console_locked": "todos os jogos estão bloqueados",
             "unsupported": "não compatível com este console",
             "bedtime_off": "o alarme de hora de dormir está desativado",
+            "breaks_off": "as pausas para os olhos estão desativadas",
+            "no_rules": "as pausas não estão configuradas no console",
             "pctl_error": "o console recusou",
             "waiting_for_confirmation": "aguardando uma confirmação",
             "busy": "o PlayGuard não conseguiu fazer isso agora"

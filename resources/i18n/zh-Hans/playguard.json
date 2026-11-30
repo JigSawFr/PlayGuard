@@ -1724,6 +1724,8 @@
             "console_locked": "所有游戏已被阻止",
             "unsupported": "这台主机不支持",
             "bedtime_off": "就寝提醒已关闭",
+            "breaks_off": "护眼休息已关闭",
+            "no_rules": "主机上未设置休息",
             "pctl_error": "主机拒绝了",
             "waiting_for_confirmation": "等待确认",
             "busy": "PlayGuard 现在无法执行"
