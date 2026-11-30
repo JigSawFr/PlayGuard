@@ -49,7 +49,7 @@ Ledger parse_ledger(const std::string& text)
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
         if (line.rfind(LEDGER_SCHEMA_KEY, 0) == 0) {
-            schema = std::atoi(line.c_str() + 7);
+            schema = static_cast<int>(std::strtol(line.c_str() + 7, nullptr, 10));
             continue;
         }
         const size_t eq = line.find('=');
