@@ -305,21 +305,21 @@
         "section_breaks": "休憩"
     },
     "week_budget": {
-        "title": "Weekly limit",
-        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
-        "budget": "Play time for the week",
-        "pick": "Weekly limit",
-        "status_off": "No weekly limit: each day keeps its own limit.",
-        "status": "{} played of {} this week",
-        "left": "{} left this week",
-        "none_left": "No more play time this week (until {})",
-        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
-        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
-        "apply": "Apply the weekly limit",
-        "remove": "Remove the weekly limit",
-        "apply_week": "Save the week",
-        "saved": "Weekly limit applied.",
-        "save_err": "Could not save the weekly limit"
+        "title": "週間の上限",
+        "intro": "1日ごとの上限に加えて、1週間全体のプレイ時間の枠を設けます。たとえば「1日1時間まで、週に5時間まで」。曜日は自由に選べ、どちらの上限も超えることはありません。",
+        "budget": "1週間のプレイ時間",
+        "pick": "週間の上限",
+        "status_off": "週間の上限はありません。日ごとの上限がそのまま適用されます。",
+        "status": "今週 {} / {} プレイ",
+        "left": "今週は残り {}",
+        "none_left": "今週のプレイ時間はもうありません（{} まで）",
+        "lowered_day": "{}：{}（{} から週間の上限で引き下げ）",
+        "note": "本体に保存できる上限は1日につき1つだけです。バックグラウンドのエージェントが、週の枠に収まるようにその日の上限を引き下げ、PlayGuard がここに表示します。エージェントがない場合、今設定した上限はそのままです。今日追加した時間も週に含まれます。「知らせるだけ」の場合、週間の上限も日ごとの上限と同じく知らせるだけです。Nintendo Switch みまもり設定アプリには、その日の上限が変わったように見えます。",
+        "apply": "週間の上限を適用",
+        "remove": "週間の上限を解除",
+        "apply_week": "1週間を保存",
+        "saved": "週間の上限を適用しました。",
+        "save_err": "週間の上限を保存できませんでした"
     },
     "activity": {
         "section_totals": "プレイ時間",
@@ -1561,7 +1561,7 @@
             "bonus": "延長を予定",
             "restore_bonus": "予定の延長を元に戻した",
             "schedule_end": "予約プリセットの終了",
-            "week_budget": "Weekly limit"
+            "week_budget": "週間の上限"
         },
         "when": "日時",
         "how": "操作元",
@@ -1635,7 +1635,7 @@
     },
     "sync": {
         "title": "リモートアクセス",
-        "intro": "この本体を MQTT ブローカー（Home Assistant の Mosquitto アプリ、またはほかのもの）に接続します。Home Assistant で本体の状態とプレイ時間を表示し、本体に指示を送れるようになります。接続は PlayGuard を開いている間、または追加のエージェント（Boréale › Boréale エージェント）があれば常に動作します。ブローカーの設定は {} に、その他は {} に保存されます。",
+        "intro": "この本体を MQTT ブローカー（Home Assistant の Mosquitto アプリ、またはほかのもの）に接続します。Home Assistant で本体の状態とプレイ時間を表示し、本体に指示を送れるようになります。接続は PlayGuard を開いている間、または Boréale エージェント（Boréale › Boréale エージェント）があれば常に動作し、すべての Boréale Homebrew の接続を保ちます。ブローカーの設定は {} に、その他は {} に保存されます。",
         "section_status": "Home Assistant 接続 (MQTT)",
         "status": "状態",
         "sync_now": "今すぐ同期",
@@ -1737,8 +1737,8 @@
             "break_off": "目の休憩をオフにする",
             "break_interval": "目の休憩を{}ごとに設定する",
             "break_pause": "休憩の長さを{}に設定する",
-            "week_budget_off": "turn the weekly limit off",
-            "week_budget": "set the weekly limit to {}"
+            "week_budget_off": "週間の上限をオフにする",
+            "week_budget": "週間の上限を {} に設定する"
         },
         "reasons": {
             "unknown_entity": "不明な指示",

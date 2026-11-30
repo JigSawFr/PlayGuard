@@ -305,21 +305,21 @@
         "section_breaks": "Pauzes"
     },
     "week_budget": {
-        "title": "Weekly limit",
-        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
-        "budget": "Play time for the week",
-        "pick": "Weekly limit",
-        "status_off": "No weekly limit: each day keeps its own limit.",
-        "status": "{} played of {} this week",
-        "left": "{} left this week",
-        "none_left": "No more play time this week (until {})",
-        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
-        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
-        "apply": "Apply the weekly limit",
-        "remove": "Remove the weekly limit",
-        "apply_week": "Save the week",
-        "saved": "Weekly limit applied.",
-        "save_err": "Could not save the weekly limit"
+        "title": "Weeklimiet",
+        "intro": "Een speeltijdbudget voor de hele week, naast de limiet van elke dag: bijvoorbeeld hooguit 1 uur per dag en 5 uur in de week. De dagen zijn vrij te kiezen; geen van beide limieten wordt overschreden.",
+        "budget": "Speeltijd van de week",
+        "pick": "Weeklimiet",
+        "status_off": "Geen weeklimiet: elke dag houdt zijn eigen limiet.",
+        "status": "{} gespeeld van {} deze week",
+        "left": "Nog {} deze week",
+        "none_left": "Geen speeltijd meer deze week (tot {})",
+        "lowered_day": "{}: {} in plaats van {} (begrensd door de weeklimiet)",
+        "note": "De console bewaart maar één limiet per dag. De achtergrondagent verlaagt de limiet van de dag zodat het budget van de week klopt, en PlayGuard toont dat hier; zonder de agent blijven de nu ingestelde limieten zoals ze zijn. Extra tijd die vandaag is gegeven telt mee in de week. Bij \"Alleen waarschuwen\" waarschuwt de weeklimiet alleen, net als die van de dag. De app Nintendo Switch Ouderlijk toezicht ziet de limiet van de dag veranderen.",
+        "apply": "Weeklimiet toepassen",
+        "remove": "Weeklimiet verwijderen",
+        "apply_week": "Week opslaan",
+        "saved": "Weeklimiet toegepast.",
+        "save_err": "Kan de weeklimiet niet opslaan"
     },
     "activity": {
         "section_totals": "Speeltijd",
@@ -1561,7 +1561,7 @@
             "bonus": "Extra tijd gepland",
             "restore_bonus": "Geplande extra tijd teruggezet",
             "schedule_end": "Einde van een gepland profiel",
-            "week_budget": "Weekly limit"
+            "week_budget": "Weeklimiet"
         },
         "when": "Wanneer",
         "how": "Bron",
@@ -1635,7 +1635,7 @@
     },
     "sync": {
         "title": "Toegang op afstand",
-        "intro": "Verbindt deze console met een MQTT-broker (de Mosquitto-app van Home Assistant, of een andere): Home Assistant toont dan de status en speeltijd ervan, en kan er opdrachten naartoe sturen. De verbinding werkt terwijl PlayGuard open is, of altijd met de optionele agent (Boréale › Boréale-agent). De instellingen van de broker worden bewaard in {}, de rest in {}.",
+        "intro": "Koppelt deze console aan een MQTT-broker (de Mosquitto-app van Home Assistant, of een andere): Home Assistant toont dan de status en de speeltijd ervan, en kan er opdrachten naartoe sturen. De koppeling werkt zolang PlayGuard open is, of voortdurend met de Boréale-agent (Boréale › Boréale-agent), die haar in stand houdt voor alle Boréale-homebrews. De instellingen van de broker worden bewaard in {}, de rest in {}.",
         "section_status": "Home Assistant-verbinding (MQTT)",
         "status": "Status",
         "sync_now": "Nu synchroniseren",
@@ -1737,8 +1737,8 @@
             "break_off": "de oogpauzes uitzetten",
             "break_interval": "de oogpauzes instellen op elke {}",
             "break_pause": "de duur van een pauze instellen op {}",
-            "week_budget_off": "turn the weekly limit off",
-            "week_budget": "set the weekly limit to {}"
+            "week_budget_off": "de weeklimiet uitschakelen",
+            "week_budget": "de weeklimiet instellen op {}"
         },
         "reasons": {
             "unknown_entity": "onbekende opdracht",
