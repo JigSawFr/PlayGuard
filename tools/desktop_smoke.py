@@ -160,7 +160,7 @@ the simulated SD card (exefs.nsp, boot2.flag, toolbox.json, version.txt), its
 start at boot turned off, then removed, each change in the history; then
 the screen's Overview tab, from which Ⓐ opens a module's tab.
 
-Usage: tools/desktop_smoke.py <out-dir> [games|gate|errors|rescue|forged|lock|devbuild|update|library|rollback|outside|loading|alarm|sysnotes|agentlatest|cadran|cadranstates|cadranunlocked|cadranlarge|bedtime|forwarders|hbmenu|homebrew|
+Usage: tools/desktop_smoke.py <out-dir> [games|gate|errors|rescue|forged|lock|devbuild|update|library|rollback|outside|loading|alarm|sysnotes|agentlatest|week_budget|cadran|cadranstates|cadranunlocked|cadranlarge|bedtime|forwarders|hbmenu|homebrew|
        sync|sync-311|agent|agent-update|agent-rollback|modules]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYGUARD_SIM_*) are passed through;
 the console time is fixed (PLAYGUARD_SIM_NOW, TZ), the focus glow still
@@ -199,6 +199,7 @@ ALARM = SCENARIO == "alarm"
 SYSNOTES = SCENARIO == "sysnotes"
 AGENTLATEST = SCENARIO == "agentlatest"
 ACTIVITY_IMPORT = SCENARIO == "activity_import"
+WEEK_BUDGET = SCENARIO == "week_budget"
 ROLLBACK = SCENARIO == "rollback"
 GAMES = SCENARIO == "games"
 CADRAN = SCENARIO == "cadran"
@@ -2973,6 +2974,57 @@ if ACTIVITY_IMPORT:
     shot("06_activity_batch_removed")
     if batch_rows():
         fail("the batch was not taken out of the archive")
+    finish()
+if WEEK_BUDGET:
+    # Play timer › Weekly limit: the screen with no budget, the picker, 10 h chosen (rules.json
+    # holds the budget, the week the parent set and the first day), then the week on Play timer
+    # (the nominal one, not the week the budget lowered), then the budget switched off again.
+    time.sleep(3)
+    def rules_json():
+        for root, _, names in os.walk(os.path.join(run_dir, "playguard_data", "nand")):
+            if "rules.json" in names:
+                with open(os.path.join(root, "rules.json"), encoding="utf-8") as f:
+                    return json.load(f)
+        return None
+    key("Down", steps("dashboard", "play_timer"))
+    key("Right")               # the first line marked to do, else the profile chip
+    key("Up", 12)              # to the top: the profile chip
+    key("Down", 3)             # the week, the bedtime chip: Weekdays and weekend
+    key("Down")                # Weekly limit
+    shot("01_play_timer_line")
+    key("Return")
+    time.sleep(1)
+    shot("02_week_budget_off")
+    key("Return")              # the picker: Off, 3 h, 5 h, 7 h, 10 h, Enter a duration
+    shot("03_week_budget_pick")
+    key("Down", 4)             # 10 h: 2 h 43 are left, Saturday is lowered
+    key("Return")
+    time.sleep(2)
+    shot("04_week_budget_confirm")   # the days that change, the unlock the console needs
+    key("Right")               # Unlock and apply
+    key("Return")
+    time.sleep(3)
+    shot("05_week_budget_10h")
+    rules = rules_json()
+    if not rules or rules.get("week_budget_min") != 600 or not rules.get("active") or "week_first_day" not in rules \
+            or len(rules.get("nominal", [])) != 7:
+        fail("rules.json does not hold the 10 h budget: " + repr(rules))
+    key("Escape")              # back to Play timer
+    time.sleep(1)
+    shot("06_play_timer_week")
+    key("Return")              # Weekly limit again
+    key("Return")              # the picker
+    key("Up", 4)               # Off
+    key("Return")
+    time.sleep(2)
+    shot("07_week_budget_remove_confirm")   # the nominal week put back
+    key("Right")
+    key("Return")
+    time.sleep(3)
+    shot("08_week_budget_removed")
+    rules = rules_json()
+    if rules and (rules.get("week_budget_min") or rules.get("active")):
+        fail("rules.json still holds the budget: " + repr(rules))
     finish()
 if LOADING:
     shot("01_loading")         # the icon, the wordmark, the bar at its last step

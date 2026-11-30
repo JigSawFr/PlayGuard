@@ -266,6 +266,16 @@ In larger text, Today still fits on one screen: the line above the headline says
 - **Extra time:** the amounts offered (+15/+30/+1 h, +10/+20/+30 min …) and putting the usual limit back without asking after *No more play today* (extra time always comes back without asking). Either is done the next time PlayGuard is opened, from the next day on: a console it is not opened on keeps the limit of that day.
 - **Advanced ›**, a screen of its own: the switch for the debug-class actions and, while it is on, the "time's up" alarm on/off and pause / resume the countdown. The same switch lets a backup or the history put the alarm back.
 
+### Weekly limit
+
+*Weekly limit ›*, a screen of its own, sets a budget of play time for the whole week on top of each day's limit: 1 h a day at most and 5 h in the week, for instance, with the days chosen freely. Neither limit is passed.
+
+- The budget is *Off*, 3 h, 5 h, 7 h, 10 h or any duration; changing it asks for the PIN like any raise of a limit. The week begins on the day *Preferences › The week begins on* gives.
+- The screen shows what was played this week (every account) against the budget, what is left, and the days the budget lowers (*Thursday: 40 min instead of 1 h*). When nothing is left, play stops until the week's first day.
+- The console only keeps one limit per weekday, so the budget acts by lowering a day's limit: today's limit is the smaller of the day's own and what is left of the week, and the days to come are lowered ahead so that midnight is covered. The agent (the background module) does it, once a day and each time the budget changes; without it, the limits set when the budget was chosen stay as they are.
+- While a budget applies, the week on *Play timer* is the week you set, not the one the budget lowered; saving it also saves the week the budget holds for it (the limits are never above the budget). *Off* puts your week back at once. The Nintendo Switch Parental Controls app sees the day's limit change.
+- The settings live in `nand/<system>/rules.json` (`week_budget_min`, `week_first_day`), read by the agent; History lists the writes as *Weekly limit*.
+
 ### Network clock
 
 *Network clock ›*, a screen of its own — the clock the play timer relies on. A console that never reaches Nintendo's servers keeps this clock inaccurate, which skews the play timer.

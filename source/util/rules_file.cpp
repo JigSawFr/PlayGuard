@@ -53,6 +53,9 @@ Rules parse(const std::string& text)
     int64_t budget = 0;
     if (json_util::integer_at(j, "week_budget_min", &budget) && budget > 0)
         r.week_budget_min = static_cast<uint16_t>(budget > BUDGET_MAX ? BUDGET_MAX : budget);
+    int64_t first = 0;
+    if (json_util::integer_at(j, "week_first_day", &first) && first >= 0 && first <= 6)
+        r.week_first_day = static_cast<int>(first);
     breaks_of(j, &r.breaks_interval_min, &r.breaks_pause_min);
     r.valid = true;
     return r;
@@ -70,6 +73,8 @@ std::string format(const Rules& r)
     j["nominal"] = nominal;
     if (r.week_budget_min > 0) j["week_budget_min"] = r.week_budget_min;
     else j.erase("week_budget_min");
+    if (r.week_first_day >= 0 && r.week_first_day <= 6) j["week_first_day"] = r.week_first_day;
+    else j.erase("week_first_day");
     // The key is touched only when the settings changed from what the file
     // says: an unusable one (a newer version's shape) is otherwise left alone.
     uint16_t was_interval = 0, was_pause = 0;

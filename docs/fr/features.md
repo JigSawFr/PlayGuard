@@ -267,6 +267,16 @@ En texte plus grand, *Aujourd'hui* tient toujours sur un écran : la ligne au-de
 - **Temps en plus :** les montants proposés (+15/+30/+1 h, +10/+20/+30 min…) et la remise d'office de la limite habituelle après *Arrêter le jeu pour aujourd'hui* (le temps en plus revient toujours sans rien demander). L'une comme l'autre se fait la prochaine fois que PlayGuard est ouvert, à partir du lendemain : tant qu'il n'est pas ouvert, la console garde la limite de ce jour-là.
 - **Avancé ›**, un écran à part : l'interrupteur des actions de débogage et, tant qu'il est activé, l'alarme « temps écoulé » et la pause / reprise du décompte. Le même interrupteur permet à une sauvegarde ou à l'historique de remettre l'alarme.
 
+### Limite de la semaine
+
+*Limite de la semaine ›*, un écran à part, fixe un budget de temps de jeu pour toute la semaine, en plus de la limite de chaque jour : 1 h par jour au plus et 5 h sur la semaine, par exemple, les jours se choisissant librement. Aucune des deux limites n'est dépassée.
+
+- Le budget est *Désactivée*, 3 h, 5 h, 7 h, 10 h ou une durée au choix ; le changer demande le code PIN comme toute hausse de limite. La semaine commence le jour que donne *Préférences › La semaine commence le*.
+- L'écran montre ce qui a été joué cette semaine (tous les comptes) contre le budget, ce qui reste, et les jours que le budget abaisse (*Jeudi : 40 min au lieu de 1 h*). Quand il ne reste rien, le jeu s'arrête jusqu'au premier jour de la semaine.
+- La console ne garde qu'une limite par jour de la semaine : le budget agit donc en abaissant la limite d'un jour. Celle d'aujourd'hui est la plus petite de la limite du jour et de ce qui reste de la semaine, et les jours à venir sont abaissés d'avance pour couvrir minuit. C'est l'agent (le module en arrière-plan) qui le fait, une fois par jour et à chaque changement du budget ; sans lui, les limites réglées au choix du budget restent telles quelles.
+- Tant qu'un budget s'applique, la semaine de *Minuteur de jeu* est celle que vous avez réglée, pas celle que le budget a abaissée ; l'enregistrer enregistre aussi la semaine que le budget tient pour elle (les limites ne dépassent jamais le budget). *Désactivée* remet votre semaine tout de suite. L'appli Nintendo Switch Contrôle parental voit la limite du jour changer.
+- Les réglages sont dans `nand/<système>/rules.json` (`week_budget_min`, `week_first_day`), lu par l'agent ; l'Historique range les écritures sous *Limite de la semaine*.
+
 ### Horloge réseau
 
 *Horloge réseau ›*, un écran à part — l'horloge dont dépend le minuteur. Une console qui n'atteint jamais les serveurs de Nintendo garde cette horloge imprécise, ce qui fausse le minuteur.

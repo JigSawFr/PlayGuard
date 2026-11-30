@@ -4,11 +4,14 @@
 // (library/boreale-link, sync_rules) reads it. Plain C++ over a string, so a
 // host suite runs it (tests/rules_file); the caller reads and writes the file.
 //
-//   {"schema":1,"active":true,"nominal":[60,60,60,60,60,60,1440],"week_budget_min":300}
+//   {"schema":1,"active":true,"nominal":[60,60,60,60,60,60,1440],"week_budget_min":300,"week_first_day":1}
 //
 //   nominal:         seven limits, Sunday first, minutes 0..1440, 1440 = none;
 //   active:          false puts the nominal week back (the rules are off);
 //   week_budget_min: the weekly budget in minutes, 0 or absent = none;
+//   week_first_day: the day the budget's week begins on, 0 Sunday to 6
+//                   Saturday (PlayGuard's "The week begins on", the language's
+//                   day until chosen); absent = Monday, as the agent reads it.
 //   breaks:          {"interval":30,"pause":5}, the eye-care pauses (minutes
 //                    both); absent or unusable = off. The agent rewrites this
 //                    key on an order from Home Assistant (boreale-link,
@@ -38,6 +41,7 @@ struct Rules
     bool active = true;
     uint16_t nominal[7] = {};
     uint16_t week_budget_min = 0;
+    int week_first_day = -1;       // 0..6, -1 absent (the agent takes Monday)
     // The eye-care pauses: minutes of play in a row and of rest; both 0 = off.
     // The bounds are break_logic's (kept here because util sits below action/).
     uint16_t breaks_interval_min = 0;

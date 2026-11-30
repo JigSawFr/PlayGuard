@@ -73,6 +73,7 @@
             <aurore:Label id="pt_fw_note" text="@i18n/playguard/play_timer/fw_too_old" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
             <aurore:Header id="pt_limit_header" title="@i18n/playguard/play_timer/section_limit" marginBottom="8"/>
             <aurore:DetailCell id="pt_split" title="@i18n/playguard/play_timer/split"/>
+            <aurore:DetailCell id="pt_week_budget" title="@i18n/playguard/week_budget/title"/>
             <aurore:DetailCell id="pt_today" title="@i18n/playguard/play_timer/today_link"/>
             <aurore:Label id="pt_limit_note" text="@i18n/playguard/play_timer/limit_note" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
             <aurore:Header id="pt_lock_header" title="@i18n/playguard/console_lock/section" marginTop="24" marginBottom="8"/>
