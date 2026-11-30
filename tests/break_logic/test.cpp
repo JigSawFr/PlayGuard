@@ -184,5 +184,51 @@ int main()
         CHECK(r.event == Event::None);
     }
 
+    // Orders from Home Assistant, as the agent takes them.
+    {
+        Settings s;   // off
+        CHECK(apply_pause(s, 10) == OrderResult::BreaksOff && !s.enabled);
+        CHECK(apply_interval(s, 45) == OrderResult::Applied && s.enabled && s.interval_min == 45 && s.pause_min == 5);
+        CHECK(apply_pause(s, 15) == OrderResult::Applied && s.pause_min == 15);
+        CHECK(apply_pause(s, 45) == OrderResult::OutOfRange && s.pause_min == 15);   // unchanged
+        CHECK(apply_interval(s, 10) == OrderResult::OutOfRange && s.interval_min == 45);   // the pause is longer
+        CHECK(apply_interval(s, 60) == OrderResult::Applied && s.interval_min == 60 && s.pause_min == 15);
+        CHECK(apply_interval(s, 0) == OrderResult::Applied && !s.enabled);
+        Settings t;   // turned on with an interval of 5: the pause is shorter
+        CHECK(apply_interval(t, 5) == OrderResult::Applied && t.pause_min == 4);
+        Settings u = cfg(30, 20);   // an interval that would not exceed the pause
+        CHECK(apply_interval(u, 15) == OrderResult::OutOfRange && u.interval_min == 30);
+    }
+
+    // rules.json written with the settings.
+    {
+        const uint16_t week[7] = { 60, 60, 60, 60, 60, 60, 1440 };
+        const std::string file = R"({"schema":1,"active":true,"nominal":[30,30,30,30,30,30,90],"week_budget_min":300,"x":[1]})";
+        // On: the other keys stay, the week is the file's, not the console's.
+        Write w = rules_with(file, cfg(45, 10), week, true);
+        CHECK(w.status == Write::Status::Ok);
+        const Settings back = from_json(nlohmann::json::parse(w.text));
+        CHECK(back.enabled && back.interval_min == 45 && back.pause_min == 10);
+        CHECK(w.text.find("\"x\":[1]") != std::string::npos && w.text.find("\"week_budget_min\":300") != std::string::npos);
+        CHECK(w.text.find("[30,30,30,30,30,30,90]") != std::string::npos);
+        // The same again, or off from off: nothing to write.
+        CHECK(rules_with(w.text, cfg(45, 10), week, true).text.empty());
+        Settings off;
+        CHECK(rules_with(file, off, week, true).text.empty());
+        // Off removes the key.
+        CHECK(rules_with(w.text, off, week, true).text.find("breaks") == std::string::npos);
+        // No file: started from the console's week only to turn the pauses on.
+        w = rules_with("", cfg(30, 5), week, true);
+        CHECK(w.status == Write::Status::Ok && w.text.find("[60,60,60,60,60,60,1440]") != std::string::npos);
+        CHECK(w.text.find("\"active\":true") != std::string::npos);
+        CHECK(rules_with("", off, week, true).text.empty() && rules_with("", off, week, true).status == Write::Status::Ok);
+        CHECK(rules_with("", cfg(30, 5), week, false).status == Write::Status::NoWeek);
+        // A damaged file: restarted, the keys it had kept.
+        w = rules_with(R"({"schema":1,"y":2})", cfg(30, 5), week, true);
+        CHECK(w.status == Write::Status::Ok && w.text.find("\"y\":2") != std::string::npos);
+        // A newer schema is never written over.
+        CHECK(rules_with(R"({"schema":2,"nominal":[1,1,1,1,1,1,1]})", cfg(30, 5), week, true).status == Write::Status::Newer);
+    }
+
     CHECK_DONE("break_logic");
 }

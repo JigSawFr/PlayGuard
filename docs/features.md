@@ -232,6 +232,15 @@ In larger text, Today still fits on one screen: the line above the headline says
 - **Extra time or no more play today ›** opens *Today*, where both are. A note under it says what the console does at the limit. While parental controls are temporarily unlocked, play time *may* not be counted: that is still open ([docs](parental-controls.md#still-open)).
 - Every confirmation lists the days that change, before → after.
 
+### Eye-care pauses
+
+*Play timer › Pauses* asks for a break after a stretch of play in a row (*Remind me after*: off, 30, 45, 60 or 90 min, or another duration from 5 min to 4 h), for a break that counts from a minimum length (*A pause lasts at least*: 5, 10 or 15 min, or another from 1 min to 1 h, always shorter than the stretch). A typical day: two hours in four blocks of 30 minutes, 5 minutes apart.
+
+- **How it works.** The console has one limit per day and nothing can be drawn over a game, so the reminder is the console's own *time's up* message: the Boréale agent sets the day's limit to the end of the current block, then back once a pause was taken or the game went on past it (another reminder comes one stretch later). A pause is the play time not moving for at least the pause's length, whatever the reason: the HOME menu, sleep or the console turned off. Time in sleep does not count as play, so a rest in sleep costs nothing. The day's real limit, when it comes first, is the limit as usual.
+- **Needs *When the time is up › Warning only*,** or the console would stop the game at every reminder (the screen is greyed with that reason), and the *time's up* alarm on (*Play timer › Advanced*), or the console shows no message. The agent has to be installed (*Boréale › Optional modules*): PlayGuard does not run while the console is played.
+- **The Nintendo Switch Parental Controls app sees the limit change** at each block: about one write per block, four for two hours in blocks of 30 minutes.
+- **Where it is kept:** in `rules.json` of the system's folder (`breaks`, [formats](contributing/formats.md)), read again every time, so a change made from Home Assistant (*Pause interval*, *Pause length*) is the one shown. The first time, the file is started from the console's current week as the week the parent set.
+
 ### Profiles
 
 - **Profiles** saved on the SD card: apply (a profile already in force just says so), edit, rename or delete one; save the current limits or make a new one.

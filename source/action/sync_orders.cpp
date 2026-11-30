@@ -5,6 +5,7 @@
 #include <format>
 #include <vector>
 
+#include "action/breaks_flow.hpp"
 #include "action/history_flow.hpp"
 #include "action/pin_lock.hpp"
 #include "action/pt_flow.hpp"
@@ -133,6 +134,12 @@ SyncOutcome execute(const Order& o, bool remote_timer_writes)
     // Security › Pause parental controls while I'm in PlayGuard: the
     // console's unlock is then PlayGuard's own, ended as the parent leaves.
     const SyncIntentKind kind = o.intent.kind;
+    // The pauses are rules.json's, not the console's: no unlock, no history.
+    if (sync_intent_is_breaks(kind)) {
+        const SyncOutcome out = breaks_flow::take_order(o.intent, remote_timer_writes);
+        aurore::Logger::info("sync: {}={} -> {}", o.entity, o.payload, out.applied ? "applied" : sync_reason_name(out.reason));
+        return out;
+    }
     const auto pause = session_pause_logic::on_remote(session_pause::active(), kind == SyncIntent_Unlock,
                                                       kind == SyncIntent_LockNow);
     // Already unlocked: kept so once PlayGuard is left (before the records,
@@ -201,6 +208,10 @@ std::string describe(const SyncIntent& in)
             return on_off("playguard/sync/orders/bedtime_on", "playguard/sync/orders/bedtime_off", in.on);
         case SyncIntent_Bedtime: return aurore::getStr("playguard/sync/orders/bedtime", date::hh_mm(in.hour, in.minute));
         case SyncIntent_BedtimeEnd: return aurore::getStr("playguard/sync/orders/bedtime_end", date::hh_mm(in.hour, in.minute));
+        case SyncIntent_BreakInterval:
+            return in.minutes == 0 ? "playguard/sync/orders/break_off"_i18n
+                                   : aurore::getStr("playguard/sync/orders/break_interval", ui::fmt_minutes(in.minutes));
+        case SyncIntent_BreakPause: return aurore::getStr("playguard/sync/orders/break_pause", ui::fmt_minutes(in.minutes));
         case SyncIntent_Profile: return aurore::getStr("playguard/sync/orders/profile", std::string(in.profile));
         case SyncIntent_Level: return aurore::getStr("playguard/sync/orders/level", ui::level_name(in.level));
         case SyncIntent_Vr: return on_off("playguard/sync/orders/vr_on", "playguard/sync/orders/vr_off", in.on);
