@@ -6,7 +6,6 @@
 #include <vector>
 
 #include "core/local_time.h"
-#include "core/sim_env.h"
 #include "sim/sim_games.h"
 #include "util/activity_archive.hpp"
 #include "util/paths.hpp"
@@ -30,7 +29,6 @@ uint32_t mix(uint64_t id, int day)
 
 void sim_seed_activity_archive()
 {
-    if (sim_env_flag("PLAYGUARD_SIM_NO_ARCHIVE")) return;
     const std::string dir = paths::nand_dir() + "/activity";
     if (!paths::list_files(dir, ".json").empty()) return;
 
