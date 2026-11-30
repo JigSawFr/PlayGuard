@@ -226,6 +226,52 @@ static void test_ledger()
     CHECK(parse_ledger("").days.empty());
 }
 
+static rules_file::Rules file_on()
+{
+    rules_file::Rules r;
+    r.valid = true;
+    for (int d = 0; d < 7; d++) r.nominal[d] = 60;
+    r.week_budget_min = 300;
+    return r;
+}
+
+// The order `week_budget` from Home Assistant, as the agent takes it.
+static void test_order()
+{
+    const uint16_t console[7] = { 120, 90, 90, 90, 90, 90, 1440 };
+    // Changed: only the budget moves, the week the parent set stays.
+    OrderResult r = order(file_on(), 420, console, true, 1);
+    CHECK(r.status == OrderStatus::Changed && r.rules.week_budget_min == 420 && r.rules.nominal[0] == 60 && r.rules.active);
+    // The same number: nothing to write.
+    CHECK(order(file_on(), 300, console, true, 1).status == OrderStatus::Same);
+    // Off: the key goes; the rules go off with it unless the pauses need them.
+    r = order(file_on(), 0, console, true, 1);
+    CHECK(r.status == OrderStatus::Changed && r.rules.week_budget_min == 0 && !r.rules.active);
+    rules_file::Rules paused = file_on();
+    paused.breaks_interval_min = 30;
+    paused.breaks_pause_min = 5;
+    r = order(paused, 0, console, true, 1);
+    CHECK(r.status == OrderStatus::Changed && r.rules.active && r.rules.breaks_interval_min == 30);
+    // No file: off is done, a budget starts the file from the console's week.
+    CHECK(order(rules_file::Rules{}, 0, console, true, 1).status == OrderStatus::Same);
+    r = order(rules_file::Rules{}, 600, console, true, 0);
+    CHECK(r.status == OrderStatus::Changed && r.rules.valid && r.rules.nominal[0] == 120 && r.rules.nominal[6] == NOLIMIT &&
+          r.rules.week_budget_min == 600 && r.rules.week_first_day == 0);
+    CHECK(order(rules_file::Rules{}, 600, console, false, 0).status == OrderStatus::NoWeek);
+    // The rules off (`active` false) with a stale budget count as no budget.
+    rules_file::Rules off = file_on();
+    off.active = false;
+    CHECK(order(off, 0, console, true, 1).status == OrderStatus::Same);
+    r = order(off, 300, console, true, 1);
+    CHECK(r.status == OrderStatus::Changed && r.rules.active && r.rules.nominal[0] == 120);
+    // Out of range, and a later version's file is left alone.
+    CHECK(order(file_on(), BUDGET_MAX + 1, console, true, 1).status == OrderStatus::OutOfRange);
+    CHECK(order(file_on(), BUDGET_MAX, console, true, 1).status == OrderStatus::Changed);
+    rules_file::Rules newer;
+    newer.newer = true;
+    CHECK(order(newer, 300, console, true, 1).status == OrderStatus::Newer);
+}
+
 int main()
 {
     test_off();
@@ -237,5 +283,6 @@ int main()
     test_extra_and_blocks();
     test_sources_and_clock();
     test_ledger();
+    test_order();
     CHECK_DONE("week_budget_logic");
 }

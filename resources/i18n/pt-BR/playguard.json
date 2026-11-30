@@ -1728,7 +1728,9 @@
             "export_report": "salvar um relatório de diagnóstico",
             "break_off": "desativar as pausas para os olhos",
             "break_interval": "definir as pausas para os olhos a cada {}",
-            "break_pause": "definir a duração de uma pausa em {}"
+            "break_pause": "definir a duração de uma pausa em {}",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "ordem desconhecida",

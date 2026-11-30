@@ -1728,7 +1728,9 @@
             "export_report": "einen Diagnosebericht speichern",
             "break_off": "die Augenpausen ausschalten",
             "break_interval": "die Augenpausen auf alle {} setzen",
-            "break_pause": "die Pausendauer auf {} setzen"
+            "break_pause": "die Pausendauer auf {} setzen",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "unbekannter Befehl",

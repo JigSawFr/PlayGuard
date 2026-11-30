@@ -1728,7 +1728,9 @@
             "export_report": "сохранить диагностический отчёт",
             "break_off": "выключить перерывы для глаз",
             "break_interval": "установить перерывы для глаз каждые {}",
-            "break_pause": "установить длительность перерыва {}"
+            "break_pause": "установить длительность перерыва {}",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "неизвестная команда",

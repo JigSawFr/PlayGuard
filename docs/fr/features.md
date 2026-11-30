@@ -276,6 +276,7 @@ En texte plus grand, *Aujourd'hui* tient toujours sur un écran : la ligne au-de
 - La console ne garde qu'une limite par jour de la semaine : le budget agit donc en abaissant la limite d'un jour. Celle d'aujourd'hui est la plus petite de la limite du jour et de ce qui reste de la semaine, et les jours à venir sont abaissés d'avance pour couvrir minuit. C'est l'agent (le module en arrière-plan) qui le fait, une fois par jour et à chaque changement du budget ; sans lui, les limites réglées au choix du budget restent telles quelles.
 - Tant qu'un budget s'applique, la semaine de *Minuteur de jeu* est celle que vous avez réglée, pas celle que le budget a abaissée ; l'enregistrer enregistre aussi la semaine que le budget tient pour elle (les limites ne dépassent jamais le budget). *Désactivée* remet votre semaine tout de suite. L'appli Nintendo Switch Contrôle parental voit la limite du jour changer.
 - Les réglages sont dans `nand/<système>/rules.json` (`week_budget_min`, `week_first_day`), lu par l'agent ; l'Historique range les écritures sous *Limite de la semaine*.
+- Home Assistant la règle avec le nombre *Limite de la semaine* (minutes, 0 = aucune) et voit *Joué cette semaine* et *Reste cette semaine*. L'ordre ne change que `week_budget_min`, que PlayGuard soit ouvert ou que l'agent le prenne ; les limites suivent à la lecture suivante de l'agent (dans la minute).
 
 ### Horloge réseau
 

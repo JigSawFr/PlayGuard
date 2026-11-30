@@ -13,6 +13,8 @@
 #include <functional>
 
 #include "action/week_budget_logic.hpp"
+#include "sync/sync_apply.h"
+#include "sync/sync_exec.h"
 #include "util/pctl_ops_c.hpp"
 
 namespace week_budget_flow
@@ -44,5 +46,12 @@ void set_budget(const PtState& pt, uint16_t minutes, std::function<void()> done)
 // none) while a budget applies: rules.json takes it as the nominal week and
 // the console the limits the budget holds for it.
 void save_week(const PtState& pt, const uint16_t nominal[7], std::function<void()> done);
+
+// An order from Home Assistant (`week_budget`) taken while PlayGuard is open,
+// as the agent takes it when it is not (boreale-link, exec_week_budget):
+// rules.json's `week_budget_min` and nothing else. No console write here: the
+// agent lowers the limits at its next reading (every minute), as it does for
+// the pauses, so no unlock and no history. The answer is the order's outcome.
+SyncOutcome take_order(const SyncIntent& in, bool remote_timer_writes);
 
 }   // namespace week_budget_flow

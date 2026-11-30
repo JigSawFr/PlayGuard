@@ -1728,7 +1728,9 @@
             "export_report": "salvare un rapporto di diagnostica",
             "break_off": "disattivare le pause per gli occhi",
             "break_interval": "impostare le pause per gli occhi ogni {}",
-            "break_pause": "impostare la durata di una pausa a {}"
+            "break_pause": "impostare la durata di una pausa a {}",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "comando sconosciuto",

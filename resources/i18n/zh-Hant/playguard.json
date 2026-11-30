@@ -1728,7 +1728,9 @@
             "export_report": "儲存診斷報告",
             "break_off": "關閉護眼休息",
             "break_interval": "將護眼休息設為每 {}",
-            "break_pause": "將休息時長設為 {}"
+            "break_pause": "將休息時長設為 {}",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "未知指令",

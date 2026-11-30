@@ -1728,7 +1728,9 @@
             "export_report": "診断レポートを保存する",
             "break_off": "目の休憩をオフにする",
             "break_interval": "目の休憩を{}ごとに設定する",
-            "break_pause": "休憩の長さを{}に設定する"
+            "break_pause": "休憩の長さを{}に設定する",
+            "week_budget_off": "turn the weekly limit off",
+            "week_budget": "set the weekly limit to {}"
         },
         "reasons": {
             "unknown_entity": "不明な指示",
