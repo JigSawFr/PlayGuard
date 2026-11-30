@@ -356,11 +356,11 @@ A row:
 
 | Field | Type | Rule |
 |---|---|---|
-| `date` | `YYYY-MM-DD` | required, a real day |
+| `date` | `YYYY-MM-DD` | required, a real day from 2017 to 2099 |
 | `title_id` | 16 hex digits | optional when `name` is given; read in any case, kept in lower case |
 | `name` | text | optional when `title_id` is given; 256 bytes at most |
 | `account` | the account's nickname | empty: every account; 64 bytes at most |
-| `seconds` | integer ≥ 0 | or `minutes` when a hand-made file has no seconds; 7 days at most |
+| `seconds` | integer ≥ 0 | or `minutes` when a hand-made file has no seconds; 24 hours at most (a row is one day) |
 
 **JSON**: `{"schema": 1, "source": "…", "rows": [ … ]}`, a row an object with the
 fields above (a time that is not a whole number is a bad row).
@@ -390,9 +390,9 @@ for a quote. A name a spreadsheet would read as a formula (starting with `=`,
   with that reason: no row is read and nothing is written over it.
 - A field PlayGuard does not know is ignored, and kept when the file is written
   again (at the top level and in each row).
-- A row that is not valid (a date that is not a real day, no title ID and no
+- A row that is not valid (a date that is not a real day or outside 2017–2099, no title ID and no
   name, a title ID that is not 16 hex digits, a time missing, negative, decimal
-  or over 7 days, a name or an account too long) is **counted and skipped**,
+  or over 24 hours, a name or an account too long) is **counted and skipped**,
   with its reason; the others are read.
 - The same date, game and account twice in a file are **added up**. A row with a
   name alone takes the title ID that the same name (exact) has in the file; with

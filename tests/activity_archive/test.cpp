@@ -263,6 +263,66 @@ static void test_import()
     CHECK(removed == 0 && out.files == 0);
 }
 
+// Hostile files: absurd dates, doubles, negative or huge times. Nothing may
+// reach the archive that would skew "all time" or its limits.
+static void test_hostile_import()
+{
+    TempDir tmp("activity_hostile");
+    const std::string dir = tmp.path() + "/activity";
+    const char* id = "0100aaaabbbbcccc";
+    activity_archive::record(dir, { row("2027-01-02", id, "", 200) });
+    const std::string src = activity_archive::batch_source("evil.csv", date::Ymd{ 2027, 2, 3 });
+
+    // Absurd dates, a negative, a decimal and a huge time: all skipped by the reader.
+    const std::string text = "date,title_id,name,account,seconds\n"
+                             "0000-01-01,0100aaaabbbbcccc,Game,,60\n"
+                             "1969-12-31,0100aaaabbbbcccc,Game,,60\n"
+                             "2100-01-01,0100aaaabbbbcccc,Game,,60\n"
+                             "9999-12-31,0100aaaabbbbcccc,Game,,60\n"
+                             "2026-02-30,0100aaaabbbbcccc,Game,,60\n"
+                             "2026-06-01,0100aaaabbbbcccc,Game,,-5\n"
+                             "2026-06-01,0100aaaabbbbcccc,Game,,18446744073709551615\n"
+                             "2026-06-01,0100aaaabbbbcccc,Game,,99999999999999999999\n"
+                             "2026-06-01,0100aaaabbbbcccc,Game,,86401\n"
+                             "2026-06-01,0100aaaabbbbcccc,Game,,86400\n";   // the only valid one
+    activity_log::Document doc;
+    CHECK(activity_log::parse_csv(text, &doc) == activity_log::Status::Ok);
+    CHECK(doc.rows.size() == 1 && doc.skipped_total() == 9);
+    std::vector<Row> archive;
+    activity_archive::load_all(dir, &archive);
+    const auto pv = activity_archive::preview(archive, doc, src);
+    CHECK(pv.rows == 1 && pv.seconds == 86400 && pv.first == "2026-06-01" && pv.last == "2026-06-01");
+
+    // Doubles in one file are added up, never beyond a day; again later, nothing is added.
+    CHECK(activity_log::parse_csv("date,title_id,name,seconds\n" + std::string("2026-06-01,0100aaaabbbbcccc,G,80000\n") +
+                                      "2026-06-01,0100aaaabbbbcccc,G,80000\n2026-06-01,,G,5\n",
+                                  &doc) == activity_log::Status::Ok);
+    CHECK(doc.rows.size() == 1 && doc.rows[0].seconds == activity_log::MAX_SECONDS && doc.summed == 2);
+    auto out = activity_archive::record(dir, doc.rows, src);
+    CHECK(out.added == 1 && out.dropped == 0);
+    CHECK(activity_archive::record(dir, doc.rows, "import:b.csv:2027-02-04").added == 0);
+    CHECK(activity_archive::record(dir, doc.rows, src).added == 0);
+    activity_archive::load_all(dir, &archive);
+    CHECK(archive.size() == 2);
+
+    // Rows built by hand (not read from a file): the same limits hold in record().
+    std::vector<Row> hand = { row("0000-01-01", id, "", 60), row("9999-01-01", id, "", 60), row("1969-12-31", id, "", 60),
+                              row("not-a-date", id, "", 60), row("2026-07-01", id, "", UINT64_MAX),
+                              row("2026-07-02", id, "", 604800), row("2026-07-03", id, "", 3600) };
+    out = activity_archive::record(dir, hand, src);
+    CHECK(out.dropped == 6 && out.added == 1 && out.refused == 0);
+    activity_archive::load_all(dir, &archive);
+    CHECK(archive.size() == 3);
+    for (const Row& r : archive) CHECK(r.date >= "2017" && r.date < "2100" && r.seconds <= activity_log::MAX_SECONDS);
+    // No file for a year outside the range was created.
+    CHECK(!paths::file_exists(activity_archive::file_for(dir, 0)) && !paths::file_exists(activity_archive::file_for(dir, 9999)));
+    CHECK(!paths::file_exists(activity_archive::file_for(dir, 1969)));
+
+    // The archive's total is a sum of rows that are each a day at most, over at most 50 000 rows:
+    // it cannot wrap a 64-bit count.
+    CHECK(activity_log::MAX_ROWS * activity_log::MAX_SECONDS < UINT64_MAX / 1000);
+}
+
 int main()
 {
     test_day_rows();
@@ -271,5 +331,6 @@ int main()
     test_refused_files();
     test_export_round_trip();
     test_import();
+    test_hostile_import();
     return CHECK_DONE("activity_archive tests passed");
 }

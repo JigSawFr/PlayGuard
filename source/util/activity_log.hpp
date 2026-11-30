@@ -26,8 +26,15 @@ constexpr int SCHEMA = 1;
 // it parses), so a stray file never costs the console its memory.
 constexpr size_t MAX_BYTES = 2u * 1024 * 1024;
 constexpr size_t MAX_ROWS  = 50000;
-// A row above this (7 days) is a mistake, not a day of play; it is skipped.
-constexpr uint64_t MAX_SECONDS = 7u * 86400u;
+// A row is one day of one game: above 24 hours is a mistake, not a day of
+// play; it is skipped.
+constexpr uint64_t MAX_SECONDS = 86400u;
+// The days a row can carry: the Switch came out in 2017; a year past 2099 is a
+// typing mistake. Outside, the row is skipped (BadDate) and never filed.
+constexpr int MIN_YEAR = 2017;
+constexpr int MAX_YEAR = 2099;
+// "YYYY-MM-DD" is a real day within MIN_YEAR..MAX_YEAR.
+bool plausible_date(const std::string& date);
 constexpr size_t   MAX_NAME    = 256;   // bytes
 constexpr size_t   MAX_ACCOUNT = 64;    // bytes
 
@@ -51,7 +58,7 @@ struct Row
 // Why a row was skipped.
 enum class Skip
 {
-    BadDate,       // not AAAA-MM-JJ, or not a real day
+    BadDate,       // not AAAA-MM-JJ, not a real day, or outside MIN_YEAR..MAX_YEAR
     NoGame,        // neither a title ID nor a name
     BadTitleId,    // not 16 hex digits
     BadSeconds,    // none, negative, not an integer, over MAX_SECONDS

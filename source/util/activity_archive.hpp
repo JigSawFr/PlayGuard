@@ -41,6 +41,10 @@ struct Outcome
     size_t added    = 0;   // rows that were not in the archive
     size_t replaced = 0;   // rows the console's reading changed
     size_t files    = 0;   // year files written (record), or read (load_all)
+    // Rows record() did not take: a date outside activity_log::MIN_YEAR..MAX_YEAR
+    // or a time over activity_log::MAX_SECONDS (a file read by activity_log
+    // never has them; this is for rows built by hand).
+    size_t dropped  = 0;
     // Year files left as they were, with the reason in `error`: of a newer
     // schema, over the size limit, or that could not be written.
     size_t refused  = 0;

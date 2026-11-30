@@ -118,11 +118,16 @@ static void test_skipped_rows()
                              "2026-11-01,,Negative,,-5\n"             // BadSeconds
                              "2026-11-01,,Decimal,,1.5\n"             // BadSeconds
                              "2026-11-01,,A month,,999999999\n"       // BadSeconds (over the cap)
-                             "2026-11-01,,Edge,,604800\n";            // ok: exactly 7 days
+                             "2026-11-01,,Two days,,86401\n"          // BadSeconds (a row is one day)
+                             "2026-11-01,,Edge,,86400\n"              // ok: exactly 24 hours
+                             "2016-12-31,,Before the Switch,,10\n"    // BadDate
+                             "0000-01-01,,Year zero,,10\n"            // BadDate
+                             "2100-01-01,,Far future,,10\n"           // BadDate
+                             "9999-12-31,,Last day,,10\n";            // BadDate
     CHECK(activity_log::parse_csv(text, &d) == Status::Ok);
     CHECK(d.rows.size() == 2);
-    CHECK(skipped(d, Skip::BadDate) == 3 && skipped(d, Skip::NoGame) == 1 && skipped(d, Skip::BadTitleId) == 2 &&
-          skipped(d, Skip::BadSeconds) == 4 && d.skipped_total() == 10);
+    CHECK(skipped(d, Skip::BadDate) == 7 && skipped(d, Skip::NoGame) == 1 && skipped(d, Skip::BadTitleId) == 2 &&
+          skipped(d, Skip::BadSeconds) == 5 && d.skipped_total() == 15);
 
     // JSON: a row that is not an object, a text where a number goes, a long name.
     const std::string longname(activity_log::MAX_NAME + 1, 'x');
@@ -148,7 +153,7 @@ static void test_repeated_rows_are_added_up()
     CHECK(d.rows[1].title_id.empty() && d.rows[1].name == "Other");
 
     // A total over the cap stays at the cap, so what is written reads back.
-    CHECK(activity_log::parse_csv("date,name,seconds\n2026-11-01,x,600000\n2026-11-01,x,600000\n", &d) == Status::Ok);
+    CHECK(activity_log::parse_csv("date,name,seconds\n2026-11-01,x,80000\n2026-11-01,x,80000\n", &d) == Status::Ok);
     CHECK(d.rows.size() == 1 && d.rows[0].seconds == activity_log::MAX_SECONDS);
 }
 
