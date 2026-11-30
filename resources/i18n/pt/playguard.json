@@ -305,21 +305,21 @@
         "section_breaks": "Pausas"
     },
     "week_budget": {
-        "title": "Weekly limit",
-        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
-        "budget": "Play time for the week",
-        "pick": "Weekly limit",
-        "status_off": "No weekly limit: each day keeps its own limit.",
-        "status": "{} played of {} this week",
-        "left": "{} left this week",
-        "none_left": "No more play time this week (until {})",
-        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
-        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
-        "apply": "Apply the weekly limit",
-        "remove": "Remove the weekly limit",
-        "apply_week": "Save the week",
-        "saved": "Weekly limit applied.",
-        "save_err": "Could not save the weekly limit"
+        "title": "Limite semanal",
+        "intro": "Um orçamento de tempo de jogo para a semana inteira, além do limite de cada dia: por exemplo, no máximo 1 h por dia e 5 h na semana. Os dias escolhem-se livremente; nenhum dos dois limites é ultrapassado.",
+        "budget": "Tempo de jogo da semana",
+        "pick": "Limite semanal",
+        "status_off": "Sem limite semanal: cada dia mantém o seu próprio limite.",
+        "status": "{} jogadas de {} esta semana",
+        "left": "Restam {} esta semana",
+        "none_left": "Sem mais tempo de jogo esta semana (até {})",
+        "lowered_day": "{}: {} em vez de {} (limitado pelo limite semanal)",
+        "note": "A consola só guarda um limite por dia. O agente em segundo plano baixa o limite do dia para que o orçamento da semana se mantenha, e o PlayGuard mostra-o aqui; sem o agente, os limites definidos agora ficam como estão. O tempo extra dado hoje conta na semana. Com \"Só avisar\", o limite semanal apenas avisa, como o do dia. A aplicação Controlo Parental Nintendo Switch vê o limite do dia mudar.",
+        "apply": "Aplicar o limite semanal",
+        "remove": "Remover o limite semanal",
+        "apply_week": "Guardar a semana",
+        "saved": "Limite semanal aplicado.",
+        "save_err": "Não foi possível guardar o limite semanal"
     },
     "activity": {
         "section_totals": "Tempo de jogo",
@@ -1561,7 +1561,7 @@
             "bonus": "Tempo extra previsto",
             "restore_bonus": "Tempo extra previsto reposto",
             "schedule_end": "Fim de um perfil agendado",
-            "week_budget": "Weekly limit"
+            "week_budget": "Limite semanal"
         },
         "when": "Quando",
         "how": "Origem",
@@ -1635,7 +1635,7 @@
     },
     "sync": {
         "title": "Acesso remoto",
-        "intro": "Liga esta consola a um broker MQTT (a aplicação Mosquitto do Home Assistant, ou outro qualquer): o Home Assistant mostra então o seu estado e o tempo de jogo, e pode enviar-lhe ordens. A ligação funciona enquanto o PlayGuard está aberto, ou sempre com o agente opcional (Boréale › Agente Boréale). As definições do broker são guardadas em {}, o resto em {}.",
+        "intro": "Liga esta consola a um broker MQTT (a aplicação Mosquitto do Home Assistant, ou outro qualquer): o Home Assistant mostra então o seu estado e o tempo de jogo, e pode enviar-lhe ordens. A ligação funciona enquanto o PlayGuard está aberto, ou sempre com o agente Boréale (Boréale › Agente Boréale), que a mantém para todos os homebrews Boréale. As definições do broker são guardadas em {}, o resto em {}.",
         "section_status": "Ligação Home Assistant (MQTT)",
         "status": "Estado",
         "sync_now": "Sincronizar agora",
@@ -1737,8 +1737,8 @@
             "break_off": "desativar as pausas para os olhos",
             "break_interval": "definir as pausas para os olhos a cada {}",
             "break_pause": "definir a duração de uma pausa em {}",
-            "week_budget_off": "turn the weekly limit off",
-            "week_budget": "set the weekly limit to {}"
+            "week_budget_off": "desativar o limite semanal",
+            "week_budget": "definir o limite semanal para {}"
         },
         "reasons": {
             "unknown_entity": "ordem desconhecida",

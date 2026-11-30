@@ -90,7 +90,7 @@ Outcome record(const std::string& dir, const std::vector<activity_log::Row>& row
             out.dropped++;   // never a "0000.json" or a "9999.json" that load_all would not read
             continue;
         }
-        by_year[std::atoi(r.date.substr(0, 4).c_str())].push_back(r);
+        by_year[static_cast<int>(std::strtol(r.date.substr(0, 4).c_str(), nullptr, 10))].push_back(r);
     }
 
     std::lock_guard<std::mutex> lock(s_lock);

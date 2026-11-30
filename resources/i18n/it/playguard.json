@@ -305,21 +305,21 @@
         "section_breaks": "Pause"
     },
     "week_budget": {
-        "title": "Weekly limit",
-        "intro": "A budget of play time for the whole week, on top of each day's limit: for instance 1 h a day at most and 5 h in the week. The days can be chosen freely; neither limit is passed.",
-        "budget": "Play time for the week",
-        "pick": "Weekly limit",
-        "status_off": "No weekly limit: each day keeps its own limit.",
-        "status": "{} played of {} this week",
-        "left": "{} left this week",
-        "none_left": "No more play time this week (until {})",
-        "lowered_day": "{}: {} instead of {} (capped by the weekly limit)",
-        "note": "The console only keeps one limit per day. The background agent lowers the day's limit so that the week's budget holds, and PlayGuard shows it here; without the agent, the limits set now stay as they are. Extra time given today counts in the week. With \"warning only\" the weekly limit only warns, like the day's. The Nintendo Switch Parental Controls app sees the day's limit change.",
-        "apply": "Apply the weekly limit",
-        "remove": "Remove the weekly limit",
-        "apply_week": "Save the week",
-        "saved": "Weekly limit applied.",
-        "save_err": "Could not save the weekly limit"
+        "title": "Limite settimanale",
+        "intro": "Un budget di tempo di gioco per tutta la settimana, oltre al limite di ogni giorno: per esempio al massimo 1 h al giorno e 5 h nella settimana. I giorni si scelgono liberamente; nessuno dei due limiti viene superato.",
+        "budget": "Tempo di gioco della settimana",
+        "pick": "Limite settimanale",
+        "status_off": "Nessun limite settimanale: ogni giorno mantiene il proprio limite.",
+        "status": "{} giocate su {} questa settimana",
+        "left": "Restano {} questa settimana",
+        "none_left": "Niente più tempo di gioco questa settimana (fino a {})",
+        "lowered_day": "{}: {} invece di {} (limitato dal limite settimanale)",
+        "note": "La console conserva un solo limite per giorno. L'agente in background abbassa il limite del giorno perché il budget della settimana regga, e PlayGuard lo mostra qui; senza l'agente, i limiti impostati adesso restano come sono. Il tempo extra concesso oggi conta nella settimana. Con \"Solo avviso\", il limite settimanale si limita ad avvisare, come quello del giorno. L'app Filtro famiglia per Nintendo Switch vede cambiare il limite del giorno.",
+        "apply": "Applica il limite settimanale",
+        "remove": "Rimuovi il limite settimanale",
+        "apply_week": "Salva la settimana",
+        "saved": "Limite settimanale applicato.",
+        "save_err": "Impossibile salvare il limite settimanale"
     },
     "activity": {
         "section_totals": "Tempo di gioco",
@@ -1561,7 +1561,7 @@
             "bonus": "Tempo extra previsto",
             "restore_bonus": "Tempo extra previsto ripristinato",
             "schedule_end": "Fine di un profilo programmato",
-            "week_budget": "Weekly limit"
+            "week_budget": "Limite settimanale"
         },
         "when": "Quando",
         "how": "Origine",
@@ -1635,7 +1635,7 @@
     },
     "sync": {
         "title": "Accesso remoto",
-        "intro": "Collega questa console a un broker MQTT (l'app Mosquitto di Home Assistant, o un altro): Home Assistant mostra allora il suo stato e il suo tempo di gioco, e può inviarle comandi. Il collegamento funziona mentre PlayGuard è aperto, o sempre con l'agente facoltativo (Boréale › Agente Boréale). Le impostazioni del broker sono conservate in {}, il resto in {}.",
+        "intro": "Collega questa console a un broker MQTT (l'app Mosquitto di Home Assistant, o un altro): Home Assistant mostra allora il suo stato e il suo tempo di gioco, e può inviarle comandi. Il collegamento funziona mentre PlayGuard è aperto, o sempre con l'agente Boréale (Boréale › Agente Boréale), che lo mantiene per tutti gli homebrew Boréale. Le impostazioni del broker sono conservate in {}, il resto in {}.",
         "section_status": "Collegamento Home Assistant (MQTT)",
         "status": "Stato",
         "sync_now": "Sincronizza ora",
@@ -1737,8 +1737,8 @@
             "break_off": "disattivare le pause per gli occhi",
             "break_interval": "impostare le pause per gli occhi ogni {}",
             "break_pause": "impostare la durata di una pausa a {}",
-            "week_budget_off": "turn the weekly limit off",
-            "week_budget": "set the weekly limit to {}"
+            "week_budget_off": "disattivare il limite settimanale",
+            "week_budget": "impostare il limite settimanale a {}"
         },
         "reasons": {
             "unknown_entity": "comando sconosciuto",
