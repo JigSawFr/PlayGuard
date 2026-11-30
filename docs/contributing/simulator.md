@@ -52,6 +52,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYGUARD_SIM_STORE=1.1.0` | The version of PlayGuard the Homebrew App Store's catalogue has (`none`: not listed, `offline` for no network): with its record on the simulated SD card (`playguard_data/sd/switch/appstore/.get/packages/PlayGuard/manifest.install`), an update through a store first checks the catalogue has the new version |
 | `PLAYGUARD_SIM_SYS_LATEST=1.12.1:6.5.4:23.0.1:1.6.3.0` | The latest Atmosphère, hekate, firmware and sys-patch the daily update check finds (Atmosphère : hekate : firmware : sys-patch, the last optional; `offline` for no network) |
 | `PLAYGUARD_SIM_HA_LATEST=v0.2.0` | The Home Assistant integration's latest release the update check finds, once the integration said its version (`offline` or unset: no network) |
+| `PLAYGUARD_SIM_AGENT_RELEASE=1.2.0` | The latest release of the console agent the update check finds (`none`: no release published, `offline`: it cannot be reached; read by the kit) |
 | `PLAYGUARD_SIM_HA_CHANGELOG=<file>` | Its `CHANGELOG.md`, read from that file (*What's new* lists what changed since the installed version) |
 | `PLAYGUARD_SIM_SYS_NOTES=<folder>` | What GitHub and switchbrew return for the release notes in *Console*: `atmosphere.json` and `hekate.json` (GitHub's release lists), `System_Versions.wiki` and `<version>.wiki` (switchbrew's pages, as wikitext); `offline` for no network |
 | `PLAYGUARD_SIM_PASTE=https://gist.github.com/u/ab12` | What GitHub answers to *Send a report…* (`offline` for no network) |
