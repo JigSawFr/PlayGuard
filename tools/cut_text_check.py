@@ -103,7 +103,7 @@ def run(out, lang, size):
     cuts = os.path.join(base, "run", "cut_text.txt")   # the app's working directory
     log = os.path.join(base, "app.log")
     env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", TZ="UTC", PLAYGUARD_SIM_NOW="1791475200",
-               PLAYGUARD_SIM_STILL_FOCUS="1", PLAYGUARD_SIM_VERSION="1.0.0:1a2b3c4",
+               PLAYGUARD_SIM_STILL_FOCUS="1", PLAYGUARD_SIM_NO_FESTIVE="1", PLAYGUARD_SIM_VERSION="1.0.0:1a2b3c4",
                PLAYGUARD_SIM_CHECK_MS="0", PLAYGUARD_SIM_CUT_TEXT="1",
                # The unlock Stop for today needs fails: its failure dialog.
                PLAYGUARD_SIM_FAIL="unlock")
