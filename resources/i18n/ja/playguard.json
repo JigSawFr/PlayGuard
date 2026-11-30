@@ -1279,6 +1279,7 @@
     },
     "prefs": {
         "section_app": "アプリ",
+        "week_start": "週の開始曜日",
         "intro": "イントロを2秒間表示する",
         "support_reminder": "月に一度、PlayGuardの応援についてお知らせする",
         "section_notices": "お知らせ",

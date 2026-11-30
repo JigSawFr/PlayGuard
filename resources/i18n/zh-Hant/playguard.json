@@ -1279,6 +1279,7 @@
     },
     "prefs": {
         "section_app": "應用程式",
+        "week_start": "每週的第一天",
         "intro": "顯示開場畫面 2 秒",
         "support_reminder": "每月提醒一次支持 PlayGuard",
         "section_notices": "通知",

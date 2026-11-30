@@ -27,7 +27,7 @@ static std::string bed_text(const PtBedtime& b)
 std::string bedtime_days_text(const PtState& pt)
 {
     // Up to three runs of days, each with its alarm: "Mon–Fri 21:30, Sat–Sun 22:30".
-    const std::vector<pt_logic::BedRun> runs = pt_logic::bedtime_runs(pt);
+    const std::vector<pt_logic::BedRun> runs = pt_logic::bedtime_runs(pt, ui::week_first());
     if (runs.size() < 2 || runs.size() > 3) return "playguard/play_timer/bedtime_varies"_i18n;
     std::string text;
     for (const pt_logic::BedRun& r : runs) {

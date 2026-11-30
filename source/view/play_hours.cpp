@@ -8,6 +8,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 
 #include "ui/play_ui.hpp"
+#include "util/week_start.hpp"
 
 namespace
 {
@@ -15,7 +16,6 @@ constexpr float ROW_H   = 20.0f;   // a square's height (its width: the room ove
 constexpr float GAP     = 3.0f;
 constexpr float NAME_W  = 58.0f;   // the days' names, before the squares
 constexpr float TEXT    = 15.0f;
-constexpr int   ORDER[7] = { 1, 2, 3, 4, 5, 6, 0 };   // Monday first
 }   // namespace
 
 PlayHoursView::PlayHoursView()
@@ -56,8 +56,9 @@ void PlayHoursView::draw(NVGcontext* vg, float x, float y, float width, float he
     const float cell_w = (width - name_w) / 24.0f;
     nvgFontFaceId(vg, this->font);
     nvgFontSize(vg, TEXT * s);
+    const int first_day = ui::week_first();   // the week's rows start there
     for (int r = 0; r < 7; r++) {
-        const int d = ORDER[r];
+        const int d = week_start::day_at(r, first_day);
         const float top_y = y + r * (ROW_H + GAP);
         nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
         nvgFillColor(vg, this->a(d == this->today ? fill : nvgTransRGBA(ink, 170)));

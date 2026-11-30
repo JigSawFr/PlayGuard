@@ -1279,6 +1279,7 @@
     },
     "prefs": {
         "section_app": "App",
+        "week_start": "De week begint op",
         "intro": "De intro 2 seconden tonen",
         "support_reminder": "Herinner me één keer per maand om PlayGuard te steunen",
         "section_notices": "Meldingen",

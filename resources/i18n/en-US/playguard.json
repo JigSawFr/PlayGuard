@@ -1279,6 +1279,7 @@
     },
     "prefs": {
         "section_app": "App",
+        "week_start": "The week starts on",
         "intro": "Show the intro for 2 seconds",
         "support_reminder": "Remind me once a month to support PlayGuard",
         "section_notices": "Notifications",

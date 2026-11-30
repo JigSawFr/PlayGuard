@@ -59,7 +59,7 @@ class CadranWeekView : public aurore::Box
 
     static aurore::View* create();
     // Whether `day` (0 = Sunday) comes after today in the week laid out from
-    // Monday: what it shows played is last week's.
+    // its first day (ui::week_first): what it shows played is last week's.
     static bool last_week(int day);
 
   private:
@@ -85,6 +85,7 @@ class CadranWeekView : public aurore::Box
     bool     played_ok = false;
     bool     valid = false;
     int      focused = -1;
+    int      first_day = 1;   // the week's first day the columns are laid out from (ui::week_first)
     bool     edit = false;
     bool     moving = false;   // left / right while editing: the edit goes on
     std::function<void(int, uint16_t)> on_change;
@@ -95,6 +96,7 @@ class CadranWeekView : public aurore::Box
     std::function<void(int)>           on_focus;
 
     void render();
+    void reorder();
     // A bar's height eases to the one render() asks (at once with the motion
     // off); several asked at once (L / R copy a day) start one after the
     // other, outward from the day copied. layout_bars() sets the heights as

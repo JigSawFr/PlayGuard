@@ -2686,6 +2686,7 @@ if CADRAN:
     go_to("Default", "Up")
     key("Return")
     time.sleep(1)
+    key("Up")                  # The week starts on, the list's first line
     key("Up")                  # the tiles
     go_to("Language", "Left", most=4)
     key("Return")

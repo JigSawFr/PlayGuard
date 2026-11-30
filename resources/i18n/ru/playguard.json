@@ -1279,6 +1279,7 @@
     },
     "prefs": {
         "section_app": "Приложение",
+        "week_start": "Первый день недели",
         "intro": "Показывать заставку 2 секунды",
         "support_reminder": "Раз в месяц напоминать о поддержке PlayGuard",
         "section_notices": "Уведомления",
