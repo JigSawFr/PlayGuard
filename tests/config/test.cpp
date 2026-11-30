@@ -505,6 +505,25 @@ static void test_preferences()
     config::get().screens_seen = config::SCREENS_LAYOUT;
     CHECK(save_config());
     CHECK(paths::read_file(paths::config_file(), saved) && saved.find("\"screens_seen\": 1") != std::string::npos);
+
+    // A first install against an update, over two launches: the first (no
+    // config.json) starts at the current layout and its first save keeps it,
+    // so the second launch has nothing to tell; an update (a config.json
+    // from before the key) is told once, and Ⓐ's save ends it.
+    std::remove(paths::config_file().c_str());
+    config::load();
+    CHECK(config::get().screens_seen >= config::SCREENS_LAYOUT);
+    config::get().look.theme = "light";
+    CHECK(save_config());
+    config::load();
+    CHECK(config::get().screens_seen >= config::SCREENS_LAYOUT);   // not shown at the second launch either
+    write_config(R"({"theme": "light"})");
+    config::load();
+    CHECK(config::get().screens_seen < config::SCREENS_LAYOUT);    // an update: shown
+    config::get().screens_seen = config::SCREENS_LAYOUT;           // dismissed
+    CHECK(save_config());
+    config::load();
+    CHECK(config::get().screens_seen >= config::SCREENS_LAYOUT);   // and not again
 }
 
 static void test_tmp_recovery()
