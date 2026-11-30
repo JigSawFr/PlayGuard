@@ -50,11 +50,45 @@ struct Outcome
 // "<dir>/<year>.json".
 std::string file_for(const std::string& dir, int year);
 
-// Merges console rows (day_rows) into the year files of `dir`, creating them.
-// A file of a newer schema or too big is never written over; an unreadable one
-// is put aside (`.bad`) and started again. Unchanged files are not rewritten.
-// One call at a time (a lock).
-Outcome record(const std::string& dir, const std::vector<activity_log::Row>& rows);
+// Merges rows into the year files of `dir`, creating them: the console's
+// (day_rows, `source` CONSOLE) or an import's (`source` its batch, see
+// batch_source()). A file of a newer schema or too big is never written over;
+// an unreadable one is put aside (`.bad`) and started again. Unchanged files
+// are not rewritten. One call at a time (a lock).
+Outcome record(const std::string& dir, const std::vector<activity_log::Row>& rows,
+               const std::string& source = activity_log::CONSOLE);
+
+// "import:<file>:<YYYY-MM-DD>": the source an import's rows carry (a `:` or a
+// control character in the file's name becomes `_`; cut to 64 bytes).
+std::string batch_source(const std::string& file, const date::Ymd& day);
+
+// What an import would do, counted before anything is written (the preview).
+struct Preview
+{
+    size_t rows = 0;             // valid rows of the file
+    size_t skipped = 0;          // rows left out (activity_log::Document::skipped_total)
+    size_t games = 0;            // distinct games (title ID, or name when none)
+    std::string first, last;     // period covered ("" with no row)
+    uint64_t seconds = 0;        // the rows' total
+    activity_log::MergeStats merge;   // added, kept, adopted and the days that overlap
+};
+// `archive` is what load_all() gave. Nothing is changed.
+Preview preview(const std::vector<activity_log::Row>& archive, const activity_log::Document& doc, const std::string& source);
+
+// An import already made (rows of one source other than the console).
+struct Batch
+{
+    std::string source;          // "import:<file>:<date>"
+    size_t rows = 0;
+    uint64_t seconds = 0;
+    std::string first, last;
+};
+// The batches in `archive`, in source order.
+std::vector<Batch> batches(const std::vector<activity_log::Row>& archive);
+
+// Takes the rows of `source` out of every year file (a row the console has
+// since read again is no longer the batch's: it stays). `removed` gets the count.
+Outcome remove_batch(const std::string& dir, const std::string& source, size_t* removed = nullptr);
 
 // Every row of every year file of `dir` (oldest first, sorted as an archive),
 // the files that cannot be read counted in `refused`. `rows` is cleared first.

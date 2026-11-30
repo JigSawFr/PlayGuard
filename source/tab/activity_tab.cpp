@@ -10,6 +10,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/util/text.hpp>
 
+#include "action/activity_import.hpp"
 #include "action/export_flow.hpp"
 #include "action/game_icons.hpp"
 #include "action/outside_watch.hpp"
@@ -103,6 +104,11 @@ ActivityTab::ActivityTab()
     this->build_cards();
     period_chip->registerClickAction([this](aurore::View*) {
         this->choose_period();
+        return true;
+    });
+    // A day-by-day file, or the other system's, into the archive.
+    import_chip->registerClickAction([](aurore::View*) {
+        activity_import::start();
         return true;
     });
     // The figures to the SD card.

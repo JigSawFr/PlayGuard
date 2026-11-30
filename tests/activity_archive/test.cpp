@@ -214,6 +214,55 @@ static void test_export_round_trip()
     CHECK(table.columns.size() == 5 && table.columns[4].numeric && table.rows.size() == 2 && table.rows[0][4] == "100");
 }
 
+static void test_import()
+{
+    TempDir tmp("activity_import");
+    const std::string dir = tmp.path() + "/activity";
+    const char* id = "0100aaaabbbbcccc";
+    activity_archive::record(dir, { row("2027-01-02", id, "", 200) });
+
+    CHECK(activity_archive::batch_source("a:b\n.csv", date::Ymd{ 2027, 2, 3 }) == "import:a_b_.csv:2027-02-03");
+
+    // A file with one day the console has, one new, one nameless, one skipped.
+    activity_log::Document doc;
+    CHECK(activity_log::parse_csv("date,title_id,name,seconds\n2027-01-02,0100aaaabbbbcccc,Game,999\n"
+                                  "2026-06-01,0100aaaabbbbcccc,Game,60\n2026-06-02,,Other,30\nnope,,x,1\n", &doc) ==
+          activity_log::Status::Ok);
+    std::vector<Row> archive;
+    activity_archive::load_all(dir, &archive);
+    const std::string src = activity_archive::batch_source("a.csv", date::Ymd{ 2027, 2, 3 });
+    const auto pv = activity_archive::preview(archive, doc, src);
+    CHECK(pv.rows == 3 && pv.skipped == 1 && pv.games == 2 && pv.seconds == 1089);
+    CHECK(pv.first == "2026-06-01" && pv.last == "2027-01-02");
+    CHECK(pv.merge.added == 2 && pv.merge.kept == 1 && pv.merge.overlap_days == 1);
+    activity_archive::load_all(dir, &archive);
+    CHECK(archive.size() == 1);   // the preview wrote nothing
+
+    auto out = activity_archive::record(dir, doc.rows, src);
+    CHECK(out.added == 2 && out.files == 1);
+    activity_archive::load_all(dir, &archive);
+    CHECK(archive.size() == 3 && archive[2].seconds == 200 && archive[2].source == activity_log::CONSOLE);
+    const auto bs = activity_archive::batches(archive);
+    CHECK(bs.size() == 1 && bs[0].source == src && bs[0].rows == 2 && bs[0].seconds == 90);
+    CHECK(bs[0].first == "2026-06-01" && bs[0].last == "2026-06-02");
+
+    // The same file again: nothing is added; a second file does not take the first's days.
+    CHECK(activity_archive::record(dir, doc.rows, "import:b.csv:2027-02-04").added == 0);
+
+    // The console reads a day of the batch again: it is the console's now, and stays on removal.
+    activity_archive::record(dir, { row("2026-06-01", id, "", 75) });
+    size_t removed = 0;
+    out = activity_archive::remove_batch(dir, src, &removed);
+    CHECK(out.refused == 0 && removed == 1 && out.files == 1);
+    activity_archive::load_all(dir, &archive);
+    CHECK(archive.size() == 2 && activity_archive::batches(archive).empty());
+    CHECK(archive[0].date == "2026-06-01" && archive[0].seconds == 75);
+
+    // Nothing to remove: nothing is rewritten.
+    out = activity_archive::remove_batch(dir, src, &removed);
+    CHECK(removed == 0 && out.files == 0);
+}
+
 int main()
 {
     test_day_rows();
@@ -221,5 +270,6 @@ int main()
     test_record();
     test_refused_files();
     test_export_round_trip();
+    test_import();
     return CHECK_DONE("activity_archive tests passed");
 }

@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <set>
 #include <mutex>
 
 #include "util/paths.hpp"
@@ -79,7 +80,7 @@ std::string file_for(const std::string& dir, int year)
     return dir + "/" + name;
 }
 
-Outcome record(const std::string& dir, const std::vector<activity_log::Row>& rows)
+Outcome record(const std::string& dir, const std::vector<activity_log::Row>& rows, const std::string& source)
 {
     Outcome out;
     if (rows.empty()) return out;
@@ -111,7 +112,7 @@ Outcome record(const std::string& dir, const std::vector<activity_log::Row>& row
             }
         }
         if (doc.source.empty()) doc.source = "PlayGuard";
-        const activity_log::MergeStats st = activity_log::merge(&doc.rows, incoming, activity_log::CONSOLE);
+        const activity_log::MergeStats st = activity_log::merge(&doc.rows, incoming, source);
         if (there && st.added == 0 && st.replaced == 0) continue;
         std::string body = activity_log::write_json(doc);
         if (body.size() > activity_log::MAX_BYTES || doc.rows.size() > activity_log::MAX_ROWS) {
@@ -147,6 +148,79 @@ Outcome load_all(const std::string& dir, std::vector<activity_log::Row>* rows)
         out.files++;
     }
     activity_log::sort_rows(rows);
+    return out;
+}
+
+std::string batch_source(const std::string& file, const date::Ymd& day)
+{
+    std::string name = file.substr(0, 64);
+    for (char& c : name)
+        if (c == ':' || (unsigned char)c < 0x20) c = '_';
+    return std::string("import:") + name + ":" + date::format(day);
+}
+
+Preview preview(const std::vector<activity_log::Row>& archive, const activity_log::Document& doc, const std::string& source)
+{
+    Preview p;
+    p.rows    = doc.rows.size();
+    p.skipped = doc.skipped_total();
+    std::set<std::string> games;
+    for (const activity_log::Row& r : doc.rows) {
+        games.insert(r.title_id.empty() ? "n:" + r.name : "t:" + r.title_id);
+        p.seconds += r.seconds;
+        if (p.first.empty() || r.date < p.first) p.first = r.date;
+        if (p.last.empty() || r.date > p.last) p.last = r.date;
+    }
+    p.games = games.size();
+    std::vector<activity_log::Row> copy = archive;
+    p.merge = activity_log::merge(&copy, doc.rows, source, false);
+    return p;
+}
+
+std::vector<Batch> batches(const std::vector<activity_log::Row>& archive)
+{
+    std::map<std::string, Batch> by;
+    for (const activity_log::Row& r : archive) {
+        if (r.source.empty() || r.source == activity_log::CONSOLE) continue;
+        Batch& b = by[r.source];
+        b.source = r.source;
+        b.rows++;
+        b.seconds += r.seconds;
+        if (b.first.empty() || r.date < b.first) b.first = r.date;
+        if (b.last.empty() || r.date > b.last) b.last = r.date;
+    }
+    std::vector<Batch> out;
+    for (auto& [k, b] : by) out.push_back(std::move(b));
+    return out;
+}
+
+Outcome remove_batch(const std::string& dir, const std::string& source, size_t* removed)
+{
+    Outcome out;
+    if (removed) *removed = 0;
+    std::lock_guard<std::mutex> lock(s_lock);
+    for (const std::string& name : paths::list_files(dir, ".json")) {
+        if (!year_of(name)) continue;
+        const std::string path = dir + "/" + name;
+        std::string text;
+        activity_log::Document doc;
+        if (!paths::read_file(path, text) || activity_log::parse_json(text, &doc) != activity_log::Status::Ok) {
+            note(out, "not read: " + name);
+            continue;
+        }
+        const size_t before = doc.rows.size();
+        doc.rows.erase(std::remove_if(doc.rows.begin(), doc.rows.end(),
+                                      [&](const activity_log::Row& r) { return r.source == source; }),
+                       doc.rows.end());
+        if (doc.rows.size() == before) continue;
+        std::string error;
+        if (!paths::atomic_write(path, activity_log::write_json(doc), &error)) {
+            note(out, "not written: " + path + " " + error);
+            continue;
+        }
+        if (removed) *removed += before - doc.rows.size();
+        out.files++;
+    }
     return out;
 }
 
