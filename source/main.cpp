@@ -62,6 +62,7 @@
 #include "tab/preferences_tab.hpp"
 #include "tab/restrictions_tab.hpp"
 #include "tab/security_tab.hpp"
+#include "ui/festive_overlay.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/crash_dump.h"
@@ -495,6 +496,9 @@ int main(int argc, char* argv[])
     // PlayGuard's own colours, before the window reads the theme file that
     // may change them.
     ui::install_palette();
+    // From 1 to 28 December: the garland and the firs over the screens, and
+    // a greeting on the 24th to 26th (boreale-kit).
+    ui::festive_install();
 
     // Aurore starts Cadran itself: the preferences' language (in init()), then
     // their font and theme, the palettes after the design boards, the text
