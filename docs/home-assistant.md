@@ -159,8 +159,8 @@ needs Home Assistant 2026.11 or later, which has the Marketplace built in
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=JigSawFr&repository=boreale-ha&category=integration)
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boreale)
 
-From the console: **Remote access › Home Assistant › Install the Home Assistant
-integration** shows the same two links as QR codes, for a phone where Home
+From the console: **Remote access › Home Assistant › Connect to Home Assistant ›**
+(below the *Create the device in Home Assistant* switch) shows the same two links as QR codes, for a phone where Home
 Assistant opens (My Home Assistant asks once for its address). The first opens
 the repository in the Marketplace: *Install*; the console then shows up by
 itself in *Settings › Devices & services*. The second adds it
@@ -168,7 +168,7 @@ by hand when it does not, with the console id shown under it.
 
 Once installed, the integration tells the console which version runs (retained
 on `boreale/<id>/integration`, at each start of Home Assistant): the same
-cell then reads *PlayGuard integration* with that version. PlayGuard checks
+line keeps its name and shows nothing of it until a newer one exists. PlayGuard checks
 the integration's latest release with its own updates (*Check for updates
 every day*, or *Check for updates* in About); a newer one is in the
 notification bell and on that cell (*0.1.0 · 0.2.0 available*). *What's new*

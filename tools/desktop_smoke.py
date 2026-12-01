@@ -1855,8 +1855,8 @@ if SYNC:
         fail(f"the broker's settings did not open (the focus on {focused()!r})")
     shot("03_broker")
     key("Escape")
-    # Home Assistant › Install the integration: the two QR codes (Marketplace, add the console).
-    go_to("Install the Home Assistant integration")
+    # Home Assistant › Connect to Home Assistant: the two QR codes (Marketplace, add the console).
+    go_to("Connect to Home Assistant")
     key("Return")
     wait_for("the Home Assistant links", lambda: logged("sync: Home Assistant integration links shown"), 10)
     shot("04_ha_links")
