@@ -174,8 +174,8 @@ n'est plus nécessaire.
 [![Ouvrez votre instance Home Assistant et ouvrez un dépôt dans la Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=JigSawFr&repository=boreale-ha&category=integration)
 [![Ouvrez votre instance Home Assistant et commencez à configurer une nouvelle intégration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=boreale)
 
-Depuis la console : **Accès à distance › Home Assistant › Installer
-l'intégration Home Assistant** affiche les deux mêmes liens en QR codes, pour
+Depuis la console : **Accès à distance › Home Assistant › Connecter à Home Assistant ›**
+(sous l'interrupteur *Créer l'appareil dans Home Assistant*) affiche les deux mêmes liens en QR codes, pour
 un téléphone où Home Assistant s'ouvre (My Home Assistant demande une fois son
 adresse). Le premier ouvre le dépôt dans la Marketplace : *Installer* ; la console
 apparaît alors d'elle-même dans *Paramètres › Appareils et services*. Le second l'ajoute à la main sinon,
@@ -183,11 +183,11 @@ avec l'identifiant de la console affiché dessous.
 
 Une fois installée, l'intégration indique à la console la version qui tourne
 (retenue sur `boreale/<id>/integration`, à chaque démarrage de Home
-Assistant) : la même cellule devient *Intégration PlayGuard*, avec cette
-version. PlayGuard cherche la dernière version de l'intégration avec ses
+Assistant) : la ligne garde son nom et n'en dit rien tant qu'une version plus
+récente n'existe pas. PlayGuard cherche la dernière version de l'intégration avec ses
 propres mises à jour (*Rechercher les mises à jour chaque jour*, ou
 *Rechercher les mises à jour* dans À propos) ; une version plus récente est
-dans la cloche des notifications et sur cette cellule (*0.1.0 · 0.2.0
+dans la cloche des notifications et sur cette ligne (*0.1.0 · 0.2.0
 disponible*). *Nouveautés* montre ce qui a changé depuis la version installée
 et le QR code qui ouvre l'intégration dans la Marketplace : *Mettre à jour*, puis
 redémarrez Home Assistant. Rien ne passe par Internet pour elle tant que
