@@ -9,6 +9,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 namespace sys_updates
@@ -60,5 +61,13 @@ Latest fetch(std::string* error);
 // replace the network, and without them nothing is fetched.
 std::string fetch_integration(std::string* error);
 bool        fetch_integration_changelog(const std::string& version, std::string* md, std::string* error);
+
+// What a check found, kept on the SD card between two openings (a cache,
+// sd:/config/.../cache/sys_latest.json): the versions and the Unix time
+// of the check, with a `schema` (docs/contributing/formats.md). Decoding
+// gives false for text that is not the format or of a newer schema (taken
+// as absent, never written over) and leaves `out` and `at` untouched.
+std::string encode_latest(const Latest& latest, int64_t at);
+bool        decode_latest(const std::string& text, Latest* out, int64_t* at);
 
 }   // namespace sys_updates
