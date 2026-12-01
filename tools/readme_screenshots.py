@@ -30,25 +30,36 @@ VERSION = os.environ.get("README_SHOTS_VERSION") or json.load(open(os.path.join(
 
 # name: (language, tab, keys from the tab's first screen)
 SCREENS = {
-    "dashboard": ("en-US", "", []),
-    "play_timer": ("en-US", "play_timer", []),
-    # The profiles' chip, Monday, Monday edited and raised by 15 minutes.
-    "per_day": ("en-US", "play_timer", ["Right", "Down", "Return", "Up"]),
-    "activity": ("en-US", "activity", []),
+    # A tab's own screen is taken with the focus in it (Right): on the rail, the rail
+    # opens over the screen's left edge.
+    "dashboard": ("en-US", "", ["Right"]),
+    # Play timer from its top (the focus goes to its first line to do, further down).
+    "play_timer": ("en-US", "play_timer", ["Right"] + ["Up"] * 12),
+    # Monday edited and raised by 15 minutes.
+    "per_day": ("en-US", "play_timer", ["Right"] + ["Up"] * 12 + ["Down", "Right", "Return", "Up"]),
+    "activity": ("en-US", "activity", ["Right"]),
     # Activity's first game card, its own screen.
     "activity_game": ("en-US", "activity", ["Right", "Down", "Return"]),
-    "restrictions": ("en-US", "restrictions", []),
-    "security": ("en-US", "security", []),
-    "console": ("en-US", "console", []),
-    # Console's Network clock tile.
-    "clock": ("en-US", "console", ["Right", "Return"]),
-    "preferences": ("en-US", "preferences", []),
-    "dashboard_fr_dark": ("fr", "", []),
+    "restrictions": ("en-US", "restrictions", ["Right"]),
+    "security": ("en-US", "security", ["Right"]),
+    "console": ("en-US", "console", ["Right"]),
+    # Play timer's Network clock line.
+    "clock": ("en-US", "play_timer", ["Right"] + ["Up"] * 12 + ["Down"] * 7 + ["Return"]),
+    "preferences": ("en-US", "preferences", ["Right"]),
+    "dashboard_fr_dark": ("fr", "", ["Right"]),
     # For the tour (branding/tour.html): Today's Extra time "…", its Child
     # view, and the notifications (Y).
     "extra_time": ("en-US", "", ["Right", "Right", "Right", "Right", "Return"]),
     "child_view": ("en-US", "", ["Right", "Down", "Right", "Return"]),
     "notifications": ("en-US", "", ["y"]),
+    # The tour's "new" scenes. Play timer's Weekly limit set to 10 h (the last
+    # keys only wait for its toast to go), its Eye-care pauses every 45 min (a
+    # timer that only warns, the agent installed: breaks), and Activity's Whole history.
+    "week_budget": ("en-US", "play_timer", ["Right"] + ["Up"] * 12 + ["Down"] * 4 + ["Return", "Return"] + ["Down"] * 4
+                    + ["Return", "Right", "Return", "Up", "Up", "Up"]),
+    "breaks": ("en-US", "play_timer", ["Right"] + ["Up"] * 12 + ["Down"] * 9 + ["Return", "Return", "Down", "Down", "Return", "Up", "Up"],
+               "breaks"),
+    "activity_history": ("en-US", "activity", ["Right"] * 7 + ["Left", "Left", "Return"] + ["Up"] * 6 + ["Down"] * 5 + ["Return"]),
     # Console behind on everything (UPDATES, below): the release notes of the
     # firmware (its next version), Atmosphère, hekate and sys-patch.
     "notes_firmware": ("en-US", "console", ["Right", "Up", "Return"], "updates"),
@@ -57,11 +68,11 @@ SCREENS = {
     "notes_syspatch": ("en-US", "console", ["Right", "Up", "Right", "Right", "Right", "Return"], "updates"),
     # Console's Installed games, checked at start-up (one of each problem).
     "installed_games": ("en-US", "console", ["Right", "Right", "Return"]),
-    # Console's Forwarders (PLAYGUARD_SIM_FORWARDERS): the list, sphaira's
+    # Security's Forwarders (PLAYGUARD_SIM_FORWARDERS): the list, sphaira's
     # sheet at its Protection, and Check the homebrew menu.
-    "forwarders": ("en-US", "console", ["Right", "Right", "Right", "Return"], "forwarders"),
-    "forwarder_protection": ("en-US", "console", ["Right", "Right", "Right", "Return", "Down", "Return"] + ["Down"] * 8, "forwarders"),
-    "homebrew_menu": ("en-US", "console", ["Right", "Right", "Right", "Return", "Up", "Return", "Down", "Down", "Down", "Return"], "forwarders"),
+    "forwarders": ("en-US", "security", ["Right"] + ["Down"] * 4 + ["Return"], "forwarders"),
+    "forwarder_protection": ("en-US", "security", ["Right"] + ["Down"] * 4 + ["Return", "Down", "Return"] + ["Down"] * 8, "forwarders"),
+    "homebrew_menu": ("en-US", "security", ["Right"] + ["Down"] * 4 + ["Return", "Up", "Return", "Down", "Down", "Down", "Return"], "forwarders"),
 }
 # The gate's screens (`make gate-preview`): a protected forwarder opened from
 # the HOME menu, gate_<state>.png.
@@ -93,7 +104,7 @@ def take(name, lang, tab, keys, sim=None, setup=None, clip=None):
     run = tempfile.mkdtemp(prefix="readme-shot-")
     data = os.path.join(run, "playguard_data")
     os.makedirs(data)
-    config = {"schema": 1, "language": lang, "theme": "dark"}
+    config = {"schema": 1, "language": lang, "theme": "dark", "screens_seen": 1}
     if tab:
         config["start_tab"] = tab
     if setup:
@@ -175,7 +186,15 @@ def gate():
         print(f"gate_{state}", path)
 
 
-CONSOLES = {"updates": (UPDATES, behind), "forwarders": ({"FORWARDERS": "1"}, None)}
+def agent(data, config):
+    """The Boréale agent on the SD card (tools/desktop_smoke.py's breaks scenario): it applies the pauses."""
+    contents = os.path.join(data, "sd", "atmosphere", "contents", "4200000000504741")
+    os.makedirs(os.path.join(contents, "flags"))
+    open(os.path.join(contents, "exefs.nsp"), "wb").write(b"PFS0" + b"made-up agent" * 64)
+    open(os.path.join(contents, "version.txt"), "w").write("version=9.9.9\n")
+
+
+CONSOLES = {"updates": (UPDATES, behind), "breaks": ({"ALARM_ONLY": "1"}, agent), "forwarders": ({"FORWARDERS": "1"}, None)}
 
 # The tour's clips (images/screenshots/clips/<name>.webm, branding/tour.html):
 # the screen as it moves, recorded while its keys are pressed. name: (language,
@@ -186,7 +205,7 @@ CLIPS = {
     # The child view in its last minutes: the end in amber, the ring beating.
     "child": ("en-US", "", ["Right", "Down", "Right", "Return"], {"tail": 4.0}, {"LEFT_MIN": "4"}),
     # A day raised with the stick, 15 minutes a press.
-    "day": ("en-US", "play_timer", ["Right", "Down", "Return"], {"keys": ["Up", "Up", "Up"], "pause": 0.8, "tail": 1.0}),
+    "day": ("en-US", "play_timer", ["Right"] + ["Up"] * 12 + ["Down", "Right", "Return"], {"keys": ["Up", "Up", "Up"], "pause": 0.8, "tail": 1.0}),
 }
 
 # A screen not in SCREENS: <name>=<language>:<tab>:<key>,<key>…[:<SIM>=<value>;…]

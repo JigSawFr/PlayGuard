@@ -385,10 +385,10 @@ def social_image(lang):
 
 def tour_video(lang):
     """The home page's tour under assets/: `lang`'s own (tools/render_tour.mjs)
-    when SITE_SCREENSHOTS has it, else the English one."""
+    when SITE_SCREENSHOTS has it, else the English one, its minute-long cut."""
     if SCREENSHOT_DIR and os.path.exists(os.path.join(SCREENSHOT_DIR, lang, "tour.mp4")):
         return f"images/screenshots/{lang}/tour.mp4"
-    return "images/video/playguard-tour.mp4"
+    return "images/video/playguard-tour-60.mp4"
 
 
 def gallery_image(t, lang, to_root, name):
@@ -1272,7 +1272,7 @@ def main():
     if RELEASE_DOCS:
         compare_release()
     os.makedirs(out, exist_ok=True)
-    assets = {"images/social-preview.png", "images/video/playguard-tour.mp4"}
+    assets = {"images/social-preview.png", "images/video/playguard-tour-60.mp4"}
     pages = 0
     md_langs = markdown_langs()
     for lang, folder, _, html_lang in LANGUAGES:

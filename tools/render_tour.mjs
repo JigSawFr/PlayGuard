@@ -1,6 +1,7 @@
 // Renders branding/tour.html, frame by frame, to images/video/playguard-tour.mp4
-// (1920x1080, 30 fps, with its music), images/video/playguard-teaser.mp4 (the
-// same, tour.html?short: under half a minute) and images/video/playguard-tour.gif
+// (1920x1080, 30 fps, with its music), images/video/playguard-tour-60.mp4 (the
+// same, tour.html?mid: a minute), images/video/playguard-teaser.mp4 (tour.html?short:
+// half a minute) and images/video/playguard-tour.gif
 // (640 px, 10 fps, silent: under the 10 MB GitHub shows inline): the README
 // shows the GIF, which GitHub plays inline (its mobile app too), and links it
 // to itself at full size: GitHub never plays an MP4 from the repository (its
@@ -29,6 +30,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mp4 = join(root, 'images/video/playguard-tour.mp4');
+const minute = join(root, 'images/video/playguard-tour-60.mp4');
 const teaser = join(root, 'images/video/playguard-teaser.mp4');
 const gif = join(root, 'images/video/playguard-tour.gif');
 const music = join(root, 'branding/tour-music.m4a');
@@ -135,6 +137,7 @@ await page.addInitScript((tour) => { window.TOUR = tour; }, { lang: 'en-US', t: 
 // --gif: the GIF alone, the MP4s left as they are.
 if (arg !== '--gif') {
   await render(page, tour, 30, ['-preset', 'veryslow', ...H264], mp4);
+  await render(page, `${tour}?mid`, 30, ['-preset', 'veryslow', ...H264], minute);
   await render(page, `${tour}?short`, 30, ['-preset', 'veryslow', ...H264], teaser);
 }
 // One palette for the whole GIF and no dithering: flat colours stay flat.
