@@ -186,7 +186,7 @@ void AboutTab::refresh()
     this->list.sync();
     if (this->version_line) {
         // The newer release the last update check found, in amber.
-        const std::string version_text = app::commit().empty() ? app::version() : app::version() + " · " + app::commit();
+        const std::string version_text = app::commit().empty() ? app::display_version() : app::display_version() + " · " + app::commit();
         this->version_line->setText(newer ? status : aurore::getStr("playguard/cadran/about/version", version_text) + flags);
         this->version_line->setThemeColor("textColor", newer ? "cadran/amber" : "cadran/text2");
     }

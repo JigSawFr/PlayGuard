@@ -23,6 +23,9 @@
 #ifndef APP_RELEASE
 #define APP_RELEASE 0
 #endif
+#ifndef APP_NEXT_VERSION
+#define APP_NEXT_VERSION ""
+#endif
 
 namespace app
 {
@@ -70,6 +73,15 @@ std::string commit()           { return APP_COMMIT; }
 bool        is_release()       { return APP_RELEASE != 0; }
 int         pr()               { return APP_PR; }
 #endif
+
+std::string display_version()
+{
+#ifndef __SWITCH__
+    if (sim_version()) return version();   // the smoke test's made-up build, as it says
+#endif
+    const std::string next = APP_NEXT_VERSION;
+    return is_release() || next.empty() ? version() : next;
+}
 
 namespace
 {
