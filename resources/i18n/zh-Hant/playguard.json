@@ -1393,7 +1393,7 @@
     "dev": {
         "section": "開發者",
         "section_measure": "量測",
-        "section_firmware": "韌體與建置",
+        "section_firmware": "韌體",
         "build_id": "建置",
         "crypto": "加密 (AES、SHA-256)",
         "crypto_bench": "加密效能測試",

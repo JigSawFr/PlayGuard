@@ -1393,7 +1393,7 @@
     "dev": {
         "section": "Desenvolvedor",
         "section_measure": "Medições",
-        "section_firmware": "Firmware e builds",
+        "section_firmware": "Firmware",
         "build_id": "Build",
         "crypto": "Criptografia (AES, SHA-256)",
         "crypto_bench": "Teste de desempenho da criptografia",

@@ -1393,7 +1393,7 @@
     "dev": {
         "section": "개발자",
         "section_measure": "측정",
-        "section_firmware": "펌웨어와 빌드",
+        "section_firmware": "펌웨어",
         "build_id": "빌드",
         "crypto": "암호화 (AES, SHA-256)",
         "crypto_bench": "암호화 벤치마크",

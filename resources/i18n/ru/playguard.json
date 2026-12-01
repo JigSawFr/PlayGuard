@@ -1393,7 +1393,7 @@
     "dev": {
         "section": "Разработчик",
         "section_measure": "Измерения",
-        "section_firmware": "Прошивка и сборки",
+        "section_firmware": "Прошивка",
         "build_id": "Сборка",
         "crypto": "Шифрование (AES, SHA-256)",
         "crypto_bench": "Тест скорости шифрования",

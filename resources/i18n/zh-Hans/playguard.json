@@ -1393,7 +1393,7 @@
     "dev": {
         "section": "开发者",
         "section_measure": "测量",
-        "section_firmware": "固件与构建",
+        "section_firmware": "固件",
         "build_id": "构建",
         "crypto": "加密 (AES、SHA-256)",
         "crypto_bench": "加密基准测试",

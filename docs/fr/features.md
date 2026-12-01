@@ -564,11 +564,11 @@ Sous *Aide* : *Premiers pas*, puis *Aide et diagnostic ›*, un écran à part :
 
 *Développeur ›*, sous *Aide*, une fois le mode développeur activé (sept appuis sur Ⓨ sur *À propos › Version* ; l'interrupteur *Mode développeur* de l'écran le désactive). Un écran à part, en sections :
 
-- **Développeur** : *Mode développeur* et *Mode lecture seule*.
+- **Développeur** : *Mode développeur*, *Mode lecture seule* et l'installation d'un autre build.
 - **Système** : les versions du firmware, d'Atmosphère et de PlayGuard, comment PlayGuard a été lancé (une application par-dessus un jeu ou par son icône HOME, ou une applet) et son dossier des données.
 - **Rapports** : le rapport de diagnostic, *Rapports conservés ›* (un écran : combien de rapports enregistrés, de fichiers de plantage, de journaux de session et de liens des rapports envoyés en ligne sont gardés, par nombre, âge ou taille), vider le cache et supprimer les fichiers journaux.
 - **Mesures** : l'enregistrement du minuteur, les statistiques d'image, la lueur d'arrière-plan, le chiffrement et son test de vitesse.
-- **Firmware et builds** : l'auto-test de la console, la comparaison du bloc du temps de jeu, l'écran du firmware, les migrations rejouées et l'installation d'un autre build. Voir [Mode développeur](troubleshooting.md#mode-développeur-examiner-un-nouveau-firmware).
+- **Firmware** : l'auto-test de la console, la comparaison du bloc du temps de jeu, l'écran du firmware et les migrations rejouées. Voir [Mode développeur](troubleshooting.md#mode-développeur-examiner-un-nouveau-firmware).
 
 ### Crédits
 

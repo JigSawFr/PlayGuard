@@ -1393,7 +1393,7 @@
     "dev": {
         "section": "Développeur",
         "section_measure": "Mesures",
-        "section_firmware": "Micrologiciel et builds",
+        "section_firmware": "Micrologiciel",
         "build_id": "Build",
         "crypto": "Chiffrement (AES, SHA-256)",
         "crypto_bench": "Test de vitesse du chiffrement",

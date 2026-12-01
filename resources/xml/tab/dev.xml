@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!-- About › Developer (shown once enabled by seven presses on About ›
-     Version): the modes, how PlayGuard was launched and where it keeps its
-     files, the reports and logs, the measures, then the firmware and the
-     builds. -->
+     Version): the modes and the build installer, how PlayGuard was launched and
+     where it keeps its files, the reports and logs, the measures, then the
+     firmware. -->
 
 <aurore:Box
     width="auto"
@@ -33,6 +33,7 @@
             <aurore:Header title="@i18n/playguard/dev/section" marginTop="24" marginBottom="8"/>
             <aurore:BooleanCell id="dv_mode"/>
             <aurore:BooleanCell id="dv_read_only"/>
+            <aurore:DetailCell id="dv_build" title="@i18n/playguard/dev_build/open"/>
             <aurore:Header title="@i18n/playguard/tools/section_reports" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="dv_report" title="@i18n/playguard/dev/report"/>
             <aurore:DetailCell id="dv_logs_keep" title="@i18n/playguard/tools/logs_keep"/>
@@ -52,7 +53,6 @@
             <aurore:DetailCell id="dv_pt_block" title="@i18n/playguard/dev/pt_block"/>
             <aurore:DetailCell id="dv_gate" title="@i18n/playguard/dev/gate"/>
             <aurore:DetailCell id="dv_forget" title="@i18n/playguard/dev/forget"/>
-            <aurore:DetailCell id="dv_build" title="@i18n/playguard/dev_build/open"/>
             <aurore:DetailCell id="dv_migrations" title="@i18n/playguard/dev/migrations"/>
 
         </aurore:Box>
