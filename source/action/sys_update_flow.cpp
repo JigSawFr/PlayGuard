@@ -13,7 +13,6 @@
 #include "action/sys_notes_flow.hpp"
 #include "ui/play_ui.hpp"
 #include "util/agent_latest.hpp"
-#include "util/config.hpp"
 #include "util/patches.hpp"
 #include "util/paths.hpp"
 #include "util/pctl_ops_c.hpp"
@@ -188,10 +187,11 @@ void at_start()
             }
             // The agent's reading (latest.conf) is the check, while it is fresh;
             // here only when it is not (the agent off, not installed, or not
-            // running) and PlayGuard's own is over a day old.
+            // running) and PlayGuard's own is absent or over a day old, whatever
+            // "Check for updates every day" says: the tiles are not left empty.
             const int64_t now = (int64_t)std::time(nullptr);
             const bool own_fresh = s_own_at != 0 && s_own_at <= now && now - s_own_at < agent_latest::VERSIONS_FRESH_S;
-            if (config::get().update_daily && !agent_latest::versions_fresh(agent_latest::read(), now) && !own_fresh) check();
+            if (!agent_latest::versions_fresh(agent_latest::read(), now) && !own_fresh) check();
         });
     });
 }

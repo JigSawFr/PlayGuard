@@ -119,7 +119,7 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 | Key | Type | Values | Default |
 |---|---|---|---|
 | `update_via` | string | how an update is installed: `""` (not chosen yet: asked on the first update), `"inplace"` (PlayGuard downloads the release, checks it, replaces itself and restarts), `"auto"` (Sphaira if installed, else the Homebrew App Store), `"sphaira"`, `"appstore"`, `"manual"` (only say how) | `""` |
-| `update_daily` | boolean | checks for an update at start-up, once a day | `false` |
+| `update_daily` | boolean | checks for an update at start-up, once a day | `true` |
 | `sphaira_entry` | boolean | keeps `/config/sphaira/github/playguard.json` (PlayGuard in sphaira's *GitHub* menu) at start-up when sphaira is on the SD card; `false` removes it | `true` |
 | `update_checked` | string | `"YYYY-MM-DD"` of the last check; anything else is cleared | `""` |
 | `update_latest` | string | the latest release the last check found; while newer than the running version, start-up checks again and opens the update screen | `""` |
@@ -285,7 +285,7 @@ line; the order does not matter when it reads them:
   "ntp_server": "",
   "custom_servers": [],
   "update_via": "",
-  "update_daily": false,
+  "update_daily": true,
   "sphaira_entry": true,
   "update_checked": "",
   "update_latest": "",

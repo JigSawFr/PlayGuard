@@ -871,7 +871,7 @@ if AGENTLATEST:
         "integration=0.9.0\nclock_checked=0\nclock_network=0\nclock_user=0\nclock_server=\n")
 if LATESTKEPT:
     # The last check's versions kept on the SD card a moment ago (cache/
-    # sys_latest.json), the network cut and no daily check: Console must show
+    # sys_latest.json), the network cut: Console must show
     # them at once, with no press of Update, and PlayGuard must not check.
     env["PLAYGUARD_SIM_SYS_LATEST"] = "offline"
     kept_dir = os.path.join(run_dir, "playguard_data", "cache")
@@ -901,6 +901,9 @@ if ROLLBACK:
     data = os.path.join(run_dir, "playguard_data")
     json.dump({"label": "1.0.0 (0abc123)"}, open(os.path.join(data, "previous_build.json"), "w"))
     json.dump({"label": "PR #38", "starts": 1}, open(os.path.join(data, "boot_check.json"), "w"))
+# Check for updates every day is on by default now; the scenarios keep the checks
+# to the ones they ask for (a config file that says update_daily still wins).
+env.setdefault("PLAYGUARD_SIM_NO_DAILY", "1")
 log = open(os.path.join(OUT, "app.log"), "w")
 def have(tool):
     return subprocess.run(["which", tool], capture_output=True).returncode == 0

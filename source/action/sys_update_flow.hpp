@@ -17,8 +17,8 @@ namespace sys_update_flow
 {
 
 // Start-up: the entries from the last check, then a new check in the
-// background when Check for updates every day is on and the agent's reading
-// is absent or over a day old.
+// background when the agent's reading and the kept check are both absent or
+// over a day old.
 void at_start();
 
 // Check for updates: a new check now, in the background.
