@@ -1393,7 +1393,7 @@ if GATE:
     key("Return")
     shot("06b_dev_mode_off")
     key("Escape")
-    key("Down", 2)             # Read-only: Show the diagnostic report
+    key("Down", 3)             # Read-only, Install another build: Show the diagnostic report
     key("Return")
     shot("06_dev_report")
     key("Escape")
