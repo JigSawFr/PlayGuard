@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #include "activity/main_activity.hpp"
 
+#include <chrono>
 #include <cstdlib>
 #include <functional>
 #include <memory>
@@ -15,6 +16,7 @@
 #include "action/bundled_modules.hpp"
 #include "action/clock_check.hpp"
 #include "action/data_notice.hpp"
+#include "action/forwarder_flow.hpp"
 #include "action/fw_gate.hpp"
 #include "action/game_notice.hpp"
 #include "action/hbmenu_lock.hpp"
@@ -248,6 +250,9 @@ void MainActivity::start_steps()
     {
         const char* name;
         std::function<void()> run;
+        // A step that waits for a task of its own: runs, then calls `finish`
+        // on the main thread (run is empty then).
+        std::function<void(std::function<void()>)> run_async;
     };
     auto steps = std::make_shared<std::vector<Step>>();
     steps->push_back({ "Start-up: checks", [this]() {
@@ -276,9 +281,15 @@ void MainActivity::start_steps()
         notices::publish();
         rescue::note_version();
     } });
+    // The HOME menu is read on a task of its own (a second or more with many
+    // games), then the homebrew menu's lock and the forwarders made here (the
+    // bell) are worked out on the main thread from that reading.
+    steps->push_back({ "Start-up: HOME menu read", nullptr, [](std::function<void()> finish) {
+        forwarder_flow::prefetch_home_menu(std::move(finish));
+    } });
     steps->push_back({ "Start-up: homebrew menu", []() {
-        // The homebrew menu's lock and the forwarders made here (the bell).
         hbmenu_lock::at_start([]() { aurore::Application::pushActivity(new ForwardersActivity()); });
+        forwarder_flow::release_home_menu();
     } });
     steps->push_back({ "Start-up: DNS.mitm", []() { nintendo_dns::at_start(); } });
     steps->push_back({ "Start-up: reminders", [this]() {
@@ -295,9 +306,20 @@ void MainActivity::start_steps()
     auto next = std::make_shared<std::function<void(size_t)>>();
     *next = [this, steps, next, alive = std::weak_ptr<bool>(this->alive)](size_t i) {
         if (alive.expired() || i >= steps->size()) return;
+        const Step& step = (*steps)[i];
+        if (step.run_async) {
+            // Timed from here to the end of the task, on the main thread.
+            const auto start = std::chrono::steady_clock::now();
+            const char* name = step.name;
+            step.run_async([next, i, start, name]() {
+                perf::record(name, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+                aurore::sync([next, i]() { (*next)(i + 1); });
+            });
+            return;
+        }
         {
-            perf::Timed timed((*steps)[i].name);
-            (*steps)[i].run();
+            perf::Timed timed(step.name);
+            step.run();
         }
         aurore::sync([next, i]() { (*next)(i + 1); });
     };
