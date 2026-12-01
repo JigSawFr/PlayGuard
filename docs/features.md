@@ -284,7 +284,7 @@ In larger text, Today still fits on one screen: the line above the headline says
 - **Console and network clocks**, time zone, accuracy. When Atmosphère's DNS redirection (`atmosphere/hosts`) sends Nintendo's time server (`aauth-lp1.ndas.srv.nintendo.net`) elsewhere, the console can no longer set its network clock itself: this screen, the bell's entry and *Today*'s card say so and point to the measurement below.
 - **Pick a public NTP server** (≈ 50 built in, by region, or your own).
 - **Measure** against 3 servers (median; an amber warning when they disagree): a dialog shows the result — how far the network clock is ahead or behind, in large, the servers' time beside the network clock's, each server's answer — and sets the network clock from there. A measurement stays usable for 2 minutes, with a countdown under *Set the network clock*. The confirmation says it: changing the clock starts today's play time over, so the whole limit is available again.
-- **A network-clock check at start-up**: a toast when it is more than a minute off; it never sets the clock.
+- **A network-clock check at start-up**, on by default (*Network clock › Check the network clock at start-up*): a toast when it is more than a minute off; it never sets the clock. *Play timer* also shows the clock's state in a chip beside *Bedtime*.
 
 #### No server answers
 

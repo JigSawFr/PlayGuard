@@ -518,7 +518,7 @@
     },
     "clock": {
         "section_now": "Relógios",
-        "auto": "\"Sincronizar relógio através da Internet\"",
+        "auto": "Sincronizar relógio através da Internet",
         "zone": "Fuso horário",
         "why": "O temporizador de jogo depende do relógio de rede. Quando este é impreciso (uma consola que nunca se liga aos servidores da Nintendo), acerte-o aqui a partir de um servidor de hora público.",
         "section_server": "Servidor de hora",

@@ -518,7 +518,7 @@
     },
     "clock": {
         "section_now": "Klokken",
-        "auto": "\"Klok synchroniseren via internet\"",
+        "auto": "Klok synchroniseren via internet",
         "zone": "Tijdzone",
         "why": "De speeltijdtimer is afhankelijk van de netwerkklok. Als die onnauwkeurig is (bij een console die nooit verbinding maakt met de servers van Nintendo), stel je hem hier in via een openbare tijdserver.",
         "section_server": "Tijdserver",

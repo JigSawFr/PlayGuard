@@ -6,7 +6,7 @@
   "advanced": false,
   "auto_relock": true,
   "onboarding_at_start": true,
-  "clock_check_at_start": false,
+  "clock_check": true,
   "intro": true,
   "activity_period": 1,
   "export_format": 0,

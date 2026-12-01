@@ -8,7 +8,7 @@
 "\"auto_relock\":"
 "\"backup_keep\":"
 "\"changes\":"
-"\"clock_check_at_start\":"
+"\"clock_check\":"
 "\"console_lock\":"
 "\"console_lock_prev\":"
 "\"console_lock_since\":"

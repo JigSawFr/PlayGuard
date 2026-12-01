@@ -40,7 +40,7 @@ static void report(long long off, const std::string& server)
 void at_start()
 {
     const auto& cfg = config::get();
-    if (!cfg.clock_check_at_start) return;
+    if (!cfg.clock_check) return;
     // The agent's comparison (latest.conf) when it is recent: no sample here.
     const agent_latest::Reading reading = agent_latest::read();
     if (agent_latest::clock_fresh(reading, (int64_t)std::time(nullptr))) {

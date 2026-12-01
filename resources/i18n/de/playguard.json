@@ -518,7 +518,7 @@
     },
     "clock": {
         "section_now": "Uhren",
-        "auto": "„Uhr mithilfe des Internets synchronisieren“",
+        "auto": "Uhr mithilfe des Internets synchronisieren",
         "zone": "Zeitzone",
         "why": "Die Spielzeitbegrenzung nutzt die Netzwerkuhr. Ist sie ungenau (eine Konsole, die nie Nintendos Server erreicht), stellen Sie sie hier mithilfe eines öffentlichen Zeitservers.",
         "section_server": "Zeitserver",
