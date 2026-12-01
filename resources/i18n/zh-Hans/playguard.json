@@ -27,7 +27,10 @@
         "exit_again": "再按一次B退出",
         "exit_unlocked": "家长控制仍处于临时解锁状态：在重新启用或主机重启前，可以不受限制地游玩。\n\n退出前重新启用？",
         "exit_lock": "重新启用并退出",
-        "exit_leave": "不锁定直接退出"
+        "exit_leave": "不锁定直接退出",
+        "child_unlocked": "家长控制仍处于临时解除状态:在重新启用或主机重启之前,可以不受限制地游玩。\n\n关闭 PlayGuard 时重新启用吗?",
+        "child_lock": "退出时重新启用",
+        "child_keep": "保持解除"
     },
     "common": {
         "on": "开启",
@@ -1336,6 +1339,7 @@
     "prefs": {
         "section_app": "应用",
         "week_start": "每周的第一天",
+        "start_child": "从孩子界面启动",
         "intro": "显示开场画面 2 秒",
         "support_reminder": "每月提醒一次支持 PlayGuard",
         "section_notices": "通知",
@@ -2128,8 +2132,8 @@
             "warns": "时间到时主机会提醒",
             "enjoy": "玩得开心！",
             "of": "共 {}",
-            "back": "返回家长 · PIN",
-            "play": "交出主机去玩",
+            "back": "打开 PlayGuard · PIN",
+            "play": "退出",
             "on_hold": "限制已暂停",
             "until_bed": "距离就寝时间",
             "end": "约 {} 结束",

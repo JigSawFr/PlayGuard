@@ -100,6 +100,10 @@ PreferencesTab::PreferencesTab()
         return true;
     });
 
+    start_child->init("playguard/prefs/start_child"_i18n, config::get().start_child, [](bool on) {
+        config::get().start_child = on;
+        ui::save_config();
+    });
     intro->init("playguard/prefs/intro"_i18n, config::get().intro, [](bool on) {
         config::get().intro = on;
         ui::save_config();
@@ -151,7 +155,7 @@ PreferencesTab::PreferencesTab()
 
     this->list.tiles({ { "pf_language", "language" }, { "pf_theme", "contrast" }, { "pf_palette", "palette" },
                        { "pf_text_size", "eye" } }, false);
-    this->list.apply({ { "pf_week_start", "calendar" }, { "pf_effects", "sparkle" }, { "pf_rail", "rail-auto" }, { "pf_look_shared", "palette" }, { "pf_start_tab", "home" }, { "pf_intro", "bolt" }, { "pf_festive", "sparkle" }, { "pf_notices_system", "chip" }, { "pf_notices_summary", "calendar" },
+    this->list.apply({ { "pf_week_start", "calendar" }, { "pf_effects", "sparkle" }, { "pf_rail", "rail-auto" }, { "pf_look_shared", "palette" }, { "pf_start_tab", "home" }, { "pf_start_child", "timer" }, { "pf_intro", "bolt" }, { "pf_festive", "sparkle" }, { "pf_notices_system", "chip" }, { "pf_notices_summary", "calendar" },
                        { "pf_notices_reminders", "bell" }, { "pf_notices_ack_remind", "alert" }, { "pf_notices_others", "list" },
                        { "pf_support_reminder", "heart" } });
 }
@@ -167,6 +171,7 @@ void PreferencesTab::refresh()
     rail->setDetailText(ui::rail_name());
     week_start->setDetailText(ui::day_name(ui::week_first()));
     start_tab->setDetailText(tab_name(config::START_TABS[index_of(config::START_TABS, cfg.start_tab)]));
+    start_child->setOn(cfg.start_child, false);
     intro->setOn(cfg.intro, false);
     festive->setOn(cfg.festive, false);
     notices_system->setOn(cfg.notices_system, false);

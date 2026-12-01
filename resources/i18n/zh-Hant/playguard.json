@@ -27,7 +27,10 @@
         "exit_again": "再按一次B即可結束",
         "exit_unlocked": "家長監護仍處於暫時解除狀態：在重新啟用或主機重新啟動前，可以不受限制地遊玩。\n\n結束前重新啟用？",
         "exit_lock": "重新啟用並結束",
-        "exit_leave": "不鎖定直接結束"
+        "exit_leave": "不鎖定直接結束",
+        "child_unlocked": "家長控制仍處於暫時解除狀態:在重新啟用或主機重新啟動之前,可以不受限制地遊玩。\n\n關閉 PlayGuard 時重新啟用嗎?",
+        "child_lock": "結束時重新啟用",
+        "child_keep": "保持解除"
     },
     "common": {
         "on": "開啟",
@@ -1336,6 +1339,7 @@
     "prefs": {
         "section_app": "應用程式",
         "week_start": "每週的第一天",
+        "start_child": "從孩子畫面啟動",
         "intro": "顯示開場畫面 2 秒",
         "support_reminder": "每月提醒一次支持 PlayGuard",
         "section_notices": "通知",
@@ -2128,8 +2132,8 @@
             "warns": "時間到時主機會提醒",
             "enjoy": "玩得開心！",
             "of": "共 {}",
-            "back": "返回家長 · PIN",
-            "play": "交出主機去玩",
+            "back": "開啟 PlayGuard · PIN",
+            "play": "結束",
             "on_hold": "限制已暫停",
             "until_bed": "距離就寢時間",
             "end": "約 {} 結束",

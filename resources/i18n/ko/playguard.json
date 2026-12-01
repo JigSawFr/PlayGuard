@@ -27,7 +27,10 @@
         "exit_again": "B를 한 번 더 누르면 종료합니다",
         "exit_unlocked": "자녀 보호 기능이 아직 일시적으로 해제되어 있습니다. 다시 켜거나 본체를 다시 시작할 때까지 제한 없이 플레이할 수 있습니다.\n\n종료하기 전에 다시 켤까요?",
         "exit_lock": "다시 켜고 종료",
-        "exit_leave": "해제된 채로 종료"
+        "exit_leave": "해제된 채로 종료",
+        "child_unlocked": "자녀 보호 기능이 아직 일시적으로 해제되어 있습니다. 다시 켜거나 본체를 다시 시작할 때까지 제한 없이 플레이할 수 있습니다.\n\nPlayGuard를 닫을 때 다시 켤까요?",
+        "child_lock": "종료할 때 다시 켜기",
+        "child_keep": "해제된 채로 두기"
     },
     "common": {
         "on": "ON",
@@ -1336,6 +1339,7 @@
     "prefs": {
         "section_app": "앱",
         "week_start": "한 주의 시작 요일",
+        "start_child": "자녀 화면에서 시작",
         "intro": "인트로를 2초 동안 표시",
         "support_reminder": "한 달에 한 번 PlayGuard 후원 알림 표시",
         "section_notices": "알림",
@@ -2128,8 +2132,8 @@
             "warns": "시간이 다 되면 본체가 알려 줍니다",
             "enjoy": "재미있게 놀아요!",
             "of": "{} 중",
-            "back": "보호자로 돌아가기 · PIN",
-            "play": "본체를 건네고 플레이",
+            "back": "PlayGuard 열기 · PIN",
+            "play": "종료",
             "on_hold": "제한 일시 중지됨",
             "until_bed": "취침 시간까지",
             "end": "{}쯤 종료",

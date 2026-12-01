@@ -54,6 +54,7 @@ struct Config : kit_settings::Settings
     int  export_format   = 0;          // last export format (table_export::Format)
     int  backup_keep     = 0;          // backups kept after a new one (0: all of them)
     bool clock_check = true;   // measure the network clock at start-up, say when it is off
+    bool start_child = false;          // start on the child screen (activity/cadran_child_activity.hpp), the parent coming in with the PIN
     bool intro = true;                 // the loading screen stays 2 s at start-up (activity/loading_activity.hpp)
     bool redraw_on_demand = true;      // the screen is drawn when something changed (and once a second), not every frame (main.cpp)
     // PIN › Protect PlayGuard with the PIN: "off", "changes" (before the first

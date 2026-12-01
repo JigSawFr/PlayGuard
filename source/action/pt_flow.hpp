@@ -164,6 +164,8 @@ void keep_unlocked();
 // close it only after that. Recorded first: a lock that fails then, with no
 // screen left to say so, is made at the next start.
 void lock_at_exit();
+// The lock above was asked for: quitting shows the closing screen first.
+bool lock_at_exit_asked();
 // In main(), after the main loop: the lock asked for above, then the end of
 // the game PlayGuard runs over (back to the HOME menu). On failure the record
 // stays and hbloader's next homebrew starts as usual.
