@@ -7,6 +7,7 @@
 #include <ctime>
 #include <string>
 
+#include "action/clock_logic.hpp"
 #include "action/notices.hpp"
 #include "tab/clock_tab.hpp"
 #include "ui/play_ui.hpp"
@@ -21,22 +22,17 @@ using namespace aurore::literals;
 namespace clock_check
 {
 
-// How far off a network clock matters: from a minute the play timer's limits
-// and bedtimes are plainly wrong (a to-do on the bell and a toast); a few
-// seconds are only worth an entry the parent can put away.
-constexpr long long IMPACT_S = 60;
-constexpr long long INFO_S   = 5;
-
 // The bell's entry (and the toast when it matters) for how far off the network
 // clock is from `server`'s; the entry cleared when it is not off.
 static void report(long long off, const std::string& server)
 {
-    if (off < INFO_S) {
+    const clock_logic::Drift drift = clock_logic::classify_drift(off);
+    if (drift == clock_logic::Drift::None) {
         notices::clear("clock_off");
         return;
     }
     const std::string text = aurore::getStr("playguard/clock/start_off", ui::fmt_duration((uint64_t)off), server);
-    const bool impact = off >= IMPACT_S;
+    const bool impact = drift == clock_logic::Drift::Impact;
     if (impact) ui::notify(text);
     // Kept in the bell after the toast, until put away (info) or fixed (to do).
     notices::set("clock_off", impact ? notices::Level::Action : notices::Level::Info, "playguard/notices/clock"_i18n, text,
