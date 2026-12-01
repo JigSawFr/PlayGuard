@@ -65,7 +65,7 @@ os.makedirs(OUT, exist_ok=True)
 
 # The same moment for every screen (Thursday 8 October 2026, 15:00 in Paris),
 # the focus still, the header's badge on one build, the page in English.
-FIXED = "lang=en-US&theme=light&now=1791471600&still_focus=1&version=1.0.0:1a2b3c4"
+FIXED = "lang=en-US&theme=light&now=1791471600&still_focus=1&no_daily=1&version=1.0.0:1a2b3c4"
 # What a start may take on a CI runner (software WebGL): the download, the
 # intro (2 s) and the start-up itself.
 START_S = 120
@@ -445,7 +445,7 @@ def tour(new_page):
 @scenario
 def japanese(new_page):
     page = new_page()
-    if open_page(page, "lang=ja&theme=light&now=1791471600&still_focus=1&version=1.0.0:1a2b3c4", "japanese"):
+    if open_page(page, "lang=ja&theme=light&now=1791471600&still_focus=1&no_daily=1&version=1.0.0:1a2b3c4", "japanese"):
         log = log_text(page)
         # Aurore loads the app's font/cjk for the four languages at once.
         loaded = "Using the app's font for Chinese, Japanese and Korean"
