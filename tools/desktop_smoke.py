@@ -1385,7 +1385,7 @@ if GATE:
         fail("no migrations line in the log; messages: " + repr(messages()))
     # Turning a developer switch off asks first; B keeps it on (the end of
     # the scenario checks developer mode was saved on).
-    key("Up", 15)              # past Install another build, the firmware cells, the measures, the cleanup cells and the reports' ones: Read-only mode
+    key("Up", 15)              # past the firmware cells, the measures, the cleanup cells, the reports' ones and Install another build: Read-only mode
     key("Return")
     shot("06a_read_only_off")  # untested firmware: the "own risk" warning
     key("Escape")
@@ -1393,7 +1393,7 @@ if GATE:
     key("Return")
     shot("06b_dev_mode_off")
     key("Escape")
-    key("Down", 2)             # Read-only: Show the diagnostic report
+    key("Down", 3)             # Read-only, Install another build: Show the diagnostic report
     key("Return")
     shot("06_dev_report")
     key("Escape")
@@ -1492,7 +1492,7 @@ if DEVBUILD:
     key("Up", 2)               # past Credits: Developer
     key("Return")
     key_to_end("Down", hold=0.15) # down to its last cell (Run the migrations again)
-    key("Up")                  # Install another build
+    key("Up", 13)              # the firmware cells, the measures and the reports' ones, up to Install another build
     key("Return")              # signed out, the releases and "Sign in"
     time.sleep(1)              # once fetched (the simulated GitHub takes 0.6 s an answer)
     shot("01_dev_builds_signed_out")

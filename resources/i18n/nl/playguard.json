@@ -1393,7 +1393,7 @@
     "dev": {
         "section": "Ontwikkelaar",
         "section_measure": "Metingen",
-        "section_firmware": "Firmware en builds",
+        "section_firmware": "Firmware",
         "build_id": "Build",
         "crypto": "Versleuteling (AES, SHA-256)",
         "crypto_bench": "Versleutelingsbenchmark",

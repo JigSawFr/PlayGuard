@@ -1393,7 +1393,7 @@
     "dev": {
         "section": "Desarrollador",
         "section_measure": "Mediciones",
-        "section_firmware": "Firmware y compilaciones",
+        "section_firmware": "Firmware",
         "build_id": "Compilación",
         "crypto": "Cifrado (AES, SHA-256)",
         "crypto_bench": "Prueba de rendimiento del cifrado",
