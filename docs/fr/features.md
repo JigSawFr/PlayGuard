@@ -535,7 +535,7 @@ La section *Homebrews* de l'onglet *Boréale* liste les homebrews de la famille 
   - **Ouvrir sur**, juste au-dessus de l'intro : l'onglet sur lequel PlayGuard s'ouvre (*Aujourd'hui* par défaut ; une valeur que cette version ne connaît pas retombe sur *Aujourd'hui*).
   - **Décor de saison** (activé par défaut) : du 1er au 28 décembre, une guirlande de lumières en haut, des sapins en bas, de la neige et un traîneau par-dessus les écrans, et un message les 24, 25 et 26 décembre. Désactivé, les écrans restent sobres quel que soit le jour.
   - **Démarrer sur l'écran enfant** : PlayGuard s'ouvre sur l'écran enfant (*L'écran enfant*), désactivé par défaut ; le parent y entre avec Ⓐ et le code PIN.
-  - **L'intro** au lancement : l'écran de chargement (son icône à l'anneau tournant, la barre, le cadran de Cadran à droite) pendant 2 secondes (activée par défaut ; Ⓐ ou Ⓑ la passe ; désactivée, PlayGuard s'ouvre dès qu'il est prêt).
+  - **L'intro** au lancement : l'écran de chargement (son icône à l'anneau tournant, la barre, le cadran de Cadran à droite) pendant 2 secondes (activée par défaut ; Ⓐ *Passer* la termine, Ⓑ *Quitter* ferme PlayGuard, les deux dans les aides ; désactivée, PlayGuard s'ouvre dès qu'il est prêt).
 - Les messages qu'il affiche :
   - Les types de notifications (voir [plus haut](#comportement-des-entrées)).
   - Un **rappel mensuel pour soutenir PlayGuard** (activé par défaut, jamais le premier mois ni juste après une mise à jour ; *Ne plus afficher* sur le rappel ou cet interrupteur le désactive pour de bon, mises à jour comprises).

@@ -5,7 +5,8 @@
         "step_console": "Comprobando la consola…",
         "step_settings": "Leyendo los ajustes…",
         "step_screen": "Abriendo PlayGuard…",
-        "step_closing": "Bloqueando el control parental, volviendo al menú HOME…"
+        "step_closing": "Bloqueando el control parental, volviendo al menú HOME…",
+        "skip": "Omitir"
     },
     "tabs": {
         "dashboard": "Hoy",

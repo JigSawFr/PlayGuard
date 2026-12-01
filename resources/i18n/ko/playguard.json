@@ -5,7 +5,8 @@
         "step_console": "본체 확인 중…",
         "step_settings": "설정 읽는 중…",
         "step_screen": "PlayGuard 여는 중…",
-        "step_closing": "자녀 보호 기능을 잠그고 HOME 메뉴로 돌아가는 중…"
+        "step_closing": "자녀 보호 기능을 잠그고 HOME 메뉴로 돌아가는 중…",
+        "skip": "건너뛰기"
     },
     "tabs": {
         "dashboard": "오늘",

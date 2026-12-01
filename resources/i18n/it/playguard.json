@@ -5,7 +5,8 @@
         "step_console": "Verifica della console…",
         "step_settings": "Lettura delle impostazioni…",
         "step_screen": "Apertura di PlayGuard…",
-        "step_closing": "Blocco del filtro famiglia, ritorno al menu HOME…"
+        "step_closing": "Blocco del filtro famiglia, ritorno al menu HOME…",
+        "skip": "Salta"
     },
     "tabs": {
         "dashboard": "Oggi",

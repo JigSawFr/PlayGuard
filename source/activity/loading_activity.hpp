@@ -7,8 +7,8 @@
 // to remove it, is private).
 // The intro (Preferences › Show the intro): the start-up takes
 // a fraction of a second, too short to see this screen, so it stays at least
-// INTRO_US, its bar filling at a steady pace; Ⓐ or Ⓑ skip the rest. Nothing
-// else to press here.
+// INTRO_US, its bar filling at a steady pace; Ⓐ skips the rest, Ⓑ quits (both
+// named in the hints). Nothing else to press here.
 // It follows the theme as it changes: its inks, the theme's background
 // picture showing through it, the theme's picture for the wordmark (the
 // image slot playguard/loading/wordmark, ui/palette.hpp).
@@ -62,6 +62,8 @@ class LoadingActivity : public aurore::Activity
     // The look of the theme in use: the background (none over a theme's
     // picture), the wordmark, the bar's colours.
     void takeTheme();
+    // Ⓐ Skip and Ⓑ Quit in the hints (the intro is on).
+    void registerHints();
     enum class Wordmark
     {
         Dark,    // wordmark.png, the XML's
