@@ -194,7 +194,9 @@ The console shows "Time's up", then suspends the game (no "continue") or only wa
 - sized to be read from across the room, on the TV; its text keeps its size whatever the text size (only the title and the footer, as on every screen, follow it);
 - in the last 5 minutes (of play or before the bedtime), the end turns amber and the ring pulses slowly; the bedtime turns amber in its last 30;
 - Ⓐ and Ⓨ, the parent's keys, are said small at the top right, so the footer shows the child's alone;
-- Ⓐ goes back to the parent's screens with the PIN; Ⓨ gives extra time from there, after the PIN (the amounts of *Extra time*, the child screen staying); Ⓑ leaves PlayGuard (asking first to turn parental controls back on, as quitting does).
+- Ⓐ opens PlayGuard, the parent's screens, with the PIN; Ⓨ gives extra time from there, after the PIN (the amounts of *Extra time*, the child screen staying); Ⓑ quits PlayGuard, asking nothing;
+- while parental controls are still unlocked temporarily (*Unlock temporarily*), the screen opens by offering to turn them back on when PlayGuard closes (*Turn back on when I quit*) or to leave them unlocked: asked as the child screen comes up, not as the child leaves;
+- with *Preferences › Start on the child screen*, PlayGuard opens on it, in place of the lock screen of *To open PlayGuard* (its PIN is asked by Ⓐ and Ⓨ): the start-up checks and their screens (a new version, the firmware, the first steps) wait for the parent to come in.
 
 In larger text, Today still fits on one screen: the line above the headline says only the day and its limit (*THURSDAY · 2 h*), the buttons and the cards are a little tighter. It refreshes every 5 s (Ⓧ refreshes now).
 
@@ -531,7 +533,8 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
   - **Same look as the other Boréale homebrews** (on by default): the language, the theme, the text size and the visual effects are shared with the other Boréale homebrews on the console (`config/boreale/prefs.conf`). At start-up PlayGuard takes the ones another homebrew chose, and a change made here reaches the others when they next start. Off, PlayGuard keeps its own.
   - **Start on**, just above the intro: the tab PlayGuard opens on (*Today* by default; a value this version does not know falls back to *Today*).
   - **Seasonal decor** (on by default): from 1 to 28 December, a garland of lights along the top, firs along the bottom, snow and a sleigh over the screens, and a greeting on 24, 25 and 26 December. Off, the screens stay plain whatever the day.
-  - **The intro** at start-up: the loading screen (its icon with the ring turning, the bar, Cadran's dial on the right) for 2 seconds (on by default; Ⓐ or Ⓑ skips it; off, PlayGuard opens as soon as it is ready).
+  - **Start on the child screen**: PlayGuard opens on the child screen (*The child screen*), off by default; the parent comes in with Ⓐ and the PIN.
+  - **The intro** at start-up: the loading screen (its icon with the ring turning, the bar, Cadran's dial on the right) for 2 seconds (on by default; Ⓐ *Skip* ends it, Ⓑ *Quit* closes PlayGuard, both named in the hints; off, PlayGuard opens as soon as it is ready).
 - The messages it shows:
   - The kinds of notifications (see [above](#how-entries-behave)).
   - A **monthly reminder to support PlayGuard** (on by default, never in the first month nor right after an update; *Don't show again* on the reminder or this switch turns it off for good, updates included).

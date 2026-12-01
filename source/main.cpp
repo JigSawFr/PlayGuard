@@ -210,6 +210,7 @@ std::string system_line(const SysInfo& si)
 void show_first(aurore::Activity* first)
 {
     aurore::Application::pushActivity(first, aurore::TransitionAnimation::NONE);
+    MainActivity::open_child_if_asked();   // Preferences › Start on the child screen
     pt_log_flow::apply();   // Help & diagnostics › Developer › Record the play timer, when on (after fw_gate::prepare)
     frame_stats_flow::apply();  // Help & diagnostics › Developer › Frame statistics, when on
     // Drawn when something changed, and once a second for what changes without
@@ -278,7 +279,10 @@ aurore::Activity* choose_first()
     // unlocked. Not after a confirmed recovery unlock: that one is wanted.
     if (!(confirmed && report->mode == RescueMode_Unlock)) pt_flow::relock_if_interrupted();
     if (report) return new RescueActivity(*report, confirmed, old_module);
-    if (pin_lock::at_start()) return new LockActivity();
+    // Start on the child screen: instead of the lock screen, whose PIN its
+    // Ⓐ asks for as the parent comes in.
+    if (config::get().start_child) MainActivity::start_on_child();
+    else if (pin_lock::at_start()) return new LockActivity();
     return new MainActivity();
 }
 

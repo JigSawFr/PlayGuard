@@ -5,7 +5,8 @@
         "step_console": "A verificar a consola…",
         "step_settings": "A ler as definições…",
         "step_screen": "A abrir o PlayGuard…",
-        "step_closing": "A bloquear o controlo parental, a voltar ao menu HOME…"
+        "step_closing": "A bloquear o controlo parental, a voltar ao menu HOME…",
+        "skip": "Saltar"
     },
     "tabs": {
         "dashboard": "Hoje",
@@ -26,7 +27,10 @@
         "exit_again": "Prima B novamente para sair",
         "exit_unlocked": "O controlo parental continua desbloqueado temporariamente: pode jogar-se sem limite até ser reativado ou a consola reiniciar.\n\nReativar antes de sair?",
         "exit_lock": "Reativar e sair",
-        "exit_leave": "Sair sem bloquear"
+        "exit_leave": "Sair sem bloquear",
+        "child_unlocked": "O controlo parental ainda está desbloqueado temporariamente: pode jogar-se sem limite até ser reativado ou a consola reiniciar.\n\nReativar quando o PlayGuard fechar?",
+        "child_lock": "Reativar ao sair",
+        "child_keep": "Manter desbloqueado"
     },
     "common": {
         "on": "Ativado",
@@ -1335,6 +1339,7 @@
     "prefs": {
         "section_app": "Aplicação",
         "week_start": "A semana começa em",
+        "start_child": "Iniciar no ecrã da criança",
         "intro": "Mostrar a introdução durante 2 segundos",
         "support_reminder": "Lembrar-me todos os meses de apoiar o PlayGuard",
         "section_notices": "Notificações",
@@ -2127,8 +2132,8 @@
             "warns": "A consola avisa quando o tempo acabar",
             "enjoy": "Diverte-te!",
             "of": "de {}",
-            "back": "Voltar ao adulto · PIN",
-            "play": "Entregar a consola e jogar",
+            "back": "Abrir o PlayGuard · PIN",
+            "play": "Sair",
             "on_hold": "limite em pausa",
             "until_bed": "antes de dormir",
             "end": "Termina por volta das {}",

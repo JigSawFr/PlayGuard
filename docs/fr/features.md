@@ -195,7 +195,9 @@ La console affiche « temps écoulé », puis suspend le jeu (sans « continuer 
 - fait pour se lire de l'autre bout de la pièce, sur la TV ; son texte garde sa taille quelle que soit la taille du texte (seuls le titre et le pied de page la suivent, comme sur tous les écrans) ;
 - dans les 5 dernières minutes (de jeu ou avant le coucher), la fin passe en orange et l'anneau pulse lentement ; le coucher passe en orange dans ses 30 dernières ;
 - Ⓐ et Ⓨ, les touches du parent, sont indiquées en petit en haut à droite, pour que le pied de page ne montre que celle de l'enfant ;
-- Ⓐ revient aux écrans du parent avec le code PIN ; Ⓨ donne du temps en plus depuis là, après le code PIN (les montants de *Temps en plus*, l'écran enfant restant affiché) ; Ⓑ quitte PlayGuard (en proposant d'abord de réactiver le contrôle parental, comme en quittant).
+- Ⓐ ouvre PlayGuard, les écrans du parent, avec le code PIN ; Ⓨ donne du temps en plus depuis là, après le code PIN (les montants de *Temps en plus*, l'écran enfant restant affiché) ; Ⓑ quitte PlayGuard, sans rien demander ;
+- tant que le contrôle parental est déverrouillé temporairement (*Déverrouiller temporairement*), l'écran s'ouvre en proposant de le réactiver à la fermeture de PlayGuard (*Réactiver à la fermeture*) ou de le laisser déverrouillé : demandé à l'arrivée sur l'écran enfant, pas quand l'enfant le quitte ;
+- avec *Préférences › Démarrer sur l'écran enfant*, PlayGuard s'ouvre dessus, à la place de l'écran verrouillé de *Pour ouvrir PlayGuard* (son code PIN est demandé par Ⓐ et Ⓨ) : les vérifications du démarrage et leurs écrans (nouvelle version, firmware, premiers pas) attendent l'entrée du parent.
 
 En texte plus grand, *Aujourd'hui* tient toujours sur un écran : la ligne au-dessus du titre ne dit plus que le jour et sa limite (*JEUDI · 2 h*), les boutons et les cartes se resserrent un peu. Actualisation toutes les 5 s (Ⓧ pour actualiser tout de suite).
 
@@ -532,7 +534,8 @@ La section *Homebrews* de l'onglet *Boréale* liste les homebrews de la famille 
   - **Même apparence que les autres homebrews Boréale** (activé par défaut) : la langue, le thème, la taille du texte et les effets visuels sont partagés avec les autres homebrews Boréale de la console (`config/boreale/prefs.conf`). Au lancement, PlayGuard reprend ceux qu'un autre homebrew a choisis, et un changement fait ici gagne les autres à leur prochain lancement. Désactivé, PlayGuard garde les siens.
   - **Ouvrir sur**, juste au-dessus de l'intro : l'onglet sur lequel PlayGuard s'ouvre (*Aujourd'hui* par défaut ; une valeur que cette version ne connaît pas retombe sur *Aujourd'hui*).
   - **Décor de saison** (activé par défaut) : du 1er au 28 décembre, une guirlande de lumières en haut, des sapins en bas, de la neige et un traîneau par-dessus les écrans, et un message les 24, 25 et 26 décembre. Désactivé, les écrans restent sobres quel que soit le jour.
-  - **L'intro** au lancement : l'écran de chargement (son icône à l'anneau tournant, la barre, le cadran de Cadran à droite) pendant 2 secondes (activée par défaut ; Ⓐ ou Ⓑ la passe ; désactivée, PlayGuard s'ouvre dès qu'il est prêt).
+  - **Démarrer sur l'écran enfant** : PlayGuard s'ouvre sur l'écran enfant (*L'écran enfant*), désactivé par défaut ; le parent y entre avec Ⓐ et le code PIN.
+  - **L'intro** au lancement : l'écran de chargement (son icône à l'anneau tournant, la barre, le cadran de Cadran à droite) pendant 2 secondes (activée par défaut ; Ⓐ *Passer* la termine, Ⓑ *Quitter* ferme PlayGuard, les deux dans les aides ; désactivée, PlayGuard s'ouvre dès qu'il est prêt).
 - Les messages qu'il affiche :
   - Les types de notifications (voir [plus haut](#comportement-des-entrées)).
   - Un **rappel mensuel pour soutenir PlayGuard** (activé par défaut, jamais le premier mois ni juste après une mise à jour ; *Ne plus afficher* sur le rappel ou cet interrupteur le désactive pour de bon, mises à jour comprises).

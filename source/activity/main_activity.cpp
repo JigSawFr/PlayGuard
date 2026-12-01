@@ -30,6 +30,7 @@
 #include "action/support_flow.hpp"
 #include "action/update_flow.hpp"
 #include "activity/forwarders_activity.hpp"
+#include "activity/cadran_child_activity.hpp"
 #include "activity/loading_activity.hpp"
 #include "activity/modules_activity.hpp"
 #include "activity/notices_activity.hpp"
@@ -89,6 +90,37 @@ static std::string open_tab_name(aurore::View* tab_frame, const aurore::View* ju
 // Locking again waits for the screen to be gone, and closes the game PlayGuard
 // runs over too (pt_flow::lock_at_exit): back to the HOME menu, locked. Until
 // then, the closing screen.
+void MainActivity::quit()
+{
+    if (!pt_flow::lock_at_exit_asked()) {
+        aurore::Application::quit();
+        return;
+    }
+    // Drawn before quitting: the last frame, the one the console keeps
+    // behind its own screens, is this one rather than PlayGuard's.
+    aurore::Application::pushActivity(new LoadingActivity(LoadingActivity::Mode::Closing),
+                                    aurore::TransitionAnimation::NONE);
+    aurore::sync([]() { aurore::sync([]() { aurore::sync([]() { aurore::Application::quit(); }); }); });
+}
+
+// The child screen is shown (the parent hands the console over, or PlayGuard
+// starts there) while parental controls are still unlocked temporarily: the
+// moment to turn them back on, not the one of quitting. The lock itself waits
+// for the end, as at quitting (pt_flow::lock_at_exit).
+void MainActivity::offer_relock()
+{
+    bool unlocked = false;
+    if (app::read_only() || session_pause::active() || pt_flow::lock_at_exit_asked() ||
+        R_FAILED(pctl_lock_state(nullptr, &unlocked)) || !unlocked)
+        return;
+    aurore::Logger::info("child screen while unlocked: asking to lock again");
+    auto* dialog = ui::dialog("playguard/hints/child_unlocked"_i18n);
+    dialog->addButton("playguard/hints/child_lock"_i18n, []() { pt_flow::lock_at_exit(); });
+    dialog->addButton("playguard/hints/child_keep"_i18n, []() { pt_flow::keep_unlocked(); });
+    cadran::style_dialog(dialog, cadran::Emphasis::DANGER);
+    dialog->open();
+}
+
 void MainActivity::quit_or_relock()
 {
     bool unlocked = false;
@@ -103,11 +135,7 @@ void MainActivity::quit_or_relock()
     auto* dialog = ui::dialog("playguard/hints/exit_unlocked"_i18n);
     dialog->addButton("playguard/hints/exit_lock"_i18n, []() {
         pt_flow::lock_at_exit();
-        // Drawn before quitting: the last frame, the one the console keeps
-        // behind its own screens, is this one rather than PlayGuard's.
-        aurore::Application::pushActivity(new LoadingActivity(LoadingActivity::Mode::Closing),
-                                        aurore::TransitionAnimation::NONE);
-        aurore::sync([]() { aurore::sync([]() { aurore::sync([]() { aurore::Application::quit(); }); }); });
+        quit();
     });
     dialog->addButton("playguard/hints/exit_leave"_i18n, []() {
         pt_flow::keep_unlocked();   // chosen: the next start does not lock again
@@ -121,6 +149,23 @@ void MainActivity::quit_or_relock()
 aurore::View* MainActivity::createContentView()
 {
     return aurore::View::createFromXMLResource("activity/main.xml");
+}
+
+namespace
+{
+bool s_child_start = false;   // Preferences › Start on the child screen, for this start
+}
+
+void MainActivity::start_on_child()
+{
+    s_child_start = true;
+}
+
+void MainActivity::open_child_if_asked()
+{
+    if (!s_child_start) return;
+    s_child_start = false;
+    aurore::Application::pushActivity(new CadranChildActivity(), aurore::TransitionAnimation::NONE);
 }
 
 void MainActivity::onContentAvailable()
@@ -215,7 +260,8 @@ void MainActivity::onContentAvailable()
     // claim the one start screen in turn: ui::claim_start_screen). Several
     // read the SD card or the HOME menu (a second or more on a console), which
     // the PIN's start waited for before the screen showed.
-    this->start_steps();
+    if (s_child_start) this->steps_waiting = true;
+    else this->start_steps();
 
     this->notice_timer.setPeriod(60000);
     this->notice_timer.setCallback([this]() {
@@ -390,4 +436,9 @@ void MainActivity::update_title(const aurore::View* just_opened)
 void MainActivity::onResume()
 {
     ui::keep_focus(this);
+    // The parent came in from the child screen: the start-up checks, now.
+    if (this->steps_waiting && ui::on_top(this)) {
+        this->steps_waiting = false;
+        this->start_steps();
+    }
 }

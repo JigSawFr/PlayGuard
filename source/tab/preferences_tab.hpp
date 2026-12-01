@@ -29,6 +29,7 @@ class PreferencesTab : public TabBase
     AURORE_BIND(aurore::DetailCell,  text_size,     "pf_text_size");
     AURORE_BIND(aurore::DetailCell,  effects,       "pf_effects");
     AURORE_BIND(aurore::DetailCell,  rail,          "pf_rail");
+    AURORE_BIND(aurore::BooleanCell, start_child,   "pf_start_child");
     AURORE_BIND(aurore::BooleanCell, intro,         "pf_intro");
     AURORE_BIND(aurore::BooleanCell, festive,       "pf_festive");
     AURORE_BIND(aurore::BooleanCell, support_reminder, "pf_support_reminder");

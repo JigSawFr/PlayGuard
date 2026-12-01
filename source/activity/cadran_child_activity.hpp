@@ -2,9 +2,11 @@
 // what the parent shows before handing the console over. One big ring of
 // the time left today, when it ends (amber, the ring beating, in the last
 // five minutes), the bedtime, what the console does when time is up, nothing
-// to change; at the same size whatever the text size, read from the couch. A goes back to the parent once the PIN is entered (at
-// once without a PIN on the console), B leaves PlayGuard so the child can
-// play (asking first to lock again while unlocked, as quitting does).
+// to change; at the same size whatever the text size, read from the couch. A opens PlayGuard once the PIN is entered (at once
+// without a PIN on the console), B quits so the child can play. Parental
+// controls still unlocked temporarily: offered to lock again as the screen
+// opens (MainActivity::offer_relock), not as it is left. Also the first
+// screen with Preferences › Start on the child screen.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 

@@ -5,7 +5,8 @@
         "step_console": "Verifica della console…",
         "step_settings": "Lettura delle impostazioni…",
         "step_screen": "Apertura di PlayGuard…",
-        "step_closing": "Blocco del filtro famiglia, ritorno al menu HOME…"
+        "step_closing": "Blocco del filtro famiglia, ritorno al menu HOME…",
+        "skip": "Salta"
     },
     "tabs": {
         "dashboard": "Oggi",
@@ -26,7 +27,10 @@
         "exit_again": "Premi di nuovo B per uscire",
         "exit_unlocked": "Il filtro famiglia è ancora sbloccato temporaneamente: si può giocare senza limiti finché non viene riattivato o la console si riavvia.\n\nRiattivarlo prima di uscire?",
         "exit_lock": "Riattiva ed esci",
-        "exit_leave": "Esci senza bloccare"
+        "exit_leave": "Esci senza bloccare",
+        "child_unlocked": "Il controllo genitori è ancora sbloccato temporaneamente: si può giocare senza limiti finché non viene riattivato o la console si riavvia.\n\nRiattivarlo alla chiusura di PlayGuard?",
+        "child_lock": "Riattiva all'uscita",
+        "child_keep": "Lascia sbloccato"
     },
     "common": {
         "on": "Attivato",
@@ -1335,6 +1339,7 @@
     "prefs": {
         "section_app": "Applicazione",
         "week_start": "La settimana inizia il",
+        "start_child": "Avvia dalla schermata del bambino",
         "intro": "Mostra l'intro per 2 secondi",
         "support_reminder": "Ricordami una volta al mese di sostenere PlayGuard",
         "section_notices": "Notifiche",
@@ -2127,8 +2132,8 @@
             "warns": "La console avvisa quando il tempo è scaduto",
             "enjoy": "Buon divertimento!",
             "of": "su {}",
-            "back": "Torna al genitore · PIN",
-            "play": "Consegna la console e gioca",
+            "back": "Apri PlayGuard · PIN",
+            "play": "Esci",
             "on_hold": "limite in pausa",
             "until_bed": "prima di dormire",
             "end": "Finisce verso le {}",

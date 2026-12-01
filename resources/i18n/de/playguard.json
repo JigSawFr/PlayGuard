@@ -5,7 +5,8 @@
         "step_console": "Konsole wird geprüft…",
         "step_settings": "Einstellungen werden gelesen…",
         "step_screen": "PlayGuard wird geöffnet…",
-        "step_closing": "Jugendschutz wird aktiviert, zurück zum HOME-Menü…"
+        "step_closing": "Jugendschutz wird aktiviert, zurück zum HOME-Menü…",
+        "skip": "Überspringen"
     },
     "tabs": {
         "dashboard": "Heute",
@@ -26,7 +27,10 @@
         "exit_again": "Zum Beenden erneut B drücken",
         "exit_unlocked": "Die Altersbeschränkungen sind noch vorübergehend aufgehoben: Bis sie wieder aktiviert werden oder die Konsole neu startet, kann ohne Limit gespielt werden.\n\nVor dem Beenden wieder aktivieren?",
         "exit_lock": "Wieder aktivieren und beenden",
-        "exit_leave": "Ohne Aktivieren beenden"
+        "exit_leave": "Ohne Aktivieren beenden",
+        "child_unlocked": "Die Kindersicherung ist noch vorübergehend entsperrt: Spiele lassen sich ohne Limit spielen, bis sie wieder aktiviert wird oder die Konsole neu startet.\n\nBeim Schließen von PlayGuard wieder aktivieren?",
+        "child_lock": "Beim Beenden wieder aktivieren",
+        "child_keep": "Entsperrt lassen"
     },
     "common": {
         "on": "An",
@@ -1335,6 +1339,7 @@
     "prefs": {
         "section_app": "App",
         "week_start": "Die Woche beginnt am",
+        "start_child": "Mit dem Kinderbildschirm starten",
         "intro": "Intro 2 Sekunden lang zeigen",
         "support_reminder": "Einmal im Monat daran erinnern, PlayGuard zu unterstützen",
         "section_notices": "Benachrichtigungen",
@@ -2127,8 +2132,8 @@
             "warns": "Die Konsole sagt Bescheid, wenn die Zeit um ist",
             "enjoy": "Viel Spaß!",
             "of": "von {}",
-            "back": "Zurück zu den Eltern · PIN",
-            "play": "Konsole übergeben und spielen",
+            "back": "PlayGuard öffnen · PIN",
+            "play": "Beenden",
             "on_hold": "Limit ausgesetzt",
             "until_bed": "bis zum Schlafen",
             "end": "Ende gegen {}",
