@@ -20,6 +20,13 @@ namespace forwarder_flow
 // PlayGuard remembers (forwarders_logic::merge). Reads the console.
 std::vector<forwarders_logic::Row> rows();
 
+// Start-up: reads the HOME menu on a task of its own (the console's service
+// only, no screen state), then `done` runs on the main thread; rows() uses
+// that reading until release_home_menu(). The read takes a second or more
+// with many games on a console, which the main thread must not wait for.
+void prefetch_home_menu(std::function<void()> done);
+void release_home_menu();
+
 // The .nro files a forwarder can be made for (/switch, as "/switch/…").
 std::vector<std::string> homebrew();
 
