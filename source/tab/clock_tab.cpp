@@ -198,9 +198,9 @@ void ClockTab::refresh()
     bool drift_known = this->last.ok && this->last.offset_known;
     int64_t drift_offset = drift_known ? this->last.offset : 0;
     if (!drift_known) {
-        if (const auto background = clock_logic::background((int64_t)std::time(nullptr))) {
+        if (const auto kept = clock_logic::background((int64_t)std::time(nullptr))) {
             drift_known = true;
-            drift_offset = background->offset;
+            drift_offset = kept->offset;
         }
     }
     this->show_clocks(R_SUCCEEDED(s.user_rc) ? ui::time_text(s.user_time + ticked) : na,
