@@ -24,15 +24,15 @@
             paddingTop="@style/aurore/tab_frame/content_padding_top_bottom"
             paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom">
 
-            <aurore:Header title="@i18n/playguard/dev/section" marginBottom="8"/>
-            <aurore:BooleanCell id="dv_mode"/>
-            <aurore:BooleanCell id="dv_read_only"/>
-            <aurore:Header title="@i18n/playguard/tools/section_system" marginTop="24" marginBottom="8"/>
+            <aurore:Header title="@i18n/playguard/tools/section_system" marginBottom="8"/>
             <aurore:DetailCell id="dv_firmware" focusable="false" title="@i18n/playguard/tools/firmware"/>
             <aurore:DetailCell id="dv_ams" focusable="false" title="Atmosphère"/>
             <aurore:DetailCell id="dv_build_id" focusable="false" title="@i18n/playguard/dev/build_id"/>
             <aurore:DetailCell id="dv_launch" focusable="false" title="@i18n/playguard/tools/mode"/>
             <aurore:DetailCell id="dv_data" focusable="false" title="@i18n/playguard/tools/data"/>
+            <aurore:Header title="@i18n/playguard/dev/section" marginTop="24" marginBottom="8"/>
+            <aurore:BooleanCell id="dv_mode"/>
+            <aurore:BooleanCell id="dv_read_only"/>
             <aurore:Header title="@i18n/playguard/tools/section_reports" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="dv_report" title="@i18n/playguard/dev/report"/>
             <aurore:DetailCell id="dv_logs_keep" title="@i18n/playguard/tools/logs_keep"/>
