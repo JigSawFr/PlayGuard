@@ -93,13 +93,6 @@ class GameCheckActivity : public aurore::Activity
     // the check mark, and no Check again: the strip holds the focus.
     cadran::kit::Empty all_clear;
     aurore::Box* check_again = nullptr;
-    // The games that look fine, by name, under the card (a chip opens it).
-    aurore::Box* ok_link = nullptr;
-    aurore::Box* ok_box  = nullptr;
-    bool ok_open = false;
-    std::vector<aurore::View*> ok_tiles;   // its covers, in covers' look
-    int ok_built_grid = -1;                // the look it was built in (-1: not yet)
-    void show_verified(bool on, const game_check_text::Words& w);
     CoverStrip* covers = nullptr;
     LoadingBar* covers_bar = nullptr;
     void card_layout();   // the card as the check is under way or not

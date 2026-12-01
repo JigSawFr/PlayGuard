@@ -915,8 +915,6 @@
         "searching": "正在查找已安装的游戏…",
         "checking": "正在检查游戏… {} / {}",
         "check_again": "重新检查",
-        "see_verified": "查看已检查的 {} 个游戏",
-        "hide_verified": "隐藏列表",
         "checked_now": "刚刚检查。",
         "checked_min": "{}分钟前检查。",
         "checked_h": "{}小时前检查。",

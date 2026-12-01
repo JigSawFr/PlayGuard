@@ -915,8 +915,6 @@
         "searching": "正在尋找已安裝的遊戲…",
         "checking": "正在檢查遊戲… {} / {}",
         "check_again": "重新檢查",
-        "see_verified": "查看已檢查的 {} 個遊戲",
-        "hide_verified": "隱藏清單",
         "checked_now": "剛剛檢查。",
         "checked_min": "{}分鐘前檢查。",
         "checked_h": "{}小時前檢查。",

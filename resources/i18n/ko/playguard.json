@@ -915,8 +915,6 @@
         "searching": "설치된 게임을 찾는 중…",
         "checking": "게임 확인 중… {} / {}",
         "check_again": "다시 확인",
-        "see_verified": "확인한 게임 {}개 보기",
-        "hide_verified": "목록 숨기기",
         "checked_now": "방금 확인했습니다.",
         "checked_min": "{}분 전에 확인했습니다.",
         "checked_h": "{}시간 전에 확인했습니다.",
