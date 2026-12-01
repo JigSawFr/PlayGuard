@@ -75,7 +75,7 @@ SecurityTab::SecurityTab()
         aurore::Application::pushActivity(new ModuleActivity(modules::Id::Rescue));
         return true;
     });
-    this->list.tiles({ { "sc_pin", "key" }, { "sc_companion", "phone" }, { "sc_hbmenu", "home" } }, true);
+    this->list.tiles({ { "sc_pin", "key" }, { "sc_companion", "phone" }, { "sc_hbmenu", "home" } }, false);
     this->list.apply({ { "sc_hbmenu_lock", "home" }, { "sc_forwarders", "home" }, { "sc_unlock", "unlock" },
                        { "sc_auto_relock", "refresh" }, { "sc_delete", "trash" }, { "sc_rescue", "tools" } });
     if (cadran::Card* danger = this->list.card_of("sc_delete"))
@@ -99,23 +99,21 @@ void SecurityTab::refresh()
     ui::note_unlocked(s.temp_unlocked_ok, s.temp_unlocked);
     const std::string na = "cadran/common/unavailable"_i18n;
 
-    if (!s.pin_length_ok) ui::set_detail(pin, ui::opens(na));
-    else if (s.pin_length == 0) ui::set_detail(pin, ui::opens("playguard/common/not_set"_i18n));
-    else ui::set_detail(pin, ui::opens("playguard/dashboard/pin_set"_i18n));   // not its length: it narrows a guess
+    if (!s.pin_length_ok) ui::set_detail(pin, na);
+    else if (s.pin_length == 0) ui::set_detail(pin, "playguard/common/not_set"_i18n);
+    else ui::set_detail(pin, "playguard/dashboard/pin_set"_i18n);   // not its length: it narrows a guess
 
-    // Each tile's state at a glance: a check when it is as it should be, a
-    // warning when it needs the parent; nothing when it could not be read.
-    constexpr const char* OK = "cadran/teal_fill";
-    constexpr const char* WARN = "cadran/amber_fill";
+    // Each tile's state at a glance: its reading in amber, and its outline,
+    // when it needs the parent.
     // A PIN that is set but flagged (easy to guess, or the console opens without it)
     // is not a check: the bell's own reason is on the tile, so its mark agrees.
     const bool pin_flagged = notices::count_of({ "pin_missing", "pin_weak", "pin_lock_off" }) > 0;
-    this->list.state("sc_pin", !s.pin_length_ok ? nullptr : s.pin_length && !pin_flagged ? OK : WARN);
+    ui::tile_tone(pin, s.pin_length_ok && !(s.pin_length && !pin_flagged));
     // Open is how most consoles are, and fine without forwarders: no warning,
     // only a check once it is locked.
     const std::string hb_state = this->hbmenu_locked ? "playguard/hbmenu/state_locked"_i18n : "playguard/hbmenu/state_open"_i18n;
     ui::set_detail(hbmenu, hb_state);
-    this->list.state("sc_hbmenu", this->hbmenu_locked ? OK : nullptr);
+    ui::tile_tone(hbmenu, false);
     hbmenu_lock->setDetailText(ui::opens(hb_state));
 
     // Companion app: while linked, its next sync overwrites what is set here.
@@ -123,8 +121,8 @@ void SecurityTab::refresh()
     const bool syncs = pairing_state::syncs(s);
     std::string linked = ui::bool_text(s.pairing_active_ok, s.pairing_active, "cadran/common/yes"_i18n, "cadran/common/no"_i18n);
     if (paired && !syncs) linked += " · " + "playguard/pairing/dns_blocked"_i18n;
-    ui::set_detail(companion, ui::opens(linked));
-    this->list.state("sc_companion", !s.pairing_active_ok ? nullptr : paired && syncs ? WARN : OK);
+    ui::set_detail(companion, linked);
+    ui::tile_tone(companion, s.pairing_active_ok && paired && syncs);
 
     const bool writable = !app::read_only();
     const bool has_pin  = s.pin_length_ok && s.pin_length > 0;

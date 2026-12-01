@@ -91,7 +91,7 @@ ConsoleTab::ConsoleTab()
     });
     // What the console runs, as tiles above the rest (first in the XML).
     if (aurore::Box* tiles = this->list.tiles(
-            { { "cn_fw", "chip" }, { "cn_ams", "bolt" }, { "cn_hekate", "flag" }, { "cn_syspatch", "shield" } }, true))
+            { { "cn_fw", "chip" }, { "cn_ams", "bolt" }, { "cn_hekate", "flag" }, { "cn_syspatch", "shield" } }, false))
         tiles->setMarginBottom(20);
     // The screens of their own as tiles under them, each one's count of
     // things to do (mark()) in its corner rather than under its title.
@@ -128,31 +128,30 @@ void ConsoleTab::refresh()
     const SysCompat compat_now = sysinfo_compat(&si);
     const bool compat_good     = compat_now == SysCompat_Ok;
     const bool compat_bad      = compat_now == SysCompat_UntestedNewer || compat_now == SysCompat_PlayTimerUnsupported;
-    const auto version_tile = [this](aurore::DetailCell* cell, const char* tile_id, sys_notes::Which which, int fit = 0) {
+    const auto version_tile = [](aurore::DetailCell* cell, sys_notes::Which which, int fit = 0) {
         const sys_notes_flow::Status s = sys_notes_flow::status(which);
-        cell->setDetailText(s.installed.empty() ? "cadran/common/unavailable"_i18n : s.installed);
-        cell->detail->setThemeColor("textColor", s.installed.empty() ? "cadran/text2" : "cadran/text");
+        std::string text = s.installed.empty() ? "cadran/common/unavailable"_i18n : s.installed;
         std::string note;
         if (s.newer) {
             note = aurore::getStr("playguard/tools/tile_newer", s.latest);
             if (s.behind > 1) note += " · " + aurore::getStr("playguard/tools/tile_behind", (int)s.behind);
         }
-        const bool current = !s.newer && !s.installed.empty() && !s.latest.empty();
-        const bool warn    = s.newer || fit < 0;
-        const bool good    = !warn && !s.installed.empty() && (current || fit > 0);
-        this->list.state(tile_id, warn ? "cadran/amber_fill" : good ? "cadran/teal_fill" : nullptr);
-        this->list.tag(tile_id, "", warn, note);
+        const bool warn = s.newer || fit < 0;
+        // An action tile has one reading: the version, its news after it.
+        if (!note.empty()) text += " · " + note;
+        cell->setDetailText(text);
+        ui::tile_tone(cell, warn);
     };
-    version_tile(fw, "cn_fw", sys_notes::Which::Firmware, compat_bad ? -1 : compat_good ? 1 : 0);
+    version_tile(fw, sys_notes::Which::Firmware, compat_bad ? -1 : compat_good ? 1 : 0);
     // Atmosphère is running (PlayGuard runs on it): fine unless a newer one is out.
-    version_tile(ams, "cn_ams", sys_notes::Which::Atmosphere, 1);
+    version_tile(ams, sys_notes::Which::Atmosphere, 1);
     // hekate: only when its bootloader/update.bin is on the SD card.
-    version_tile(hekate, "cn_hekate", sys_notes::Which::Hekate);
+    version_tile(hekate, sys_notes::Which::Hekate);
     ui::set_visible(hekate.getView(), !sys_update_flow::installed_hekate().empty());
     // sys-patch: when it is installed; its version from its log.ini
     // (unavailable when it does not log).
     const patches::Report& report = ui::patch_report();
-    version_tile(syspatch, "cn_syspatch", sys_notes::Which::SysPatch);
+    version_tile(syspatch, sys_notes::Which::SysPatch);
     ui::set_visible(syspatch.getView(), report.syspatch_installed);
     // The games tile says its state too when nothing is wrong (the bell's reason
     // replaces it otherwise), so it is not a bare title.

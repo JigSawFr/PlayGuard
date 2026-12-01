@@ -18,6 +18,14 @@
 
 namespace ui
 {
+// An action tile's reading (cadran::List::tiles(…, false)) in the tone of its
+// state: amber, and an amber outline, when it needs the user; calm otherwise.
+inline void tile_tone(aurore::DetailCell* cell, bool warn)
+{
+    cell->detail->setThemeColor("textColor", warn ? "cadran/amber" : "cadran/text2");
+    cell->setThemeColor("borderColor", warn ? "cadran/amber_line" : "cadran/line");
+}
+
 
 // Reads the stored PIN (pctl_get_pin) and shows it in large digits, or a
 // dialog with the error. The app's copies are wiped as soon as the label
