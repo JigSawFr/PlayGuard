@@ -220,7 +220,7 @@ pages; no framework, nothing to install but that.
   that language (`make gate-preview`), the scenes the language has a
   screenshot for, with the music, `<out-dir>/<language>/tour.mp4`
   (1280×720), the home page's video in that language; English keeps
-  `images/video/playguard-tour.mp4`. A few minutes each: rendered with the
+  `images/video/playguard-tour-60.mp4`, the tour's minute-long cut. A few minutes each: rendered with the
   screenshots (a release, or by hand), else main's.
 - **The site's address**: `SITE_URL` (`https://guard.boreale.dev/`
   by default). CI asks GitHub Pages for it (its custom domain, when it has
@@ -252,8 +252,8 @@ pages; no framework, nothing to install but that.
   JSON-LD blocks are data, not scripts: the policy does not apply to them. A page
   needing something else (a script inline, a file from another site) is
   blocked: put it in `site/assets/`. The pages also use
-  `branding/` (the mark, the icon), `images/screenshots/` and the 90-second
-  tour (`images/video/playguard-tour.mp4`), muted until its sound button
+  `branding/` (the mark, the icon), `images/screenshots/` and the tour's
+  minute-long cut (`images/video/playguard-tour-60.mp4`), muted until its sound button
   (site.js) turns its music on.
 
 To look at it locally: `git submodule update --init library/boreale-site`

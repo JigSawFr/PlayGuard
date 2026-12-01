@@ -1,7 +1,7 @@
 <!doctype html>
-<!-- PlayGuard's tour, a minute and a half (?short: the teaser, under half a minute): once window.READY resolves,
+<!-- PlayGuard's tour, a minute and three quarters (?mid: a minute; ?short: the teaser, half a minute): once window.READY resolves,
      window.render(t) draws the frame at t seconds (a promise, its clips seeked); tools/render_tour.mjs turns it into
-     images/video/playguard-tour.mp4 and playguard-teaser.mp4. window.TOUR, set before the page's script
+     images/video/playguard-tour.mp4, playguard-tour-60.mp4 and playguard-teaser.mp4. window.TOUR, set before the page's script
      (tools/render_tour.mjs), holds its texts (the site's catalog, site/i18n/<language>.json's tour_* keys) and, in
      another language than English, its screenshots. -->
 <html><head><meta charset="utf-8">
@@ -52,7 +52,9 @@
   /* A console around the screen (device: a scene's), drawn, not any maker's: a body and two controllers. */
   .device .shot { left:826px; top:262px; width:852px; height:480px; border-radius:10px; box-shadow:0 0 0 14px #0a0f18; }
   .body { position:absolute; left:812px; top:236px; width:880px; height:532px; border-radius:28px; background:linear-gradient(180deg, #1a2435, #121a28);
-          box-shadow:0 40px 100px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06); }
+          box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+  /* One shadow under the whole console, its controllers too: the same as a bare screen's. */
+  .device::before { content:""; position:absolute; left:676px; top:236px; width:1152px; height:532px; border-radius:68px; box-shadow:0 40px 100px rgba(0,0,0,.6); }
   .pad { position:absolute; top:236px; width:136px; height:532px; background:linear-gradient(180deg, #26344d, #1b2638); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07); }
   .pad.l { left:676px; border-radius:68px 14px 14px 68px; }
   .pad.r { left:1692px; border-radius:14px 68px 68px 14px; }
@@ -146,26 +148,29 @@
 const ALL = [
   { id:'gate', img:'gate_asking.png', imgs:['gate_opening.png'], d:5.4, device:true, ox:'50%', oy:'45%' },
   { id:'gaterules', img:'gate_refused.png', imgs:['gate_closed.png', 'gate_limit.png'], d:5.8, device:true, ox:'50%', oy:'50%' },
-  { id:'today', img:'dashboard.png', clip:'today.webm', shot:'dashboard', ox:'58%', oy:'30%', hl:[528, 226, 714, 126] },
+  { id:'today', img:'dashboard.png', clip:'today.webm', shot:'dashboard', ox:'58%', oy:'30%', hl:[392, 244, 856, 112] },
   { id:'extra', img:'extra_time.png', ox:'50%', oy:'60%', hl:[196, 296, 888, 334] },
   { id:'child', img:'child_view.png', clip:'child.webm', device:true, ox:'50%', oy:'60%' },
-  { id:'week', img:'play_timer.png', shot:'play_timer', ox:'55%', oy:'40%', hl:[256, 180, 980, 344] },
-  { id:'day', img:'per_day.png', clip:'day.webm', shot:'per_day', ox:'30%', oy:'45%', hl:[276, 190, 146, 272] },
-  { id:'activity', img:'activity.png', shot:'activity', ox:'55%', oy:'25%', hl:[256, 150, 980, 158] },
-  { id:'restrictions', img:'restrictions.png', shot:'restrictions', ox:'55%', oy:'30%', hl:[256, 118, 980, 266] },
-  { id:'security', img:'security.png', shot:'security', ox:'55%', oy:'25%', hl:[256, 118, 980, 142] },
+  { id:'week', img:'play_timer.png', shot:'play_timer', ox:'55%', oy:'40%', hl:[112, 190, 1132, 340] },
+  { id:'new', img:'week_budget.png', imgs:['breaks.png', 'activity_history.png'], d:7.4, ox:'40%', oy:'30%' },
+  { id:'day', img:'per_day.png', clip:'day.webm', shot:'per_day', ox:'30%', oy:'45%', hl:[282, 202, 160, 276] },
+  { id:'activity', img:'activity.png', shot:'activity', ox:'55%', oy:'25%', hl:[106, 156, 1134, 150] },
+  { id:'restrictions', img:'restrictions.png', shot:'restrictions', ox:'55%', oy:'30%', hl:[102, 116, 1138, 240] },
+  { id:'security', img:'security.png', shot:'security', ox:'55%', oy:'25%', hl:[110, 116, 1136, 114] },
   { id:'notices', img:'notifications.png', ox:'50%', oy:'25%', hl:[64, 94, 1150, 236] },
-  { id:'clock', img:'clock.png', shot:'clock', ox:'50%', oy:'32%', hl:[66, 122, 1148, 232] },
-  { id:'console', img:'console.png', shot:'console', ox:'55%', oy:'48%', hl:[256, 292, 980, 92] },
+  { id:'clock', img:'clock.png', shot:'clock', ox:'50%', oy:'32%', hl:[66, 130, 1150, 156] },
+  { id:'console', img:'console.png', shot:'console', ox:'55%', oy:'48%', hl:[110, 214, 1136, 82] },
   { id:'updates', img:'notes_firmware.png', imgs:['notes_atmosphere.png', 'notes_hekate.png', 'notes_syspatch.png'], d:6.4, ox:'30%', oy:'25%' },
   { id:'games', img:'installed_games.png', ox:'50%', oy:'30%', hl:[64, 148, 1152, 176] },
-  { id:'fwd', img:'forwarders.png', ox:'50%', oy:'65%', hl:[64, 370, 1152, 210] },
-  { id:'fwdpin', img:'forwarder_protection.png', ox:'45%', oy:'55%', hl:[216, 286, 848, 272] },
-  { id:'hbmenu', img:'homebrew_menu.png', ox:'50%', oy:'35%', hl:[312, 146, 656, 276] },
+  { id:'fwd', img:'forwarders.png', ox:'50%', oy:'65%', hl:[70, 384, 1150, 204] },
+  { id:'fwdpin', img:'forwarder_protection.png', ox:'45%', oy:'55%', hl:[220, 300, 842, 252] },
+  { id:'hbmenu', img:'homebrew_menu.png', ox:'50%', oy:'35%', hl:[312, 446, 656, 116] },
   { id:'langs', img:'dashboard_fr_dark.png', ox:'50%', oy:'50%' },
 ];
-// The teaser: the gate, Today and the child view, then the end.
-const SHORT = ['gate', 'today', 'child'];
+// The teaser: the gate, Today, the child view and what is new, then the end. ?mid, a minute: the
+// screens a parent uses every week, without the extras' cards.
+const SHORT = ['gate', 'today', 'child', 'new'];
+const MID = ['gate', 'today', 'extra', 'child', 'week', 'new', 'activity', 'restrictions', 'security', 'updates'];
 const ICON = {
   undo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
   unlink:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M3 3l18 18"/>',
@@ -183,8 +188,9 @@ const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const marked = (key, tag = 'em') => escape(text(key)).replace(/\*\*(.+?)\*\*/g, `<${tag}>$1</${tag}>`);
 const english = TOUR.lang === 'en-US';
 const SHORTCUT = new URLSearchParams(location.search).has('short') || TOUR.short;
+const MIDCUT = !SHORTCUT && new URLSearchParams(location.search).has('mid');
 // Another language's tour: its screens only where the website has them in that language (TOUR.src).
-let SCENES = ALL.filter((s) => !SHORTCUT || SHORT.includes(s.id));
+let SCENES = ALL.filter((s) => SHORTCUT ? SHORT.includes(s.id) : !MIDCUT || MID.includes(s.id));
 if (!english) SCENES = SCENES.filter((s) => [s.img, ...(s.imgs || [])].every((m) => TOUR.src && TOUR.src[s.shot || m.replace(/\.png$/, '')]));
 const src = (m, s) => english ? `../images/screenshots/${m}` : TOUR.src[(m === s.img && s.shot) || m.replace(/\.png$/, '')];
 
@@ -203,7 +209,7 @@ document.getElementById('oline1').textContent = text('tour_free');
 // ?still: no drifting light and no camera move on the screenshots, so a GIF only redraws what changes.
 const STILL = new URLSearchParams(location.search).has('still');
 if (STILL) document.getElementById('omusic').remove();
-const T_INTRO = SHORTCUT ? 2.6 : 3.4, T_HOOK = SHORTCUT ? 3.0 : 3.6, T_SCENE = 3.8, T_BONUS = SHORTCUT ? 0 : 5.6, T_OUTRO = 4.8;
+const T_INTRO = SHORTCUT ? 2.6 : 3.4, T_HOOK = SHORTCUT ? 3.0 : 3.6, T_SCENE = 3.8, T_BONUS = SHORTCUT || MIDCUT ? 0 : 5.6, T_OUTRO = 4.8;
 const T_SCENES0 = T_INTRO + T_HOOK;
 let T_AT = [], T_BONUS0 = 0, T_OUTRO0 = 0;
 
@@ -235,7 +241,7 @@ const els = SCENES.map((s, i) => {
   return d;
 });
 const grid = document.getElementById('grid');
-const cards = SHORTCUT ? [] : BONUS.map(([key, icon]) => {
+const cards = !T_BONUS ? [] : BONUS.map(([key, icon]) => {
   const d = document.createElement('div');
   d.className = 'card';
   d.innerHTML = `<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2EC4A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[icon]}</svg></div>
