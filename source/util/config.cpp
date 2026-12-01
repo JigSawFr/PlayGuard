@@ -143,10 +143,10 @@ void sanitize(Config& c)
     if (!language_ok) c.look.language = "system";
     one_of(c.look.theme, { "system", "light", "dark" }, "dark");
     one_of(c.look.text_size, { "auto", "normal", "large" }, "auto");
-    one_of(c.look.effects, { "auto", "full", "reduced" }, "auto");
+    one_of(c.look.effects, { "auto", "full", "reduced" }, "full");
     one_of(c.look.rail, { "auto", "open", "icons" }, "auto");
     one_of(c.crypto, { "auto", "software", "hardware" }, "auto");
-    one_of(c.update_via, { "", "inplace", "auto", "sphaira", "appstore", "manual" }, "");
+    one_of(c.update_via, { "", "inplace", "auto", "sphaira", "appstore", "manual" }, "inplace");
     one_of(c.pin_lock, { "off", "changes", "open" }, "changes");
     one_of(c.dev_builds_order, { "newest", "number" }, "newest");
     one_of(c.fw_gate_choice, { "", "read_only", "probe", "risk" }, "");

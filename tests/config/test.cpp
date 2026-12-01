@@ -44,7 +44,7 @@ static void test_defaults()
     CHECK(c.look.language == "system" && c.look.theme == "dark" && c.auto_relock && !c.dev_mode && !c.pt_log);
     CHECK(!c.extra_auto_restore);
     CHECK(c.extra_weekday == -1 && !c.relock_pending && c.fw_gate_choice.empty());
-    CHECK(c.update_via.empty() && c.update_latest.empty());   // the update method: asked the first time
+    CHECK(c.update_via == "inplace" && c.update_latest.empty());   // the update method: in PlayGuard until chosen
 
     CHECK(config::loaded() == config::Loaded::Missing);   // a first run: nothing to tell
     CHECK(c.screens_seen == config::SCREENS_LAYOUT);       // nothing moved for it: no "settings have moved" card
@@ -143,7 +143,7 @@ static void test_fields()
                     "fw_gate_app": "1.0.0", "fw_gate_choice": "maybe"})");
     config::load();
     c = config::get();
-    CHECK(c.look.language == "system" && c.look.theme == "dark" && c.update_via.empty());
+    CHECK(c.look.language == "system" && c.look.theme == "dark" && c.update_via == "inplace");
     CHECK(c.fw_gate_choice.empty() && c.fw_gate_fw.empty() && c.fw_gate_app.empty());
 
     // The extra-time record is all or nothing: a base of -1 would otherwise
@@ -293,7 +293,7 @@ static void test_preferences()
     CHECK(d.logs_keep == 20 && d.logs_keep_days == 0 && d.logs_keep_mb == 0);
     CHECK(!d.update_daily && d.update_checked.empty() && d.clock_check && d.pin_lock == "changes" && !d.pin_ask_again && !d.pin_pauses);
     CHECK(d.onboarding_at_start && d.intro && d.redraw_on_demand && d.dev_builds_order == "newest");
-    CHECK(d.look.effects == "auto");
+    CHECK(d.look.effects == "full");
     CHECK(d.support_reminder && d.support_reminded.empty() && d.seen_version.empty());
     CHECK(d.sphaira_entry);
     CHECK(d.agent_update_skipped.empty());
@@ -390,7 +390,7 @@ static void test_preferences()
     CHECK(c.logs_keep == 20 && c.logs_keep_days == 0 && c.logs_keep_mb == 0);
     CHECK(c.start_tab == "dashboard" && c.extra_amounts == std::vector<int>({ 15, 30, 60 }));
     CHECK(c.activity_period == 1 && c.export_format == 0 && c.backup_keep == 0 && c.update_checked.empty());
-    CHECK(c.look.effects == "auto" && c.look.rail == "auto");
+    CHECK(c.look.effects == "full" && c.look.rail == "auto");
     CHECK(c.activity_account == "last" && c.activity_account_last.empty());
     // The tabs that became Console: the network clock and the console part of Tools.
     for (const char* old_tab : { "clock", "tools" }) {

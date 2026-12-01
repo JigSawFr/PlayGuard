@@ -75,7 +75,11 @@ jobs:
   meta:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # tools/next_version.py reads the open release pull request
     outputs:
+      next_version: ${{ steps.next.outputs.next_version }}
       label: ${{ steps.label.outputs.label }}
       version: ${{ steps.label.outputs.version }}
       ref: ${{ steps.label.outputs.ref }}
@@ -87,6 +91,7 @@ jobs:
           sparse-checkout: |
             CMakeLists.txt
             tools/ci_summary.py
+            tools/next_version.py
             .github/workflows/build.yml
           sparse-checkout-cone-mode: false
       - name: Build label
@@ -107,6 +112,14 @@ jobs:
           else ref=$(printf '%s' "$REF_NAME" | tr -c 'A-Za-z0-9._' '-' | tr -s '-' | cut -c1-40); fi
           sha7=$(printf '%s' "$HEAD_SHA" | cut -c1-7)
           { echo "version=$version"; echo "ref=$ref"; echo "sha=$HEAD_SHA"; echo "label=$version-$ref-$sha7"; } | tee -a "$GITHUB_OUTPUT"
+      # The release a development build leads to, for its version badge
+      # (PLAYGUARD_NEXT_VERSION): a release build shows its own.
+      - name: Next release
+        id: next
+        if: ${{ !inputs.tag }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: echo "next_version=$(python3 tools/next_version.py)" | tee -a "$GITHUB_OUTPUT"
       - name: Run summary
         env:
           TITLE: ${{ github.event.pull_request.title || github.event.head_commit.message || inputs.tag }}
@@ -778,6 +791,8 @@ jobs:
           # A release (a vX.Y.Z tag, from release-please.yml): the header's
           # version badge shows it as stable; every other build as a development one.
           PLAYGUARD_RELEASE: ${{ inputs.tag && '1' || '0' }}
+          # The release it leads to (tools/next_version.py), shown as its version.
+          PLAYGUARD_NEXT_VERSION: ${{ needs.meta.outputs.next_version }}
           # The reproducibility check (below) on main, a release, a schedule
           # or a run by hand; not on a pull request nor in the merge queue,
           # for the time a second full compilation takes.

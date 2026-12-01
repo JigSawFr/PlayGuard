@@ -13,10 +13,12 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "core/forwarder.h"
 
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <thread>
 #include <vector>
 
 #include "core/forwarder_pack.h"
@@ -216,6 +218,8 @@ bool forwarder_is_one(u64 id)
 
 Result forwarder_list(ForwarderRecord* out, u32 max, u32* count)
 {
+    // PLAYGUARD_SIM_HOME_MENU_MS: what reading the HOME menu costs on a console (a control file per forwarder).
+    if (const char* ms = sim_env("PLAYGUARD_SIM_HOME_MENU_MS")) std::this_thread::sleep_for(std::chrono::milliseconds(std::atoi(ms)));
     const SimState st = sim_state();
     *count = 0;
     for (u32 i = 0; i < st.forwarders.count && *count < max; i++) {

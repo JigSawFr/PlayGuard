@@ -19,6 +19,10 @@ void shutdown();
 uint32_t    pctl_init_result();   // 0 if the probe succeeded
 
 // is_release(), pr() and self_path() (kit_app.hpp) are defined here.
+// The version to show a person: a release's own, and for a development build
+// the release it leads to (PLAYGUARD_NEXT_VERSION, tools/next_version.py), as
+// version() is the last release's (the NACP and the update check use that).
+std::string display_version();
 void        set_self_path(const char* argv0);
 // The screen another Boréale homebrew opened PlayGuard at (a click in its
 // bell: --open=<route>, boreale-link's bl_open_route): one of

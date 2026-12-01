@@ -18,7 +18,7 @@
   "pin_lock": "open",
   "ntp_server": "",
   "custom_servers": [],
-  "update_via": "",
+  "update_via": "inplace",
   "update_daily": false,
   "update_checked": "",
   "update_latest": "",
