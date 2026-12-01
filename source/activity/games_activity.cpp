@@ -294,6 +294,7 @@ void GamesActivity::add_entry(size_t i)
         this->next_row()->addView(e.tile);
     } else {
         e.cell = new GameCell(game_icons::wanted());
+        e.cell->setOpens(true);   // opens the game's own screen
         e.view = e.cell;
         list->addView(e.cell);
     }

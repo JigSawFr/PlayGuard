@@ -35,7 +35,7 @@
             <aurore:BooleanCell id="dv_read_only"/>
             <aurore:DetailCell id="dv_build" title="@i18n/playguard/dev_build/open"/>
             <aurore:Header title="@i18n/playguard/tools/section_reports" marginTop="24" marginBottom="8"/>
-            <aurore:DetailCell id="dv_report" title="@i18n/playguard/dev/report"/>
+            <aurore:DetailCell id="dv_report" opens="true" title="@i18n/playguard/dev/report"/>
             <aurore:DetailCell id="dv_logs_keep" title="@i18n/playguard/tools/logs_keep"/>
             <aurore:DetailCell id="dv_clear_cache" title="@i18n/playguard/dev/clear_cache"/>
             <aurore:DetailCell id="dv_clear_logs" title="@i18n/playguard/dev/clear_logs"/>
@@ -51,7 +51,7 @@
             <aurore:Header title="@i18n/playguard/dev/section_firmware" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="dv_self_test" title="@i18n/playguard/dev/self_test"/>
             <aurore:DetailCell id="dv_pt_block" title="@i18n/playguard/dev/pt_block"/>
-            <aurore:DetailCell id="dv_gate" title="@i18n/playguard/dev/gate"/>
+            <aurore:DetailCell id="dv_gate" opens="true" title="@i18n/playguard/dev/gate"/>
             <aurore:DetailCell id="dv_forget" title="@i18n/playguard/dev/forget"/>
             <aurore:DetailCell id="dv_migrations" title="@i18n/playguard/dev/migrations"/>
 
