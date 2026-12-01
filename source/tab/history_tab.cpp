@@ -62,7 +62,7 @@ HistoryTab::HistoryTab()
         return true;
     });
 
-    this->list.tiles({ { "hs_changes", "history" }, { "hs_last_backup", "save" } }, true);
+    this->list.tiles({ { "hs_changes", "history" }, { "hs_last_backup", "save" } }, false);
     this->list.apply({ { "hs_backup_save", "save" }, { "hs_backup_restore", "restore" },
                        { "hs_backup_keep", "folder" } });
 }
@@ -78,7 +78,7 @@ void HistoryTab::refresh()
     const bool due = notice_logic::backup_due(backups, ui::today_date());
     ui::set_detail(last_backup, backups.empty() ? "playguard/backup/tile_none"_i18n
                                                 : notice_logic::backup_date(backups.front()));
-    this->list.state("hs_last_backup", due ? "cadran/amber_fill" : "cadran/teal_fill");
+    ui::tile_tone(last_backup, due);
 
     backup_keep->setDetailText(keep_text(config::get().backup_keep));
     backup_restore->setDetailText(backups.empty() ? "" : aurore::getStr("playguard/tools/backup_count", (int)backups.size()));
