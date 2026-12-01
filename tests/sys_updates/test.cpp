@@ -141,6 +141,34 @@ static void test_syspatch_version()
     CHECK(syspatch_version("-1.5.8").empty());
 }
 
+static void test_latest_kept()
+{
+    Latest l;
+    l.atmosphere = "1.12.2";
+    l.hekate     = "6.5.5";
+    l.firmware   = "23.5.0";
+    l.syspatch   = "1.6.3.0";
+    Latest back;
+    int64_t at = 0;
+    CHECK(decode_latest(encode_latest(l, 1764547200), &back, &at));
+    CHECK(back.atmosphere == "1.12.2" && back.hekate == "6.5.5" && back.firmware == "23.5.0" && back.syspatch == "1.6.3.0");
+    CHECK(at == 1764547200);
+    // An unknown field is skipped; a missing one is unknown.
+    Latest part;
+    CHECK(decode_latest(R"({"schema":1,"checked":5,"firmware":"23.5.0","later":true})", &part, &at));
+    CHECK(part.firmware == "23.5.0" && part.atmosphere.empty() && at == 5);
+    // Not a version: not known.
+    CHECK(decode_latest(R"({"schema":1,"checked":5,"firmware":"latest"})", &part, &at));
+    CHECK(part.firmware.empty());
+    // Absent, not the format, or a newer schema: taken as absent, `out` untouched.
+    Latest keep = l;
+    at = 77;
+    CHECK(!decode_latest("", &keep, &at));
+    CHECK(!decode_latest("[1]", &keep, &at));
+    CHECK(!decode_latest(R"({"schema":2,"checked":5,"firmware":"24.0.0"})", &keep, &at));
+    CHECK(keep.firmware == "23.5.0" && at == 77);
+}
+
 int main()
 {
     test_version_of_tag();
@@ -148,5 +176,6 @@ int main()
     test_firmware_of_versions();
     test_hekate_version();
     test_syspatch_version();
+    test_latest_kept();
     return CHECK_DONE("sys_updates tests passed");
 }

@@ -5,6 +5,7 @@
 #pragma once
 
 #include <string>
+#include <cstdlib>
 #include <vector>
 
 #include <aurore/cadran/ui/prefs.hpp>
@@ -17,8 +18,19 @@ namespace config
 struct Config : kit_settings::Settings
 {
     // The effects are full unless chosen otherwise (Aurore's own default is "auto", kept for the other apps),
-    // and an update installs in PlayGuard itself (the kit's own default asks on the first update).
-    Config() { look.effects = "full"; update_via = "inplace"; }
+    // an update installs in PlayGuard itself (the kit's own default asks on the first update), and
+    // Check for updates every day is on (the kit's default is off): the Console tab shows what is
+    // available without a press of Update.
+    Config()
+    {
+        look.effects = "full";
+        update_via   = "inplace";
+        update_daily = true;
+#ifndef __SWITCH__
+        // The desktop smoke scenarios keep the checks to the ones they ask for.
+        if (const char* off = std::getenv("PLAYGUARD_SIM_NO_DAILY"); off && *off == '1') update_daily = false;
+#endif
+    }
     // The look, the update settings, the logs kept and the support reminder: kit_settings::Settings.
     std::string ntp_server;            // empty: pick from the console region
     std::vector<std::string> custom_servers;
