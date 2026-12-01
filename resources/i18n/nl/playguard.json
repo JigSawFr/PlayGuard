@@ -5,7 +5,8 @@
         "step_console": "Console controleren…",
         "step_settings": "Instellingen lezen…",
         "step_screen": "PlayGuard openen…",
-        "step_closing": "Ouderlijk toezicht vergrendelen, terug naar het HOME-menu…"
+        "step_closing": "Ouderlijk toezicht vergrendelen, terug naar het HOME-menu…",
+        "skip": "Overslaan"
     },
     "tabs": {
         "dashboard": "Vandaag",

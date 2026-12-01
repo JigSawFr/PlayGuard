@@ -6,9 +6,14 @@
      LoadingActivity::onContentAvailable): the icon over
      Aurore's aurora glow, breathing, the wordmark, the tagline, and a
      progress bar over the start-up steps. Over a theme's background
-     picture, the root is transparent (LoadingActivity::takeTheme). -->
+     picture, the root is transparent (LoadingActivity::takeTheme). The frame
+     is only for the hints at the bottom (Ⓐ Skip, Ⓑ Quit): no header. -->
+
+<aurore:AppletFrame
+    headerHidden="true">
 
 <aurore:Box
+    grow="1.0"
     id="loading_root"
     width="auto"
     height="auto"
@@ -70,3 +75,5 @@
         hideHighlight="true"/>
 
 </aurore:Box>
+
+</aurore:AppletFrame>

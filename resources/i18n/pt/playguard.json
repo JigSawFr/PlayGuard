@@ -5,7 +5,8 @@
         "step_console": "A verificar a consola…",
         "step_settings": "A ler as definições…",
         "step_screen": "A abrir o PlayGuard…",
-        "step_closing": "A bloquear o controlo parental, a voltar ao menu HOME…"
+        "step_closing": "A bloquear o controlo parental, a voltar ao menu HOME…",
+        "skip": "Saltar"
     },
     "tabs": {
         "dashboard": "Hoje",

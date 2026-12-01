@@ -531,7 +531,7 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
   - **Same look as the other Boréale homebrews** (on by default): the language, the theme, the text size and the visual effects are shared with the other Boréale homebrews on the console (`config/boreale/prefs.conf`). At start-up PlayGuard takes the ones another homebrew chose, and a change made here reaches the others when they next start. Off, PlayGuard keeps its own.
   - **Start on**, just above the intro: the tab PlayGuard opens on (*Today* by default; a value this version does not know falls back to *Today*).
   - **Seasonal decor** (on by default): from 1 to 28 December, a garland of lights along the top, firs along the bottom, snow and a sleigh over the screens, and a greeting on 24, 25 and 26 December. Off, the screens stay plain whatever the day.
-  - **The intro** at start-up: the loading screen (its icon with the ring turning, the bar, Cadran's dial on the right) for 2 seconds (on by default; Ⓐ or Ⓑ skips it; off, PlayGuard opens as soon as it is ready).
+  - **The intro** at start-up: the loading screen (its icon with the ring turning, the bar, Cadran's dial on the right) for 2 seconds (on by default; Ⓐ *Skip* ends it, Ⓑ *Quit* closes PlayGuard, both named in the hints; off, PlayGuard opens as soon as it is ready).
 - The messages it shows:
   - The kinds of notifications (see [above](#how-entries-behave)).
   - A **monthly reminder to support PlayGuard** (on by default, never in the first month nor right after an update; *Don't show again* on the reminder or this switch turns it off for good, updates included).

@@ -1,6 +1,8 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "activity/loading_activity.hpp"
 
+#include "util/config.hpp"
+
 using namespace aurore::literals;
 
 namespace
@@ -47,6 +49,12 @@ void LoadingActivity::onContentAvailable()
     this->takeTheme();
     this->themeChanged = aurore::Application::getThemeChangedEvent()->subscribe([this](aurore::ThemeVariant) { this->takeTheme(); });
     this->following = true;
+    if (config::get().intro && this->mode == Mode::Start) {
+        this->registerHints();
+    } else {
+        // The frame's own Ⓑ (back) has nothing under this screen to go back to.
+        this->getContentView()->registerAction("", aurore::BUTTON_B, [](aurore::View*) { return true; }, true);
+    }
     if (this->mode == Mode::Closing) {
         this->step_text->setText("playguard/loading/step_closing"_i18n);
         this->bar->setProgress(1.0f);
@@ -77,16 +85,24 @@ void LoadingActivity::show(Step step)
     if (!this->introStart) this->bar->setProgress(share);
 }
 
+void LoadingActivity::registerHints()
+{
+    // Ⓐ skips the rest of the intro, Ⓑ quits (as on the lock screen); both
+    // in the hints, on the frame (the anchor's own would not show).
+    this->getContentView()->registerAction("playguard/loading/skip"_i18n, aurore::BUTTON_A, [this](aurore::View*) {
+        this->skipped = true;
+        return true;
+    }, false);
+    this->getContentView()->registerAction("hints/exit"_i18n, aurore::BUTTON_B, [](aurore::View*) {
+        aurore::Application::quit();
+        return true;
+    }, false);
+}
+
 void LoadingActivity::startIntro()
 {
     this->introStart = aurore::getCPUTimeUsec();
     this->bar->fillOver(1.0f, INTRO_US);
-    // The anchor holds the focus while this screen is the top one.
-    for (aurore::ControllerButton button : { aurore::BUTTON_A, aurore::BUTTON_B })
-        this->anchor->registerAction("", button, [this](aurore::View*) {
-            this->skipped = true;
-            return true;
-        }, true);
 }
 
 bool LoadingActivity::inIntro() const

@@ -5,7 +5,8 @@
         "step_console": "Checking the console…",
         "step_settings": "Reading the settings…",
         "step_screen": "Opening PlayGuard…",
-        "step_closing": "Locking parental controls, back to the HOME menu…"
+        "step_closing": "Locking parental controls, back to the HOME menu…",
+        "skip": "Skip"
     },
     "tabs": {
         "dashboard": "Today",
