@@ -252,7 +252,7 @@ void MainActivity::start_steps()
         std::function<void()> run;
         // A step that waits for a task of its own: runs, then calls `finish`
         // on the main thread (run is empty then).
-        std::function<void(std::function<void()>)> run_async;
+        std::function<void(std::function<void()>)> run_async = nullptr;
     };
     auto steps = std::make_shared<std::vector<Step>>();
     steps->push_back({ "Start-up: checks", [this]() {
