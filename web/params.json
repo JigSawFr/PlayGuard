@@ -77,7 +77,7 @@
   {"name": "focus_log", "group": "capture", "type": "bool", "panel": false},
   {"name": "stall_s", "group": "capture", "type": "number", "min": 1, "panel": false},
   {"name": "tab_race", "group": "capture", "type": "bool", "panel": false},
-  {"name": "no_daily", "group": "capture", "type": "bool", "panel": false}
+  {"name": "no_daily", "group": "capture", "type": "bool"}
  ],
  "presets": [
   {"id": "default", "params": {}},
