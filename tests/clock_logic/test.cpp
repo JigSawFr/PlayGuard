@@ -104,6 +104,20 @@ static void test_network_unread()
     CHECK(s.hosts[0].offset == 0 && s.hosts[1].offset == 0);
 }
 
+static void test_background()
+{
+    CHECK(!background(1000));
+    note_background(-90, "pool.example.org", 1000);
+    const auto kept = background(1000 + BACKGROUND_LIFETIME_S);
+    CHECK(kept && kept->offset == -90 && kept->server == "pool.example.org" && kept->at == 1000);
+    CHECK(!background(1000 + BACKGROUND_LIFETIME_S + 1));   // too old, dropped
+    note_background(7, "pool.example.org", 2000);
+    CHECK(!background(1999));   // the clock set back
+    note_background(7, "pool.example.org", 2000);
+    clear_background();
+    CHECK(!background(2000));
+}
+
 int main()
 {
     test_estimate();
@@ -112,5 +126,6 @@ int main()
     test_median();
     test_no_overflow();
     test_network_unread();
+    test_background();
     return CHECK_DONE("clock_logic tests passed");
 }
