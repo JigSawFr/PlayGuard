@@ -90,4 +90,6 @@ class PlayTimerTab : public TabBase
     AURORE_BIND(CadranDigits,      bed_end,         "pt_bed_end");
     AURORE_BIND(aurore::Box,         time_up_chip,    "pt_time_up");
     AURORE_BIND(aurore::Label,       time_up_value,   "pt_time_up_value");
+    AURORE_BIND(aurore::Box,         clock_chip,      "pt_clock_chip");
+    AURORE_BIND(aurore::Label,       clock_chip_value, "pt_clock_chip_value");
 };

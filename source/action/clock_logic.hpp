@@ -41,4 +41,19 @@ int64_t estimate(const ntp::Reply& r, std::chrono::steady_clock::time_point ref)
 Summary summarize(const std::vector<ntp::Reply>& replies, std::chrono::steady_clock::time_point ref,
                   std::optional<uint64_t> network_time);
 
+// How much a network clock's distance from the servers matters to the play
+// timer: from a minute its limits and bedtimes are plainly wrong (Impact: a
+// to-do and a toast), from 5 s it is worth telling (Info), below it is noise.
+// `off` is the absolute distance in seconds.
+enum class Drift
+{
+    None,
+    Info,
+    Impact,
+};
+constexpr int64_t DRIFT_INFO_S   = 5;
+constexpr int64_t DRIFT_IMPACT_S = 60;
+
+Drift classify_drift(int64_t off);
+
 }   // namespace clock_logic

@@ -86,8 +86,8 @@ ClockTab::ClockTab()
     result_title->setSingleLine(false);
     warning->setSingleLine(false);
     // Only a notification at start-up (it never sets the clock): PlayGuard's own setting.
-    check_at_start->init("playguard/tools/clock_check"_i18n, config::get().clock_check_at_start, [](bool on) {
-        config::get().clock_check_at_start = on;
+    check_at_start->init("playguard/tools/clock_check"_i18n, config::get().clock_check, [](bool on) {
+        config::get().clock_check = on;
         ui::save_config();
     });
 

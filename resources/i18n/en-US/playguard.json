@@ -518,7 +518,7 @@
     },
     "clock": {
         "section_now": "Clocks",
-        "auto": "\"Synchronize Clock via Internet\"",
+        "auto": "Synchronize Clock via Internet",
         "zone": "Time zone",
         "why": "The play timer relies on the network clock. When it is inaccurate (a console that never reaches Nintendo's servers), set it here from a public time server.",
         "section_server": "Time server",
