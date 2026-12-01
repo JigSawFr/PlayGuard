@@ -150,8 +150,11 @@ DevTab::DevTab()
     // What the console runs and where PlayGuard keeps its files, as readings
     // (tiles like the Console screen's) rather than a list of right-aligned
     // values; the two switches above stay lines.
-    if (aurore::Box* tiles = list.tiles({ { "dv_firmware", "chip" }, { "dv_ams", "bolt" }, { "dv_build_id", "info" },
-                                          { "dv_launch", "gamepad" }, { "dv_data", "folder" } }, false))
+    // Two rows so that the longest values (the launch mode in some languages)
+    // are not cut short.
+    if (aurore::Box* tiles = list.tiles({ { "dv_firmware", "chip" }, { "dv_ams", "bolt" }, { "dv_build_id", "info" } }, false))
+        tiles->setMarginBottom(8);
+    if (aurore::Box* tiles = list.tiles({ { "dv_launch", "gamepad" }, { "dv_data", "folder" } }, false))
         tiles->setMarginBottom(20);
     list.apply({ { "dv_mode", "code" }, { "dv_read_only", "eye" },
                  { "dv_report", "file" }, { "dv_logs_keep", "folder" }, { "dv_clear_cache", "trash" }, { "dv_clear_logs", "trash" },
