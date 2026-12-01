@@ -250,6 +250,9 @@ if GATE:
             f.write("smoke test\n")
 
 env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1")
+# The start-up network clock check asks a real time server, whose time is not the
+# simulated date: no network in a smoke run, so the bell is the same on every host.
+env.setdefault("PLAYGUARD_SIM_NTP", "offline")
 # ImageMagick 7 keeps the version 6 commands (import, convert, montage) as
 # aliases of `magick` that warn on every call; version 6 has no `magick`.
 IM = ["magick"] if shutil.which("magick") else []
