@@ -86,7 +86,7 @@ void CadranChildActivity::onContentAvailable()
         return true;
     }, true);
     this->getContentView()->registerAction("playguard/cadran/child/play"_i18n, aurore::BUTTON_B, [](aurore::View*) {
-        MainActivity::quit_or_relock();
+        MainActivity::quit();   // the lock was offered as this screen opened
         return true;
     });
     // Extra time from here, the parent by the child: the PIN, then the
@@ -113,6 +113,9 @@ void CadranChildActivity::onContentAvailable()
     this->getContentView()->registerAction(aurore::AuroreKeyCombination(aurore::AURORE_KBD_KEY_Y), extra);
 #endif
 
+    // Parental controls still unlocked temporarily: offered to turn them back
+    // on now (after the first frame), not as the child leaves.
+    aurore::sync([]() { MainActivity::offer_relock(); });
     this->refresh();
     this->timer.setPeriod(5000);
     this->timer.setCallback([this]() { this->refresh(); });

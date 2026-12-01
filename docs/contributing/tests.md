@@ -4,13 +4,14 @@ Part of the [contributor's guide](../../CONTRIBUTING.md). The host tests themsel
 
 - `make test` — host unit tests (`tests/`, see [`tests/README.md`](../../tests/README.md)), including the recovery sysmodule logic (`tests/rescue/`), the remote link (`tests/sync_*`) and the agent (`tests/agent/`); every suite runs, in parallel, and leaves its output in `build/host-tests/<suite>.log`.
 - `make check` — `make test`, then the resource and source checks (`tools/check_resources.py`, `tools/check_sources.py`), the remote link's JSON documents (`tools/check_sync_json.py`) and `compat.json`.
-- `tools/desktop_smoke.py <out-dir> [games|gate|errors|rescue|forged|lock|loading|devbuild|update|library|rollback|outside|moved|alarm|sysnotes|agentlatest|latestkept|week_budget|activity_import|activity_history|cadran|cadranstates|cadranunlocked|cadranlarge|bedtime|breaks|forwarders|hbmenu|homebrew|sync|sync-311|agent|agent-update|agent-rollback|modules]` — clicks through every screen of the desktop build headlessly (needs `DISPLAY`, `xdotool`, ImageMagick) and saves screenshots. Each scenario starts the program anew; with no scenario it opens every tab, the Play timer's editors, the settings backup and the change history. The others:
+- `tools/desktop_smoke.py <out-dir> [games|gate|errors|rescue|forged|lock|startchild|loading|devbuild|update|library|rollback|outside|moved|alarm|sysnotes|agentlatest|latestkept|week_budget|activity_import|activity_history|cadran|cadranstates|cadranunlocked|cadranlarge|bedtime|breaks|forwarders|hbmenu|homebrew|sync|sync-311|agent|agent-update|agent-rollback|modules]` — clicks through every screen of the desktop build headlessly (needs `DISPLAY`, `xdotool`, ImageMagick) and saves screenshots. Each scenario starts the program anew; with no scenario it opens every tab, the Play timer's editors, the settings backup and the change history. The others:
   - `games` — the rest of that tour, run on its own so CI can run both side by side: a report sent online, *Console › Installed games* with every fix, check and removal, then *Activity › All games* and the PDF export.
   - `gate` — the firmware screen and developer mode on a simulated 24.0.0.
   - `errors` — a failed unlock and an unsettable clock.
   - `rescue` — the recovery screen, then quitting while still unlocked.
   - `forged` — a rescue report the console does not confirm (no action, the lock screen first).
   - `lock` — the lock screen of *Protect PlayGuard with the PIN › To open PlayGuard*.
+  - `startchild` — *Preferences › Start on the child screen* with that PIN on: the child screen first, no PIN until Ⓐ opens PlayGuard.
   - `loading` — the loading screen, the start-up held at its last step.
   - `library` — a large library in *Activity › All games* (its first 50 covers, then *Show every game*, then the list).
   - `devbuild` — signing in to a simulated GitHub and installing a pull request's build in place out of its artifact.

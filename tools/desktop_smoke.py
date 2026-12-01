@@ -113,7 +113,7 @@ and the change history must follow.
 The "loading" scenario stops the start-up on the loading screen
 (PLAYGUARD_SIM_HOLD_LOADING), at its last step, for its screenshot. Every
 other scenario waits for the first screen after it, at least 2 s later (the
-intro), but "lock", which turns the intro off in config.json.
+intro), but "lock" and "startchild", which turn the intro off in config.json.
 
 The "sync" scenario starts a local Mosquitto (needs mosquitto and
 mosquitto-clients) and sets the remote link up in an earlier version's
@@ -189,6 +189,7 @@ ERRORS = SCENARIO == "errors"
 RESCUE = SCENARIO == "rescue"
 FORGED = SCENARIO == "forged"
 LOCK = SCENARIO == "lock"
+STARTCHILD = SCENARIO == "startchild"
 DEVBUILD = SCENARIO == "devbuild"
 UPDATE = SCENARIO == "update"
 LIBRARY = SCENARIO == "library"
@@ -891,6 +892,11 @@ if LOCK:
     # app in its place. And without the intro (Preferences): no 2 s hold.
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
     json.dump({"schema": 1, "pin_lock": "open", "intro": False}, open(config_file, "w"))
+if STARTCHILD:
+    # Preferences › Start on the child screen, with the PIN on to open
+    # PlayGuard: the child screen comes first, in place of the lock screen.
+    os.makedirs(os.path.dirname(config_file), exist_ok=True)
+    json.dump({"schema": 1, "pin_lock": "open", "start_child": True, "intro": False}, open(config_file, "w"))
 if LOADING:
     env["PLAYGUARD_SIM_HOLD_LOADING"] = "1"
 if ROLLBACK:
@@ -1279,11 +1285,11 @@ if not SCENARIO or GAMES:
         fail("the installed games were not checked at start-up")
 # The intro (Preferences, on by default): the loading screen stays 2 s.
 intro = logged("start-up: intro, 2000 ms at least")
-if LOCK and intro:
+if (LOCK or STARTCHILD) and intro:
     fail("the intro was shown with \"intro\": false in config.json")
-if not LOCK and not intro:
+if not (LOCK or STARTCHILD) and not intro:
     fail("no intro at start-up")
-if not LOADING and not LOCK:
+if not LOADING and not LOCK and not STARTCHILD:
     ready = [l for l in open(os.path.join(OUT, "app.log"), errors="replace") if "start-up: first screen ready after" in l]
     m = re.search(r"after (\d+) ms", ready[0]) if ready else None
     if not m or int(m.group(1)) < 2000:
@@ -3101,6 +3107,17 @@ if LOCK:
     shot("01_unlocked")        # the PIN screen answered at once: Today
     if not main_opened():
         fail("the right PIN left the lock screen up; messages: " + repr(messages()))
+    finish()
+if STARTCHILD:
+    time.sleep(1)
+    shot("01_child_first")     # the child screen, the PIN not asked
+    if logged("pctl_ask_pin"):
+        fail("the PIN was asked before the parent came in")
+    key("Return")              # A: open PlayGuard, the PIN first
+    time.sleep(1)
+    shot("02_parent_in")       # Today
+    if not logged("pctl_ask_pin returned"):
+        fail("the child screen did not ask for the PIN to open PlayGuard")
     finish()
 if FORGED:
     shot("01_recovery_unconfirmed")   # what the file says, no action offered

@@ -366,6 +366,7 @@ static void load_shared()
     read_int(j, "logs_keep_days", c.logs_keep_days);
     read_int(j, "logs_keep_mb", c.logs_keep_mb);
     read_bool(j, "clock_check", c.clock_check);
+    read_bool(j, "start_child", c.start_child);
     read_bool(j, "intro", c.intro);
     read_bool(j, "redraw_on_demand", c.redraw_on_demand);
     read_string(j, "dev_builds_order", c.dev_builds_order);
@@ -514,6 +515,7 @@ bool snapshot(Snapshot& snap)
     j["logs_keep_days"]  = s_config.logs_keep_days;
     j["logs_keep_mb"]    = s_config.logs_keep_mb;
     j["clock_check"] = s_config.clock_check;
+    j["start_child"]     = s_config.start_child;
     j["intro"]           = s_config.intro;
     j["redraw_on_demand"] = s_config.redraw_on_demand;
     j["dev_builds_order"] = s_config.dev_builds_order;

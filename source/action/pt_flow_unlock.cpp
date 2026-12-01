@@ -89,6 +89,11 @@ void lock_at_exit()
     s_lock_at_exit = true;
 }
 
+bool lock_at_exit_asked()
+{
+    return s_lock_at_exit;
+}
+
 void lock_at_exit_if_asked()
 {
     if (!s_lock_at_exit) return;

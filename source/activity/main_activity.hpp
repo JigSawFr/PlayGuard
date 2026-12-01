@@ -26,6 +26,19 @@ class MainActivity : public aurore::Activity
     // with id `row` when given and shown, else its first one.
     void open_tab(int position, const std::string& row = "");
 
+    // Preferences › Start on the child screen: the first screen is this one
+    // with the child screen over it (the parent comes in with the PIN, Ⓐ
+    // there). Called before the screen is pushed; `open_child_if_asked` after.
+    static void start_on_child();
+    static void open_child_if_asked();
+
+    // Quits (the closing screen first when a lock at exit was asked for:
+    // the last frame the console keeps is that one, not PlayGuard's) and, on
+    // the child screen, offers to turn parental controls back on, if they are
+    // still temporarily unlocked, as the child screen is shown.
+    static void quit();
+    static void offer_relock();
+
     // Quits, but first asks to lock again when parental controls are still
     // temporarily unlocked (B twice on the sidebar, the child screen's B).
     static void quit_or_relock();
@@ -44,5 +57,8 @@ class MainActivity : public aurore::Activity
 
     // The checks of start-up, one per frame once the screen is drawn.
     void start_steps();
+    // Start-up on the child screen: the steps wait for the parent (their
+    // screens are not for the child), and run when this one is back on top.
+    bool steps_waiting = false;
     ui::Alive alive = ui::make_alive();
 };

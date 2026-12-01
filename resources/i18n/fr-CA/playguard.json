@@ -26,7 +26,10 @@
         "exit_again": "Appuyez de nouveau sur B pour quitter",
         "exit_unlocked": "Le contrôle parental est encore déverrouillé temporairement : on peut jouer sans limite jusqu'à ce qu'il soit réactivé ou que la console redémarre.\n\nLe réactiver avant de quitter?",
         "exit_lock": "Réactiver et quitter",
-        "exit_leave": "Quitter sans verrouiller"
+        "exit_leave": "Quitter sans verrouiller",
+        "child_unlocked": "Le contrôle parental est encore déverrouillé temporairement : on peut jouer sans limite jusqu'à ce qu'il soit réactivé ou que la console redémarre.\n\nLe réactiver quand PlayGuard se ferme?",
+        "child_lock": "Réactiver à la fermeture",
+        "child_keep": "Laisser déverrouillé"
     },
     "common": {
         "on": "Activé",
@@ -1335,6 +1338,7 @@
     "prefs": {
         "section_app": "Application",
         "week_start": "La semaine commence le",
+        "start_child": "Démarrer sur l'écran enfant",
         "intro": "Afficher l'intro pendant 2 secondes",
         "support_reminder": "Me rappeler une fois par mois de soutenir PlayGuard",
         "section_notices": "Notifications",
@@ -2127,8 +2131,8 @@
             "warns": "La console prévient quand le temps est écoulé",
             "enjoy": "Bonne partie !",
             "of": "sur {}",
-            "back": "Retour parent · code PIN",
-            "play": "Rendre la console et jouer",
+            "back": "Ouvrir PlayGuard · code PIN",
+            "play": "Quitter",
             "on_hold": "limite en pause",
             "until_bed": "avant le coucher",
             "end": "Fin vers {}",

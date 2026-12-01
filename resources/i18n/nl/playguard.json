@@ -26,7 +26,10 @@
         "exit_again": "Druk nogmaals op B om af te sluiten",
         "exit_unlocked": "Ouderlijk toezicht is nog tijdelijk ontgrendeld: er kan zonder limiet worden gespeeld tot het weer wordt ingeschakeld of de console opnieuw start.\n\nWeer inschakelen voor het afsluiten?",
         "exit_lock": "Weer inschakelen en afsluiten",
-        "exit_leave": "Afsluiten zonder vergrendelen"
+        "exit_leave": "Afsluiten zonder vergrendelen",
+        "child_unlocked": "De ouderlijke controle is nog tijdelijk ontgrendeld: er kan zonder limiet worden gespeeld tot ze weer is ingeschakeld of de console opnieuw start.\n\nWeer inschakelen zodra PlayGuard sluit?",
+        "child_lock": "Inschakelen bij afsluiten",
+        "child_keep": "Ontgrendeld laten"
     },
     "common": {
         "on": "Aan",
@@ -1335,6 +1338,7 @@
     "prefs": {
         "section_app": "App",
         "week_start": "De week begint op",
+        "start_child": "Starten op het kindscherm",
         "intro": "De intro 2 seconden tonen",
         "support_reminder": "Herinner me één keer per maand om PlayGuard te steunen",
         "section_notices": "Meldingen",
@@ -2127,8 +2131,8 @@
             "warns": "De console waarschuwt als de tijd om is",
             "enjoy": "Veel plezier!",
             "of": "van {}",
-            "back": "Terug naar de ouder · pincode",
-            "play": "Console geven en spelen",
+            "back": "PlayGuard openen · pincode",
+            "play": "Afsluiten",
             "on_hold": "limiet gepauzeerd",
             "until_bed": "tot bedtijd",
             "end": "Eindigt rond {}",

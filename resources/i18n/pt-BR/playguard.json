@@ -26,7 +26,10 @@
         "exit_again": "Pressione B de novo para sair",
         "exit_unlocked": "O controle dos pais continua desbloqueado temporariamente: dá para jogar sem limite até ele ser reativado ou o console reiniciar.\n\nReativar antes de sair?",
         "exit_lock": "Reativar e sair",
-        "exit_leave": "Sair sem bloquear"
+        "exit_leave": "Sair sem bloquear",
+        "child_unlocked": "O controle dos pais ainda está desbloqueado temporariamente: dá para jogar sem limite até ele ser reativado ou o console reiniciar.\n\nReativar quando o PlayGuard fechar?",
+        "child_lock": "Reativar ao sair",
+        "child_keep": "Manter desbloqueado"
     },
     "common": {
         "on": "Ativado",
@@ -1335,6 +1338,7 @@
     "prefs": {
         "section_app": "App",
         "week_start": "A semana começa em",
+        "start_child": "Iniciar na tela da criança",
         "intro": "Mostrar a introdução por 2 segundos",
         "support_reminder": "Lembrar uma vez por mês de apoiar o PlayGuard",
         "section_notices": "Notificações",
@@ -2127,8 +2131,8 @@
             "warns": "O console avisa quando o tempo acabar",
             "enjoy": "Divirta-se!",
             "of": "de {}",
-            "back": "Voltar ao adulto · PIN",
-            "play": "Entregar o console e jogar",
+            "back": "Abrir o PlayGuard · PIN",
+            "play": "Sair",
             "on_hold": "limite em pausa",
             "until_bed": "antes de dormir",
             "end": "Termina por volta das {}",
