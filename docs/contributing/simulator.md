@@ -15,6 +15,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYGUARD_SIM_NOT_COUNTING=1` | The time left not going down (a clock set back): *Today* says the console is not counting after 90 s on screen |
 | `PLAYGUARD_SIM_STALL_S=20` | With `PLAYGUARD_SIM_NOT_COUNTING`: *Today* says so after that many seconds on screen instead of 90 (the smoke test's `outside` scenario) |
 | `PLAYGUARD_SIM_TAB_RACE=1` | A read of the play data ending as each tab opens, the tab it replaces not freed yet (the smoke test's `alarm` scenario): the header's pill must still be the new tab's |
+| `PLAYGUARD_SIM_NO_DAILY=1` | *Check for updates every day* off unless the settings file says otherwise (it is on by default): the smoke scenarios keep the update checks to the ones they ask for |
 | `PLAYGUARD_SIM_UNLOCKED=1` | Parental controls temporarily unlocked |
 | `PLAYGUARD_SIM_UNPAIRED=1` | No companion app linked |
 | `PLAYGUARD_SIM_ALARM_OFF=1` | The "time's up" alarm off |
