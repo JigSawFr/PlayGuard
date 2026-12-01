@@ -231,6 +231,10 @@ if os.path.exists(games_cache):
     os.remove(games_cache)   # Installed games: the first check is this run's
 if (GATE or ERRORS or DEVBUILD or UPDATE or SYNC or AGENT or AGENT_UPDATE or MODULES) and os.path.exists(config_file):
     os.remove(config_file)   # no remembered choice, developer mode off
+if GATE:
+    # The way to update not chosen yet (a new install updates in PlayGuard): Update asks how.
+    os.makedirs(os.path.dirname(config_file), exist_ok=True)
+    json.dump({"schema": 1, "update_via": ""}, open(config_file, "w"))
 if DEVBUILD:
     # The pull requests by number (Y on the builds' screen; the keyboard has no Y).
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
@@ -399,7 +403,7 @@ if UPDATE:
     os.makedirs(os.path.dirname(installed_nro), exist_ok=True)
     open(installed_nro, "wb").write(b"the version before")
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
-    json.dump({"schema": 1, "update_daily": True}, open(config_file, "w"))
+    json.dump({"schema": 1, "update_daily": True, "update_via": ""}, open(config_file, "w"))
 sync_conf = os.path.join(run_dir, "playguard_data", "sync.conf")
 if os.path.exists(sync_conf):
     os.remove(sync_conf)   # the link is off but in the "sync" scenario

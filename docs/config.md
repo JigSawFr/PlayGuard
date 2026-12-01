@@ -53,7 +53,7 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 | `language` | string | `"system"` (the console's language), `"en-US"`, `"fr"`, `"fr-CA"`, `"de"`, `"es"`, `"es-419"`, `"it"`, `"nl"`, `"pt"`, `"pt-BR"`, `"ru"`, `"ja"`, `"ko"`, `"zh-Hans"`, `"zh-Hant"` | `"system"` | Preferences |
 | `theme` | string | `"dark"`, `"system"` (the console's), `"light"` | `"dark"` | Preferences |
 | `theme_file` | string | the palette: `""` (PlayGuard's own colours), one of Aurore's presets (`"builtin:high-contrast-dark"`, `"builtin:high-contrast-light"`, `"builtin:ocean"`, `"builtin:amethyst"`, `"builtin:sand"`, a season such as `"builtin:halloween"`, or `"builtin:seasonal"`, which follows the calendar) or the path of a theme file in `config/playguard/themes/`, or of a theme folder's `theme.theme` there ([themes.md](themes.md)); a palette made for one variant only (light or dark) sets `theme` to it; a file that cannot be read: PlayGuard's own colours | `""` | Preferences › Palette |
-| `effects` | string | `"auto"` (in full on the dock, lighter in hand: no background glow, no pulse of the child screen's ring, no movement at all while the console is off its dock, charging or not), `"full"` (the glow and every movement of the look, in hand too) or `"reduced"` (no decorative movement, the glow kept) | `"auto"` | Preferences › Visual effects |
+| `effects` | string | `"auto"` (in full on the dock, lighter in hand: no background glow, no pulse of the child screen's ring, no movement at all while the console is off its dock, charging or not), `"full"` (the glow and every movement of the look, in hand too) or `"reduced"` (no decorative movement, the glow kept) | `"full"` | Preferences › Visual effects |
 | `text_size` | string | `"auto"` (larger while the console is docked, on a TV), `"normal"` or `"large"`; larger text draws every label 25 % bigger, the sidebar's too, and the header's and the footer's 15 to 20 %, at once (no restart) | `"auto"` | Preferences › Text size, the header's AA |
 | `rail` | string | the main screen's sidebar: `"auto"` (on its icons while a tab has the focus, open over the tab, which keeps its width, while the focus is on the sidebar), `"open"` (always open, the names beside the icons) or `"icons"` (always on its icons, the tab wider) | `"auto"` | Preferences › Sidebar |
 | `start_tab` | string | the tab shown at start-up: `"dashboard"` (Today), `"play_timer"`, `"activity"`, `"restrictions"`, `"security"` (Security), `"console"`, `"history"`, `"preferences"`, `"about"`; `"clock"` and `"tools"`, from before they became Console, read as `"console"` | `"dashboard"` | Preferences |
@@ -118,7 +118,7 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 
 | Key | Type | Values | Default |
 |---|---|---|---|
-| `update_via` | string | how an update is installed: `""` (not chosen yet: asked on the first update), `"inplace"` (PlayGuard downloads the release, checks it, replaces itself and restarts), `"auto"` (Sphaira if installed, else the Homebrew App Store), `"sphaira"`, `"appstore"`, `"manual"` (only say how) | `""` |
+| `update_via` | string | how an update is installed: `""` (asked on the first update, kept from an earlier version), `"inplace"` (PlayGuard downloads the release, checks it, replaces itself and restarts), `"auto"` (Sphaira if installed, else the Homebrew App Store), `"sphaira"`, `"appstore"`, `"manual"` (only say how) | `"inplace"` |
 | `update_daily` | boolean | checks for an update at start-up, once a day | `true` |
 | `sphaira_entry` | boolean | keeps `/config/sphaira/github/playguard.json` (PlayGuard in sphaira's *GitHub* menu) at start-up when sphaira is on the SD card; `false` removes it | `true` |
 | `update_checked` | string | `"YYYY-MM-DD"` of the last check; anything else is cleared | `""` |
@@ -260,7 +260,7 @@ line; the order does not matter when it reads them:
   "theme": "dark",
   "theme_file": "",
   "text_size": "auto",
-  "effects": "auto",
+  "effects": "full",
   "rail": "auto",
   "start_tab": "dashboard",
   "advanced": false,
@@ -284,7 +284,7 @@ line; the order does not matter when it reads them:
   "pin_lock": "open",
   "ntp_server": "",
   "custom_servers": [],
-  "update_via": "",
+  "update_via": "inplace",
   "update_daily": true,
   "sphaira_entry": true,
   "update_checked": "",

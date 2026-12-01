@@ -17,10 +17,14 @@ namespace config
 
 struct Config : kit_settings::Settings
 {
-    // Check for updates every day is on until turned off (the kit's default is
-    // off): the Console tab shows what is available without a press of Update.
+    // The effects are full unless chosen otherwise (Aurore's own default is "auto", kept for the other apps),
+    // an update installs in PlayGuard itself (the kit's own default asks on the first update), and
+    // Check for updates every day is on (the kit's default is off): the Console tab shows what is
+    // available without a press of Update.
     Config()
     {
+        look.effects = "full";
+        update_via   = "inplace";
         update_daily = true;
 #ifndef __SWITCH__
         // The desktop smoke scenarios keep the checks to the ones they ask for.

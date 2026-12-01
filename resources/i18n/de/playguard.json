@@ -915,8 +915,6 @@
         "searching": "Installierte Spiele werden gesucht…",
         "checking": "Spiele werden geprüft… {} von {}",
         "check_again": "Erneut prüfen",
-        "see_verified": "Die {} geprüften Spiele ansehen",
-        "hide_verified": "Liste ausblenden",
         "checked_now": "Gerade geprüft.",
         "checked_min": "Vor {} Min. geprüft.",
         "checked_h": "Vor {} Std. geprüft.",
