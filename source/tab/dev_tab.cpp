@@ -147,7 +147,16 @@ DevTab::DevTab()
     });
 
     cadran::List list(this, true);
-    list.apply({ { "dv_mode", "code" }, { "dv_read_only", "eye" }, { "dv_firmware", "chip" }, { "dv_ams", "chip" }, { "dv_build_id", "info" }, { "dv_launch", "gamepad" }, { "dv_data", "folder" },
+    // What the console runs and where PlayGuard keeps its files, as readings
+    // (tiles like the Console screen's) rather than a list of right-aligned
+    // values; the two switches above stay lines.
+    // Two rows so that the longest values (the launch mode in some languages)
+    // are not cut short.
+    if (aurore::Box* tiles = list.tiles({ { "dv_firmware", "chip" }, { "dv_ams", "bolt" }, { "dv_build_id", "info" } }, false))
+        tiles->setMarginBottom(8);
+    if (aurore::Box* tiles = list.tiles({ { "dv_launch", "gamepad" }, { "dv_data", "folder" } }, false))
+        tiles->setMarginBottom(20);
+    list.apply({ { "dv_mode", "code" }, { "dv_read_only", "eye" },
                  { "dv_report", "file" }, { "dv_logs_keep", "folder" }, { "dv_clear_cache", "trash" }, { "dv_clear_logs", "trash" },
                  { "dv_pt_log", "list" }, { "dv_frame_stats", "activity" }, { "dv_glow", "sparkle" },
                  { "dv_crypto", "lock" }, { "dv_crypto_bench", "activity" },
@@ -168,7 +177,7 @@ void DevTab::refresh()
     firmware->setDetailText(ui::hos_text(si.hos_version));
     ams->setDetailText(si.ams_valid ? std::format("{}.{}.{}", si.ams_major, si.ams_minor, si.ams_micro)
                                     : "cadran/common/unavailable"_i18n);
-    build_id->setDetailText(app::commit().empty() ? app::version() : app::version() + " · " + app::commit());
+    build_id->setDetailText(app::commit().empty() ? app::display_version() : app::display_version() + " · " + app::commit());
     logs_keep->setDetailText(logs_keep::summary());
     dev_mode->setOn(app::dev_mode(), false);
     dev_read_only->setOn(app::read_only(), false);

@@ -5,11 +5,11 @@ The emoji a section heading or a bullet of the release notes opens on
 the console, whose font has none (`source/view/release_notes.cpp`). A file is
 named after the emoji's code point in lowercase hex, without the U+FE0F
 variation selector: `1f680.png` for 🚀, `26a0.png` for ⚠️. An emoji that is
-not here shows no icon.
+not here shows no icon (a bar in its place on a card).
 
 The set is a palette, larger than what the notes use today on purpose: a new
 note can open on any of these without a new file. `tools/check_resources.py`
-leaves the unused ones alone, and warns about an emoji the notes open on that
+leaves the unused ones alone, and fails on an emoji the notes open on that
 has no file here.
 
 The flags (two code points, joined by a dash as Twemoji names them:

@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <ctime>
+#include <functional>
+#include <memory>
 #include <aurore.hpp>
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
@@ -41,6 +43,38 @@ namespace forwarder_flow
 
 using namespace detail;
 
+namespace
+{
+// The reading made at start-up (main thread only), until released.
+struct Prefetched
+{
+    std::vector<ForwarderRecord> records;
+    Result rc = 0;
+};
+std::shared_ptr<Prefetched> s_prefetched;
+}   // namespace
+
+void prefetch_home_menu(std::function<void()> done)
+{
+#ifndef __SWITCH__
+    sim_homebrew::seed(paths::sd_root());   // the simulated HOME menu is made there, as rows() does
+#endif
+    ui::in_background("HOME menu", [done]() {
+        auto read = std::make_shared<Prefetched>();
+        read->records.resize(FORWARDER_MAX);
+        u32 count = 0;
+        read->rc = forwarder_list(read->records.data(), FORWARDER_MAX, &count);
+        read->records.resize(count);
+        if (ui::quitting()) return;
+        aurore::sync([read, done]() {
+            s_prefetched = read;
+            done();
+        });
+    });
+}
+
+void release_home_menu() { s_prefetched.reset(); }
+
 std::vector<forwarders_logic::Row> rows()
 {
 #ifndef __SWITCH__
@@ -48,7 +82,15 @@ std::vector<forwarders_logic::Row> rows()
 #endif
     std::vector<ForwarderRecord> records(FORWARDER_MAX);
     u32 count = 0;
-    const Result rc = forwarder_list(records.data(), FORWARDER_MAX, &count);
+    Result rc = 0;
+    if (s_prefetched) {
+        records = s_prefetched->records;
+        count   = (u32)records.size();
+        rc      = s_prefetched->rc;
+        records.resize(FORWARDER_MAX);
+    } else {
+        rc = forwarder_list(records.data(), FORWARDER_MAX, &count);
+    }
     if (R_FAILED(rc)) aurore::Logger::warning("forwarders: HOME menu not read ({})", ui::rc_text(rc, false));
     std::vector<forwarders_logic::Installed> installed;
     for (u32 i = 0; i < count; i++)

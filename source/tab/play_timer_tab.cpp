@@ -164,6 +164,11 @@ PlayTimerTab::PlayTimerTab()
         pt_flow::choose_time_up(this->pt, this->refresher());
         return true;
     });
+    // The network clock's state, next to the bedtime: the limit counts on it.
+    clock_chip->registerClickAction([](aurore::View*) {
+        ClockTab::open_screen();
+        return true;
+    });
     remove_cell->registerClickAction([this](aurore::View*) {
         if (!ui::refuse_read_only()) this->remove_limit();
         return true;
@@ -533,6 +538,11 @@ void PlayTimerTab::rerender()
     bed_arrow->setVisibility(end.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
     bed_end->setVisibility(end.empty() ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
     time_up_value->setText(pt_flow::time_up_text(timer));
+    bool network_ok = false;
+    const bool clock_known = R_SUCCEEDED(time_network_accuracy(&network_ok));
+    clock_chip_value->setText(!clock_known ? "cadran/common/unavailable"_i18n
+                              : network_ok ? "playguard/dashboard/clock_ok"_i18n : "playguard/dashboard/clock_bad"_i18n);
+    clock_chip_value->setThemeColor("textColor", !clock_known ? "cadran/text3" : network_ok ? "cadran/teal" : "cadran/amber");
 }
 
 void PlayTimerTab::remove_limit()

@@ -143,10 +143,10 @@ void sanitize(Config& c)
     if (!language_ok) c.look.language = "system";
     one_of(c.look.theme, { "system", "light", "dark" }, "dark");
     one_of(c.look.text_size, { "auto", "normal", "large" }, "auto");
-    one_of(c.look.effects, { "auto", "full", "reduced" }, "auto");
+    one_of(c.look.effects, { "auto", "full", "reduced" }, "full");
     one_of(c.look.rail, { "auto", "open", "icons" }, "auto");
     one_of(c.crypto, { "auto", "software", "hardware" }, "auto");
-    one_of(c.update_via, { "", "inplace", "auto", "sphaira", "appstore", "manual" }, "");
+    one_of(c.update_via, { "", "inplace", "auto", "sphaira", "appstore", "manual" }, "inplace");
     one_of(c.pin_lock, { "off", "changes", "open" }, "changes");
     one_of(c.dev_builds_order, { "newest", "number" }, "newest");
     one_of(c.fw_gate_choice, { "", "read_only", "probe", "risk" }, "");
@@ -364,7 +364,7 @@ static void load_shared()
     read_int(j, "logs_keep", c.logs_keep);
     read_int(j, "logs_keep_days", c.logs_keep_days);
     read_int(j, "logs_keep_mb", c.logs_keep_mb);
-    read_bool(j, "clock_check_at_start", c.clock_check_at_start);
+    read_bool(j, "clock_check", c.clock_check);
     read_bool(j, "intro", c.intro);
     read_bool(j, "redraw_on_demand", c.redraw_on_demand);
     read_string(j, "dev_builds_order", c.dev_builds_order);
@@ -511,7 +511,7 @@ bool snapshot(Snapshot& snap)
     j["logs_keep"]       = s_config.logs_keep;
     j["logs_keep_days"]  = s_config.logs_keep_days;
     j["logs_keep_mb"]    = s_config.logs_keep_mb;
-    j["clock_check_at_start"] = s_config.clock_check_at_start;
+    j["clock_check"] = s_config.clock_check;
     j["intro"]           = s_config.intro;
     j["redraw_on_demand"] = s_config.redraw_on_demand;
     j["dev_builds_order"] = s_config.dev_builds_order;

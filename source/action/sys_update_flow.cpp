@@ -3,15 +3,16 @@
 
 #include <aurore.hpp>
 #include <format>
+#include <memory>
 #include <mutex>
 #include <ctime>
 #include <string>
+#include <utility>
 
 #include "action/notices.hpp"
 #include "action/sys_notes_flow.hpp"
 #include "ui/play_ui.hpp"
 #include "util/agent_latest.hpp"
-#include "util/config.hpp"
 #include "util/patches.hpp"
 #include "util/paths.hpp"
 #include "util/pctl_ops_c.hpp"
@@ -32,6 +33,24 @@ bool s_checking = false;
 // who keeps it on the SD card.
 sys_updates::Latest s_own;
 int64_t             s_own_at = 0;
+
+// The same kept on the SD card (a cache, like the release lists), so the
+// Console tab shows it at once on the next opening instead of after "Check
+// for updates". Read once, off the UI thread (at_start).
+bool s_kept_read = false;
+
+std::string kept_file() { return paths::cache_dir() + "/sys_latest.json"; }
+
+void keep_own()
+{
+    const std::string text = sys_updates::encode_latest(s_own, s_own_at);
+    ui::write_later("system versions", [text]() {
+        std::string err;
+        // Only saves a wait on the next opening: a write that fails is just logged.
+        if (!paths::ensure_dir(paths::cache_dir()) || !paths::atomic_write(kept_file(), text, &err))
+            aurore::Logger::warning("system versions: cannot keep them ({})", err);
+    }, "sys_latest");
+}
 
 
 // One entry: `latest` newer than `running`, else none.
@@ -87,7 +106,10 @@ void check()
             if (!found.syspatch.empty()) s_own.syspatch = found.syspatch;
             if (!found.atmosphere.empty() || !found.hekate.empty() || !found.firmware.empty() || !found.syspatch.empty())
                 s_own_at = (int64_t)std::time(nullptr);
+            if (s_own_at != 0) keep_own();
             note();
+            // Tools › Console shows them as the check ends.
+            ui::refresh_shown_tab();
         });
     });
 }
@@ -145,11 +167,33 @@ void at_start()
     // The release notes kept, read in the background for the entries below.
     sys_notes_flow::load();
     note();
-    // The agent's reading (latest.conf) is the check, while it is fresh; here
-    // only when it is not (the agent off, not installed, or not running) and
-    // not already made since PlayGuard opened.
-    const int64_t now = (int64_t)std::time(nullptr);
-    if (config::get().update_daily && !agent_latest::versions_fresh(agent_latest::read(), now) && s_own_at == 0) check();
+    if (std::exchange(s_kept_read, true)) return;
+    // What the last check found, read off the UI thread, shown at once; a new
+    // check only when it is old (or none was kept). Nothing blocks the first screen.
+    const std::string file = kept_file();
+    ui::in_background("system versions cache", [file]() {
+        auto latest = std::make_shared<sys_updates::Latest>();
+        auto at     = std::make_shared<int64_t>(0);
+        std::string text;
+        if (!paths::read_file(file, text) || !sys_updates::decode_latest(text, latest.get(), at.get())) *at = 0;
+        if (ui::quitting()) return;
+        aurore::sync([latest, at]() {
+            // A check made meanwhile is newer: it keeps its result.
+            if (s_own_at == 0 && *at != 0) {
+                s_own    = *latest;
+                s_own_at = *at;
+                note();
+                ui::refresh_shown_tab();
+            }
+            // The agent's reading (latest.conf) is the check, while it is fresh;
+            // here only when it is not (the agent off, not installed, or not
+            // running) and PlayGuard's own is absent or over a day old, whatever
+            // "Check for updates every day" says: the tiles are not left empty.
+            const int64_t now = (int64_t)std::time(nullptr);
+            const bool own_fresh = s_own_at != 0 && s_own_at <= now && now - s_own_at < agent_latest::VERSIONS_FRESH_S;
+            if (!agent_latest::versions_fresh(agent_latest::read(), now) && !own_fresh) check();
+        });
+    });
 }
 
 void refresh_entries()

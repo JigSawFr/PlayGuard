@@ -7,6 +7,7 @@
 #include <ctime>
 #include <string>
 
+#include "action/clock_logic.hpp"
 #include "action/notices.hpp"
 #include "tab/clock_tab.hpp"
 #include "ui/play_ui.hpp"
@@ -21,18 +22,20 @@ using namespace aurore::literals;
 namespace clock_check
 {
 
-// The toast and the bell's entry when the network clock is a minute or more
-// off `server`'s; the entry cleared when it is not.
+// The bell's entry (and the toast when it matters) for how far off the network
+// clock is from `server`'s; the entry cleared when it is not off.
 static void report(long long off, const std::string& server)
 {
-    if (off < 60) {
+    const clock_logic::Drift drift = clock_logic::classify_drift(off);
+    if (drift == clock_logic::Drift::None) {
         notices::clear("clock_off");
         return;
     }
     const std::string text = aurore::getStr("playguard/clock/start_off", ui::fmt_duration((uint64_t)off), server);
-    ui::notify(text);
-    // Kept in the bell after the toast, until put away.
-    notices::set("clock_off", notices::Level::Info, "playguard/notices/clock"_i18n, text,
+    const bool impact = drift == clock_logic::Drift::Impact;
+    if (impact) ui::notify(text);
+    // Kept in the bell after the toast, until put away (info) or fixed (to do).
+    notices::set("clock_off", impact ? notices::Level::Action : notices::Level::Info, "playguard/notices/clock"_i18n, text,
                  aurore::getStr("playguard/notices/open_tab", "playguard/tabs/clock"_i18n),
                  []() { ClockTab::open_screen(); });
 }
@@ -40,7 +43,7 @@ static void report(long long off, const std::string& server)
 void at_start()
 {
     const auto& cfg = config::get();
-    if (!cfg.clock_check_at_start) return;
+    if (!cfg.clock_check) return;
     // The agent's comparison (latest.conf) when it is recent: no sample here.
     const agent_latest::Reading reading = agent_latest::read();
     if (agent_latest::clock_fresh(reading, (int64_t)std::time(nullptr))) {

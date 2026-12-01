@@ -160,7 +160,7 @@ the simulated SD card (exefs.nsp, boot2.flag, toolbox.json, version.txt), its
 start at boot turned off, then removed, each change in the history; then
 the screen's Overview tab, from which Ⓐ opens a module's tab.
 
-Usage: tools/desktop_smoke.py <out-dir> [games|gate|errors|rescue|forged|lock|devbuild|update|library|rollback|outside|loading|alarm|sysnotes|agentlatest|week_budget|cadran|cadranstates|cadranunlocked|cadranlarge|bedtime|forwarders|hbmenu|homebrew|
+Usage: tools/desktop_smoke.py <out-dir> [games|gate|errors|rescue|forged|lock|devbuild|update|library|rollback|outside|loading|alarm|sysnotes|agentlatest|latestkept|week_budget|cadran|cadranstates|cadranunlocked|cadranlarge|bedtime|forwarders|hbmenu|homebrew|
        sync|sync-311|agent|agent-update|agent-rollback|modules]   (needs DISPLAY, xdotool, ImageMagick)
 Environment knobs of the simulated backend (PLAYGUARD_SIM_*) are passed through;
 the console time is fixed (PLAYGUARD_SIM_NOW, TZ), the focus glow still
@@ -198,6 +198,7 @@ LOADING = SCENARIO == "loading"
 ALARM = SCENARIO == "alarm"
 SYSNOTES = SCENARIO == "sysnotes"
 AGENTLATEST = SCENARIO == "agentlatest"
+LATESTKEPT = SCENARIO == "latestkept"
 ACTIVITY_IMPORT = SCENARIO == "activity_import"
 ACTIVITY_HISTORY = SCENARIO == "activity_history"
 WEEK_BUDGET = SCENARIO == "week_budget"
@@ -230,6 +231,10 @@ if os.path.exists(games_cache):
     os.remove(games_cache)   # Installed games: the first check is this run's
 if (GATE or ERRORS or DEVBUILD or UPDATE or SYNC or AGENT or AGENT_UPDATE or MODULES) and os.path.exists(config_file):
     os.remove(config_file)   # no remembered choice, developer mode off
+if GATE:
+    # The way to update not chosen yet (a new install updates in PlayGuard): Update asks how.
+    os.makedirs(os.path.dirname(config_file), exist_ok=True)
+    json.dump({"schema": 1, "update_via": ""}, open(config_file, "w"))
 if DEVBUILD:
     # The pull requests by number (Y on the builds' screen; the keyboard has no Y).
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
@@ -250,6 +255,9 @@ if GATE:
             f.write("smoke test\n")
 
 env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1")
+# The start-up network clock check asks a real time server, whose time is not the
+# simulated date: no network in a smoke run, so the bell is the same on every host.
+env.setdefault("PLAYGUARD_SIM_NTP", "offline")
 # ImageMagick 7 keeps the version 6 commands (import, convert, montage) as
 # aliases of `magick` that warn on every call; version 6 has no `magick`.
 IM = ["magick"] if shutil.which("magick") else []
@@ -398,7 +406,7 @@ if UPDATE:
     os.makedirs(os.path.dirname(installed_nro), exist_ok=True)
     open(installed_nro, "wb").write(b"the version before")
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
-    json.dump({"schema": 1, "update_daily": True}, open(config_file, "w"))
+    json.dump({"schema": 1, "update_daily": True, "update_via": ""}, open(config_file, "w"))
 sync_conf = os.path.join(run_dir, "playguard_data", "sync.conf")
 if os.path.exists(sync_conf):
     os.remove(sync_conf)   # the link is off but in the "sync" scenario
@@ -753,7 +761,7 @@ if OUTSIDE or CADRANSTATES:
     history_file = os.path.join(nand_dir, "history.json")
     if os.path.exists(history_file):
         os.remove(history_file)   # the outside_* entries must be this run's
-if SYSNOTES or AGENTLATEST:
+if SYSNOTES or AGENTLATEST or LATESTKEPT:
     # A simulated GitHub and switchbrew (util/sys_notes.hpp), shaped like
     # theirs: Atmosphère 1.12.0 runs (1.12.1 is out), hekate 6.5.3 is on the
     # SD card (6.5.4 is out, the first to support 23.0.1), the console runs
@@ -868,6 +876,15 @@ if AGENTLATEST:
     open(os.path.join(agent_dir, "latest.conf"), "w").write(
         f"schema=1\nchecked={int(time.time())}\natmosphere=1.12.2\nhekate=6.5.5\nfirmware=23.0.1\nsyspatch=1.6.3.0\n"
         "integration=0.9.0\nclock_checked=0\nclock_network=0\nclock_user=0\nclock_server=\n")
+if LATESTKEPT:
+    # The last check's versions kept on the SD card a moment ago (cache/
+    # sys_latest.json), the network cut: Console must show
+    # them at once, with no press of Update, and PlayGuard must not check.
+    env["PLAYGUARD_SIM_SYS_LATEST"] = "offline"
+    kept_dir = os.path.join(run_dir, "playguard_data", "cache")
+    os.makedirs(kept_dir, exist_ok=True)
+    json.dump({"schema": 1, "checked": int(time.time()), "atmosphere": "1.12.2", "hekate": "6.5.5",
+               "firmware": "23.5.0", "syspatch": "1.6.3.0"}, open(os.path.join(kept_dir, "sys_latest.json"), "w"))
 if LOCK:
     # PIN › Protect PlayGuard with the PIN › To open PlayGuard: the lock screen comes
     # first, and the right PIN (the simulated PIN screen accepts) opens the
@@ -891,6 +908,9 @@ if ROLLBACK:
     data = os.path.join(run_dir, "playguard_data")
     json.dump({"label": "1.0.0 (0abc123)"}, open(os.path.join(data, "previous_build.json"), "w"))
     json.dump({"label": "PR #38", "starts": 1}, open(os.path.join(data, "boot_check.json"), "w"))
+# Check for updates every day is on by default now; the scenarios keep the checks
+# to the ones they ask for (a config file that says update_daily still wins).
+env.setdefault("PLAYGUARD_SIM_NO_DAILY", "1")
 log = open(os.path.join(OUT, "app.log"), "w")
 def have(tool):
     return subprocess.run(["which", tool], capture_output=True).returncode == 0
@@ -2930,6 +2950,14 @@ if AGENTLATEST:
     shot("01_tools_console")   # the tiles, from latest.conf: Atmosphère 1.12.2, hekate 6.5.5, firmware 23.0.1
     if logged("system update check"):
         fail("PlayGuard checked for updates itself with the agent's reading less than a day old")
+    finish()
+if LATESTKEPT:
+    time.sleep(3)
+    key("Down", steps("dashboard", "console"))
+    key("Right")
+    shot("01_console_kept")    # the tiles from the cache: Atmosphère 1.12.2, firmware 23.5.0 in amber
+    if logged("system update check"):
+        fail("PlayGuard checked for updates itself with its own check less than a day old")
     finish()
 if ACTIVITY_IMPORT:
     # Activity › Import: the made-up spreadsheet in the import folder (old-console.csv), the

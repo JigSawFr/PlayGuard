@@ -28,6 +28,7 @@
   {"name": "background", "live": true, "group": "console", "type": "bool"},
   {"name": "hbloader", "live": true, "group": "console", "type": "bool"},
   {"name": "forwarders", "group": "console", "type": "bool"},
+  {"name": "home_menu_ms", "group": "console", "type": "number", "min": 0, "panel": false},
   {"name": "docked", "group": "console", "type": "bool"},
   {"name": "battery", "live": true, "group": "console", "type": "bool"},
   {"name": "boot_choice", "group": "console", "type": "select", "options": ["", "a"]},
@@ -76,7 +77,8 @@
   {"name": "cut_text", "group": "capture", "type": "text", "panel": false},
   {"name": "focus_log", "group": "capture", "type": "bool", "panel": false},
   {"name": "stall_s", "group": "capture", "type": "number", "min": 1, "panel": false},
-  {"name": "tab_race", "group": "capture", "type": "bool", "panel": false}
+  {"name": "tab_race", "group": "capture", "type": "bool", "panel": false},
+  {"name": "no_daily", "group": "capture", "type": "bool"}
  ],
  "presets": [
   {"id": "default", "params": {}},

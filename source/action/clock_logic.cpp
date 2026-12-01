@@ -6,6 +6,12 @@
 namespace clock_logic
 {
 
+Drift classify_drift(int64_t off)
+{
+    if (off >= DRIFT_IMPACT_S) return Drift::Impact;
+    return off >= DRIFT_INFO_S ? Drift::Info : Drift::None;
+}
+
 int64_t estimate(const ntp::Reply& r, std::chrono::steady_clock::time_point ref)
 {
     return (int64_t)r.unix_seconds + std::chrono::duration_cast<std::chrono::seconds>(ref - r.received_at).count();

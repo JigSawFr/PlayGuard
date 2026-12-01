@@ -518,7 +518,7 @@
     },
     "clock": {
         "section_now": "Orologi",
-        "auto": "\"Sincronizza l'orologio tramite Internet\"",
+        "auto": "Sincronizza l'orologio tramite Internet",
         "zone": "Fuso orario",
         "why": "Il tempo di gioco si basa sull'orologio di rete. Quando non è preciso (console che non raggiunge mai i server Nintendo), puoi impostarlo qui da un server orario pubblico.",
         "section_server": "Server orario",
@@ -915,8 +915,6 @@
         "searching": "Ricerca dei giochi installati…",
         "checking": "Controllo dei giochi… {} di {}",
         "check_again": "Controlla di nuovo",
-        "see_verified": "Vedi i {} giochi controllati",
-        "hide_verified": "Nascondi l'elenco",
         "checked_now": "Controllato ora.",
         "checked_min": "Controllato {} min fa.",
         "checked_h": "Controllato {} h fa.",

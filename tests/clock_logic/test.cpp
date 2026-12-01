@@ -40,6 +40,16 @@ static void test_estimate()
     CHECK(estimate(r, REF) == (int64_t)NOW);
 }
 
+static void test_drift()
+{
+    CHECK(classify_drift(0) == Drift::None);
+    CHECK(classify_drift(4) == Drift::None);
+    CHECK(classify_drift(5) == Drift::Info);
+    CHECK(classify_drift(59) == Drift::Info);
+    CHECK(classify_drift(60) == Drift::Impact);
+    CHECK(classify_drift(86400) == Drift::Impact);
+}
+
 static void test_none()
 {
     Summary s = summarize({}, REF, NOW);
@@ -97,6 +107,7 @@ static void test_network_unread()
 int main()
 {
     test_estimate();
+    test_drift();
     test_none();
     test_median();
     test_no_overflow();

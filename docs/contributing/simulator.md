@@ -15,13 +15,14 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYGUARD_SIM_NOT_COUNTING=1` | The time left not going down (a clock set back): *Today* says the console is not counting after 90 s on screen |
 | `PLAYGUARD_SIM_STALL_S=20` | With `PLAYGUARD_SIM_NOT_COUNTING`: *Today* says so after that many seconds on screen instead of 90 (the smoke test's `outside` scenario) |
 | `PLAYGUARD_SIM_TAB_RACE=1` | A read of the play data ending as each tab opens, the tab it replaces not freed yet (the smoke test's `alarm` scenario): the header's pill must still be the new tab's |
+| `PLAYGUARD_SIM_NO_DAILY=1` | *Check for updates every day* off unless the settings file says otherwise (it is on by default): the smoke scenarios keep the update checks to the ones they ask for |
 | `PLAYGUARD_SIM_UNLOCKED=1` | Parental controls temporarily unlocked |
 | `PLAYGUARD_SIM_UNPAIRED=1` | No companion app linked |
 | `PLAYGUARD_SIM_ALARM_OFF=1` | The "time's up" alarm off |
 | `PLAYGUARD_SIM_ACCURATE=1` | An accurate network clock |
 | `PLAYGUARD_SIM_AUTOSYNC_OFF=1` | *Synchronise Clock via Internet* off |
 | `PLAYGUARD_SIM_NETWORK_OFFSET=1411` | A network clock that many seconds ahead of the console clock until it is set (the console clock follows it while *Synchronise* is on) |
-| `PLAYGUARD_SIM_NTP=offline` | No time server answers (a console without Internet). In a browser, which sends no UDP, they answer otherwise with the simulated world's time (the console's before any clock change) |
+| `PLAYGUARD_SIM_NTP=offline` | No time server answers (a console without Internet). `tools/desktop_smoke.py` sets it unless the environment already does: the start-up clock check would otherwise ask a real server, whose time is not the simulated date. In a browser, which sends no UDP, they answer otherwise with the simulated world's time (the console's before any clock change) |
 | `PLAYGUARD_SIM_FAIL=timer,clock,unverified,bedtime,remove,launch,verify,forwarder` | Failures: the play-timer write, setting the clock, an unlock the system does not confirm, a bedtime the console does not take, removing a game or a content, resetting a launch version, the integrity check, installing or removing a forwarder (*Security › Forwarders*) |
 | `PLAYGUARD_SIM_CHECK_MS=150` | How long checking one installed game takes (*Console › Installed games*) |
 | `PLAYGUARD_SIM_GAMES_OK=1` | Every installed game fine (*Console › Installed games*; by default one of each problem) |
@@ -61,6 +62,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYGUARD_SIM_GITHUB_LOGIN=ok` | The GitHub device flow of *GitHub account*: `ok` approves at once, `denied` refuses, `offline` fails |
 | `PLAYGUARD_SIM_HBLOADER=1` | A homebrew loader that can hand an update over to a store |
 | `PLAYGUARD_SIM_FORWARDERS=1` | Security › Forwarders in use: PlayGuard's own, sphaira protected and seen working, Star Atlas without the PIN, the signature patches, four screenshots in the album dated from the console's day (two in Star Kart Racers the same minute today, one yesterday, one on the HOME menu nine days ago) |
+| `PLAYGUARD_SIM_HOME_MENU_MS=<ms>` | Each read of the HOME menu (the forwarders: `forwarder_list`) takes that long, as a console's can with many games: shows what a start-up step on the main thread costs before the first screen (with `PLAYGUARD_SIM_FORWARDERS=1` and the homebrew menu locked) |
 | `PLAYGUARD_SIM_NOW=<POSIX seconds>` | A frozen console time (with `TZ=` for its time zone) |
 | `PLAYGUARD_SIM_STILL_FOCUS=1` | Not the console: the focus highlight without its moving glow, the loading screen's ring still, every movement of the look drawn at its end (`effects::motion()`: no entrance, no pulse, no slide), and the footer's hints never greyed while a screen or a dialog opens or closes (Aurore patch `0014`), for screenshots that compare |
 | `PLAYGUARD_SIM_NO_FESTIVE=1` | Not the console: no Christmas decor (the kit draws a garland and firs from 1 to 28 December), so screenshots that compare do not change with the date |
