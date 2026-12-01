@@ -22,7 +22,7 @@ Part of the [contributor's guide](../../CONTRIBUTING.md).
 | `PLAYGUARD_SIM_ACCURATE=1` | An accurate network clock |
 | `PLAYGUARD_SIM_AUTOSYNC_OFF=1` | *Synchronise Clock via Internet* off |
 | `PLAYGUARD_SIM_NETWORK_OFFSET=1411` | A network clock that many seconds ahead of the console clock until it is set (the console clock follows it while *Synchronise* is on) |
-| `PLAYGUARD_SIM_NTP=offline` | No time server answers (a console without Internet). In a browser, which sends no UDP, they answer otherwise with the simulated world's time (the console's before any clock change) |
+| `PLAYGUARD_SIM_NTP=offline` | No time server answers (a console without Internet). `tools/desktop_smoke.py` sets it unless the environment already does: the start-up clock check would otherwise ask a real server, whose time is not the simulated date. In a browser, which sends no UDP, they answer otherwise with the simulated world's time (the console's before any clock change) |
 | `PLAYGUARD_SIM_FAIL=timer,clock,unverified,bedtime,remove,launch,verify,forwarder` | Failures: the play-timer write, setting the clock, an unlock the system does not confirm, a bedtime the console does not take, removing a game or a content, resetting a launch version, the integrity check, installing or removing a forwarder (*Security › Forwarders*) |
 | `PLAYGUARD_SIM_CHECK_MS=150` | How long checking one installed game takes (*Console › Installed games*) |
 | `PLAYGUARD_SIM_GAMES_OK=1` | Every installed game fine (*Console › Installed games*; by default one of each problem) |
