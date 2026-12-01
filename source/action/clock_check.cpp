@@ -21,18 +21,25 @@ using namespace aurore::literals;
 namespace clock_check
 {
 
-// The toast and the bell's entry when the network clock is a minute or more
-// off `server`'s; the entry cleared when it is not.
+// How far off a network clock matters: from a minute the play timer's limits
+// and bedtimes are plainly wrong (a to-do on the bell and a toast); a few
+// seconds are only worth an entry the parent can put away.
+constexpr long long IMPACT_S = 60;
+constexpr long long INFO_S   = 5;
+
+// The bell's entry (and the toast when it matters) for how far off the network
+// clock is from `server`'s; the entry cleared when it is not off.
 static void report(long long off, const std::string& server)
 {
-    if (off < 60) {
+    if (off < INFO_S) {
         notices::clear("clock_off");
         return;
     }
     const std::string text = aurore::getStr("playguard/clock/start_off", ui::fmt_duration((uint64_t)off), server);
-    ui::notify(text);
-    // Kept in the bell after the toast, until put away.
-    notices::set("clock_off", notices::Level::Info, "playguard/notices/clock"_i18n, text,
+    const bool impact = off >= IMPACT_S;
+    if (impact) ui::notify(text);
+    // Kept in the bell after the toast, until put away (info) or fixed (to do).
+    notices::set("clock_off", impact ? notices::Level::Action : notices::Level::Info, "playguard/notices/clock"_i18n, text,
                  aurore::getStr("playguard/notices/open_tab", "playguard/tabs/clock"_i18n),
                  []() { ClockTab::open_screen(); });
 }
