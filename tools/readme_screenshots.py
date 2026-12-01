@@ -100,7 +100,7 @@ def take(name, lang, tab, keys, sim=None, setup=None, clip=None):
         setup(data, config)
     json.dump(config, open(os.path.join(data, "config.json"), "w"))
     env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", TZ="UTC", PLAYGUARD_SIM_NOW="1791475200",
-               PLAYGUARD_SIM_VERSION=f"{VERSION}:", PLAYGUARD_SIM_FOCUS_LOG="1",
+               PLAYGUARD_SIM_VERSION=f"{VERSION}:", PLAYGUARD_SIM_FOCUS_LOG="1", PLAYGUARD_SIM_NTP="offline",
                FAKETIME_DONT_FAKE_MONOTONIC="1")
     if not clip:
         env["PLAYGUARD_SIM_STILL_FOCUS"] = "1"   # a clip keeps the look's movements

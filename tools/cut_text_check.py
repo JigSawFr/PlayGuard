@@ -106,7 +106,8 @@ def run(out, lang, size):
                PLAYGUARD_SIM_STILL_FOCUS="1", PLAYGUARD_SIM_NO_FESTIVE="1", PLAYGUARD_SIM_VERSION="1.0.0:1a2b3c4",
                PLAYGUARD_SIM_CHECK_MS="0", PLAYGUARD_SIM_CUT_TEXT="1",
                # The unlock Stop for today needs fails: its failure dialog.
-               PLAYGUARD_SIM_FAIL="unlock")
+               PLAYGUARD_SIM_FAIL="unlock",
+               PLAYGUARD_SIM_NTP="offline")
     with open(log, "w") as lf:
         # Line-buffered, so "first screen ready" reaches the log at once; in
         # a D-Bus session of its own, as tools/desktop_smoke.py starts it.
