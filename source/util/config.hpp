@@ -16,6 +16,9 @@ namespace config
 
 struct Config : kit_settings::Settings
 {
+    // The effects are full unless chosen otherwise (Aurore's own default is "auto", kept for the other apps),
+    // and an update installs in PlayGuard itself (the kit's own default asks on the first update).
+    Config() { look.effects = "full"; update_via = "inplace"; }
     // The look, the update settings, the logs kept and the support reminder: kit_settings::Settings.
     std::string ntp_server;            // empty: pick from the console region
     std::vector<std::string> custom_servers;
