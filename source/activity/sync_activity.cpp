@@ -268,13 +268,13 @@ void SyncActivity::refresh()
 
 void SyncActivity::refresh_ha_install()
 {
-    // An action row, whatever the state: the "›" says it opens a screen (the
+    // An action row, whatever the state: its chevron says it opens a screen (the
     // steps, or the newer integration's release when there is one).
     const std::string installed = ha_update_flow::installed();
     const std::string newer = installed.empty() ? std::string() : ha_update_flow::newer();
     ha_install->setText("playguard/sync/ha_connect"_i18n);
     ha_install->setDetailText((newer.empty() ? "playguard/sync/ha_connect_hint"_i18n
-                                             : aurore::getStr("playguard/tools/available", installed, newer)) + "  \u203a");
+                                             : aurore::getStr("playguard/tools/available", installed, newer)));
     ha_install->detail->setThemeColor("textColor", newer.empty() ? "cadran/text2" : "cadran/amber");
 }
 
