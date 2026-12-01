@@ -147,7 +147,14 @@ DevTab::DevTab()
     });
 
     cadran::List list(this, true);
-    list.apply({ { "dv_mode", "code" }, { "dv_read_only", "eye" }, { "dv_firmware", "chip" }, { "dv_ams", "chip" }, { "dv_build_id", "info" }, { "dv_launch", "gamepad" }, { "dv_data", "folder" },
+    // What the console runs and where PlayGuard keeps its files, as readings
+    // (tiles like the Console screen's) rather than a list of right-aligned
+    // values; the two switches above stay lines.
+    if (aurore::Box* tiles = list.tiles({ { "dv_firmware", "chip" }, { "dv_ams", "bolt" }, { "dv_build_id", "info" } }, true))
+        tiles->setMarginBottom(12);
+    if (aurore::Box* tiles = list.tiles({ { "dv_launch", "gamepad" }, { "dv_data", "folder" } }, true))
+        tiles->setMarginBottom(20);
+    list.apply({ { "dv_mode", "code" }, { "dv_read_only", "eye" },
                  { "dv_report", "file" }, { "dv_logs_keep", "folder" }, { "dv_clear_cache", "trash" }, { "dv_clear_logs", "trash" },
                  { "dv_pt_log", "list" }, { "dv_frame_stats", "activity" }, { "dv_glow", "sparkle" },
                  { "dv_crypto", "lock" }, { "dv_crypto_bench", "activity" },
