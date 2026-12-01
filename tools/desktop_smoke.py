@@ -189,7 +189,8 @@ ERRORS = SCENARIO == "errors"
 RESCUE = SCENARIO == "rescue"
 FORGED = SCENARIO == "forged"
 LOCK = SCENARIO == "lock"
-STARTCHILD = SCENARIO == "startchild"
+STARTCHILD = SCENARIO in ("startchild", "startchildunlocked")
+STARTCHILD_UNLOCKED = SCENARIO == "startchildunlocked"   # parental controls unlocked temporarily at start
 DEVBUILD = SCENARIO == "devbuild"
 UPDATE = SCENARIO == "update"
 LIBRARY = SCENARIO == "library"
@@ -892,6 +893,8 @@ if LOCK:
     # app in its place. And without the intro (Preferences): no 2 s hold.
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
     json.dump({"schema": 1, "pin_lock": "open", "intro": False}, open(config_file, "w"))
+if STARTCHILD_UNLOCKED:
+    env.setdefault("PLAYGUARD_SIM_UNLOCKED", "1")
 if STARTCHILD:
     # Preferences › Start on the child screen, with the PIN on to open
     # PlayGuard: the child screen comes first, in place of the lock screen.
@@ -3111,6 +3114,16 @@ if LOCK:
 if STARTCHILD:
     time.sleep(1)
     shot("01_child_first")     # the child screen, the PIN not asked
+    if STARTCHILD_UNLOCKED:
+        # Still unlocked: the offer to lock again comes with the screen, once
+        # (not as the child quits); Turn back on, then the screen is clear.
+        if not logged("child screen while unlocked: asking to lock again"):
+            fail("the child screen did not offer to lock again while unlocked")
+        key("Return")          # Turn back on when I quit
+        time.sleep(1)
+        shot("01b_child_after_offer")
+    elif logged("child screen while unlocked"):
+        fail("the lock was offered with parental controls locked")
     if logged("pctl_ask_pin"):
         fail("the PIN was asked before the parent came in")
     key("Return")              # A: open PlayGuard, the PIN first

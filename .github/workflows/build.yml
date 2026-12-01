@@ -499,7 +499,7 @@ jobs:
           - shard: games
             scenarios: games bedtime breaks
           - shard: cadran
-            scenarios: cadran lock startchild loading
+            scenarios: cadran lock startchild startchildunlocked loading
           - shard: states
             scenarios: gate cadranlarge alarm cadranstates
           - shard: hbmenu
