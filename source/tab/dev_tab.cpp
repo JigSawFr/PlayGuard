@@ -168,7 +168,7 @@ void DevTab::refresh()
     firmware->setDetailText(ui::hos_text(si.hos_version));
     ams->setDetailText(si.ams_valid ? std::format("{}.{}.{}", si.ams_major, si.ams_minor, si.ams_micro)
                                     : "cadran/common/unavailable"_i18n);
-    build_id->setDetailText(app::commit().empty() ? app::version() : app::version() + " · " + app::commit());
+    build_id->setDetailText(app::commit().empty() ? app::display_version() : app::display_version() + " · " + app::commit());
     logs_keep->setDetailText(logs_keep::summary());
     dev_mode->setOn(app::dev_mode(), false);
     dev_read_only->setOn(app::read_only(), false);
