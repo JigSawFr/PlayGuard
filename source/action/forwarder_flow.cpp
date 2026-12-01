@@ -56,6 +56,9 @@ std::shared_ptr<Prefetched> s_prefetched;
 
 void prefetch_home_menu(std::function<void()> done)
 {
+#ifndef __SWITCH__
+    sim_homebrew::seed(paths::sd_root());   // the simulated HOME menu is made there, as rows() does
+#endif
     ui::in_background("HOME menu", [done]() {
         auto read = std::make_shared<Prefetched>();
         read->records.resize(FORWARDER_MAX);
