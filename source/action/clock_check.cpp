@@ -24,8 +24,12 @@ namespace clock_check
 
 // The bell's entry (and the toast when it matters) for how far off the network
 // clock is from `server`'s; the entry cleared when it is not off.
-static void report(long long off, const std::string& server)
+// `signed_off` is the server's time minus the network clock (clock_logic's
+// convention), kept for the Network clock screen.
+static void report(long long signed_off, const std::string& server)
 {
+    clock_logic::note_background(signed_off, server, (int64_t)std::time(nullptr));
+    const long long off = std::llabs(signed_off);
     const clock_logic::Drift drift = clock_logic::classify_drift(off);
     if (drift == clock_logic::Drift::None) {
         notices::clear("clock_off");
@@ -47,7 +51,8 @@ void at_start()
     // The agent's comparison (latest.conf) when it is recent: no sample here.
     const agent_latest::Reading reading = agent_latest::read();
     if (agent_latest::clock_fresh(reading, (int64_t)std::time(nullptr))) {
-        report(std::llabs((long long)reading.clock_network),
+        // The agent's: the network clock ahead of the server when positive.
+        report(-(long long)reading.clock_network,
                reading.clock_server.empty() ? ntp::default_server_for_console() : reading.clock_server);
         return;
     }
@@ -67,7 +72,7 @@ void at_start()
                 aurore::Logger::info("clock check at start-up: {}", reply.ok ? "network clock unreadable" : reply.error);
                 return;
             }
-            report(std::llabs(server_now - (long long)clocks.network_time), server);
+            report(server_now - (long long)clocks.network_time, server);
         });
     });
 }

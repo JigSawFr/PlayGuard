@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "util/ntp_client.hpp"
@@ -55,5 +56,22 @@ constexpr int64_t DRIFT_INFO_S   = 5;
 constexpr int64_t DRIFT_IMPACT_S = 60;
 
 Drift classify_drift(int64_t off);
+
+// The last measurement made in the background (clock_check, at start-up): the
+// Network clock screen shows it until its own measurement or a newer one
+// replaces it. UI thread only. A clock drifts slowly, so it stays good an
+// hour; the screen drops it after that, or once the clock was set.
+struct Background
+{
+    int64_t offset = 0;    // server time - network clock, seconds (< 0: ahead), as Summary::offset
+    std::string server;
+    int64_t at = 0;        // unix time of the measurement
+};
+constexpr int64_t BACKGROUND_LIFETIME_S = 3600;
+
+void note_background(int64_t offset, const std::string& server, int64_t now);
+void clear_background();
+// The kept measurement, when there is one and `now` is within its lifetime.
+std::optional<Background> background(int64_t now);
 
 }   // namespace clock_logic

@@ -4,13 +4,16 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <ctime>
 #include <vector>
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
 #include <aurore/cadran/ui/cadran_kit.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
 
+#include "action/clock_logic.hpp"
 #include "action/nintendo_dns.hpp"
+#include "action/notices.hpp"
 #include "action/offline_clock_logic.hpp"
 #include "app.hpp"
 #include "core/sim_env.h"
@@ -189,11 +192,22 @@ void ClockTab::refresh()
     if (sim_env_int("PLAYGUARD_SIM_NOW", 0, 0, INT64_MAX)) ticked = 0;
 #endif
     const std::string na = "cadran/common/unavailable"_i18n;
+    // The screen's own fresh measurement, else the one made in the background
+    // (start-up check, shared through clock_logic): the bell's entry and this
+    // screen must tell the same.
+    bool drift_known = this->last.ok && this->last.offset_known;
+    int64_t drift_offset = drift_known ? this->last.offset : 0;
+    if (!drift_known) {
+        if (const auto kept = clock_logic::background((int64_t)std::time(nullptr))) {
+            drift_known = true;
+            drift_offset = kept->offset;
+        }
+    }
     this->show_clocks(R_SUCCEEDED(s.user_rc) ? ui::time_text(s.user_time + ticked) : na,
                       R_SUCCEEDED(s.network_rc) ? ui::time_text(s.network_time + ticked) : na,
                       R_SUCCEEDED(s.accuracy_rc), s.accuracy,
-                      this->last.ok && this->last.offset_known ? clock_flow::offset_text(this->last.offset) : std::string(),
-                      this->last.ok && this->last.offset_known && (this->last.offset < -1 || this->last.offset > 1));
+                      drift_known ? clock_flow::offset_text(drift_offset) : std::string(),
+                      drift_known && (drift_offset < -1 || drift_offset > 1));
     ui::set_detail(autosync, ui::bool_text(R_SUCCEEDED(s.automatic_rc), s.automatic,
                                            "playguard/common/on"_i18n, "playguard/common/off"_i18n));
     this->autosync_off = R_SUCCEEDED(s.automatic_rc) && !s.automatic;
@@ -561,6 +575,7 @@ void ClockTab::apply()
 {
     clock_flow::apply(this->last, [this](const std::string& message) {
         this->last = clock_flow::Measurement{};
+        this->clock_set();
         this->show_result(message);
         ui::set_visible(warning.getView(), false);
         this->snap_ok = false;   // the network clock just changed: read it again
@@ -568,10 +583,18 @@ void ClockTab::apply()
     });
 }
 
+// The network clock was just set: the earlier background reading and its bell entry are void.
+void ClockTab::clock_set()
+{
+    clock_logic::clear_background();
+    notices::clear("clock_off");
+}
+
 void ClockTab::copy()
 {
     clock_flow::apply_console_clock([this](const std::string& message) {
         this->offline = false;
+        this->clock_set();
         this->show_result(message);
         ui::set_visible(warning.getView(), false);
         this->snap_ok = false;   // the network clock just changed: read it again

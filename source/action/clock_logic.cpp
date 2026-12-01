@@ -12,6 +12,19 @@ Drift classify_drift(int64_t off)
     return off >= DRIFT_INFO_S ? Drift::Info : Drift::None;
 }
 
+static std::optional<Background> kept;
+
+void note_background(int64_t offset, const std::string& server, int64_t now) { kept = Background{ offset, server, now }; }
+
+void clear_background() { kept.reset(); }
+
+std::optional<Background> background(int64_t now)
+{
+    // A clock set back counts as expired too.
+    if (kept && (now < kept->at || now - kept->at > BACKGROUND_LIFETIME_S)) kept.reset();
+    return kept;
+}
+
 int64_t estimate(const ntp::Reply& r, std::chrono::steady_clock::time_point ref)
 {
     return (int64_t)r.unix_seconds + std::chrono::duration_cast<std::chrono::seconds>(ref - r.received_at).count();

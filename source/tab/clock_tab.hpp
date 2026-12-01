@@ -62,6 +62,7 @@ class ClockTab : public TabBase
     void show_measurement(const clock_flow::Measurement& m, const std::string& warn);
     static size_t answered(const clock_flow::Measurement& m);   // servers that answered
     void apply();
+    void clock_set();
     void copy();
     // The result under Measure: plain text, or, no server answering, an
     // amber card that says so first, the servers' lines under it.
