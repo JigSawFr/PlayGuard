@@ -8,6 +8,7 @@
   "onboarding_at_start": true,
   "clock_check": true,
   "intro": true,
+  "festive": true,
   "activity_period": 1,
   "export_format": 0,
   "backup_keep": 0,

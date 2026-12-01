@@ -65,6 +65,7 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 | `onboarding_at_start` | boolean | *First steps* opens by itself at start-up while no PIN is set | `true` | First steps (*Show at start-up*) |
 | `clock_check` | boolean | measures the network clock at start-up and says in the bell when it is off (a to-do from a minute, an info from 5 s) | `true` | Play timer › Network clock |
 | `redraw_on_demand` | boolean | the screen is drawn when something changed (and at least once a second) instead of every frame: the same picture for a fraction of the work, so less heat and battery while PlayGuard is open. Off, every frame is drawn as before. Left as drawn every frame while *Frame statistics* is on, which measures frames | `true` | — (`config.json` only) |
+| `festive` | boolean | the Christmas decor of 1 to 28 December (a garland of lights, firs, snow, a sleigh and a greeting); `false` draws and says none of it | `true` | Preferences (*Seasonal decor*) |
 | `intro` | boolean | the loading screen stays 2 seconds at start-up (Ⓐ or Ⓑ skips it); off, the first screen comes as soon as it is ready | `true` | Preferences (*Show the intro for 2 seconds*) |
 | `activity_period` | integer | Activity's period: `0` today, `1` last 7 days, `3` last 30 days, `2` all time | `1` | Activity, Activity › All games |
 | `games_grid` | boolean | *Activity › All games* shows the games as a grid of covers; off, as a list | `true` | Activity › All games (Ⓨ) |
@@ -270,6 +271,7 @@ line; the order does not matter when it reads them:
   "onboarding_at_start": true,
   "clock_check": true,
   "intro": true,
+  "festive": true,
   "redraw_on_demand": true,
   "activity_period": 1,
   "games_grid": true,

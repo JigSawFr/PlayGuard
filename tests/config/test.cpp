@@ -295,7 +295,7 @@ static void test_preferences()
     CHECK(d.onboarding_at_start && d.intro && d.redraw_on_demand && d.dev_builds_order == "newest");
     CHECK(d.look.effects == "full");
     CHECK(d.support_reminder && d.support_reminded.empty() && d.seen_version.empty());
-    CHECK(d.sphaira_entry);
+    CHECK(d.sphaira_entry && d.festive);   // the seasonal decor is on until turned off
     CHECK(d.agent_update_skipped.empty());
     write_config(R"({"support_reminder": false, "support_reminded": "2026-10-09", "seen_version": "1.1.0"})");
     config::load();
@@ -328,7 +328,7 @@ static void test_preferences()
     write_config(R"({"start_tab": "activity", "extra_amounts": [30, 60, 90], "activity_period": 3, "effects": "full", "rail": "icons",
                     "activity_account": "0123456789ABCDEF0123456789ABCDEF", "activity_account_last": "",
                     "games_grid": false, "check_grid": true, "export_format": 3, "backup_keep": 10, "update_daily": true, "sphaira_entry": false,
-                    "update_checked": "2026-10-07", "clock_check": true, "intro": false,
+                    "update_checked": "2026-10-07", "clock_check": true, "intro": false, "festive": false,
                     "logs_keep": 0, "logs_keep_days": 30, "logs_keep_mb": 5, "dev_builds_order": "number",
                     "update_via": "inplace", "update_latest": "1.2.0", "update_snooze_version": "1.2.0",
                     "update_snooze_until": "2026-11-01"})");
@@ -336,7 +336,7 @@ static void test_preferences()
     auto c = config::get();
     CHECK(c.update_via == "inplace" && c.update_latest == "1.2.0");
     CHECK(c.update_snooze_version == "1.2.0" && c.update_snooze_until == "2026-11-01");
-    CHECK(!c.intro && c.dev_builds_order == "number");
+    CHECK(!c.intro && !c.festive && c.dev_builds_order == "number");
     CHECK(c.logs_keep == 0 && c.logs_keep_days == 30 && c.logs_keep_mb == 5);
     CHECK(c.start_tab == "activity" && c.extra_amounts == std::vector<int>({ 30, 60, 90 }));
     CHECK(c.activity_period == 3 && !c.games_grid && c.check_grid && c.export_format == 3 && c.backup_keep == 10);

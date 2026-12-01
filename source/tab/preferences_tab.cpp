@@ -7,6 +7,7 @@
 
 #include "action/notices.hpp"
 #include "action/sys_update_flow.hpp"
+#include "ui/festive_overlay.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 
@@ -103,6 +104,11 @@ PreferencesTab::PreferencesTab()
         config::get().intro = on;
         ui::save_config();
     });
+    // Seasonal decor: the kit's Christmas garland, firs and snow (kit_settings festive); its texts are the kit's.
+    festive->init(ui::festive_setting_label(), config::get().festive, [](bool on) {
+        config::get().festive = on;
+        ui::save_config();
+    });
     // The notification bell's kinds of entries (action/notices).
     notices_system->init("playguard/prefs/notices_system"_i18n, config::get().notices_system, [](bool on) {
         config::get().notices_system = on;
@@ -145,7 +151,7 @@ PreferencesTab::PreferencesTab()
 
     this->list.tiles({ { "pf_language", "language" }, { "pf_theme", "contrast" }, { "pf_palette", "palette" },
                        { "pf_text_size", "eye" } }, false);
-    this->list.apply({ { "pf_week_start", "calendar" }, { "pf_effects", "sparkle" }, { "pf_rail", "rail-auto" }, { "pf_look_shared", "palette" }, { "pf_start_tab", "home" }, { "pf_intro", "bolt" }, { "pf_notices_system", "chip" }, { "pf_notices_summary", "calendar" },
+    this->list.apply({ { "pf_week_start", "calendar" }, { "pf_effects", "sparkle" }, { "pf_rail", "rail-auto" }, { "pf_look_shared", "palette" }, { "pf_start_tab", "home" }, { "pf_intro", "bolt" }, { "pf_festive", "sparkle" }, { "pf_notices_system", "chip" }, { "pf_notices_summary", "calendar" },
                        { "pf_notices_reminders", "bell" }, { "pf_notices_ack_remind", "alert" }, { "pf_notices_others", "list" },
                        { "pf_support_reminder", "heart" } });
 }
@@ -162,6 +168,7 @@ void PreferencesTab::refresh()
     week_start->setDetailText(ui::day_name(ui::week_first()));
     start_tab->setDetailText(tab_name(config::START_TABS[index_of(config::START_TABS, cfg.start_tab)]));
     intro->setOn(cfg.intro, false);
+    festive->setOn(cfg.festive, false);
     notices_system->setOn(cfg.notices_system, false);
     notices_summary->setOn(cfg.notices_summary, false);
     notices_reminders->setOn(cfg.notices_reminders, false);
