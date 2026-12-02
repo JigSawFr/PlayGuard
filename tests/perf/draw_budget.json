@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "screens": {
+    "today": {
+      "draw_calls": 1632,
+      "triangles": 27843
+    },
+    "games": {
+      "draw_calls": 1761,
+      "triangles": 32101
+    },
+    "console": {
+      "draw_calls": 1616,
+      "triangles": 26844
+    }
+  }
+}
