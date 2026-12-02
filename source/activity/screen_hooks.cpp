@@ -14,9 +14,11 @@
 #include <aurore/cadran/ui/hooks.hpp>
 #include <aurore/cadran/ui/prefs.hpp>
 
+#include "action/export_flow.hpp"
 #include "action/fw_gate.hpp"
 #include "action/ha_update_flow.hpp"
 #include "action/hbmenu_lock.hpp"
+#include "action/log_logic.hpp"
 #include "action/others_update.hpp"
 #include "action/pin_lock.hpp"
 #include "action/sys_update_flow.hpp"
@@ -31,6 +33,8 @@
 #include "activity/main_activity.hpp"
 #include "activity/notices_activity.hpp"
 #include "tab/dev_tab.hpp"
+#include "util/sync_files.hpp"
+#include "util/table_export.hpp"
 #include "app.hpp"
 #include "core/sim_env.h"
 #include "core/sysinfo.h"
@@ -334,6 +338,28 @@ void install_screen_hooks()
         }
         closedir(d);
         return true;
+    };
+    // The journal screen (boreale-kit): the agent's file and what it answers over IPC,
+    // the settings written into agent.conf, and the table export of the lines shown.
+    a.agent_log_file = []() { return sync_files::agent_log_file(); };
+    a.agent_log_lines = []() { return sync_flow::log_lines(); };
+    a.save_agent_log = [](const std::string& level, int max_kb, int keep_files, bool* changed, std::string* error) {
+        return sync_files::save_agent_log(level, max_kb, keep_files, changed, error);
+    };
+    a.export_log = [](const std::vector<log_logic::Line>& shown) {
+        table_export::Table t;
+        t.title    = "PlayGuard — " + "playguard/sync/log"_i18n;
+        t.subtitle = ui::now_stamp();
+        t.sheet    = "playguard/sync/log"_i18n;
+        t.columns  = {
+            { "when", "playguard/history/when"_i18n, false },
+            { "level", "kit/log/level"_i18n, false },
+            { "module", "kit/log/module"_i18n, false },
+            { "text", "playguard/history/columns/details"_i18n, false },
+        };
+        for (const log_logic::Line& l : shown)
+            t.rows.push_back({ l.time, log_logic::level_name(l.level), l.module, l.text });
+        export_flow::choose("export journal", "journal", [t]() { return t; });
     };
     a.notice_set = [](const std::string& id, const std::string& title, const std::string& text, const std::string& button,
                       std::function<void()> action, bool action_needed) {

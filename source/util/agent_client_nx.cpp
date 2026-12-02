@@ -7,6 +7,9 @@
 #include <cstring>
 #include <switch.h>
 
+#include <aurore.hpp>
+#include <string>
+
 #include "app.hpp"
 
 namespace agent_client
@@ -42,6 +45,8 @@ bool available()
     return s_open || has_service(AGENT_SERVICE_NAME);
 }
 
+static Result send_buffer(u32 cmd, const void* data, size_t size);
+
 bool open(AgentHelloReply* reply, Result* rc_out)
 {
     std::memset(reply, 0, sizeof(*reply));
@@ -62,7 +67,18 @@ bool open(AgentHelloReply* reply, Result* rc_out)
         close();
         return false;
     }
-    if (!reply->accepted) close();   // another protocol: nothing more to say
+    if (!reply->accepted) {
+        close();   // another protocol: nothing more to say
+        return true;
+    }
+    // Hello's version field is cut at AGENT_WIRE_VERSION_MAX - 1 characters: a longer build
+    // ("1.10.0-dev.12345+abcdef0") goes whole in its own command. An agent from before it
+    // answers AGENT_RC_UNKNOWN_CMD and keeps the cut one: not an error.
+    const std::string whole = app::build(256);
+    if (whole.size() >= AGENT_WIRE_VERSION_MAX) {
+        const Result vrc = send_buffer(AgentCmd_SetAppVersion, whole.data(), whole.size());
+        aurore::Logger::debug("agent: whole version sent ({} characters): {:#x}", whole.size(), (unsigned)vrc);
+    }
     return true;
 }
 

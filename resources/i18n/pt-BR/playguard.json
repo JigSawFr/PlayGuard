@@ -715,7 +715,6 @@
     },
     "tiles": {
         "games": "Jogos instalados",
-        "upload": "Enviar um relatório…",
         "weekdays": "Segunda a sexta…",
         "weekend": "Fim de semana…",
         "copy_today": "Copiar {} para todos",
@@ -723,12 +722,7 @@
         "start_tab": "Abrir em"
     },
     "tools": {
-        "section_diag": "Diagnóstico",
-        "section_reports": "Relatórios",
         "section_system": "Sistema",
-        "export": "Exportar relatório de diagnóstico",
-        "export_note": "Salvo em {}. Anexe-o a um relato de bug. Ele nunca contém o PIN nem o número de série.",
-        "section_start": "Para começar",
         "section_backup": "Backup das configurações",
         "section_update": "Atualizações",
         "backup_save": "Fazer backup das configurações",
@@ -790,13 +784,8 @@
         "data": "Pasta de dados",
         "license": "Licença",
         "source": "Código-fonte",
-        "update": "Procurar atualizações",
-        "update_daily": "Procurar atualizações todos os dias",
-        "sphaira_entry": "Entrada no menu GitHub do sphaira",
-        "update_last": "Última verificação: {}",
         "flag_read_only": "somente leitura",
         "flag_dev": "desenvolvedor",
-        "upload_note": "Envia um relatório para um gist secreto da sua conta do GitHub (faça login antes, se precisar) e mostra o link com um QR code: passe-o para quem está ajudando ou abra um relatório de bug com ele.",
         "storage_note_emummc": "Você está na emuMMC: a sysMMC tem seu próprio controle dos pais, que o PlayGuard não consegue ver daqui. Configure-o lá também ou oculte o menu de inicialização do hekate.",
         "storage_note_sysmmc": "Você está na sysMMC e há uma emuMMC configurada neste cartão SD: ela tem seu próprio controle dos pais, que o PlayGuard não consegue ver daqui. Configure-o lá também ou oculte o menu de inicialização do hekate.",
         "games_ok": "{} jogos, todos OK",
@@ -1355,14 +1344,7 @@
             "auto": "Automático: completos na TV",
             "reduced": "Menos movimento"
         },
-        "section_logs": "Registros",
-        "log_level": "Nível registrado",
-        "log_max_kb": "Tamanho de um arquivo de registro",
-        "log_keep_files": "Arquivos anteriores mantidos",
-        "log_note": "O registro do app e o do agente da conexão remota seguem estas configurações. Depuração e Detalhado, oferecidos no modo desenvolvedor, registram muito mais e enchem os arquivos mais rápido. Um arquivo é cortado no tamanho escolhido e os anteriores são mantidos até o número escolhido.",
-        "size_kb": "{} KB",
-        "size_mb": "{} MB",
-        "log_open": "Abrir o registro do app"
+        "section_logs": "Registros"
     },
     "backup": {
         "saved": "Backup das configurações feito: {}",
@@ -1405,14 +1387,8 @@
     },
     "dev": {
         "section": "Desenvolvedor",
-        "section_measure": "Medições",
         "section_firmware": "Firmware",
         "build_id": "Build",
-        "crypto": "Criptografia (AES, SHA-256)",
-        "crypto_bench": "Teste de desempenho da criptografia",
-        "mode": "Modo de desenvolvedor",
-        "read_only": "Modo somente leitura",
-        "report": "Mostrar o relatório de diagnóstico",
         "report_title": "Relatório de diagnóstico",
         "pt_block": "Comparar bloco do tempo de jogo",
         "pt_block_intro": "Salvar as configurações atuais do tempo de jogo como referência?\n\nDepois, altere uma configuração no app Controle dos pais do Nintendo Switch, deixe o console sincronizar e volte aqui: o PlayGuard lista os valores que mudaram. É assim que dá para decifrar as configurações que o PlayGuard ainda não mostra (hora de dormir, só alarme ou suspender o software).",
@@ -1427,13 +1403,7 @@
         "pt_block_new": "Nova referência",
         "pt_log": "Registrar o limite de tempo de jogo",
         "pt_log_note": "A cada 30 s enquanto o PlayGuard está aberto, uma linha com o que o limite de tempo de jogo informa (tempo restante, tempo usado, 1459, o bloco de configurações) em logs/play_timer/log.csv, e outra logo após cada alteração feita pelo PlayGuard, dizendo qual. Um relógio que mudou mais do que o tempo decorrido também é anotado. Deixe o PlayGuard aberto depois da meia-noite, ou até o tempo acabar, para ver o que o console faz então. Enviado com o relatório de diagnóstico.",
-        "clear_cache": "Limpar o cache",
-        "clear_logs": "Excluir os arquivos de log",
         "pt_log_on": "Registrando a cada 30 s em {}",
-        "frame_stats": "Estatísticas de imagem",
-        "frame_stats_note": "Uma linha por segundo enquanto o PlayGuard está aberto, em logs/frame_stats.txt: o modo (TV ou portátil) e o tamanho da imagem, a tela mostrada, as imagens por segundo, o tempo de cálculo da interface por imagem (média e máximo, em ms), o intervalo entre duas imagens (média e máximo) e quantas imagens chegaram atrasadas (mais de 20 ms). Para comparar telas, ou o halo de fundo ligado e desligado: deixe cada tela 30 s sem tocar em nada, em modo TV e depois portátil. O arquivo recomeça sempre que isto é ativado.",
-        "frame_stats_on": "Uma linha por segundo em {}",
-        "frame_stats_wait": "Primeira linha dentro de um segundo…",
         "gate": "Mostrar de novo a tela de firmware",
         "forget": "Esquecer a escolha de firmware",
         "forgotten": "A escolha de firmware será pedida de novo na próxima vez que o app for aberto.",
@@ -1453,15 +1423,10 @@
         "migration_icons_detail": "Pasta de ícones própria do PlayGuard removida",
         "migrations_confirm": "Executar",
         "migrations_done": "Migrações executadas de novo ({} etapas). Itens movidos: {}. Os detalhes estão no log de sessão.",
-        "mode_off_body": "Desativar o modo de desenvolvedor? As ferramentas saem de Sobre › Desenvolvedor e a gravação do tempo de jogo para. Sete toques em Y em Sobre › Versão as trazem de volta.",
-        "mode_off_confirm": "Desativar",
-        "read_only_off_body": "Sair do modo somente leitura? O PlayGuard poderá voltar a alterar o controle dos pais e o relógio do console.",
-        "read_only_off_confirm": "Permitir alterações",
         "already_on": "O modo de desenvolvedor já está ativado.",
         "enabled": "Modo de desenvolvedor ativado: veja Sobre › Desenvolvedor.",
         "presses_left": "Pressione mais {} vezes para ativar o modo de desenvolvedor.",
         "presses_left_one": "Pressione mais 1 vez para ativar o modo de desenvolvedor.",
-        "glow": "Halo de fundo",
         "self_test": "Autoteste do console",
         "self_test_written": "Salvo em {}: cole no pull request.",
         "self_test_not_written": "Não salvo: {}",
@@ -1473,10 +1438,7 @@
         "sign_in": "Entrar no GitHub para as compilações do main e dos pull requests",
         "open_github": "Ver no GitHub"
     },
-    "github": {
-        "not_signed_in": "Não conectado",
-        "signed_in_short": "Conectado"
-    },
+    "github": {},
     "toast": {
         "relocked": "Controle dos pais bloqueado de novo.",
         "relock_err": "Não foi possível bloquear de novo o controle dos pais",
@@ -1632,34 +1594,6 @@
         "amiibo": "Configurações de amiibo",
         "maintenance": "Modo de manutenção"
     },
-    "log": {
-        "none_shown": "Nenhuma linha deste tipo.",
-        "source": "Origem",
-        "sources": {
-            "0": "Agente",
-            "1": "App"
-        },
-        "level": "Nível exibido",
-        "levels": {
-            "0": "Erro",
-            "1": "Aviso",
-            "2": "Info",
-            "3": "Depuração",
-            "4": "Detalhado"
-        },
-        "level_notes": {
-            "0": "Só as falhas",
-            "1": "As falhas e as etapas degradadas",
-            "2": "O que o app faz (padrão)",
-            "3": "As etapas com durações, códigos e estados",
-            "4": "Cada troca, linha por linha: arquivos grandes"
-        },
-        "module": "Módulo",
-        "module_all": "Todos",
-        "recorded": "Nível registrado",
-        "bottom": "Ir para a última linha",
-        "count": "{} de {} linhas"
-    },
     "sync": {
         "title": "Acesso remoto",
         "intro": "Conecta este console a um broker MQTT (o app Mosquitto do Home Assistant, ou outro qualquer): o Home Assistant passa a mostrar o estado e o tempo de jogo dele, e pode enviar ordens a ele. A conexão funciona enquanto o PlayGuard está aberto, ou o tempo todo com o agente Boréale (Boréale › Agente Boréale), que a mantém para todos os homebrews Boréale. As configurações do broker ficam salvas em {}, o resto em {}.",
@@ -1669,7 +1603,6 @@
         "sync_now_done": "Tudo está sendo publicado de novo.",
         "not_running": "A conexão não está ativa: ative-a e preencha o broker primeiro.",
         "log": "Registro",
-        "log_empty": "Nada registrado ainda.",
         "section_broker": "Broker (MQTT)",
         "broker": "Configurações do broker",
         "none": "Não definido",

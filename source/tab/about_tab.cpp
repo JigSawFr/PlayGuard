@@ -23,27 +23,8 @@ AboutTab::AboutTab()
 {
     namespace kit = cadran::kit;
     support_note->setSingleLine(false);
-    update_cell->registerClickAction([](aurore::View*) {
-        update_flow::check_now();
-        return true;
-    });
-
-    // How PlayGuard updates (checking now is the line above).
-    update_daily->init("playguard/tools/update_daily"_i18n, config::get().update_daily, [](bool on) {
-        config::get().update_daily = on;
-        ui::save_config();
-    });
-    update_via->registerClickAction([this](aurore::View*) {
-        update_flow::choose_method(this->refresher());
-        return true;
-    });
-    // PlayGuard's own entry in sphaira's GitHub menu (written when sphaira is
-    // there, removed when off).
-    sphaira_entry->init("playguard/tools/sphaira_entry"_i18n, config::get().sphaira_entry, [](bool on) {
-        config::get().sphaira_entry = on;
-        ui::save_config();
-        update_flow::sync_sphaira_entry();
-    });
+    // The Updates lines: boreale-kit's (check now, every day, how, sphaira's menu).
+    updates = updates_rows::add(updates_box, this->refresher());
     // The guide again (Help & diagnostics also has it).
     first_steps->setDetailText(ui::opens());
     first_steps->registerClickAction([](aurore::View*) {
@@ -140,9 +121,10 @@ AboutTab::AboutTab()
         hero->addView(text);
         column->addView(hero, 0);
     }
-    this->list.apply({ { "ab_update", "download" }, { "ab_update_daily", "calendar" }, { "ab_update_via", "server" },
-                       { "ab_sphaira_entry", "download" }, { "ab_first_steps", "sparkle" }, { "ab_help", "tools" }, { "ab_dev", "code" },
-                       { "ab_credits", "user" } });
+    std::vector<std::pair<const char*, const char*>> icons = { { "ab_first_steps", "sparkle" }, { "ab_help", "tools" },
+                                                                { "ab_dev", "code" }, { "ab_credits", "user" } };
+    for (const auto& i : updates_rows::ICONS) icons.emplace_back(i.id, i.icon);
+    this->list.apply(icons);
 }
 
 void AboutTab::count_version_press()
@@ -170,7 +152,6 @@ void AboutTab::count_version_press()
 void AboutTab::refresh()
 {
     const auto& cfg = config::get();
-    update_cell->setDetailText(cfg.update_checked.empty() ? "" : aurore::getStr("playguard/tools/update_last", cfg.update_checked));
     std::string flags;
     if (app::read_only()) flags += " · " + "playguard/tools/flag_read_only"_i18n;
     if (app::dev_mode()) flags += " · " + "playguard/tools/flag_dev"_i18n;
@@ -179,9 +160,7 @@ void AboutTab::refresh()
     // With the newer release the last update check found, as in Console.
     bool newer = false;
     const std::string status = sys_notes_flow::status_text(sys_notes::Which::PlayGuard, &newer) + commit + flags;
-    update_daily->setOn(cfg.update_daily, false);
-    update_via->setDetailText(update_flow::method_text());
-    sphaira_entry->setOn(cfg.sphaira_entry, false);
+    updates_rows::refresh(updates);
     ui::set_visible(dev.getView(), app::dev_mode());
     this->list.sync();
     if (this->version_line) {

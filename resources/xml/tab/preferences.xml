@@ -51,10 +51,10 @@
             <aurore:BooleanCell id="pf_notices_others"/>
             <aurore:BooleanCell id="pf_support_reminder"/>
             <aurore:Header title="@i18n/playguard/prefs/section_logs" marginTop="24" marginBottom="8"/>
-            <aurore:DetailCell id="pf_log_open" title="@i18n/playguard/prefs/log_open" opens="true"/>
-            <aurore:DetailCell id="pf_log_level" title="@i18n/playguard/prefs/log_level"/>
-            <aurore:DetailCell id="pf_log_max_kb" title="@i18n/playguard/prefs/log_max_kb"/>
-            <aurore:DetailCell id="pf_log_keep_files" title="@i18n/playguard/prefs/log_keep_files"/>
+            <aurore:DetailCell id="pf_log_open" title="@i18n/kit/log/open" opens="true"/>
+            <aurore:DetailCell id="pf_log_level" title="@i18n/kit/log/recorded"/>
+            <aurore:DetailCell id="pf_log_max_kb" title="@i18n/kit/log/max_kb"/>
+            <aurore:DetailCell id="pf_log_keep_files" title="@i18n/kit/log/keep_files"/>
             <aurore:DetailCell id="pf_logs_keep" title="@i18n/playguard/tools/logs_keep"/>
             <aurore:DetailCell id="pf_logs_days" title="@i18n/playguard/tools/logs_keep_days"/>
             <aurore:DetailCell id="pf_logs_mb" title="@i18n/playguard/tools/logs_keep_mb"/>

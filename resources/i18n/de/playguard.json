@@ -715,7 +715,6 @@
     },
     "tiles": {
         "games": "Installierte Spiele",
-        "upload": "Bericht senden…",
         "weekdays": "Montag bis Freitag…",
         "weekend": "Wochenende…",
         "copy_today": "{} auf alle kopieren",
@@ -723,12 +722,7 @@
         "start_tab": "Start-Tab"
     },
     "tools": {
-        "section_diag": "Diagnose",
-        "section_reports": "Berichte",
         "section_system": "System",
-        "export": "Diagnosebericht exportieren",
-        "export_note": "Gespeichert in {}. Hängen Sie ihn an einen Fehlerbericht an. Er enthält nie die Geheimzahl oder die Seriennummer.",
-        "section_start": "Erste Schritte",
         "section_backup": "Sicherung der Einstellungen",
         "section_update": "Updates",
         "backup_save": "Einstellungen sichern",
@@ -790,13 +784,8 @@
         "data": "Datenordner",
         "license": "Lizenz",
         "source": "Quellcode",
-        "update": "Nach Updates suchen",
-        "update_daily": "Täglich nach Updates suchen",
-        "sphaira_entry": "Eintrag im GitHub-Menü von sphaira",
-        "update_last": "Zuletzt geprüft: {}",
         "flag_read_only": "schreibgeschützt",
         "flag_dev": "Entwickler",
-        "upload_note": "Sendet einen Bericht in einen geheimen Gist Ihres GitHub-Kontos (bei Bedarf zuerst anmelden) und zeigt seinen Link mit einem QR-Code: Geben Sie ihn an die Person weiter, die Ihnen hilft, oder eröffnen Sie damit einen Fehlerbericht.",
         "storage_note_emummc": "Dies ist die emuMMC: Die sysMMC hat eigene Altersbeschränkungen, die PlayGuard von hier aus nicht sieht. Legen Sie sie dort ebenfalls fest oder blenden Sie das Startmenü von hekate aus.",
         "storage_note_sysmmc": "Dies ist die sysMMC, und auf dieser SD-Karte ist eine emuMMC eingerichtet: Sie hat eigene Altersbeschränkungen, die PlayGuard von hier aus nicht sieht. Legen Sie sie dort ebenfalls fest oder blenden Sie das Startmenü von hekate aus.",
         "games_ok": "{} Spiele, alle in Ordnung",
@@ -1355,14 +1344,7 @@
             "auto": "Automatisch: vollständig am Fernseher",
             "reduced": "Weniger Bewegung"
         },
-        "section_logs": "Protokolle",
-        "log_level": "Aufgezeichnete Stufe",
-        "log_max_kb": "Größe einer Protokolldatei",
-        "log_keep_files": "Ältere Dateien behalten",
-        "log_note": "Das Protokoll der App und das des Agenten der Fernverbindung folgen diesen Einstellungen. Debug und Verbose, im Entwicklermodus wählbar, zeichnen viel mehr auf und füllen die Dateien schneller. Eine Datei wird bei der gewählten Größe getrennt, die älteren bleiben bis zur gewählten Anzahl erhalten.",
-        "size_kb": "{} KB",
-        "size_mb": "{} MB",
-        "log_open": "Protokoll der App öffnen"
+        "section_logs": "Protokolle"
     },
     "backup": {
         "saved": "Einstellungen gesichert: {}",
@@ -1405,14 +1387,8 @@
     },
     "dev": {
         "section": "Entwickler",
-        "section_measure": "Messungen",
         "section_firmware": "Firmware",
         "build_id": "Build",
-        "crypto": "Verschlüsselung (AES, SHA-256)",
-        "crypto_bench": "Verschlüsselungs-Benchmark",
-        "mode": "Entwicklermodus",
-        "read_only": "Schreibschutzmodus",
-        "report": "Diagnosebericht anzeigen",
         "report_title": "Diagnosebericht",
         "pt_block": "Spielzeit-Block vergleichen",
         "pt_block_intro": "Die aktuellen Spielzeit-Einstellungen als Referenz speichern?\n\nÄndern Sie dann eine Einstellung in der App für die Nintendo Switch-Altersbeschränkungen, lassen Sie die Konsole synchronisieren und kehren Sie hierher zurück: PlayGuard listet die geänderten Werte auf. So lassen sich die Einstellungen entschlüsseln, die PlayGuard noch nicht anzeigt (Gute-Nacht-Alarm, nur Alarm oder Software pausieren).",
@@ -1427,13 +1403,7 @@
         "pt_block_new": "Neue Referenz",
         "pt_log": "Spielzeit aufzeichnen",
         "pt_log_note": "Alle 30 s, solange PlayGuard geöffnet ist, eine Zeile mit dem, was die Spielzeit meldet (verbleibende Zeit, verbrauchte Zeit, 1459, der Einstellungsblock), in logs/play_timer/log.csv, und eine weitere direkt nach jeder Änderung durch PlayGuard, mit Angabe welcher. Eine Uhr, die sich weiter bewegt hat als die verstrichene Zeit, wird ebenfalls vermerkt. Lassen Sie PlayGuard über Mitternacht oder bis zum Ende der Zeit geöffnet, um zu sehen, was die Konsole dann tut. Wird mit dem Diagnosebericht gesendet.",
-        "clear_cache": "Cache leeren",
-        "clear_logs": "Protokolldateien löschen",
         "pt_log_on": "Aufzeichnung alle 30 s in {}",
-        "frame_stats": "Bildstatistik",
-        "frame_stats_note": "Eine Zeile pro Sekunde, solange PlayGuard offen ist, in logs/frame_stats.txt: der Modus (TV oder Handheld) und die Bildgröße, der angezeigte Bildschirm, die Bilder pro Sekunde, die Rechenzeit der Oberfläche pro Bild (Mittel und Maximum, in ms), der Abstand zwischen zwei Bildern (Mittel und Maximum) und wie viele Bilder zu spät kamen (über 20 ms). Um Bildschirme oder den Hintergrundschein an und aus zu vergleichen: jeden Bildschirm 30 s ohne Eingabe stehen lassen, im TV-Modus, dann im Handheld-Modus. Die Datei beginnt bei jedem Einschalten neu.",
-        "frame_stats_on": "Eine Zeile pro Sekunde in {}",
-        "frame_stats_wait": "Erste Zeile in einer Sekunde…",
         "gate": "Firmware-Bildschirm wieder zeigen",
         "forget": "Firmware-Wahl vergessen",
         "forgotten": "Die Firmware-Wahl wird beim nächsten Start erneut abgefragt.",
@@ -1453,15 +1423,10 @@
         "migration_icons_detail": "PlayGuards eigener Symbolordner entfernt",
         "migrations_confirm": "Ausführen",
         "migrations_done": "Migrationen erneut ausgeführt ({} Schritte). Verschobene Einträge: {}. Die Einzelheiten stehen im Sitzungsprotokoll.",
-        "mode_off_body": "Entwicklermodus ausschalten? Seine Werkzeuge verschwinden aus Info › Entwickler und die Spielzeit-Aufzeichnung endet. Sieben Drücke auf Y bei Info › Version holen sie zurück.",
-        "mode_off_confirm": "Ausschalten",
-        "read_only_off_body": "Schreibschutzmodus verlassen? PlayGuard kann dann die Altersbeschränkungen und die Uhr der Konsole wieder ändern.",
-        "read_only_off_confirm": "Änderungen erlauben",
         "already_on": "Der Entwicklermodus ist bereits aktiv.",
         "enabled": "Entwicklermodus aktiv: siehe Info › Entwickler.",
         "presses_left": "Noch {} Mal drücken, um den Entwicklermodus zu aktivieren.",
         "presses_left_one": "Noch 1 Mal drücken, um den Entwicklermodus zu aktivieren.",
-        "glow": "Hintergrundschein",
         "self_test": "Selbsttest der Konsole",
         "self_test_written": "Gespeichert in {}: in den Pull-Request einfügen.",
         "self_test_not_written": "Nicht gespeichert: {}",
@@ -1473,10 +1438,7 @@
         "sign_in": "Bei GitHub anmelden für die Builds von main und Pull Requests",
         "open_github": "Auf GitHub ansehen"
     },
-    "github": {
-        "not_signed_in": "Nicht angemeldet",
-        "signed_in_short": "Angemeldet"
-    },
+    "github": {},
     "toast": {
         "relocked": "Altersbeschränkungen wieder aktiviert.",
         "relock_err": "Altersbeschränkungen konnten nicht wieder aktiviert werden",
@@ -1632,34 +1594,6 @@
         "amiibo": "amiibo-Einstellungen",
         "maintenance": "Wartungsmodus"
     },
-    "log": {
-        "none_shown": "Keine Zeile dieser Art.",
-        "source": "Quelle",
-        "sources": {
-            "0": "Agent",
-            "1": "App"
-        },
-        "level": "Angezeigte Stufe",
-        "levels": {
-            "0": "Fehler",
-            "1": "Warnung",
-            "2": "Info",
-            "3": "Debug",
-            "4": "Verbose"
-        },
-        "level_notes": {
-            "0": "Nur Fehler",
-            "1": "Fehler und eingeschränkte Schritte",
-            "2": "Was die App tut (Standard)",
-            "3": "Schritte mit Dauer, Codes und Zuständen",
-            "4": "Jeder Austausch, Zeile für Zeile: große Dateien"
-        },
-        "module": "Modul",
-        "module_all": "Alle",
-        "recorded": "Aufgezeichnete Stufe",
-        "bottom": "Zur letzten Zeile",
-        "count": "{} von {} Zeilen"
-    },
     "sync": {
         "title": "Fernzugriff",
         "intro": "Verbindet diese Konsole mit einem MQTT-Broker (der Mosquitto-App von Home Assistant oder einem anderen): Home Assistant zeigt dann ihren Status und ihre Spielzeit an und kann ihr Befehle senden. Die Verbindung läuft, solange PlayGuard geöffnet ist, oder ständig mit dem Boréale-Agenten (Boréale › Boréale-Agent), der sie für alle Boréale-Homebrews aufrechterhält. Die Einstellungen des Brokers werden in {} gespeichert, die übrigen in {}.",
@@ -1669,7 +1603,6 @@
         "sync_now_done": "Alles wird erneut veröffentlicht.",
         "not_running": "Die Verbindung läuft nicht: Schalten Sie sie ein und tragen Sie zuerst den Broker ein.",
         "log": "Protokoll",
-        "log_empty": "Noch nichts protokolliert.",
         "section_broker": "Broker (MQTT)",
         "broker": "Broker-Einstellungen",
         "none": "Nicht festgelegt",

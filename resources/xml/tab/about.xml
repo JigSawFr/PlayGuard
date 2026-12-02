@@ -30,11 +30,8 @@
             paddingTop="@style/aurore/tab_frame/content_padding_top_bottom"
             paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom">
 
-            <aurore:Header title="@i18n/playguard/tools/section_update" marginBottom="8"/>
-            <aurore:DetailCell id="ab_update" title="@i18n/playguard/tools/update"/>
-            <aurore:BooleanCell id="ab_update_daily"/>
-            <aurore:DetailCell id="ab_update_via" title="@i18n/kit/tools/update_via"/>
-            <aurore:BooleanCell id="ab_sphaira_entry"/>
+            <!-- The Updates lines are boreale-kit's (view/updates_rows), added by AboutTab. -->
+            <aurore:Box id="ab_updates" width="auto" height="auto" axis="column" alignItems="stretch"/>
             <aurore:Header title="@i18n/playguard/about/section_help" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="ab_first_steps" title="@i18n/playguard/onboarding/open"/>
             <aurore:DetailCell id="ab_help" title="@i18n/kit/prefs/help"/>

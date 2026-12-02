@@ -715,7 +715,6 @@
     },
     "tiles": {
         "games": "インストール済み",
-        "upload": "レポートを送信…",
         "weekdays": "月曜日～金曜日…",
         "weekend": "週末…",
         "copy_today": "{}を全曜日にコピー",
@@ -723,12 +722,7 @@
         "start_tab": "起動時のタブ"
     },
     "tools": {
-        "section_diag": "診断",
-        "section_reports": "レポート",
         "section_system": "システム",
-        "export": "診断レポートをエクスポート",
-        "export_note": "{}に保存されます。不具合報告に添付してください。暗証番号やシリアル番号は含まれません。",
-        "section_start": "はじめに",
         "section_backup": "設定のバックアップ",
         "section_update": "アップデート",
         "backup_save": "設定をバックアップ",
@@ -790,13 +784,8 @@
         "data": "データフォルダー",
         "license": "ライセンス",
         "source": "ソースコード",
-        "update": "アップデートを確認",
-        "update_daily": "毎日アップデートを確認",
-        "sphaira_entry": "sphairaのGitHubメニューに登録",
-        "update_last": "最終確認：{}",
         "flag_read_only": "閲覧のみ",
         "flag_dev": "開発者",
-        "upload_note": "レポートを GitHub アカウントのシークレット gist に送信し（必要ならまずサインイン）、リンクを QR コードで表示します。サポートしてくれる人に渡すか、バグ報告に使ってください。",
         "storage_note_emummc": "現在はemuMMCです。sysMMCには別のみまもり設定があり、PlayGuardはここからは確認できません。そちらでも設定するか、hekateの起動メニューを非表示にしてください。",
         "storage_note_sysmmc": "現在はsysMMCで、このSDカードにはemuMMCも設定されています。emuMMCには別のみまもり設定があり、PlayGuardはここからは確認できません。そちらでも設定するか、hekateの起動メニューを非表示にしてください。",
         "games_ok": "{}本、すべて正常",
@@ -1355,14 +1344,7 @@
             "auto": "自動：テレビではすべて",
             "reduced": "動きを減らす"
         },
-        "section_logs": "ログ",
-        "log_level": "記録レベル",
-        "log_max_kb": "ログファイルのサイズ",
-        "log_keep_files": "保持する古いファイル",
-        "log_note": "アプリのログとリモート接続エージェントのログは、この設定に従います。開発者モードで選べる「デバッグ」と「詳細」は、はるかに多く記録し、ファイルがすぐいっぱいになります。ファイルは設定したサイズで分割され、古いファイルは設定した数まで保持されます。",
-        "size_kb": "{} KB",
-        "size_mb": "{} MB",
-        "log_open": "アプリのログを開く"
+        "section_logs": "ログ"
     },
     "backup": {
         "saved": "設定をバックアップしました：{}",
@@ -1405,14 +1387,8 @@
     },
     "dev": {
         "section": "開発者",
-        "section_measure": "計測",
         "section_firmware": "ファームウェア",
         "build_id": "ビルド",
-        "crypto": "暗号化 (AES、SHA-256)",
-        "crypto_bench": "暗号化のベンチマーク",
-        "mode": "開発者モード",
-        "read_only": "閲覧のみモード",
-        "report": "診断レポートを表示",
         "report_title": "診断レポート",
         "pt_block": "プレイ時間ブロックを比較",
         "pt_block_intro": "現在のプレイ時間の設定を、基準として保存しますか？\n\n次に「Nintendo みまもり Switch」アプリで設定を1つだけ変更し、本体を同期させてからここに戻ってください。PlayGuardが変わった値を一覧にします。こうして、PlayGuardがまだ表示していない設定（おやすみアラーム、アラームのみ、ソフトの中断）を解読できます。",
@@ -1427,13 +1403,7 @@
         "pt_block_new": "新しい基準",
         "pt_log": "プレイ時間を記録",
         "pt_log_note": "PlayGuardを開いている間、30秒ごとにプレイ時間の報告内容（残り時間、使った時間、1459、設定ブロック）を1行ずつlogs/play_timer/log.csvに書き、PlayGuardが変更を行うたびに、その内容を示す行をもう1行書きます。経過時間より大きく動いた時計も記録します。日付が変わるまで、または時間切れになるまでPlayGuardを開いたままにすると、そのとき本体が何をするか確認できます。診断レポートと一緒に送られます。",
-        "clear_cache": "キャッシュを消去",
-        "clear_logs": "ログファイルを削除",
         "pt_log_on": "30秒ごとに{}へ記録中",
-        "frame_stats": "フレーム統計",
-        "frame_stats_note": "PlayGuard を開いている間、1秒ごとに1行を logs/frame_stats.txt に記録します：モード（TV または携帯）と画面サイズ、表示中の画面、1秒あたりのフレーム数、フレームごとの UI 計算時間（平均と最大、ms）、フレーム間隔（平均と最大）、遅れたフレームの数（20 ms 超）。画面どうしや、背景のグローのオンとオフを比べるには：各画面を何も触らず30秒表示し、TVモード、次に携帯モードで行います。オンにするたびにファイルは最初から書き直されます。",
-        "frame_stats_on": "1秒ごとに1行：{}",
-        "frame_stats_wait": "1秒後に最初の行…",
         "gate": "ファームウェア画面をもう一度表示",
         "forget": "ファームウェアの選択を忘れる",
         "forgotten": "次回の起動時に、ファームウェアの選択をもう一度確認します。",
@@ -1453,15 +1423,10 @@
         "migration_icons_detail": "PlayGuard 独自のアイコンフォルダーを削除",
         "migrations_confirm": "実行",
         "migrations_done": "移行をもう一度実行しました（{} ステップ）。移動した項目：{}。詳細はセッションログにあります。",
-        "mode_off_body": "開発者モードをOFFにしますか？「情報 › 開発者」の項目が消え、プレイ時間の記録も止まります。「情報」の「バージョン」でYを7回押すと元に戻ります。",
-        "mode_off_confirm": "OFFにする",
-        "read_only_off_body": "閲覧のみモードを終了しますか？PlayGuardが本体のみまもり設定と時計を再び変更できるようになります。",
-        "read_only_off_confirm": "変更を許可",
         "already_on": "開発者モードはすでにONです。",
         "enabled": "開発者モードをONにしました。「情報 › 開発者」を見てください。",
         "presses_left": "あと{}回押すと開発者モードになります。",
         "presses_left_one": "あと1回押すと開発者モードになります。",
-        "glow": "背景のグロー",
         "self_test": "本体のセルフテスト",
         "self_test_written": "{}に保存しました：プルリクエストに貼り付けてください。",
         "self_test_not_written": "保存できませんでした：{}",
@@ -1473,10 +1438,7 @@
         "sign_in": "main とプルリクエストのビルドを使うには GitHub にログイン",
         "open_github": "GitHub で見る"
     },
-    "github": {
-        "not_signed_in": "未ログイン",
-        "signed_in_short": "ログイン済み"
-    },
+    "github": {},
     "toast": {
         "relocked": "みまもり設定を再びロックしました。",
         "relock_err": "みまもり設定を再びロックできませんでした",
@@ -1632,34 +1594,6 @@
         "amiibo": "amiibo設定",
         "maintenance": "メンテナンスモード"
     },
-    "log": {
-        "none_shown": "この種類の行はありません。",
-        "source": "ソース",
-        "sources": {
-            "0": "エージェント",
-            "1": "アプリ"
-        },
-        "level": "表示レベル",
-        "levels": {
-            "0": "エラー",
-            "1": "警告",
-            "2": "情報",
-            "3": "デバッグ",
-            "4": "詳細"
-        },
-        "level_notes": {
-            "0": "失敗のみ",
-            "1": "失敗と機能低下したステップ",
-            "2": "アプリの動作（既定）",
-            "3": "ステップと所要時間・コード・状態",
-            "4": "すべてのやり取りを1行ずつ：大きなファイル"
-        },
-        "module": "モジュール",
-        "module_all": "すべて",
-        "recorded": "記録レベル",
-        "bottom": "最新の行へ",
-        "count": "{} / {} 行"
-    },
     "sync": {
         "title": "リモートアクセス",
         "intro": "この本体を MQTT ブローカー（Home Assistant の Mosquitto アプリ、またはほかのもの）に接続します。Home Assistant で本体の状態とプレイ時間を表示し、本体に指示を送れるようになります。接続は PlayGuard を開いている間、または Boréale エージェント（Boréale › Boréale エージェント）があれば常に動作し、すべての Boréale Homebrew の接続を保ちます。ブローカーの設定は {} に、その他は {} に保存されます。",
@@ -1669,7 +1603,6 @@
         "sync_now_done": "すべてを送信し直しています。",
         "not_running": "接続が動作していません。先に接続をオンにして、ブローカーを入力してください。",
         "log": "ログ",
-        "log_empty": "まだ記録はありません。",
         "section_broker": "ブローカー（MQTT）",
         "broker": "ブローカーの設定",
         "none": "未設定",
