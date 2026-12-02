@@ -1354,7 +1354,15 @@
             "full": "Altijd volledig",
             "auto": "Automatisch: volledig op de tv",
             "reduced": "Minder beweging"
-        }
+        },
+        "section_logs": "Logboeken",
+        "log_level": "Opgenomen niveau",
+        "log_max_kb": "Grootte van een logbestand",
+        "log_keep_files": "Oudere bestanden bewaard",
+        "log_note": "Het logboek van de app en dat van de agent van de externe verbinding volgen deze instellingen. Debug en Uitgebreid, beschikbaar in ontwikkelaarsmodus, leggen veel meer vast en vullen de bestanden sneller. Een bestand wordt op de gekozen grootte afgekapt en de oudere blijven bewaard tot het gekozen aantal.",
+        "size_kb": "{} KB",
+        "size_mb": "{} MB",
+        "log_open": "Logboek van de app openen"
     },
     "backup": {
         "saved": "Back-up van instellingen gemaakt: {}",
@@ -1625,16 +1633,32 @@
         "maintenance": "Onderhoudsmodus"
     },
     "log": {
-        "note": "Nieuwste eerst. Een oranje regel is een stop van de lus van de agent.",
-        "kind": "Soort",
-        "shown_count": "{}: {} regels",
         "none_shown": "Geen regel van dit soort.",
-        "filters": {
-            "0": "Alles",
-            "1": "App",
-            "2": "Verbinding op afstand",
-            "3": "Lus"
-        }
+        "source": "Bron",
+        "sources": {
+            "0": "Agent",
+            "1": "App"
+        },
+        "level": "Getoond niveau",
+        "levels": {
+            "0": "Fout",
+            "1": "Waarschuwing",
+            "2": "Info",
+            "3": "Debug",
+            "4": "Uitgebreid"
+        },
+        "level_notes": {
+            "0": "Alleen fouten",
+            "1": "Fouten en verminderde stappen",
+            "2": "Wat de app doet (standaard)",
+            "3": "Stappen met duur, codes en toestanden",
+            "4": "Elke uitwisseling, regel voor regel: grote bestanden"
+        },
+        "module": "Module",
+        "module_all": "Alle",
+        "recorded": "Opgenomen niveau",
+        "bottom": "Naar de laatste regel",
+        "count": "{} van {} regels"
     },
     "sync": {
         "title": "Toegang op afstand",

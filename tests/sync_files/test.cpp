@@ -405,11 +405,31 @@ static void test_agent()
     CHECK(paths::read_file(file, text) && text.find("check_versions=1\n") != std::string::npos);
     CHECK(text.find("future_key=7\n") != std::string::npos);
     // A newer version's file: read, never written over.
-    const std::string newer = "schema=2\ncheck_versions=0\n";
+    const std::string newer = "schema=99\ncheck_versions=0\n";
     CHECK(paths::atomic_write(file, newer));
     CHECK(sync_files::agent_written_by_newer() && !sync_files::load_agent().check_versions);
     CHECK(!sync_files::save_agent(sync_files::AgentSettings{true, true, "pool.ntp.org"}, &err));
     CHECK(paths::read_file(file, text) && text == newer);
+    bool changed = true;
+    CHECK(!sync_files::save_agent_log("debug", 512, 3, &changed, &err) && !changed);
+    CHECK(paths::read_file(file, text) && text == newer);
+    std::remove(file.c_str());
+
+    // The agent's journal (Preferences › Logs): nothing is written for the
+    // defaults, a change keeps the other keys, a level out of the list is Info.
+    CHECK(sync_files::save_agent_log("info", 512, 3, &changed) && !changed);
+    CHECK(!paths::read_file(file, text));
+    CHECK(paths::atomic_write(file, "schema=2\ncheck_clock=0\nfuture_key=7\n"));
+    CHECK(sync_files::save_agent_log("verbose", 1024, 5, &changed) && changed);
+    CHECK(paths::read_file(file, text));
+    CHECK(text.find("log_level=verbose\n") != std::string::npos && text.find("log_max_kb=1024\n") != std::string::npos &&
+          text.find("log_keep_files=5\n") != std::string::npos);
+    CHECK(text.find("check_clock=0\n") != std::string::npos && text.find("future_key=7\n") != std::string::npos);
+    CHECK(sync_files::save_agent_log("verbose", 1024, 5, &changed) && !changed);
+    // Limits outside the agent's are brought within them.
+    CHECK(sync_files::save_agent_log("nonsense", 100000, 0, &changed) && changed);
+    CHECK(paths::read_file(file, text) && text.find("log_level=info\n") != std::string::npos &&
+          text.find("log_max_kb=2048\n") != std::string::npos && text.find("log_keep_files=1\n") != std::string::npos);
     std::remove(file.c_str());
 }
 

@@ -7,6 +7,7 @@
 #include <aurore/cadran/ui/live_prefs.hpp>
 #include <aurore/cadran/util/text.hpp>
 
+#include "action/log_prefs_flow.hpp"
 #include "bl_notices.h"
 #include "core/platform.h"
 #include "core/sim_env.h"
@@ -168,6 +169,8 @@ void set_dev_mode(bool on, bool persist, const std::string& saved_text, const st
         config::get().dev_mode = on;
         ui::save_config(saved_text, failed_text);
     }
+    // Debug and Verbose are developer levels: they go with the mode.
+    log_prefs_flow::apply();
 }
 
 }   // namespace app

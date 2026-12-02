@@ -1354,7 +1354,15 @@
             "full": "Siempre completos",
             "auto": "Automático: completos en la TV",
             "reduced": "Menos movimiento"
-        }
+        },
+        "section_logs": "Registros",
+        "log_level": "Nivel registrado",
+        "log_max_kb": "Tamaño de un archivo de registro",
+        "log_keep_files": "Archivos anteriores conservados",
+        "log_note": "El registro de la app y el del agente del enlace remoto siguen estos ajustes. Depuración y Detallado, ofrecidos en modo desarrollador, registran mucho más y llenan los archivos más rápido. Un archivo se corta al tamaño elegido y los anteriores se conservan hasta el número elegido.",
+        "size_kb": "{} KB",
+        "size_mb": "{} MB",
+        "log_open": "Abrir el registro de la app"
     },
     "backup": {
         "saved": "Respaldo de la configuración guardado: {}",
@@ -1625,16 +1633,32 @@
         "maintenance": "Modo de mantenimiento"
     },
     "log": {
-        "note": "Las más recientes primero. Una línea ámbar es una parada del bucle del agente.",
-        "kind": "Tipo",
-        "shown_count": "{}: {} líneas",
         "none_shown": "Ninguna línea de este tipo.",
-        "filters": {
-            "0": "Todo",
-            "1": "App",
-            "2": "Enlace remoto",
-            "3": "Bucle"
-        }
+        "source": "Fuente",
+        "sources": {
+            "0": "Agente",
+            "1": "App"
+        },
+        "level": "Nivel mostrado",
+        "levels": {
+            "0": "Error",
+            "1": "Advertencia",
+            "2": "Info",
+            "3": "Depuración",
+            "4": "Detallado"
+        },
+        "level_notes": {
+            "0": "Solo los fallos",
+            "1": "Los fallos y los pasos degradados",
+            "2": "Lo que hace la app (por defecto)",
+            "3": "Los pasos con duraciones, códigos y estados",
+            "4": "Cada intercambio, línea a línea: archivos grandes"
+        },
+        "module": "Módulo",
+        "module_all": "Todos",
+        "recorded": "Nivel registrado",
+        "bottom": "Ir a la última línea",
+        "count": "{} de {} líneas"
     },
     "sync": {
         "title": "Acceso remoto",

@@ -1354,7 +1354,15 @@
             "full": "Sempre completi",
             "auto": "Automatico: completi sulla TV",
             "reduced": "Meno movimento"
-        }
+        },
+        "section_logs": "Registri",
+        "log_level": "Livello registrato",
+        "log_max_kb": "Dimensione di un file di registro",
+        "log_keep_files": "File precedenti conservati",
+        "log_note": "Il registro dell'app e quello dell'agente del collegamento remoto seguono queste impostazioni. Debug e Dettagliato, offerti in modalità sviluppatore, registrano molto di più e riempiono i file più in fretta. Un file viene tagliato alla dimensione scelta e quelli più vecchi sono conservati fino al numero scelto.",
+        "size_kb": "{} KB",
+        "size_mb": "{} MB",
+        "log_open": "Apri il registro dell'app"
     },
     "backup": {
         "saved": "Backup delle impostazioni eseguito: {}",
@@ -1625,16 +1633,32 @@
         "maintenance": "Modalità manutenzione"
     },
     "log": {
-        "note": "Le più recenti in alto. Una riga ambra è un arresto del ciclo dell'agente.",
-        "kind": "Tipo",
-        "shown_count": "{}: {} righe",
         "none_shown": "Nessuna riga di questo tipo.",
-        "filters": {
-            "0": "Tutto",
-            "1": "App",
-            "2": "Collegamento remoto",
-            "3": "Ciclo"
-        }
+        "source": "Fonte",
+        "sources": {
+            "0": "Agente",
+            "1": "App"
+        },
+        "level": "Livello mostrato",
+        "levels": {
+            "0": "Errore",
+            "1": "Avviso",
+            "2": "Info",
+            "3": "Debug",
+            "4": "Dettagliato"
+        },
+        "level_notes": {
+            "0": "Solo i guasti",
+            "1": "I guasti e i passaggi degradati",
+            "2": "Ciò che fa l'app (predefinito)",
+            "3": "I passaggi con durate, codici e stati",
+            "4": "Ogni scambio, riga per riga: file grandi"
+        },
+        "module": "Modulo",
+        "module_all": "Tutti",
+        "recorded": "Livello registrato",
+        "bottom": "Vai all'ultima riga",
+        "count": "{} di {} righe"
     },
     "sync": {
         "title": "Accesso remoto",
