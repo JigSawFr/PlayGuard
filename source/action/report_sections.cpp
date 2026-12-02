@@ -14,7 +14,10 @@
 #include "action/nintendo_dns.hpp"
 #include "action/sync_flow.hpp"
 #include "core/sysinfo.h"
+#include "core/sysmodule_nx.h"
+#include "util/agent_client.hpp"
 #include "util/diagnostics.hpp"
+#include "util/modules.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "util/paths.hpp"
 #include "util/sync_files.hpp"
@@ -42,6 +45,22 @@ std::string file_end(const std::string& file)
 std::string agent_files_section()
 {
     std::string out = "\n=== Agent files ===\n";
+    // Whether the agent is there at all: a console where it is not installed, not set to start at
+    // boot, or no longer running reports nothing while PlayGuard is closed, and none of the files
+    // below says so (the watchdog only speaks while the agent runs).
+    {
+        const modules::Module& agent = modules::get(modules::Id::Agent);
+        const modules::State st = modules::state(paths::sd_root(), agent);
+        Result rc = 0;
+        const bool running = sysmodule_running(agent.tid, &rc);
+        out += std::format("--- agent module ---\ninstalled   : {}\nat boot     : {} (flags/boot2.flag)\n"
+                           "update kept : {} (exefs.nsp.bak: an update not confirmed)\nversion     : {}\n"
+                           "running     : {}{}\npg:agent    : {}\n",
+                           st.installed ? "yes" : "no", st.at_boot ? "yes" : "no", st.backup ? "yes" : "no",
+                           st.version.empty() ? "(none)" : st.version, running ? "yes" : "no",
+                           R_FAILED(rc) ? std::format(" (could not be told: 0x{:08X})", (unsigned)rc) : "",
+                           agent_client::available() ? "registered" : "not registered");
+    }
     out += "--- " + sync_files::app_file() + " ---\n" + file_end(sync_files::app_file());
     const std::string watchdog = sync_files::system_dir() + "/agent_watchdog.log";
     out += "--- agent_watchdog.log (end) ---\n" + file_end(watchdog);
