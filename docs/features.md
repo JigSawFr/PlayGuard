@@ -55,6 +55,7 @@ PlayGuard's look is called Cadran: an icon rail for the tabs, a navy or cool-whi
   - The 25 % come from a 55" TV in 4K: the smallest text (15 px) is then 14.6 mm high in capitals, 20′ of arc from 2.5 m, where reading is comfortable (16′ in normal size, the bare minimum).
 - **Visual effects** (*Preferences*): *Automatic: full on the TV* keeps the background glow and every movement of the look while the console is on its dock: the screens and their lines rising into place, the ring drawing itself and sweeping to a new value, the beat of the child screen's ring in its last minutes, the small answers to a press. In hand (handheld or on its stand, charging or not) it leaves all of them out, and docking the console brings them back. *Always full*, the default, keeps them in hand too. *Reduced motion* leaves out every movement for show, on the dock too, and keeps the glow: for whom motion tires.
 - **Sidebar** (*Preferences*): *Automatic: open to choose a tab*, the default, keeps the sidebar on its icons while a tab has the focus, so the tab has the room; back on the sidebar (Ⓑ or ← from a tab, or a touch on an icon), it opens over the tab with the names, and folds again once a tab is entered (→, Ⓐ or a touch on the tab). The tab keeps its width either way: nothing moves under it. *Always open* keeps the names beside the icons, as before; *Icons only* keeps the icons alone, the tabs wider. Folded, a tab's amber badge sits on its icon's corner.
+- **Logs** (*Preferences*): *Journal ›* opens the journal as a terminal (the agent's or the app's: time, level, module, text; scroll, filter by level, module or search, export). *Level recorded* is Error, Warning, Info, Debug or Verbose (Debug and Verbose only while developer mode is on); *Size of a file* and *Files kept* set the rotation of the app's and the agent's journal files. *Reports kept ›* sets how many saved reports, crash files, session logs and links of reports sent online are kept, by number, age or size.
 - **Undo:** after a change is saved, **ZR** *Undo* stays in the footer for a few seconds: it opens that change in the change history, to put the previous value back. An empty change history says so in a card.
 
 ## Notifications — what needs you, from any tab
@@ -568,7 +569,7 @@ Under *Help*: *First steps*, then *Help & diagnostics ›*, a screen of its own:
 
 - **Developer**: *Developer mode*, *Read-only mode* and installing another build.
 - **System**: the firmware, Atmosphère and PlayGuard builds, how PlayGuard was launched (an application over a game or from its HOME icon, or an applet) and its data folder.
-- **Reports**: the diagnostic report, *Reports kept ›* (a screen with how many saved reports, crash files, session logs and links of reports sent online are kept, by number, age or size), clearing the cache and deleting the log files.
+- **Reports**: the diagnostic report, clearing the cache and deleting the log files.
 - **Measures**: recording the play timer, frame statistics, the background glow, encryption and its benchmark.
 - **Firmware**: the console self-test, the play-timer block comparison, the firmware screen again and the migrations again. See [Developer mode](troubleshooting.md#developer-mode-investigating-a-new-firmware).
 

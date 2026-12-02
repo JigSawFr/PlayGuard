@@ -36,7 +36,6 @@
             <aurore:DetailCell id="dv_build" title="@i18n/playguard/dev_build/open"/>
             <aurore:Header title="@i18n/playguard/tools/section_reports" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="dv_report" opens="true" title="@i18n/playguard/dev/report"/>
-            <aurore:DetailCell id="dv_logs_keep" title="@i18n/playguard/tools/logs_keep"/>
             <aurore:DetailCell id="dv_clear_cache" title="@i18n/playguard/dev/clear_cache"/>
             <aurore:DetailCell id="dv_clear_logs" title="@i18n/playguard/dev/clear_logs"/>
             <aurore:Header title="@i18n/playguard/dev/section_measure" marginTop="24" marginBottom="8"/>

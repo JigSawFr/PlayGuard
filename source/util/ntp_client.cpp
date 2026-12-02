@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
@@ -15,6 +16,7 @@
 #include <unistd.h>
 
 #include "core/platform.h"
+#include "util/klog.hpp"
 #ifndef __SWITCH__
 #include "sim/sim_net.hpp"
 #endif
@@ -56,7 +58,20 @@ bool make_cookie(std::uint8_t cookie[BL_NTP_COOKIE_SIZE], std::string& error)
 }
 }
 
+static Reply fetch_one(const std::string& host, int timeout_ms, unsigned max_addresses, bool (*stop)());
+
 Reply fetch(const std::string& host, int timeout_ms, unsigned max_addresses, bool (*stop)())
+{
+    const auto started = std::chrono::steady_clock::now();
+    klog::verbose("ntp", "query {} (timeout {} ms, up to {} addresses)", host, timeout_ms, max_addresses);
+    Reply reply = fetch_one(host, timeout_ms, max_addresses, stop);
+    const long long took = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
+    if (reply.ok) klog::debug("ntp", "{} answered in {} ms", host, took);
+    else klog::debug("ntp", "{} failed in {} ms: {}", host, took, reply.error);
+    return reply;
+}
+
+static Reply fetch_one(const std::string& host, int timeout_ms, unsigned max_addresses, bool (*stop)())
 {
     Reply reply;
     const auto stopped = [&reply, stop]() {

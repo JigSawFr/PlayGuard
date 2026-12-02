@@ -50,6 +50,7 @@
 #include "util/profiles.hpp"
 #include "util/sync_files.hpp"
 #include "util/title_id.hpp"
+#include "util/klog.hpp"
 
 namespace sync_flow
 {
@@ -409,7 +410,10 @@ void agent_lost();
 // (the agent stopped) is dropped; the next probe hands the link to PlayGuard.
 bool agent_ok(Result rc, const char* what)
 {
-    if (R_SUCCEEDED(rc)) return true;
+    if (R_SUCCEEDED(rc)) {
+        klog::verbose("ipc", "{}: ok", what);
+        return true;
+    }
     aurore::Logger::warning("sync: agent {}: 0x{:08X}", what, (unsigned)rc);
     if (!agent_client::connected()) agent_lost();
     return false;
@@ -428,6 +432,7 @@ void agent_flush_finals()
 
 void post_publish(const std::string& sub, const std::string& payload, bool retained)
 {
+    klog::debug("link", "publish {} ({} bytes{}), {}", sub, payload.size(), retained ? ", retained" : "", s_agent ? "through the agent" : "own session");
     if (s_agent) {
         if (sub == "names") agent_ok(agent_client::push(AgentCmd_PushNames, payload), "names");
         else if (sub == "week") agent_ok(agent_client::push(AgentCmd_PushWeek, payload), "week");
@@ -1066,6 +1071,7 @@ void agent_tick()
     AgentStatus st;
     if (!agent_ok(agent_client::status(&st), "status")) return;
     s_agent_status = st;
+    klog::verbose("ipc", "agent status read, {} order(s) of ours waiting", s_queue.size());
     agent_flush_finals();
     // The integration's document, as the agent keeps it (sync/integration.json).
     if (Clock::now() - s_integration_read >= INTEGRATION_EVERY) {
@@ -1246,6 +1252,7 @@ bool agent_join()
     }
     s_hello = r;
     s_hello.version[sizeof(s_hello.version) - 1] = '\0';
+    klog::debug("ipc", "pg:agent opened: version {}, protocol {}, accepted {}", s_hello.version, (unsigned)r.protocol, (unsigned)r.accepted);
     halt();   // "offline" from PlayGuard's own session first; the agent says "online" again below
     if (!r.accepted) {
         // Another protocol: the agent keeps the link to itself (Console ›

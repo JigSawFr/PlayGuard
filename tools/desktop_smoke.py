@@ -1401,7 +1401,7 @@ if GATE:
         fail("no migrations line in the log; messages: " + repr(messages()))
     # Turning a developer switch off asks first; B keeps it on (the end of
     # the scenario checks developer mode was saved on).
-    key("Up", 15)              # past the firmware cells, the measures, the cleanup cells, the reports' ones and Install another build: Read-only mode
+    key("Up", 14)              # past the firmware cells, the measures, the cleanup cells, the reports' ones and Install another build: Read-only mode
     key("Return")
     shot("06a_read_only_off")  # untested firmware: the "own risk" warning
     key("Escape")
@@ -1412,10 +1412,6 @@ if GATE:
     key("Down", 3)             # Read-only, Install another build: Show the diagnostic report
     key("Return")
     shot("06_dev_report")
-    key("Escape")
-    key("Down")                # Reports kept: its own screen
-    key("Return")
-    shot("06_logs_keep")       # the three limits and where they apply
     key("Escape")
     time.sleep(0.6)            # the Developer screen back, its focus restored
     key("Down", 8)             # the two cleanup cells, the measures (five), Console self-test
@@ -1508,7 +1504,7 @@ if DEVBUILD:
     key("Up", 2)               # past Credits: Developer
     key("Return")
     key_to_end("Down", hold=0.15) # down to its last cell (Run the migrations again)
-    key("Up", 13)              # the firmware cells, the measures and the reports' ones, up to Install another build
+    key("Up", 12)              # the firmware cells, the measures and the reports' ones, up to Install another build
     key("Return")              # signed out, the releases and "Sign in"
     time.sleep(1)              # once fetched (the simulated GitHub takes 0.6 s an answer)
     shot("01_dev_builds_signed_out")
@@ -2680,9 +2676,29 @@ if CADRAN:
     key("Return")
     shot("17_text_size")
     key("Escape")
+    # Preferences › Logs: the level recorded, then this run's journal as a
+    # terminal (its lines are the clock's, so it is not a reference).
+    go_to("Level recorded", most=40)
+    key("Return")
+    shot("17a_log_level")      # Error, Warning, Info (Debug and Verbose only in developer mode)
+    key("Escape")
+    go_to("Open the app's journal", "Up")
+    key("Return")
+    wait_log("the app's journal", "journal: ", 10)
+    if logged("journal: 0 of 0 lines"):
+        fail("the app's journal has no line")
+    time.sleep(0.5)
+    shot("17b_journal_app")
+    key("Down", 2)             # into the lines
+    time.sleep(0.5)
+    shot("17c_journal_lines")
+    key("Up", 3)
+    time.sleep(0.5)
+    shot("17d_journal_up")
+    key("Escape")
     # Start on: the tabs as a grid of tiles; down keeps the column. Its line
     # sits above the intro's, below the shared look's.
-    go_to("Start on")
+    go_to("Start on", "Up", most=40)
     key("Return")
     key("Down")                # PIN, under Today
     key("Right", 2)            # Preferences

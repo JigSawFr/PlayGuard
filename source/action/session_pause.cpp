@@ -13,6 +13,7 @@
 #include "util/config.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "util/perf.hpp"
+#include "util/klog.hpp"
 
 namespace session_pause
 {
@@ -86,6 +87,7 @@ void resume()
 void apply()
 {
     const bool want = wanted();
+    klog::debug("pause", "apply: wanted {}, active {}, holds {}", want, s_active, s_holds);
     if (want && !s_active) pause();
     else if (!want && s_active) resume();
 }

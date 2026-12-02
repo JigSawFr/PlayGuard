@@ -2,6 +2,7 @@
 #include "util/sync_files.hpp"
 
 #include <aurore/extern/nlohmann/json.hpp>
+#include <algorithm>
 #include <cctype>
 #include <charconv>
 #include <cstdio>
@@ -10,6 +11,7 @@
 #include <sys/stat.h>
 
 #include "bl_agent_conf.h"
+#include "bl_log.h"
 #include "sync/sync_discovery.h"
 #include "util/json_util.hpp"
 #include "util/paths.hpp"
@@ -198,6 +200,13 @@ void drop_broker_keys(SyncConf& c)
 }
 }   // namespace
 
+std::string agent_log_file()
+{
+    std::string root = paths::sd_root();
+    if (root.empty() || root.back() != '/') root += '/';
+    return root + BL_AGENT_LOG_FILE;
+}
+
 AgentSettings load_agent()
 {
     BlAgentConf a;
@@ -243,6 +252,38 @@ bool save_agent(const AgentSettings& s, std::string* error)
     const std::string file = agent_file();
     paths::ensure_dir(file.substr(0, file.rfind('/')));
     return paths::atomic_write(file, text, error);
+}
+
+bool save_agent_log(const std::string& level, int max_kb, int keep_files, bool* changed, std::string* error)
+{
+    if (changed) *changed = false;
+    BlAgentConf a;
+    bl_agent_conf_defaults(&a);
+    std::string text;
+    if (paths::read_file(agent_file(), text)) bl_agent_conf_parse(&a, text.data(), text.size());
+    if (!bl_agent_conf_may_write(&a)) {
+        if (error) *error = "agent.conf left as it is: written by a newer version";
+        return false;
+    }
+    BlLogLevel lv = a.log_level;
+    if (!bl_log_level_parse(level.c_str(), &lv)) lv = BL_LOG_INFO;
+    const uint32_t kb = bl_log_clamp_kb((uint32_t)std::max(0, max_kb));
+    const uint32_t keep = bl_log_clamp_keep((uint32_t)std::max(0, keep_files));
+    if (lv == a.log_level && kb == a.log_max_kb && keep == a.log_keep_files) return true;
+    bl_agent_conf_set_log_level(&a, lv);
+    bl_agent_conf_set_log_rotation(&a, kb, keep);
+    text.assign(1024, '\0');
+    const size_t n = bl_agent_conf_write(&a, &text[0], text.size());
+    if (n == 0) {
+        if (error) *error = "the settings do not fit";
+        return false;
+    }
+    text.resize(n);
+    const std::string file = agent_file();
+    paths::ensure_dir(file.substr(0, file.rfind('/')));
+    if (!paths::atomic_write(file, text, error)) return false;
+    if (changed) *changed = true;
+    return true;
 }
 
 bool written_by_newer()

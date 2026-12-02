@@ -1354,7 +1354,15 @@
             "full": "Sempre completos",
             "auto": "Automático: completos na TV",
             "reduced": "Menos movimento"
-        }
+        },
+        "section_logs": "Registros",
+        "log_level": "Nível registrado",
+        "log_max_kb": "Tamanho de um arquivo de registro",
+        "log_keep_files": "Arquivos anteriores mantidos",
+        "log_note": "O registro do app e o do agente da conexão remota seguem estas configurações. Depuração e Detalhado, oferecidos no modo desenvolvedor, registram muito mais e enchem os arquivos mais rápido. Um arquivo é cortado no tamanho escolhido e os anteriores são mantidos até o número escolhido.",
+        "size_kb": "{} KB",
+        "size_mb": "{} MB",
+        "log_open": "Abrir o registro do app"
     },
     "backup": {
         "saved": "Backup das configurações feito: {}",
@@ -1625,16 +1633,32 @@
         "maintenance": "Modo de manutenção"
     },
     "log": {
-        "note": "As mais recentes primeiro. Uma linha âmbar é uma parada do loop do agente.",
-        "kind": "Tipo",
-        "shown_count": "{}: {} linhas",
         "none_shown": "Nenhuma linha deste tipo.",
-        "filters": {
-            "0": "Tudo",
-            "1": "App",
-            "2": "Conexão remota",
-            "3": "Loop"
-        }
+        "source": "Origem",
+        "sources": {
+            "0": "Agente",
+            "1": "App"
+        },
+        "level": "Nível exibido",
+        "levels": {
+            "0": "Erro",
+            "1": "Aviso",
+            "2": "Info",
+            "3": "Depuração",
+            "4": "Detalhado"
+        },
+        "level_notes": {
+            "0": "Só as falhas",
+            "1": "As falhas e as etapas degradadas",
+            "2": "O que o app faz (padrão)",
+            "3": "As etapas com durações, códigos e estados",
+            "4": "Cada troca, linha por linha: arquivos grandes"
+        },
+        "module": "Módulo",
+        "module_all": "Todos",
+        "recorded": "Nível registrado",
+        "bottom": "Ir para a última linha",
+        "count": "{} de {} linhas"
     },
     "sync": {
         "title": "Acesso remoto",

@@ -39,4 +39,12 @@ class PreferencesTab : public TabBase
     AURORE_BIND(aurore::BooleanCell, notices_ack_remind, "pf_notices_ack_remind");
     AURORE_BIND(aurore::BooleanCell, notices_others, "pf_notices_others");
     AURORE_BIND(aurore::BooleanCell, look_shared, "pf_look_shared");
+    AURORE_BIND(aurore::DetailCell, log_open,       "pf_log_open");
+    AURORE_BIND(aurore::DetailCell, log_level,      "pf_log_level");
+    AURORE_BIND(aurore::DetailCell, log_max_kb,     "pf_log_max_kb");
+    AURORE_BIND(aurore::DetailCell, log_keep_files, "pf_log_keep_files");
+    AURORE_BIND(aurore::DetailCell, logs_keep,      "pf_logs_keep");
+    AURORE_BIND(aurore::DetailCell, logs_days,      "pf_logs_days");
+    AURORE_BIND(aurore::DetailCell, logs_mb,        "pf_logs_mb");
+    AURORE_BIND(aurore::Label,      logs_note,      "pf_logs_note");
 };
