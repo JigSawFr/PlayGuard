@@ -796,6 +796,7 @@
         "update_last": "Última comprobación: {}",
         "flag_read_only": "solo lectura",
         "flag_dev": "desarrollador",
+        "release_candidate": "candidata a versión (pull request n.º {})",
         "upload_note": "Envía un informe a un gist secreto de tu cuenta de GitHub (inicia sesión antes si hace falta) y muestra su enlace con un código QR: dáselo a quien te ayude o abre un informe de error con él.",
         "storage_note_emummc": "Está en la emuMMC: la sysMMC tiene su propio control parental, que PlayGuard no puede ver desde aquí. Configúrelo también allí u oculte el menú de arranque de hekate.",
         "storage_note_sysmmc": "Está en la sysMMC y hay una emuMMC configurada en esta tarjeta SD: tiene su propio control parental, que PlayGuard no puede ver desde aquí. Configúrelo también allí u oculte el menú de arranque de hekate.",

@@ -788,6 +788,9 @@ jobs:
           PLAYGUARD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           # Its pull request's number (app::pr()), empty for any other build.
           PLAYGUARD_PR: ${{ github.event.pull_request.number }}
+          # Built from release-please's pull request: the app says it is a
+          # release candidate (app::release_pr()), not a build of main.
+          PLAYGUARD_RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') && '1' || '0' }}
           # A release (a vX.Y.Z tag, from release-please.yml): the header's
           # version badge shows it as stable; every other build as a development one.
           PLAYGUARD_RELEASE: ${{ inputs.tag && '1' || '0' }}

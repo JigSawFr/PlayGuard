@@ -186,7 +186,10 @@ void AboutTab::refresh()
     this->list.sync();
     if (this->version_line) {
         // The newer release the last update check found, in amber.
-        const std::string version_text = app::commit().empty() ? app::display_version() : app::display_version() + " · " + app::commit();
+        std::string version_text = app::commit().empty() ? app::display_version() : app::display_version() + " · " + app::commit();
+        // A build of the release pull request is not the release: say so.
+        if (app::release_pr() > 0)
+            version_text += " · " + aurore::getStr("playguard/tools/release_candidate", std::to_string(app::release_pr()));
         this->version_line->setText(newer ? status : aurore::getStr("playguard/cadran/about/version", version_text) + flags);
         this->version_line->setThemeColor("textColor", newer ? "cadran/amber" : "cadran/text2");
     }

@@ -796,6 +796,7 @@
         "update_last": "마지막 확인: {}",
         "flag_read_only": "읽기 전용",
         "flag_dev": "개발자",
+        "release_candidate": "릴리스 후보 (풀 리퀘스트 #{})",
         "upload_note": "보고서를 GitHub 계정의 비밀 gist로 보내고(필요하면 먼저 로그인) 링크를 QR 코드와 함께 표시합니다. 도와주는 사람에게 전달하거나 버그 신고에 사용하세요.",
         "storage_note_emummc": "지금은 emuMMC입니다. sysMMC에는 별도의 자녀 보호 기능이 있으며, PlayGuard는 여기에서 볼 수 없습니다. 그쪽에서도 설정하거나 hekate 부팅 메뉴를 숨기세요.",
         "storage_note_sysmmc": "지금은 sysMMC이며, 이 SD 카드에 emuMMC도 설정되어 있습니다. emuMMC에는 별도의 자녀 보호 기능이 있으며, PlayGuard는 여기에서 볼 수 없습니다. 그쪽에서도 설정하거나 hekate 부팅 메뉴를 숨기세요.",

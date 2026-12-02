@@ -236,7 +236,7 @@ void install_screen_hooks()
     // PlayGuard itself, for the header: its version and commit, its logo,
     // its pill's states, the console's clock, a tab's name.
     h.version = []() { return app::display_version(); };
-    h.commit = []() { return app::commit(); };
+    h.commit = []() { return app::badge_commit(); };
     h.is_release = []() { return app::is_release(); };
     h.read_only = []() { return app::read_only(); };
     h.pill = pill;
