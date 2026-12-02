@@ -98,7 +98,8 @@ def run(out, lang, size):
     data = os.path.join(base, "run", "playguard_data")
     os.makedirs(data)
     with open(os.path.join(data, "config.json"), "w") as f:
-        f.write('{"schema": 1, "language": "%s", "theme": "dark", "text_size": "%s", "screens_seen": 1, "dev_mode": true}'
+        f.write('{"schema": 1, "language": "%s", "theme": "dark", "text_size": "%s", "screens_seen": 1, "dev_mode": true, '
+                '"extra_auto_restore": false, "pin_pauses": false, "pin_ask_again": false}'
                 % (lang, size))
     cuts = os.path.join(base, "run", "cut_text.txt")   # the app's working directory
     log = os.path.join(base, "app.log")
@@ -150,6 +151,8 @@ def run(out, lang, size):
         press("Right")
         press("Return")                 # Unlock and apply: the unlock fails
         if not logged(log, FAILURE_LOGGED, 10):
+            with open(log, encoding="utf-8", errors="replace") as lf:
+                print("".join(lf.readlines()[-25:]), file=sys.stderr)   # what the app did instead
             sys.exit(f"{lang} {size}: the failure dialog did not open (see {log})")
         time.sleep(TAB_WAIT_S)          # the failure dialog
         press("Return")                 # OK

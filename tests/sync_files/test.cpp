@@ -22,7 +22,7 @@ static void test_conf()
 {
     CHECK(!sync_files::exists());
     SyncConf c = sync_files::load();   // no file: the defaults
-    CHECK(!c.enabled && c.port == 1883 && c.policy == SyncPolicy_Ask && !c.remote_timer_writes && c.ha_discovery);
+    CHECK(!c.enabled && c.port == 1883 && c.policy == SyncPolicy_Ask && c.remote_timer_writes && c.ha_discovery);
 
     const uint8_t random[4] = { 0xA1, 0x02, 0xC3, 0x0D };
     CHECK(sync_files::ensure_id(c, random));

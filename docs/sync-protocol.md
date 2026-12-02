@@ -114,10 +114,10 @@ for 22 s, and connects again at once after a sleep longer than 45 s.
                      "kind": "game" }
   },
   "link": {
-    "policy": "ask", "remote_timer_writes": false, "ha_discovery": true,
+    "policy": "ask", "remote_timer_writes": true, "ha_discovery": true,
     "agent": false, "last_result": "limit_mon: applied",
     "publishes": { "activity": true, "games": true, "icons": true, "console": true, "network": true,
-                   "hardware": true, "serial": false, "report": false }
+                   "hardware": true, "serial": true, "report": true }
   },
   "profiles": ["School week", "Holidays"]
 }
@@ -289,7 +289,7 @@ with the state. Every unknown value is `null`.
   Settings' console nickname. `region`: `jpn`, `usa`, `eur`, `aus`, `htk`
   (Hong Kong, Taiwan, Korea), `chn`. `system`: `sysmmc` or `emummc`.
 - `hardware.serial`: only when `sync.conf`'s `publish_serial` is on
-  (*Remote access › Published data › Publish the serial number*, off by
+  (*Remote access › Published data › Publish the serial number*, on by
   default; with `publish_hardware`); `null`
   otherwise. It is the console's own one, the number *Console › Serial
   number* shows: the system's when PRODINFO is not blanked, else the one in
@@ -720,7 +720,7 @@ password.
 `off`; the agent alone only applies `auto`), `remote_timer_writes`,
 `publish_report`, `publish_activity`, `publish_games`, `publish_icons`, `publish_console`,
 `publish_network`, `publish_hardware`, `publish_serial` (0: the serial number
-stays off the broker; it needs `publish_hardware` too) (see *What is
+stays off the broker, on by default; it needs `publish_hardware` too) (see *What is
 published* below), `ha_discovery`, `poll_s` (30, 10–300),
 `legacy_prefix` (below),
 `log_level`. A value out of range keeps its default; unknown keys are kept
@@ -748,7 +748,7 @@ batch clears them there and publishes them again under the new tree.
 ### What is published
 
 The parental controls, the play timer and the link are always published.
-The rest is on by default, the serial number off, each with its key
+Everything is on by default, each with its key
 (*Remote access › Published data*, behind the PIN like every setting):
 
 | Key | What | Where |

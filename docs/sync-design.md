@@ -174,7 +174,7 @@ are) stays under both.
   It is shared by every system on the SD card; a sysMMC and an emuMMC are
   still two devices, each with its own id and its own files
   (`nand/<system>/sync/`), as their parental controls are their own.
-- `remote_timer_writes` is **off by default**: with it off, the link is
+- `remote_timer_writes` is **on by default**: with it off, the link is
   monitoring plus *Turn parental controls back on* plus the restrictions;
   with it on, a remote order may unlock parental controls for a moment with
   the stored PIN, write, and lock again, exactly as a press on the console

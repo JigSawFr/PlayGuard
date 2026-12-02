@@ -550,6 +550,7 @@ static void setup(bool timer_writes, SyncPolicy policy)
     strcpy(conf.console_id, "a1b2c3d4");
     strcpy(conf.console_name, "Salon");
     conf.remote_timer_writes = timer_writes;
+    conf.publish_report = false;   // on by default; the tests that need it set it
     conf.policy = policy;
     BlIo io = { NULL, io_open, io_write, io_read, io_close };
     SyncHost h = { NULL,           h_state,     h_activity,  h_order, h_report,      h_profiles,

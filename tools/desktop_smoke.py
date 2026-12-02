@@ -126,7 +126,8 @@ activity and the names, carry out a limit order (event, retained order
 cleared, new state, change history), refuse one out of range, publish the
 discovery again when Home Assistant says it restarted, publish the system
 document (the simulated console; the serial number only in sync-311, which
-sets publish_serial and leaves the network unpublished) and the games
+sets publish_serial and leaves the network unpublished; sync turns it off,
+it is on by default) and the games
 document, describe the device as Nintendo's OLED model, show the link online
 in Console › Remote access with the Home Assistant integration's QR
 codes, keep the integration's version once it says it (integration.json),
@@ -241,6 +242,12 @@ if DEVBUILD:
     # The pull requests by number (Y on the builds' screen; the keyboard has no Y).
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
     json.dump({"schema": 1, "dev_builds_order": "number"}, open(config_file, "w"))
+if not SCENARIO or GAMES:
+    # Console › Check the installed games opens on covers by default; this run drives its list.
+    os.makedirs(os.path.dirname(config_file), exist_ok=True)
+    list_config = json.load(open(config_file)) if os.path.exists(config_file) else {"schema": 1}
+    list_config["check_grid"] = False
+    json.dump(list_config, open(config_file, "w"))
 block_ref = os.path.join(run_dir, "playguard_data", "logs", "play_timer", "block.json")
 if GATE and os.path.exists(block_ref):
     os.remove(block_ref)     # the developer tool must write a new one
@@ -668,8 +675,8 @@ if CADRANUNLOCKED:
 if CADRAN or OUTSIDE:
     # The PIN entered (cadran: on the way back from the child screen;
     # outside: the weak PIN ignored) pauses parental controls (Security ›
-    # Pause parental controls while I'm in PlayGuard, off by default): the
-    # rest of the file as an earlier run left it.
+    # Pause parental controls while I'm in PlayGuard, on by default, kept on here): the rest
+    # of the file as an earlier run left it.
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
     cadran_config = json.load(open(config_file)) if os.path.exists(config_file) else {"schema": 1}
     cadran_config["pin_pauses"] = True

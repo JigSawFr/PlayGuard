@@ -395,9 +395,9 @@ static void test_conf(void)
 {
     SyncConf c;
     sync_conf_defaults(&c);
-    CHECK(c.port == 1883 && c.policy == SyncPolicy_Ask && c.ha_discovery && !c.remote_timer_writes);
+    CHECK(c.port == 1883 && c.policy == SyncPolicy_Ask && c.ha_discovery && c.remote_timer_writes);
     CHECK(!strcmp(c.topic_prefix, "boreale") && !strcmp(c.discovery_prefix, "homeassistant") && !c.legacy_prefix[0]);
-    CHECK(c.publish_icons && c.publish_games && !c.publish_serial);   // the icons on by default, as the games
+    CHECK(c.publish_icons && c.publish_games && c.publish_serial && c.publish_report);   // everything on by default
     CHECK(c.mqtt_version == SyncMqtt_Auto);
     CHECK(sync_conf_problem(&c) != NULL);   // no host
 
@@ -440,9 +440,9 @@ static void test_conf(void)
     CHECK(!strcmp(c.password, " p=a ss#word"));
     CHECK(!strcmp(c.console_id, "a1b2c3d4") && !strcmp(c.console_name, "Salon"));
     CHECK(c.policy == SyncPolicy_Auto && c.remote_timer_writes);
-    // What is published: everything but the serial number by default.
+    // What is published: everything by default.
     CHECK(!c.publish_games && !c.publish_network && c.publish_activity && c.publish_console && c.publish_hardware);
-    CHECK(!c.publish_serial && !c.publish_report);
+    CHECK(c.publish_serial && c.publish_report);   // not in the file: the default, on
     CHECK(!sync_conf_publishes(&c, SyncPublish_Games) && sync_conf_publishes(&c, SyncPublish_Hardware));
     CHECK(!c.publish_icons && !sync_conf_publishes(&c, SyncPublish_Icons));
     CHECK(!strcmp(sync_publish_name(SyncPublish_Icons), "icons"));
@@ -712,6 +712,8 @@ static void test_discovery(void)
     sync_conf_defaults(&c);
     strcpy(c.console_id, "a1b2c3d4");
     strcpy(c.console_name, "Salon \"Léa\"");
+    c.remote_timer_writes = false;   // on by default: these are the off cases
+    c.publish_serial = false;
     char topic[128];
     CHECK(sync_discovery_topic(&c, topic, sizeof(topic)) > 0);
     CHECK(!strcmp(topic, "homeassistant/device/boreale_a1b2c3d4/config"));
@@ -759,7 +761,7 @@ static void test_discovery(void)
     CHECK(contains(buf, "\"stat_t\":\"boreale/a1b2c3d4/playguard/event\",\"evt_typ\":["));
     const size_t without = n;
 
-    // The serial number is off by default: its entity removed.
+    // The serial number off: its entity removed.
     CHECK(contains(buf, "\"playguard_serial\":{\"p\":\"sensor\"}"));
 
     // On: the timer entities appear, retained and optimistic, with the
@@ -1031,7 +1033,7 @@ static void test_state(void)
     CHECK(contains(buf, "\"console\":{\"id\":\"a1b2c3d4\",\"name\":\"Salon\""));
     // What is published, and the profile in effect (none here).
     CHECK(contains(buf, "\"publishes\":{\"activity\":true,\"games\":true,\"icons\":true,\"console\":true,\"network\":true,"
-                        "\"hardware\":true,\"serial\":false,\"report\":false}}"));
+                        "\"hardware\":true,\"serial\":true,\"report\":true}}"));
     CHECK(contains(buf, "\"console_locked\":false,\"profile\":null}"));
     s.profile_now = "School week";
     n = sync_state_build(&s, buf, sizeof(buf));

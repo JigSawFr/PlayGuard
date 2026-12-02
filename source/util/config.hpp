@@ -45,7 +45,7 @@ struct Config : kit_settings::Settings
     int  week_start      = -1;
     int  activity_period = 1;          // Activity's period: 0 today, 1 last 7 days, 2 all time, 3 last 30 days
     bool games_grid      = true;       // Activity › All games as covers (false: a list)
-    bool check_grid      = false;      // Console › Check the installed games as covers (false: a list)
+    bool check_grid      = true;       // Console › Check the installed games as covers (false: a list)
     // Activity's account when PlayGuard starts: "last" (the one shown last,
     // activity_account_last), "" every account, or one account's uid as 32
     // hex digits (play_data::key_of); an account gone since: every account.
@@ -64,11 +64,11 @@ struct Config : kit_settings::Settings
     std::string pin_lock = "changes";
     // PIN › Ask for the PIN again: the PIN holds 5 minutes, not until
     // PlayGuard closes ("open" locks again after 5 minutes away).
-    bool pin_ask_again = false;
+    bool pin_ask_again = true;
     // PIN › Pause parental controls while I'm in PlayGuard: the PIN, once
     // entered, unlocks them until PlayGuard is left (action/session_pause).
     // Off by default: entering the PIN changes nothing on the console.
-    bool pin_pauses = false;
+    bool pin_pauses = true;
     // First steps opens by itself at start-up while no PIN is set, unless
     // its "Show at start-up" switch was turned off.
     bool onboarding_at_start = true;
@@ -145,7 +145,7 @@ struct Config : kit_settings::Settings
     std::vector<int> schedule_prev;
     // Put that limit back by itself the next day (when the timer needs the
     // temporary unlock, that is still asked) instead of asking keep / put back.
-    bool        extra_auto_restore = false;
+    bool        extra_auto_restore = true;
 
     // Set right before PlayGuard unlocks parental controls for a change it
     // locks again afterwards, cleared once it has. Still set at the next start:

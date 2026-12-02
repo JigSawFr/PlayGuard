@@ -60,8 +60,8 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 | `week_start` | integer | the first day of the week, `0` Sunday to `6` Saturday: the days of the play timer, the hours of the week and the bedtime runs follow it. Absent until chosen, it is the language's (CLDR): Sunday for English, Canadian French, Japanese, Korean, Portuguese, Chinese; Monday for German, Spanish, French, Italian, Dutch, Russian. A value that is not a day reads as absent. | absent | Preferences (*The week starts on*) |
 | `advanced` | boolean | shows the play timer's debug-class actions | `false` | Play timer › Advanced |
 | `auto_relock` | boolean | turns parental controls back on right after a change that needed the temporary unlock | `true` | Security |
-| `pin_ask_again` | boolean | the PIN, once entered, holds 5 minutes instead of until PlayGuard closes: *Before a change* asks again after them, *To open PlayGuard* locks again after 5 minutes or more out of focus | `false` | Security (*Ask for the PIN again after 5 minutes*) |
-| `pin_pauses` | boolean | once the PIN is entered, parental controls are paused (unlocked temporarily) while PlayGuard is open and in focus, so the time spent in it does not take from the child's; they come back on as it is left. Off, entering the PIN changes nothing on the console | `false` | Security (*Pause parental controls while I'm in PlayGuard*) |
+| `pin_ask_again` | boolean | the PIN, once entered, holds 5 minutes instead of until PlayGuard closes: *Before a change* asks again after them, *To open PlayGuard* locks again after 5 minutes or more out of focus | `true` | Security (*Ask for the PIN again after 5 minutes*) |
+| `pin_pauses` | boolean | once the PIN is entered, parental controls are paused (unlocked temporarily) while PlayGuard is open and in focus, so the time spent in it does not take from the child's; they come back on as it is left. Off, entering the PIN changes nothing on the console | `true` | Security (*Pause parental controls while I'm in PlayGuard*) |
 | `onboarding_at_start` | boolean | *First steps* opens by itself at start-up while no PIN is set | `true` | First steps (*Show at start-up*) |
 | `clock_check` | boolean | measures the network clock at start-up and says in the bell when it is off (a to-do from a minute, an info from 5 s) | `true` | Play timer › Network clock |
 | `redraw_on_demand` | boolean | the screen is drawn when something changed (and at least once a second) instead of every frame: the same picture for a fraction of the work, so less heat and battery while PlayGuard is open. Off, every frame is drawn as before. Left as drawn every frame while *Frame statistics* is on, which measures frames | `true` | — (`config.json` only) |
@@ -70,7 +70,7 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 | `intro` | boolean | the loading screen stays 2 seconds at start-up (Ⓐ skips it, Ⓑ quits); off, the first screen comes as soon as it is ready | `true` | Preferences (*Show the intro for 2 seconds*) |
 | `activity_period` | integer | Activity's period: `0` today, `1` last 7 days, `3` last 30 days, `2` all time | `1` | Activity, Activity › All games |
 | `games_grid` | boolean | *Activity › All games* shows the games as a grid of covers; off, as a list | `true` | Activity › All games (Ⓨ) |
-| `check_grid` | boolean | *Console › Installed games* shows the games as covers; off, as a list | `false` | Console › Installed games (*View*) |
+| `check_grid` | boolean | *Console › Installed games* shows the games as covers; off, as a list | `true` | Console › Installed games (*View*) |
 | `activity_account` | string | the account Activity shows when PlayGuard starts: `"last"` (the one shown last, `activity_account_last`), `""` every account, or one user account's uid as 32 upper-case hex digits; an account no longer on the console reads as every account | `"last"` | Activity (*Account by default*) |
 | `activity_account_last` | string | the account Activity showed last: `""` every account, or a uid as above | `""` | Activity (*Account*) |
 | `export_format` | integer | the last export format: `0` CSV, `1` JSON, `2` XLSX, `3` PDF | `0` | Activity › Export |
@@ -199,7 +199,7 @@ day only. All four keys go together.
 | `extra_date` | string | `"YYYY-MM-DD"` of the change | `""` |
 | `extra_base` | integer | the limit before, in minutes: `0` to `1440`, or `65535` for no limit | `0` |
 | `extra_value` | integer | the limit for that day, `0` to `1440` minutes | `0` |
-| `extra_auto_restore` | boolean | after *No more play today*, put the limit back the next day as any change instead of asking (the temporary unlock and the PIN are still asked when needed; "no limit" is always asked); extra time comes back without asking whatever this says (either the next time PlayGuard is opened, from the next day on); set in Play timer | `false` |
+| `extra_auto_restore` | boolean | after *No more play today*, put the limit back the next day as any change instead of asking (the temporary unlock and the PIN are still asked when needed; "no limit" is always asked); extra time comes back without asking whatever this says (either the next time PlayGuard is opened, from the next day on); set in Play timer | `true` |
 
 ### Extra time on another day
 
@@ -267,8 +267,8 @@ line; the order does not matter when it reads them:
   "start_tab": "dashboard",
   "advanced": false,
   "auto_relock": true,
-  "pin_ask_again": false,
-  "pin_pauses": false,
+  "pin_ask_again": true,
+  "pin_pauses": true,
   "onboarding_at_start": true,
   "clock_check": true,
   "start_child": false,
@@ -312,7 +312,7 @@ line; the order does not matter when it reads them:
   "frame_stats": false,
   "cadran_glow": true,
   "dev_builds_order": "newest",
-  "extra_auto_restore": false
+  "extra_auto_restore": true
 }
 ```
 

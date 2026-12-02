@@ -370,11 +370,11 @@ The PIN in PlayGuard itself:
 | *Before a change* (default) | Anyone can look, only the parent changes something |
 | *To open PlayGuard* | A lock screen at start |
 
-- Once entered, the PIN holds until PlayGuard closes; *Ask for the PIN again after 5 minutes* (off by default) asks again after them, and brings *To open PlayGuard*'s lock screen back when PlayGuard returns after 5 min or more out of focus.
+- Once entered, the PIN holds until PlayGuard closes; *Ask for the PIN again after 5 minutes* (on by default) asks again after them, and brings *To open PlayGuard*'s lock screen back when PlayGuard returns after 5 min or more out of focus.
 - Checked in the service layer, so no change skips it; locking again never asks. *Show the PIN* asks for it every time, in every mode and even right after it was entered, and a missing or damaged `config.json` counts as *Before a change*.
 #### The PIN pauses parental controls while you are in PlayGuard
 
-- Only with *Security › Pause parental controls while I'm in PlayGuard* on (off by default: then entering the PIN leaves parental controls as they are, and the time spent in PlayGuard counts as play time). Turning it on asks for the PIN.
+- Only with *Security › Pause parental controls while I'm in PlayGuard* on (the default; off, entering the PIN leaves parental controls as they are, and the time spent in PlayGuard counts as play time). Turning it on asks for the PIN.
 - Once the PIN is entered (the lock screen of *To open PlayGuard*, the first change with *Before a change*, the child screen's way back…), PlayGuard unlocks parental controls temporarily, so the time spent in it does not take from the child's play time; *Opened from a game* leaves Today.
 - The header's pill says *Parental controls paused*, in teal; a tap says what that is, with *Turn back on now* (then not paused again until the PIN is entered again). Today shows the day as it is for the child, and the Security tile says *Parental controls paused* with no warning.
 - They come back on by themselves as soon as PlayGuard is left (HOME menu, sleep) or closed, from the HOME menu too (the exit waits for it), and while the child screen or the lock screen is up. Back in PlayGuard with the PIN still holding, they pause again.
@@ -512,7 +512,7 @@ What PlayGuard shares with the other Boréale homebrews, in a tab of its own: *R
 
 ### Remote access
 
-*Remote access ›*, the first line of the *Boréale* tab: an optional link to an MQTT broker and Home Assistant on your local network, set up from the app and off by default ([the Home Assistant guide](home-assistant.md)). The broker's settings (its address, user and MQTT version, the console's name: the screen the other Boréale homebrews share), what to do with orders (ask on the console, carry them out, refuse them), whether they may change the play timer (off by default), Home Assistant's discovery, the console's own information (model, versions, storage, battery, network, games and every game's icon; the serial number only with *Publish the serial number*), QR codes that install the PlayGuard integration from the Marketplace and add the console (once installed, its version, and its newer release), the agent's own network checks (look for newer versions and compare the clock with a time server once a day, both on by default, and the time server), the live status, *Sync now* and the log (a screen of its own: filter, export).
+*Remote access ›*, the first line of the *Boréale* tab: an optional link to an MQTT broker and Home Assistant on your local network, set up from the app and off by default ([the Home Assistant guide](home-assistant.md)). The broker's settings (its address, user and MQTT version, the console's name: the screen the other Boréale homebrews share), what to do with orders (ask on the console, carry them out, refuse them), whether they may change the play timer (on by default), Home Assistant's discovery, the console's own information (model, versions, storage, battery, network, games and every game's icon; the serial number only with *Publish the serial number*), QR codes that install the PlayGuard integration from the Marketplace and add the console (once installed, its version, and its newer release), the agent's own network checks (look for newer versions and compare the clock with a time server once a day, both on by default, and the time server), the live status, *Sync now* and the log (a screen of its own: filter, export).
 
 ### Optional modules
 

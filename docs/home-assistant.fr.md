@@ -116,7 +116,7 @@ code PIN) : le contrôle parental et le minuteur le sont toujours ; le temps de
 jeu, les jeux, les icônes des jeux, l'état de la console (batterie, stockage, dock), le réseau
 (adresse IP, Wi-Fi), les versions et le matériel (modèle, firmware,
 Atmosphère) et les rapports de diagnostic ont chacun leur interrupteur,
-activé par défaut sauf les rapports. Ce que vous désactivez est effacé du
+tous activés par défaut. Ce que vous désactivez est effacé du
 broker et ses entités quittent Home Assistant (l'intégration ci-dessous
 suit aussi) ; réactivé, elles reviennent.
 
@@ -133,7 +133,7 @@ du menu HOME, celui de PlayGuard ou un autre) compte dans le temps de jeu en un
 seul total, les homebrews et les forwarders en nombres dans le document des
 jeux, et celui au premier plan est nommé dans *En cours de jeu*, jeu ou
 homebrew. **Le numéro de série** n'est publié qu'une fois *Accès à distance ›
-Données publiées › Publier le numéro de série* activé (désactivé par défaut) : il part alors vers
+Données publiées › Publier le numéro de série* activé (activé par défaut) : il part alors vers
 le broker, et jamais dans un rapport. Sur une console dont le PRODINFO est
 masqué, c'est le vrai, tiré de la sauvegarde qu'Atmosphère en garde sur la
 carte SD. Son entité, et le nom du réseau Wi-Fi, sont désactivés dans Home
@@ -204,8 +204,8 @@ l'intégration n'est pas installée.
   l'ordre (le broker a déjà vérifié qui l'envoie).
 - **Les refuser** : Home Assistant ne fait que regarder.
 
-**Les ordres peuvent changer le temps de jeu** est désactivé par défaut. Sans
-lui, le lien peut observer, reverrouiller la console et changer les
+**Les ordres peuvent changer le temps de jeu** est activé par défaut. Sans
+lui (désactivé), le lien peut observer, reverrouiller la console et changer les
 restrictions, mais pas les limites, l'heure du coucher ni le temps en plus.
 Avec lui, un ordre se passe exactement comme un changement fait sur la
 console : quand le minuteur décompte, PlayGuard déverrouille un instant le
