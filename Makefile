@@ -123,8 +123,21 @@ dist-rescue: rescue
 AGENT_TID := 4200000000504741
 AGENT_DIR := library/boreale-link/agent
 AGENT_VERSION ?= $(shell sed -n 's/^set(VERSION_\(MAJOR\|MINOR\|ALTER\) "\([0-9]*\)").*/\2/p' CMakeLists.txt | paste -sd.)
+# The agent's full build, what tells two builds of one version apart (the
+# agent publishes it as versions.agent_build): the app's own, with the same
+# rules as its version badge. A release: "1.4.0+<commit>"; any other build:
+# "<the release it leads to>-dev[.<pull request>]+<commit>". The environment is
+# CI's (PLAYGUARD_COMMIT, _PR, _RELEASE, _NEXT_VERSION: build.yml); without it,
+# the checkout's commit and the version of CMakeLists.txt.
+AGENT_COMMIT := $(shell c='$(PLAYGUARD_COMMIT)'; [ -n "$$c" ] || c=$$(git rev-parse HEAD 2>/dev/null); printf %s "$$c" | cut -c1-7)
+AGENT_LEADS_TO := $(if $(PLAYGUARD_NEXT_VERSION),$(PLAYGUARD_NEXT_VERSION),$(AGENT_VERSION))
+ifeq ($(PLAYGUARD_RELEASE),1)
+AGENT_BUILD ?= $(AGENT_VERSION)$(if $(AGENT_COMMIT),+$(AGENT_COMMIT))
+else
+AGENT_BUILD ?= $(AGENT_LEADS_TO)-dev$(if $(PLAYGUARD_PR),.$(PLAYGUARD_PR))$(if $(AGENT_COMMIT),+$(AGENT_COMMIT))
+endif
 agent:
-	@$(MAKE) --no-print-directory -C $(AGENT_DIR) AGENT_VERSION=$(AGENT_VERSION)
+	@$(MAKE) --no-print-directory -C $(AGENT_DIR) AGENT_VERSION=$(AGENT_VERSION) AGENT_BUILD=$(AGENT_BUILD)
 
 dist-agent: agent
 	@echo making agent dist ...

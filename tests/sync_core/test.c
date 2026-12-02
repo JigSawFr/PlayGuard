@@ -1270,12 +1270,12 @@ static void test_system_document(void)
     snprintf(l.ssid, sizeof(l.ssid), "Maison");
     l.uptime_s = 5 * 3600 + 17;
     const ConsoleSpace sd = { 21344, 59640 }, nand = { 18470, 26592 };
-    SyncSystem s = { 1790990000, &sys, &l, &sd, &nand, "6.5.4", "1.2.0", "1.2.0", NULL, NULL, NULL, NULL };
+    SyncSystem s = { 1790990000, &sys, &l, &sd, &nand, "6.5.4", "1.2.0", "1.2.0", NULL, NULL, NULL, NULL, "1.2.0-dev.5+a1b2c3d" };
     static char buf[4096];
     size_t n = sync_system_build(&s, buf, sizeof(buf));
     CHECK(n > 0);
     save("system.json", buf);
-    CHECK(contains(buf, "\"versions\":{\"firmware\":\"23.0.1\",\"atmosphere\":\"1.12.0\",\"hekate\":\"6.5.4\",\"app\":\"1.2.0\",\"agent\":\"1.2.0\"}"));
+    CHECK(contains(buf, "\"versions\":{\"firmware\":\"23.0.1\",\"atmosphere\":\"1.12.0\",\"hekate\":\"6.5.4\",\"app\":\"1.2.0\",\"agent\":\"1.2.0\",\"agent_build\":\"1.2.0-dev.5+a1b2c3d\"}"));
     CHECK(contains(buf, "\"model\":\"oled\",\"nickname\":\"Switch de L\xc3\xa9" "a\",\"region\":\"eur\",\"system\":\"emummc\","
                         "\"prodinfo_blanked\":true,\"serial\":null"));
     CHECK(contains(buf, "\"storage\":{\"sd\":{\"free_mb\":21344,\"total_mb\":59640},\"nand\":{\"free_mb\":18470,\"total_mb\":26592}}"));
@@ -1324,7 +1324,7 @@ static void test_system_document(void)
     c.publish_network = true;
     c.publish_hardware = false;
     n = sync_system_build(&s, buf, sizeof(buf));
-    CHECK(contains(buf, "\"versions\":{\"firmware\":null,\"atmosphere\":null,\"hekate\":null,\"app\":\"1.2.0\",\"agent\":\"1.2.0\"}"));
+    CHECK(contains(buf, "\"versions\":{\"firmware\":null,\"atmosphere\":null,\"hekate\":null,\"app\":\"1.2.0\",\"agent\":\"1.2.0\",\"agent_build\":\"1.2.0-dev.5+a1b2c3d\"}"));
     CHECK(contains(buf, "\"hardware\":{\"model\":null,\"nickname\":null,\"region\":null,\"system\":null,"
                         "\"prodinfo_blanked\":null,\"serial\":null}"));
     s.conf = NULL;
