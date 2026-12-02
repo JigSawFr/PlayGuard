@@ -9,6 +9,7 @@
 #include <cstring>
 #include <sys/stat.h>
 
+#include "bl_agent_conf.h"
 #include "sync/sync_discovery.h"
 #include "util/json_util.hpp"
 #include "util/paths.hpp"
@@ -57,6 +58,13 @@ std::string link_file()
     std::string root = paths::sd_root();
     if (root.empty() || root.back() != '/') root += '/';
     return root + BL_LINK_CONF_FILE;
+}
+
+std::string agent_file()
+{
+    std::string root = paths::sd_root();
+    if (root.empty() || root.back() != '/') root += '/';
+    return root + BL_AGENT_CONF_FILE;
 }
 
 std::string app_file()
@@ -189,6 +197,53 @@ void drop_broker_keys(SyncConf& c)
     c.file.len = out.size();
 }
 }   // namespace
+
+AgentSettings load_agent()
+{
+    BlAgentConf a;
+    bl_agent_conf_defaults(&a);
+    std::string text;
+    if (paths::read_file(agent_file(), text)) bl_agent_conf_parse(&a, text.data(), text.size());
+    return {a.check_versions, a.check_clock, a.ntp_server};
+}
+
+bool agent_written_by_newer()
+{
+    BlAgentConf a;
+    bl_agent_conf_defaults(&a);
+    std::string text;
+    if (!paths::read_file(agent_file(), text)) return false;
+    bl_agent_conf_parse(&a, text.data(), text.size());
+    return !bl_agent_conf_may_write(&a);
+}
+
+bool save_agent(const AgentSettings& s, std::string* error)
+{
+    BlAgentConf a;
+    bl_agent_conf_defaults(&a);
+    std::string text;
+    if (paths::read_file(agent_file(), text)) bl_agent_conf_parse(&a, text.data(), text.size());
+    if (!bl_agent_conf_may_write(&a)) {
+        if (error) *error = "agent.conf left as it is: written by a newer version";
+        return false;
+    }
+    bl_agent_conf_set_check_versions(&a, s.check_versions);
+    bl_agent_conf_set_check_clock(&a, s.check_clock);
+    if (!bl_agent_conf_set_ntp_server(&a, s.ntp_server.c_str())) {
+        if (error) *error = "not a valid server name";
+        return false;
+    }
+    text.assign(1024, '\0');
+    const size_t n = bl_agent_conf_write(&a, &text[0], text.size());
+    if (n == 0) {
+        if (error) *error = "the settings do not fit";
+        return false;
+    }
+    text.resize(n);
+    const std::string file = agent_file();
+    paths::ensure_dir(file.substr(0, file.rfind('/')));
+    return paths::atomic_write(file, text, error);
+}
 
 bool written_by_newer()
 {

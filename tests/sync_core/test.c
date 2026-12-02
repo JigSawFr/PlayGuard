@@ -1089,6 +1089,33 @@ static void test_state(void)
     pt.restricted = true;
     s.local_min_ok = false;
 
+    // The day's limit is 0 and the play timer is off: the console still keeps
+    // "restricted" true, but nothing blocks play (a bedtime window still does),
+    // and no play time is counted against the limit (the time played stays
+    // activity_today's).
+    pt.day_min[1] = 0;
+    pt.enabled = false;
+    n = sync_state_build(&s, buf, sizeof(buf));
+    CHECK(contains(buf, "\"limit_reached\":false,\"blocked_by\":null"));
+    CHECK(contains(buf, "\"remaining_min\":null") && contains(buf, "\"used_min\":null"));
+    CHECK(contains(buf, "\"activity_today\":{\"used_min\":74"));
+    s.local_min_ok = true;
+    s.local_min = 22 * 60 + 10;
+    n = sync_state_build(&s, buf, sizeof(buf));
+    CHECK(contains(buf, "\"limit_reached\":true,\"blocked_by\":\"bedtime\""));
+    s.local_min_ok = false;
+    pt.enabled = true;
+    pt.day_min[1] = 120;
+
+    // PlayGuard's version, as the app or the agent last said it: published
+    // whatever the firmware's; without one it is null.
+    s.app_version = NULL;
+    n = sync_state_build(&s, buf, sizeof(buf));
+    CHECK(contains(buf, "\"app_version\":null"));
+    s.app_version = "1.1.0";
+    n = sync_state_build(&s, buf, sizeof(buf));
+    CHECK(contains(buf, "\"app_version\":\"1.1.0\""));
+
     // Nothing could be read: every object is there, its leaves null.
     SyncSnapshot empty;
     memset(&empty, 0, sizeof(empty));

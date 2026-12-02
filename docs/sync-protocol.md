@@ -147,7 +147,13 @@ Every object is always there; a value the console could not read is `null`
   during the bedtime alarm's hours; `blocked_by` says why: `bedtime` from the
   bedtime alarm to the time play is allowed again (the console's local time),
   else `limit` (the day's limit, *No more play today*); `null` while games are
-  not blocked.
+  not blocked. With the play timer off, the console still reports a day whose
+  limit is 0 as blocked (1455): that is not a block, so `limit_reached` is
+  `false` and `blocked_by` `null` (a bedtime window still counts), and
+  `timer.used_min` / `remaining_min` are `null`: the time played is
+  `activity_today.used_min`.
+- `versions.app_version`: PlayGuard's version, as its last session said it
+  (the agent keeps it after PlayGuard closes); `null` when none ran yet.
 - `alarm_on`: the "time's up" alarm sounds (command 1953 reads it off).
 - `bedtime.start` / `end`: `HH:MM:SS`, as Home Assistant's `time` entity
   takes them. `start` is `null` when bedtime is off; `end` is the console's
@@ -256,8 +262,9 @@ with the state. Every unknown value is `null`.
 ```
 
 - `latest` and `clock` (only in the agent's document, and only once its
-  checks ran: they are off by default, `check_versions` and `check_clock` in
-  `sd:/config/boreale/agent.conf`; absent otherwise; a key added to schema 1):
+  checks ran: they are on by default, `check_versions` and `check_clock` in
+  `sd:/config/boreale/agent.conf` (PlayGuard's *Remote access › Boréale agent*
+  writes them, and `ntp_server`; a file that says 0 stays off); absent otherwise; a key added to schema 1):
   what the agent found out of the network, every 12 h and every 2 h.
   `latest` follows `publish_hardware`: `checked` (POSIX) and the newest
   `firmware` (Nintendo's, from switchbrew), `atmosphere`, `hekate`, `syspatch`
@@ -629,7 +636,7 @@ the profiles change and when read-only mode changes.
 | event | `events` (event types `command_applied`, `command_rejected`, `command_waiting`, `play_started`, `play_stopped`, `time_warning`, `play_blocked`) |
 
 `used_screen_time_log` (*Play time today*) is the play log's figure,
-`used_screen_time` the timer's (off: it only counts while a limit is set);
+`used_screen_time` the timer's (off: it only counts while a limit is set, and the Home Assistant integration then shows the play log's figure instead);
 both are `total_increasing` (a day's total, back to 0 at midnight),
 `screen_time_remaining` is `measurement`, all in minutes, device class
 `duration`.

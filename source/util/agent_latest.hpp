@@ -1,7 +1,7 @@
 // agent_latest — what the agent last saw of the newest versions and of the
 // console's clocks: sd:/config/boreale/latest.conf (boreale-link's bl_latest),
 // written by the agent only, and only when its settings ask for the checks
-// (agent.conf, off by default). PlayGuard reads it to show an update or a
+// (agent.conf, on by default). PlayGuard reads it to show an update or a
 // clock that drifted without asking the network itself; with the agent off,
 // not installed or not running, the file is absent or old, and PlayGuard
 // checks for itself (sys_update_flow, clock_check).

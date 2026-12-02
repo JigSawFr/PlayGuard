@@ -1870,6 +1870,23 @@ if SYNC:
     wait_for("the Home Assistant links", lambda: logged("sync: Home Assistant integration links shown"), 10)
     shot("04_ha_links")
     key("Escape")
+    # Boréale agent: both checks on without agent.conf; the clock check turned
+    # off is saved (the time server with it), then on again. The section sits above Home Assistant's.
+    agent_conf = os.path.join(run_dir, "playguard_data", "sd", "config", "boreale", "agent.conf")
+
+    def agent_conf_text():
+        return open(agent_conf).read() if os.path.exists(agent_conf) else ""
+    go_to("Compare the clock with a time server once a day", "Up")
+    shot("04_agent_checks")
+    key("Return")
+    wait_for("agent.conf: the clock check off", lambda: "check_clock=0\n" in agent_conf_text()
+             and "check_versions=1\n" in agent_conf_text() and "ntp_server=pool.ntp.org\n" in agent_conf_text(), 10)
+    shot("04_agent_clock_off")
+    key("Return")
+    wait_for("agent.conf: the clock check on again", lambda: "check_clock=1\n" in agent_conf_text(), 10)
+    go_to("Time server", "Down")
+    shot("04_agent_time_server")   # the server and the note under the section
+    go_to("Connect to Home Assistant", "Down")
     # The integration says which version runs (retained): kept on the SD card,
     # its newer release found, and the same cell opens what changed since.
     mqtt_pub(f"{BASE}/integration", json.dumps({"schema": 1, "version": "0.1.0", "homeassistant": "2026.10.1"}))
