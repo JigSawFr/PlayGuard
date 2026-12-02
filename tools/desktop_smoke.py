@@ -126,7 +126,8 @@ activity and the names, carry out a limit order (event, retained order
 cleared, new state, change history), refuse one out of range, publish the
 discovery again when Home Assistant says it restarted, publish the system
 document (the simulated console; the serial number only in sync-311, which
-sets publish_serial and leaves the network unpublished) and the games
+sets publish_serial and leaves the network unpublished; sync turns it off,
+it is on by default) and the games
 document, describe the device as Nintendo's OLED model, show the link online
 in Console › Remote access with the Home Assistant integration's QR
 codes, keep the integration's version once it says it (integration.json),
