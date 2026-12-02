@@ -50,6 +50,7 @@
 #include "activity/rescue_activity.hpp"
 #include "activity/screen_hooks.hpp"
 #include "app.hpp"
+#include "bl_app.h"
 #include "kit_text.hpp"
 #include "core/gate_nx.h"
 #include "core/platform.h"
@@ -498,7 +499,7 @@ int main(int argc, char* argv[])
     // (written only when its version or place changed).
     ui::write_later("Boréale registry", []() {
         std::string why;
-        if (!sync_files::register_app(app::version(), app::self_path(), &why))
+        if (!sync_files::register_app(app::build(BL_APP_VERSION_MAX), app::self_path(), &why))
             aurore::Logger::error("Boréale registry: {} not saved: {}", sync_files::app_file(), why);
     }, sync_files::app_file());
 

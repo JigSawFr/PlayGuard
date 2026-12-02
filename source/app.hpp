@@ -3,6 +3,7 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 
@@ -23,6 +24,10 @@ uint32_t    pctl_init_result();   // 0 if the probe succeeded
 // the release it leads to (PLAYGUARD_NEXT_VERSION, tools/next_version.py), as
 // version() is the last release's (the NACP and the update check use that).
 std::string display_version();
+// The full build, as the agent's (util/app_build.hpp): "1.4.0+<commit>" for a
+// release, "1.5.0-dev.<pull request>+<commit>" for any other. `max_size` is
+// the room of the field that carries it, terminator included.
+std::string build(size_t max_size);
 void        set_self_path(const char* argv0);
 // The screen another Boréale homebrew opened PlayGuard at (a click in its
 // bell: --open=<route>, boreale-link's bl_open_route): one of

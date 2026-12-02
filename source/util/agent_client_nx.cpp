@@ -55,7 +55,7 @@ bool open(AgentHelloReply* reply, Result* rc_out)
     AgentHello hello;
     std::memset(&hello, 0, sizeof(hello));
     hello.protocol = AGENT_PROTOCOL;
-    std::snprintf(hello.version, sizeof(hello.version), "%s", app::version().c_str());
+    std::snprintf(hello.version, sizeof(hello.version), "%s", app::build(sizeof(hello.version)).c_str());
     const Result rc = checked(serviceDispatchInOut(&s_srv, AgentCmd_Hello, hello, *reply));
     if (rc_out) *rc_out = rc;
     if (R_FAILED(rc)) {

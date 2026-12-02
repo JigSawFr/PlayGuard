@@ -11,6 +11,7 @@
 #include "core/platform.h"
 #include "core/sim_env.h"
 #include "ui/play_ui.hpp"
+#include "util/app_build.hpp"
 #include "util/config.hpp"
 #include "util/pctl_ops_c.hpp"
 
@@ -81,6 +82,12 @@ std::string display_version()
 #endif
     const std::string next = APP_NEXT_VERSION;
     return is_release() || next.empty() ? version() : next;
+}
+
+std::string build(size_t max_size)
+{
+    // display_version() is the release a development build leads to.
+    return app_build::text(is_release(), version(), display_version(), pr(), commit(), max_size);
 }
 
 namespace
