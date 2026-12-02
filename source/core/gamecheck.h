@@ -208,6 +208,7 @@ const GameRights *gamecheck_prior_rights(const GameFacts *prior, const u8 conten
 typedef struct {
     u32 games;
     u64 total_ns, setup_ns, control_ns, contents_ns, state_ns;
+    u64 contents_list_ns;   // of contents_ns, the ns list of the contents (0 when kept from the last check)
 } GameCheckTiming;
 void gamecheck_last_timing(GameCheckTiming *out);
 

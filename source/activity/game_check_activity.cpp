@@ -352,8 +352,9 @@ void GameCheckActivity::check(std::vector<GameRecord> records, bool full, std::v
         gamecheck_last_timing(&t);
         const auto ms = [](u64 ns) { return (unsigned long long)(ns / 1000000ULL); };
         // Where the time went: the log and the diagnostic report, not the screen.
-        aurore::Logger::info("games check: {} games in {} ms: setup {}, control {}, contents {}, state {}", t.games,
-                             ms(t.total_ns), ms(t.setup_ns), ms(t.control_ns), ms(t.contents_ns), ms(t.state_ns));
+        aurore::Logger::info("games check: {} games in {} ms: setup {}, control {}, contents {} (ns list {}), state {}", t.games,
+                             ms(t.total_ns), ms(t.setup_ns), ms(t.control_ns), ms(t.contents_ns), ms(t.contents_list_ns),
+                             ms(t.state_ns));
         perf::record("Installed games check", (double)t.total_ns / 1e6);
         if (ui::quitting()) return;
         aurore::sync(ui::guarded(weak, [this, complete, full]() {
