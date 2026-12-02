@@ -3,6 +3,7 @@
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
 
+#include "action/agent_manage_flow.hpp"
 #include "action/agent_update.hpp"
 #include "activity/agent_activity.hpp"
 #include "activity/modules_activity.hpp"
@@ -33,30 +34,39 @@ BorealeHubTab::BorealeHubTab()
         aurore::Application::pushActivity(new AgentActivity());
         return true;
     });
-    // As Console's: the link as a tile (an action:
-    // its words under the title), the two modules side by side as status
-    // tiles with their state's check or warning.
+    // As Console's: the link as a tile (an action: its words under the title),
+    // the two modules side by side as action tiles too, their state under the
+    // title in amber when it needs an update.
     this->list.tiles({ { "bh_remote", "server" } }, false);
-    this->list.tiles({ { "bh_rescue", "unlock" }, { "bh_agent", "bolt" } }, true);
+    this->list.tiles({ { "bh_rescue", "unlock" }, { "bh_agent", "bolt" } }, false);
     this->list.apply({});
+    // The agent's state is read from the kit's flow, which needs PlayGuard's
+    // hooks (the bundled modules' folder) before the tile says anything: they
+    // were only installed when its screen was opened, so the tile first said
+    // "not carried by this build". Read again every second while this tab is
+    // on top: coming back from the agent's screen shows what it just did.
+    agent_update::install_hooks();
+    this->enable_auto_refresh(1000);
 }
 
 void BorealeHubTab::refresh()
 {
     remote->setDetailText(ModulesActivity::remote_state());
-    // Each module's state, with a check when as it should be and a warning
-    // when it needs an update.
-    const auto tile = [this](aurore::DetailCell* cell, const char* tile_id, const std::string& text, const char* color) {
+    // Each module's state under its title, amber with an amber outline when
+    // it needs an update, calm otherwise.
+    const auto tile = [](aurore::DetailCell* cell, const std::string& text, bool warn) {
         cell->setDetailText(text);
-        const std::string c = color ? color : "";
-        this->list.state(tile_id, c == "cadran/teal" ? "cadran/teal_fill" : c == "cadran/amber" ? "cadran/amber_fill" : nullptr);
+        ui::tile_tone(cell, warn);
     };
     const char* color = nullptr;
     const std::string rescue_text = ModulesActivity::summary(modules::Id::Rescue, &color);
-    tile(rescue, "bh_rescue", rescue_text, color);
+    tile(rescue, rescue_text, color && std::string(color) == "cadran/amber");
     color = nullptr;
     const std::string agent_text = ModulesActivity::agent_summary(&color);
-    tile(agent, "bh_agent", agent_text, color);
+    // The agent installed but not running reports nothing while PlayGuard is
+    // closed: amber too, its screen offers to start it.
+    const auto agent_state = agent_manage_flow::status();
+    tile(agent, agent_text, (color && std::string(color) == "cadran/amber") || (agent_state.state.installed && !agent_state.running));
     // A module this build does not carry, and that is not installed, has
     // nothing to show or to open: its tile goes, and the section with the
     // last of them.
