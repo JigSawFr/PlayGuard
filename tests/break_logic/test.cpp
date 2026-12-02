@@ -24,7 +24,8 @@ int main()
 {
     // Validity.
     CHECK(valid(cfg()));
-    CHECK(!valid(cfg(4, 1)));
+    CHECK(valid(cfg(2, 1)));      // short blocks are for trying the pauses (developer mode offers them)
+    CHECK(!valid(cfg(1, 1)));
     CHECK(!valid(cfg(241, 5)));
     CHECK(!valid(cfg(30, 0)));
     CHECK(!valid(cfg(30, 61)));
@@ -107,6 +108,20 @@ int main()
         at(st, s, 120, 100, 0);
         Step r = at(st, s, 120, 100, 600);
         CHECK(r.event == Event::None && r.alarm_s == 1900);
+    }
+
+    // The alarm is written as whole minutes, rounded up: a reading between the
+    // alarm and that minute is not yet "played on past it" (the console has not
+    // spoken), so the limit stays (same rule as the agent's).
+    {
+        State st;
+        const Settings s = cfg(30, 5);
+        Step r = at(st, s, 1440, 1234, 1000);   // alarm 3034, written as 51 min = 3060
+        CHECK(r.alarm_s == 3034 && r.limit_min == 51);
+        r = at(st, s, 1440, 3040, 1000 + 1806);
+        CHECK(r.event == Event::None && r.alarm_s == 3034 && r.limit_min == 51);
+        r = at(st, s, 1440, 3061, 1000 + 1827);
+        CHECK(r.event == Event::Continued && r.alarm_s == 3061 + 1800 && r.limit_min == 82);
     }
 
     // Playing on past the alarm: the reminder comes back I minutes later.
