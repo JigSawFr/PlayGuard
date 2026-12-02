@@ -2,6 +2,8 @@
 // journal line split into its time, level, module and text (both formats), a
 // file's text as lines, the end of a rotating file, and the screen's filters.
 #include <cstdio>
+#include <fcntl.h>
+#include <unistd.h>
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -121,7 +123,8 @@ static void test_route()
 
 static void write(const std::string& path, const std::string& text)
 {
-    FILE* f = std::fopen(path.c_str(), "wb");
+    const int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
+    FILE* f = fd < 0 ? nullptr : ::fdopen(fd, "wb");
     CHECK(f != nullptr);
     std::fwrite(text.data(), 1, text.size(), f);
     std::fclose(f);
