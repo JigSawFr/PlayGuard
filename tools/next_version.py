@@ -6,7 +6,7 @@ CMakeLists.txt holds the last release's version (release-please bumps it when
 its pull request merges), so a build of main or of a pull request, made after
 that release, would show a version that is already out. This prints the
 release that comes next: the one the open release pull request proposes
-("chore(main): release 1.4.0"), else the next patch. CI hands it to the build
+("chore(main): release 1.4.0"; on that pull request's own branch CMakeLists.txt already holds it), else the next patch. CI hands it to the build
 as PLAYGUARD_NEXT_VERSION (display only: app::display_version()).
 
     tools/next_version.py [CMakeLists.txt]     # GITHUB_REPOSITORY, GITHUB_TOKEN
@@ -35,8 +35,11 @@ def proposed_version(title):
 
 
 def next_version(current, proposed):
-    """The proposed release if it is newer than the current one, else the next patch."""
-    if proposed and proposed > current:
+    """The proposed release if it is not older than the current one, else the next patch.
+
+    Equal counts: a build of the release pull request itself already carries the
+    proposed version in CMakeLists.txt (release-please bumps it on that branch)."""
+    if proposed and proposed >= current:
         return proposed
     return (current[0], current[1], current[2] + 1)
 
