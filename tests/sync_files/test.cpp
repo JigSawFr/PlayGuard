@@ -374,6 +374,45 @@ static void test_link()
     std::remove(sync_files::conf_file().c_str());
 }
 
+// agent.conf, the agent's own settings: both checks on without a file, a save
+// keeps what it does not know, a newer version's file is read but never written.
+static void test_agent()
+{
+    const std::string file = sync_files::agent_file();
+    std::remove(file.c_str());
+    sync_files::AgentSettings a = sync_files::load_agent();
+    CHECK(a.check_versions && a.check_clock && a.ntp_server == "pool.ntp.org");
+    CHECK(!sync_files::agent_written_by_newer());
+    a.check_clock = false;
+    a.ntp_server = "ntp.example.org";
+    CHECK(sync_files::save_agent(a));
+    a = sync_files::load_agent();
+    CHECK(a.check_versions && !a.check_clock && a.ntp_server == "ntp.example.org");
+    // An empty server puts the default back; a name that is not one is refused.
+    a.ntp_server = "";
+    CHECK(sync_files::save_agent(a) && sync_files::load_agent().ntp_server == "pool.ntp.org");
+    a.ntp_server = "bad host!";
+    std::string err;
+    CHECK(!sync_files::save_agent(a, &err) && !err.empty());
+    CHECK(sync_files::load_agent().ntp_server == "pool.ntp.org");
+    // A file that already says 0 stays off; an unknown key is kept by a save.
+    CHECK(paths::atomic_write(file, "schema=1\ncheck_versions=0\nfuture_key=7\n"));
+    a = sync_files::load_agent();
+    CHECK(!a.check_versions && a.check_clock);
+    a.check_versions = true;
+    CHECK(sync_files::save_agent(a));
+    std::string text;
+    CHECK(paths::read_file(file, text) && text.find("check_versions=1\n") != std::string::npos);
+    CHECK(text.find("future_key=7\n") != std::string::npos);
+    // A newer version's file: read, never written over.
+    const std::string newer = "schema=2\ncheck_versions=0\n";
+    CHECK(paths::atomic_write(file, newer));
+    CHECK(sync_files::agent_written_by_newer() && !sync_files::load_agent().check_versions);
+    CHECK(!sync_files::save_agent(sync_files::AgentSettings{true, true, "pool.ntp.org"}, &err));
+    CHECK(paths::read_file(file, text) && text == newer);
+    std::remove(file.c_str());
+}
+
 static void test_app()
 {
     const std::string file = sync_files::app_file();
@@ -419,6 +458,7 @@ int main()
 
     test_conf();
     test_link();
+    test_agent();
     test_app();
     test_records();
     test_nro_state();

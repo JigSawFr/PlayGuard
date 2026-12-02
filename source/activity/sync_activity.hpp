@@ -1,7 +1,7 @@
 // SyncActivity — Console › Remote access: the remote link's settings that are
 // PlayGuard's (sync.conf: what orders from Home Assistant may do, what is
 // published, on the screen "Published data"; the broker's, link.conf, are
-// boreale-kit's screen, opened from here), its live status, "Sync now" and its log. Every change
+// boreale-kit's screen, opened from here), the agent's own checks (agent.conf), its live status, "Sync now" and its log. Every change
 // of a setting goes through the PIN check of a console change (Security ›
 // Protect PlayGuard with the PIN): the link can change the console.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
@@ -15,6 +15,7 @@
 #include <aurore/cadran/ui/guarded.hpp>
 
 #include "sync/sync_conf.h"
+#include "util/sync_files.hpp"
 
 class SyncActivity : public aurore::Activity
 {
@@ -31,6 +32,7 @@ class SyncActivity : public aurore::Activity
 
   private:
     SyncConf conf{};
+    sync_files::AgentSettings agent{};   // agent.conf: the agent's own network checks
     // False once the screen is gone: a save finishing after it touches nothing
     // (ui::guarded).
     ui::Alive alive = ui::make_alive();
@@ -46,6 +48,10 @@ class SyncActivity : public aurore::Activity
     // (ui::write_later), then applies it. False when refused (the settings on
     // screen go back); a save that fails says so and shows the file again.
     bool commit(SyncConf next);
+    // The same for agent.conf (the agent's checks and its time server): the
+    // PIN check, then the save off the UI thread; the agent reads the file again
+    // by its date. False when refused (the settings on screen go back).
+    bool commit_agent(const sync_files::AgentSettings& next);
     AURORE_BIND(aurore::Label,       intro,     "sy_intro");
     AURORE_BIND(aurore::DetailCell,  broker,    "sy_broker");
     AURORE_BIND(aurore::DetailCell,  policy,    "sy_policy");
@@ -57,5 +63,9 @@ class SyncActivity : public aurore::Activity
     AURORE_BIND(aurore::DetailCell,  sync_now,  "sy_sync_now");
     AURORE_BIND(aurore::DetailCell,  log,       "sy_log");
     AURORE_BIND(aurore::DetailCell,  id,        "sy_id");
+    AURORE_BIND(aurore::BooleanCell, agent_versions, "sy_agent_versions");
+    AURORE_BIND(aurore::BooleanCell, agent_clock, "sy_agent_clock");
+    AURORE_BIND(aurore::DetailCell,  agent_ntp, "sy_agent_ntp");
+    AURORE_BIND(aurore::Label,       agent_note, "sy_agent_note");
     AURORE_BIND(aurore::Label,       note,      "sy_note");
 };

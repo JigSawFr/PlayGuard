@@ -15,6 +15,7 @@
 #include "activity/link_conf_activity.hpp"
 #include "activity/log_activity.hpp"
 #include "activity/published_activity.hpp"
+#include "bl_agent_conf.h"
 #include "bl_net.h"
 #include "ui/play_ui.hpp"
 #include "util/paths.hpp"
@@ -70,6 +71,7 @@ void SyncActivity::onResume()
         this->broker_opened = false;
         this->published_opened = false;
         this->conf = sync_files::load();
+        this->agent = sync_files::load_agent();
         this->refresh();
     }
     ui::keep_focus(this);   // after a dialog whose opener went (ui.hpp)
@@ -79,7 +81,9 @@ void SyncActivity::onContentAvailable()
 {
     intro->setSingleLine(false);
     note->setSingleLine(false);
+    agent_note->setSingleLine(false);
     this->conf = sync_files::load();
+    this->agent = sync_files::load_agent();
 
     broker->registerClickAction([this](aurore::View*) {
         // The screen is the kit's, shared with the other Boréale homebrews;
@@ -125,6 +129,36 @@ void SyncActivity::onContentAvailable()
         SyncConf next = this->conf;
         next.ha_discovery = on;
         if (!this->commit(next)) discovery->setOn(this->conf.ha_discovery, false);
+    });
+
+    // The agent's own checks (agent.conf), on unless its file says 0: the
+    // same PIN check as the link's settings, since they let it reach the network.
+    agent_versions->init("playguard/sync/agent_versions"_i18n, agent.check_versions, [this](bool on) {
+        sync_files::AgentSettings next = this->agent;
+        next.check_versions = on;
+        if (!this->commit_agent(next)) agent_versions->setOn(this->agent.check_versions, false);
+    });
+    agent_clock->init("playguard/sync/agent_clock"_i18n, agent.check_clock, [this](bool on) {
+        sync_files::AgentSettings next = this->agent;
+        next.check_clock = on;
+        if (!this->commit_agent(next)) agent_clock->setOn(this->agent.check_clock, false);
+    });
+    agent_ntp->registerClickAction([this](aurore::View*) {
+        ui::prompt_text("playguard/sync/agent_ntp"_i18n, this->agent.ntp_server, BL_AGENT_NTP_MAX - 1, [this](std::string typed) {
+            while (!typed.empty() && typed.back() == ' ') typed.pop_back();
+            while (!typed.empty() && typed.front() == ' ') typed.erase(0, 1);
+            // Empty: the default pool back.
+            if (typed.empty()) typed = BL_AGENT_NTP_DEFAULT;
+            if (!bl_agent_ntp_valid(typed.c_str())) {
+                ui::error("playguard/sync/agent_ntp_invalid"_i18n);
+                return;
+            }
+            if (typed == this->agent.ntp_server) return;
+            sync_files::AgentSettings next = this->agent;
+            next.ntp_server = typed;
+            this->commit_agent(next);
+        });
+        return true;
     });
 
     // No setting changes here: shown whatever the link's state (the integration
@@ -212,6 +246,31 @@ bool SyncActivity::commit(SyncConf next)
     });
 }
 
+bool SyncActivity::commit_agent(const sync_files::AgentSettings& next)
+{
+    if (!pin_lock::allow_change()) {
+        ui::notify(pin_lock::refusal_text());
+        this->refresh();
+        return false;
+    }
+    this->agent = next;
+    this->refresh();
+    const ui::Weak screen = this->alive;
+    ui::write_later("agent.conf", [screen, next, this]() {
+        std::string error;
+        const bool saved = sync_files::save_agent(next, &error);
+        aurore::sync([screen, saved, error, this]() {
+            if (!saved) ui::error("playguard/sync/save_err"_i18n + " — " + error);
+            // What is on the card, saved or not.
+            ui::guarded(screen, [this]() {
+                this->agent = sync_files::load_agent();
+                this->refresh();
+            })();
+        });
+    }, "agent.conf");
+    return true;
+}
+
 void SyncActivity::install_broker_hooks()
 {
     static bool done = false;
@@ -258,6 +317,11 @@ void SyncActivity::refresh()
     policy->setDetailText(policy_text(conf.policy));
     timer->setOn(conf.remote_timer_writes, false);
     discovery->setOn(conf.ha_discovery, false);
+    agent_versions->setOn(agent.check_versions, false);
+    agent_clock->setOn(agent.check_clock, false);
+    agent_ntp->setDetailText(agent.ntp_server);
+    agent_note->setText(sync_files::agent_written_by_newer() ? "playguard/sync/agent_newer"_i18n
+                                                            : "playguard/sync/agent_note"_i18n);
     published->setDetailText(PublishedActivity::summary(conf));
     char device[SYNC_ID_LEN + 1];
     sync_conf_device_id(&conf, device);

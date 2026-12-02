@@ -29,6 +29,7 @@ namespace sync_files
 std::string conf_file();    // data_dir()/sync.conf
 std::string link_file();    // sd:/config/boreale/link.conf, the broker's settings every Boréale homebrew shares
 std::string app_file();     // sd:/config/boreale/apps/playguard.conf, PlayGuard in the Boréale homebrews' registry
+std::string agent_file();   // sd:/config/boreale/agent.conf, what the agent may ask of the network (boreale-link's bl_agent_conf)
 std::string dir();          // data_dir()/sync: shared by every system
 std::string system_dir();   // nand_dir()/sync: this system's
 bool exists();              // sync.conf is there: the link was set up once
@@ -44,6 +45,20 @@ bool save(const SyncConf& c, std::string* error = nullptr);
 // Gives the console its id ("a1b2c3d4", from 4 random bytes) when it has
 // none. True when it changed.
 bool ensure_id(SyncConf& c, const uint8_t random[4]);
+
+// The agent's own settings (agent.conf): the two network checks, on unless the
+// file says 0, and the time server. The agent reads the file again when its
+// date changes. A save keeps the keys it does not know and is refused (false,
+// `error` says why) over a file a newer version wrote.
+struct AgentSettings
+{
+    bool check_versions = true;
+    bool check_clock = true;
+    std::string ntp_server;   // never empty: the default pool when none is set
+};
+AgentSettings load_agent();
+bool agent_written_by_newer();
+bool save_agent(const AgentSettings& s, std::string* error = nullptr);
 
 // PlayGuard in the registry of the Boréale homebrews installed (bl_app.h),
 // so that the others know it is there: its version, and where its .nro is
