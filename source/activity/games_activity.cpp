@@ -34,9 +34,8 @@ constexpr size_t APPLET_ROWS_MAX = 100;
 // Covers a row: as many as the screen's width takes (1280 less 60 a side).
 constexpr int COLUMNS = (int)((1280 - 2 * 60) / GameTile::WIDTH);
 
-// Icons read around the selected game: a few rows behind, more ahead.
-constexpr size_t ICONS_BEHIND = 12;
-constexpr size_t ICONS_AHEAD = 30;
+using game_icons::ICONS_AHEAD;
+using game_icons::ICONS_BEHIND;
 
 std::string period_label(int period)
 {

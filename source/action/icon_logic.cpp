@@ -4,38 +4,6 @@
 namespace icon_logic
 {
 
-const std::vector<unsigned char>* Lru::get(uint64_t id)
-{
-    const auto it = this->index.find(id);
-    if (it == this->index.end()) return nullptr;
-    this->order.splice(this->order.begin(), this->order, it->second);
-    return &it->second->second;
-}
-
-void Lru::put(uint64_t id, std::vector<unsigned char> bytes)
-{
-    const auto it = this->index.find(id);
-    if (it != this->index.end()) {
-        it->second->second = std::move(bytes);
-        this->order.splice(this->order.begin(), this->order, it->second);
-        return;
-    }
-    this->order.emplace_front(id, std::move(bytes));
-    this->index[id] = this->order.begin();
-    while (this->index.size() > this->capacity && !this->order.empty()) {
-        this->index.erase(this->order.back().first);
-        this->order.pop_back();
-    }
-}
-
-void Lru::erase(uint64_t id)
-{
-    const auto it = this->index.find(id);
-    if (it == this->index.end()) return;
-    this->order.erase(it->second);
-    this->index.erase(it);
-}
-
 std::pair<int, int> fit(int w, int h, int max_side)
 {
     if (w <= 0 || h <= 0 || max_side <= 0 || (w <= max_side && h <= max_side)) return { w, h };

@@ -54,6 +54,34 @@ static void test_lru()
     CHECK(big.contains(999) && big.contains(936) && !big.contains(935));
 }
 
+// The decoded icons use the same cache: the one used least recently goes, not
+// the smallest ID (a std::map's first).
+static void test_lru_decoded()
+{
+    struct Decoded
+    {
+        int w = 0;
+    };
+    LruCache<Decoded> kept(3);
+    kept.put(900, Decoded{ 1 });
+    kept.put(10, Decoded{ 2 });
+    kept.put(500, Decoded{ 3 });
+    // 900 is the oldest, though not the smallest ID: it goes first.
+    kept.put(20, Decoded{ 4 });
+    CHECK(!kept.contains(900));
+    CHECK(kept.contains(10) && kept.contains(500) && kept.contains(20));
+    // Read again, 10 is kept: 500 goes next.
+    REQUIRE(kept.get(10) != nullptr);
+    CHECK(kept.get(10)->w == 2);
+    kept.put(30, Decoded{ 5 });
+    CHECK(kept.contains(10) && !kept.contains(500));
+    // Became a texture: erased, room for another.
+    kept.erase(10);
+    CHECK(kept.size() == 2 && kept.get(10) == nullptr);
+    for (uint64_t id = 1000; id < 1500; id++) kept.put(id, Decoded{ (int)id });
+    CHECK(kept.size() == 3 && kept.contains(1499) && kept.contains(1497) && !kept.contains(1496));
+}
+
 static void test_fit()
 {
     CHECK(fit(256, 256, 88) == std::make_pair(88, 88));
@@ -112,6 +140,7 @@ static void test_shrink()
 int main()
 {
     test_lru();
+    test_lru_decoded();
     test_fit();
     test_shrink();
     return CHECK_DONE("icon_logic tests passed");

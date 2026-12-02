@@ -19,8 +19,11 @@ namespace game_icons
 namespace
 {
 // Decoded icons kept for the run, at most this many: past it, a cell decodes
-// its own and frees it (about 80 KB of texture each).
-constexpr size_t TEXTURES_KEPT = 48;
+// its own and frees it (about 80 KB of texture each). The Games screen's
+// window of icons (ICONS_BEHIND + ICONS_AHEAD) and one more row of covers, so
+// the window always fits.
+constexpr size_t ROW_MARGIN = 6;
+constexpr size_t TEXTURES_KEPT = ICONS_BEHIND + ICONS_AHEAD + ROW_MARGIN;
 
 // Icons' bytes kept, for this many games at most (up to 128 KiB each): one
 // pushed out is read again from the console when its cell needs it.
@@ -39,7 +42,7 @@ struct
     bool wanted = true;
     icon_logic::Lru icons{ ICON_BYTES_KEPT };
     std::map<u64, int> textures;   // decoded once, small (NVG images), for the run
-    std::map<u64, Pixels> pixels;  // decoded off the UI thread, not a texture yet
+    icon_logic::LruCache<Pixels> pixels{ ICON_BYTES_KEPT };   // decoded off the UI thread, not a texture yet
     std::set<u64> no_icon;         // games known to have none (icons do not change)
     bool busy = false;
     std::set<u64> queued;          // asked while a read ran
@@ -99,10 +102,10 @@ void read_queued()
                 if (icon.jpeg && icon.size) {
                     s.icons.put(icon.app_id, std::vector<unsigned char>(icon.jpeg, icon.jpeg + icon.size));
                     // Kept until it becomes a texture; a bound for a list
-                    // scrolled past before its icons are shown.
+                    // scrolled past before its icons are shown (the one
+                    // asked for longest ago goes first).
                     if (!(*decoded)[i].rgba.empty() && !s.textures.count(icon.app_id)) {
-                        if (s.pixels.size() >= ICON_BYTES_KEPT) s.pixels.erase(s.pixels.begin());
-                        s.pixels[icon.app_id] = std::move((*decoded)[i]);
+                        s.pixels.put(icon.app_id, std::move((*decoded)[i]));   // the least recent goes
                     }
                 } else {
                     s.no_icon.insert(icon.app_id);
@@ -144,11 +147,11 @@ int texture(u64 app_id, bool& owned)
     const std::vector<unsigned char>* b = s.icons.get(app_id);
     if (!b || b->empty()) return 0;
     // Decoded with the read; else (its pixels dropped since) here.
-    auto ready = s.pixels.find(app_id);
-    const int t = ready != s.pixels.end() ? upload(ready->second) : upload(decode(b->data(), b->size()));
+    const Pixels* ready = s.pixels.get(app_id);
+    const int t = ready ? upload(*ready) : upload(decode(b->data(), b->size()));
     if (t && s.textures.size() < TEXTURES_KEPT) {
         s.textures.emplace(app_id, t);
-        if (ready != s.pixels.end()) s.pixels.erase(ready);
+        s.pixels.erase(app_id);
         return t;
     }
     // A texture the cell frees: its pixels stay for the next one.
