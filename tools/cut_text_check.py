@@ -151,6 +151,8 @@ def run(out, lang, size):
         press("Right")
         press("Return")                 # Unlock and apply: the unlock fails
         if not logged(log, FAILURE_LOGGED, 10):
+            with open(log, encoding="utf-8", errors="replace") as lf:
+                print("".join(lf.readlines()[-25:]), file=sys.stderr)   # what the app did instead
             sys.exit(f"{lang} {size}: the failure dialog did not open (see {log})")
         time.sleep(TAB_WAIT_S)          # the failure dialog
         press("Return")                 # OK
