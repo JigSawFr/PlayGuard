@@ -129,6 +129,7 @@ typedef struct {
     bool avm;
     u32 title_index;          // the console language's title entry (nacp_console_language)
     const GameFacts *prior;   // this game's facts from an earlier check, NULL when none usable
+    bool reuse_meta;          // the contents and their system versions are the prior's (see read_contents)
 } Scan;
 
 // One content (the game or its update) on its storage: known there, its
@@ -152,9 +153,16 @@ static void check_meta(GameFacts *g, const NsApplicationContentMetaStatus *m, Sc
         g->meta_missing = true;
         return;
     }
+    // The system version a content asks for is part of its key's record: an
+    // earlier check's answer holds while the entry does not change. 0 (never
+    // read, or unknown) is asked again.
+    const bool patch_meta = m->meta_type == NcmContentMetaType_Patch;
+    u32 *field = patch_meta ? &g->patch_required_hos : &g->base_required_hos;
+    const u32 prior_hos = sc->reuse_meta && sc->prior ? (patch_meta ? sc->prior->patch_required_hos : sc->prior->base_required_hos) : 0;
     u32 required = 0;
-    if (R_SUCCEEDED(ncmContentMetaDatabaseGetRequiredSystemVersion(&s->db, &required, &key))) {
-        u32 *field = m->meta_type == NcmContentMetaType_Patch ? &g->patch_required_hos : &g->base_required_hos;
+    if (prior_hos) {
+        if (prior_hos > *field) *field = prior_hos;
+    } else if (R_SUCCEEDED(ncmContentMetaDatabaseGetRequiredSystemVersion(&s->db, &required, &key))) {
         const u32 hos = gamecheck_sysver_to_hos(required);
         if (hos > *field) *field = hos;
     }
@@ -199,6 +207,71 @@ static void check_meta(GameFacts *g, const NsApplicationContentMetaStatus *m, Sc
     }
 }
 
+// One content of a game (as ns lists it): what it says of the game, then
+// what its storage says (check_meta).
+static void note_content(GameFacts *g, const NsApplicationContentMetaStatus *m, Scan *sc, bool *all_card)
+{
+    g->meta_count++;
+    if (g->content_count < GAMECHECK_MAX_CONTENTS) {
+        GameContent *c = &g->contents[g->content_count++];
+        c->id      = m->application_id;
+        c->version = m->version;
+        c->type    = m->meta_type;
+        c->storage = m->storageID;
+    }
+    if (m->storageID != NcmStorageId_GameCard) *all_card = false;
+    const bool base  = m->meta_type == NcmContentMetaType_Application;
+    const bool patch = m->meta_type == NcmContentMetaType_Patch;
+    if (base) {
+        g->has_base = true;
+        g->base_version = m->version;
+    }
+    if (patch) {
+        g->has_patch = true;
+        g->patch_version = m->version;
+    }
+    // A card may be out of its slot: only the console's memory and
+    // the SD card are checked. Add-ons do not stop the game from
+    // starting.
+    if ((base || patch) && sc->storage_count &&
+        (m->storageID == NcmStorageId_BuiltInUser || m->storageID == NcmStorageId_SdCard))
+        check_meta(g, m, sc);
+}
+
+// The game's contents from ns.
+static void read_contents(GameFacts *g, Scan *sc)
+{
+    NsApplicationContentMetaStatus metas[META_CHUNK];
+    bool all_card = true;
+    for (s32 index = 0;;) {
+        s32 got = 0;
+        const u64 t_list = now_ns();
+        const bool listed = R_SUCCEEDED(nsListApplicationContentMetaStatus(g->app_id, index, metas, META_CHUNK, &got));
+        s_timing.contents_list_ns += now_ns() - t_list;
+        if (!listed || got <= 0) break;
+        for (s32 i = 0; i < got; i++) note_content(g, &metas[i], sc, &all_card);
+        index += got;
+        if (got < META_CHUNK) break;
+    }
+    g->card_only = g->meta_count > 0 && all_card;
+}
+
+// The same contents, from an earlier check of the same entry: no ns call.
+static void read_contents_kept(GameFacts *g, const GameFacts *p, Scan *sc)
+{
+    bool all_card = true;
+    for (u32 i = 0; i < p->content_count; i++) {
+        NsApplicationContentMetaStatus m;
+        memset(&m, 0, sizeof(m));
+        m.application_id = p->contents[i].id;
+        m.version        = p->contents[i].version;
+        m.meta_type      = p->contents[i].type;
+        m.storageID      = p->contents[i].storage;
+        note_content(g, &m, sc, &all_card);
+    }
+    g->card_only = g->meta_count > 0 && all_card;
+}
+
 // A game's name and icon: ns' cache first, what the HOME menu itself draws
 // (a few ms), then the storage only when the cache has none (a quarter of a
 // second a game: most of a whole check when every game went that way). The
@@ -229,43 +302,22 @@ static void check_game(GameFacts *g, NsApplicationControlData *cd, Scan *sc)
     s_timing.control_ns += t2 - t;
     t = t2;
 
-    NsApplicationContentMetaStatus metas[META_CHUNK];
-    bool all_card = true;
-    for (s32 index = 0;;) {
-        s32 got = 0;
-        if (R_FAILED(nsListApplicationContentMetaStatus(g->app_id, index, metas, META_CHUNK, &got)) || got <= 0) break;
-        for (s32 i = 0; i < got; i++) {
-            const NsApplicationContentMetaStatus *m = &metas[i];
-            g->meta_count++;
-            if (g->content_count < GAMECHECK_MAX_CONTENTS) {
-                GameContent *c = &g->contents[g->content_count++];
-                c->id      = m->application_id;
-                c->version = m->version;
-                c->type    = m->meta_type;
-                c->storage = m->storageID;
-            }
-            if (m->storageID != NcmStorageId_GameCard) all_card = false;
-            const bool base  = m->meta_type == NcmContentMetaType_Application;
-            const bool patch = m->meta_type == NcmContentMetaType_Patch;
-            if (base) {
-                g->has_base = true;
-                g->base_version = m->version;
-            }
-            if (patch) {
-                g->has_patch = true;
-                g->patch_version = m->version;
-            }
-            // A card may be out of its slot: only the console's memory and
-            // the SD card are checked. Add-ons do not stop the game from
-            // starting.
-            if ((base || patch) && sc->storage_count &&
-                (m->storageID == NcmStorageId_BuiltInUser || m->storageID == NcmStorageId_SdCard))
-                check_meta(g, m, sc);
+    // The contents of an entry that has not changed are the ones the last
+    // check listed. A file or a key that does not match that list sends the
+    // game back to ns, so a stale list costs one more read, never a wrong
+    // answer.
+    if (p && p->meta_count > 0 && p->meta_count == p->content_count) {
+        const GameFacts saved = *g;
+        sc->reuse_meta = true;
+        read_contents_kept(g, p, sc);
+        sc->reuse_meta = false;
+        if (g->meta_missing || g->storage_unavailable) {
+            *g = saved;
+            read_contents(g, sc);
         }
-        index += got;
-        if (got < META_CHUNK) break;
+    } else {
+        read_contents(g, sc);
     }
-    g->card_only = g->meta_count > 0 && all_card;
     t2 = now_ns();
     s_timing.contents_ns += t2 - t;
     t = t2;

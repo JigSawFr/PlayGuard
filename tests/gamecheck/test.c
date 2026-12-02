@@ -65,7 +65,7 @@ static struct {
     int ticket_count;
     int ns_open, ncm_open, db_open, cs_open, avm_open, es_open, am_open, async_open;
     int control_cache_reads, control_storage_reads;
-    int ns_inits, commits, pushes, record_deletes, avm_pushes, rights_reads, view_calls, avm_reads;
+    int ns_inits, commits, pushes, record_deletes, avm_pushes, rights_reads, view_calls, avm_reads, list_reads, required_reads;
     u64 deleted;
     RecordMetaWire pushed[MAX_METAS];
     int pushed_count;
@@ -253,6 +253,7 @@ Result setMakeLanguage(u64 code, SetLanguage *language)
 Result nsListApplicationContentMetaStatus(u64 id, s32 index, NsApplicationContentMetaStatus *list, s32 count, s32 *out)
 {
     REQUIRE(C.ns_open == 1);
+    C.list_reads++;
     const FakeGame *g = find(id);
     if (!g) return 0x2345;
     s32 n = 0, seen = 0;
@@ -494,6 +495,7 @@ Result ncmContentMetaDatabaseHas(NcmContentMetaDatabase *db, bool *out, const Nc
 Result ncmContentMetaDatabaseGetRequiredSystemVersion(NcmContentMetaDatabase *db, u32 *out, const NcmContentMetaKey *key)
 {
     REQUIRE(db->open);
+    C.required_reads++;
     const FakeMeta *m = meta_of(db->storage, key);
     if (!m || !m->registered) return 0x5678;
     *out = m->required_sysver;
@@ -960,10 +962,13 @@ static void test_reuse(void)
     FakeMeta *m = add_meta(a, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
     m->titlekey = true;
     m->key_generation = 0x10;
+    m->required_sysver = SYSVER(12, 0, 0);
     add_ticket(m);
     FakeGame *b = add_game(0x0100000000020000ULL, "Beta");
     b->record_updated = 2000;
-    add_meta(b, NcmContentMetaType_Application, NcmStorageId_SdCard, 0)->key_generation = 0x11;
+    FakeMeta *mb = add_meta(b, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
+    mb->key_generation = 0x11;
+    mb->required_sysver = SYSVER(9, 0, 0);
     scan();
     CHECK(C.control_cache_reads == 2 && C.rights_reads == 2);
     CHECK(R.games[0].rights_count == 1 && R.games[0].title_index == 0 && R.games[1].rights_count == 1);
@@ -1004,6 +1009,27 @@ static void test_reuse(void)
     CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
     CHECK(C.control_cache_reads == 2);
     C.language = SetLanguage_ENUS;
+
+    // The contents and their system versions come from the last check too: no
+    // ns list, no version read; the files are still looked at.
+    C.list_reads = C.required_reads = 0;
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
+    CHECK(C.list_reads == 0 && C.required_reads == 0);
+    CHECK(again[0].meta_count == first[0].meta_count && again[0].has_base == first[0].has_base &&
+          again[0].base_version == first[0].base_version && again[0].base_required_hos == first[0].base_required_hos &&
+          again[0].card_only == first[0].card_only && again[0].content_count == first[0].content_count);
+    // A content the storage no longer knows: ns is asked again, and says so.
+    m->registered = false;
+    C.list_reads = 0;
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
+    CHECK(C.list_reads >= 1 && again[0].meta_missing);
+    m->registered = true;
+    // A game with more contents than kept is listed again.
+    first[1].meta_count = GAMECHECK_MAX_CONTENTS + 1;
+    C.list_reads = 0;
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 2);
+    CHECK(C.list_reads == 1);
+    first[1].meta_count = again[1].content_count;
 
     // A name that could not be read is tried again.
     again[0] = first[0];
