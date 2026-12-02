@@ -9,6 +9,7 @@
 #include "action/pt_flow.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -27,6 +28,7 @@ void set_flag(bool on)
 // Turn the lock on: save the seven limits, set them all to 0.
 void lock(std::function<void()> refresh)
 {
+    klog::info("lock", "console lock: turning on (the seven limits to 0)");
     uint16_t new_days[7] = { 0, 0, 0, 0, 0, 0, 0 };
 
     pt_flow::confirm_write("playguard/console_lock/on_body"_i18n, "playguard/console_lock/on_confirm"_i18n,
@@ -69,6 +71,7 @@ void lock(std::function<void()> refresh)
 void unlock(std::function<void()> refresh)
 {
     const console_lock_logic::Unlock plan = console_lock_logic::plan_unlock(config::get().console_lock_prev);
+    klog::info("lock", "console lock: turning off ({} the saved limits)", plan.restore ? "putting back" : "clearing instead of restoring");
 
     pt_flow::confirm_write("playguard/console_lock/off_body"_i18n, "playguard/console_lock/off_confirm"_i18n,
                            [refresh, plan](bool did_unlock) {

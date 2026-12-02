@@ -10,6 +10,7 @@
 #include "action/timer_health_logic.hpp"
 #include "ui/play_ui.hpp"
 #include "util/paths.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -97,6 +98,7 @@ void observe(const PtState& pt)
     }
 
     const ocl::Findings f = ocl::check(s_rec, ob);
+    klog::verbose("watch", "observed: spent {} s, clock {}, limits {}", ob.spent_known ? (long long)ob.spent_s : -1LL, ob.clock_known, ob.limits_known);
     if (f.save) save();
     // Once each in the change history (not undoable: PlayGuard did not make them).
     if (f.reset) history_flow::record_event("outside_reset", "", ob.hm);

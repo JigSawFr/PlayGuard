@@ -12,6 +12,7 @@
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/pctl_ops_c.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -43,6 +44,7 @@ bool check()
     using pin_lock_logic::Check;
     const Check c = pin_lock_logic::check(config::get().pin_lock, std::chrono::steady_clock::now(), s_pin_at,
                                           config::get().pin_ask_again, s_refused_until);
+    klog::verbose("pin", "check: {}", c == Check::Allow ? "allowed" : c == Check::Refuse ? "refused (held)" : "asking");
     if (c == Check::Allow) return true;
     if (c == Check::Refuse) return false;
     if (ask()) return true;
@@ -113,6 +115,7 @@ bool ask()
     const Result rc = pctl_ask_pin();
     s_last_rc = rc;
     aurore::Logger::info("pctl_ask_pin returned 0x{:08X}", (unsigned)rc);
+    klog::debug("pin", "PIN asked: {}", R_SUCCEEDED(rc) ? "entered" : (rc == NXM_RC_NO_PIN ? "none set" : "refused or cancelled"));
     if (R_SUCCEEDED(rc)) {
         s_pin_at = std::chrono::steady_clock::now();
         session_pause::pin_entered();

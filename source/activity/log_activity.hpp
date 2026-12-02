@@ -1,13 +1,19 @@
-// LogActivity — Accès à distance › Journal: the lines of the agent's and the
-// link's log (sync_flow::log_lines()) as a screen of their own, newest first:
-// the time beside each line, a line in amber when the agent's loop stopped,
-// a filter (everything, the app, the link, the loop) and an export of what
-// is shown (CSV, JSON, XLSX or PDF, in exports/). The lines are read when the
-// screen opens and when the filter changes.
+// LogActivity — the journal as a terminal: one line per record
+// ("12:00:05.042 D net took 12 ms"), small, the newest at the bottom, in a
+// list that scrolls (a RecyclerFrame: only the lines on screen are built, so
+// a thousand cost as few as ten). Two journals, one analyser (log_logic):
+// the remote link's agent (Remote access › Journal; its file, and what the
+// agent answers over IPC) and this run of the app (util/session_log's file).
+// On top: the journal, the level shown (Error up to Verbose, Debug and
+// Verbose only in developer mode), the module, what is recorded now
+// (Preferences › Logs) and an export of what is shown (CSV, JSON, XLSX or PDF,
+// in exports/). A on a line says it whole. The lines are read when the screen
+// opens and when a choice changes, not while it is up.
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
 #include <aurore.hpp>
+#include <memory>
 #include <vector>
 
 #include "action/log_logic.hpp"
@@ -17,22 +23,45 @@ class LogActivity : public aurore::Activity
   public:
     CONTENT_FROM_XML_RES("activity/log.xml");
 
+    enum class Source
+    {
+        Agent,   // the remote link's agent
+        App,     // this run of PlayGuard
+    };
+    explicit LogActivity(Source first = Source::Agent);
+
     void onContentAvailable() override;
 
   private:
-    void rebuild();
-    void choose_filter();
+    class Lines;   // the list's data source
+
+    void reload();
+    void refilter();
+    void choose_source();
+    void choose_level();
+    void choose_module();
+    void to_bottom();
+    int  bottom_row();
     void export_shown();
+    void show(size_t index);
+    void update_cells();
 
-    log_logic::Filter filter = log_logic::Filter::All;
-    std::vector<log_logic::Line> all;     // newest first
-    std::vector<log_logic::Line> shown;   // what rebuild() listed, for the export
-    // The lines of lg_list, kept here (the list's children are not only them).
-    std::vector<aurore::DetailCell*> slots;
+    std::shared_ptr<bool> alive = std::make_shared<bool>(true);   // the screen is up, for what runs later
 
-    AURORE_BIND(aurore::Label,      note,   "lg_note");
-    AURORE_BIND(aurore::DetailCell, filter_cell, "lg_filter");
-    AURORE_BIND(aurore::DetailCell, export_cell, "lg_export");
-    AURORE_BIND(aurore::Box,        list,   "lg_list");
-    AURORE_BIND(aurore::Label,      empty,  "lg_empty");
+    Source source;
+    int    level;
+    std::string module;
+    std::vector<log_logic::Line> all;     // oldest first
+    std::vector<log_logic::Line> shown;   // what the list holds, oldest first
+    std::vector<std::string>     modules;
+
+    AURORE_BIND(aurore::DetailCell,  source_cell, "lg_source");
+    AURORE_BIND(aurore::DetailCell,  level_cell,  "lg_level");
+    AURORE_BIND(aurore::DetailCell,  module_cell, "lg_module");
+    AURORE_BIND(aurore::DetailCell,  recorded_cell, "lg_recorded");
+    AURORE_BIND(aurore::DetailCell,  bottom_cell, "lg_bottom");
+    AURORE_BIND(aurore::DetailCell,  export_cell, "lg_export");
+    AURORE_BIND(aurore::Label,       count,       "lg_count");
+    AURORE_BIND(aurore::RecyclerFrame, list,      "lg_list");
+    AURORE_BIND(aurore::Label,       empty,       "lg_empty");
 };

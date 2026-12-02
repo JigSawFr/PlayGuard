@@ -30,7 +30,6 @@ class DevTab : public TabBase
     AURORE_BIND(aurore::DetailCell,  launch,      "dv_launch");
     AURORE_BIND(aurore::DetailCell,  data,        "dv_data");
     AURORE_BIND(aurore::DetailCell,  dev_report,  "dv_report");
-    AURORE_BIND(aurore::DetailCell,  logs_keep,   "dv_logs_keep");
     AURORE_BIND(aurore::DetailCell,  dev_clear_cache, "dv_clear_cache");
     AURORE_BIND(aurore::DetailCell,  dev_clear_logs, "dv_clear_logs");
     AURORE_BIND(aurore::BooleanCell, dev_pt_log,  "dv_pt_log");

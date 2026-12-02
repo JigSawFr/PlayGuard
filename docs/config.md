@@ -75,9 +75,12 @@ settings are not here but in `sync.conf` and, for the broker, `sd:/config/boreal
 | `activity_account_last` | string | the account Activity showed last: `""` every account, or a uid as above | `""` | Activity (*Account*) |
 | `export_format` | integer | the last export format: `0` CSV, `1` JSON, `2` XLSX, `3` PDF | `0` | Activity › Export |
 | `backup_keep` | integer | backups kept after a new one: `0` (all of them), `5`, `10`, `20` | `0` | History |
-| `logs_keep` | integer | saved reports kept, crash files kept, session logs kept and links of reports sent online kept (`logs/reports/`, `logs/crashes/`, `logs/sessions/`, `logs/uploads/`, each on its own): the newest `5`, `10`, `20` or `50`; `0` all of them. A file goes when any of the three `logs_keep*` says so, at start-up and when one changes; the newest file of each folder always stays | `20` | About › Developer |
-| `logs_keep_days` | integer | the same, by age: those of the last `7`, `30`, `90` or `365` days (from the date in the file name); `0` no limit | `0` | About › Developer |
-| `logs_keep_mb` | integer | the same, by size: the newest that fit in `1`, `5` or `20` MB together; `0` no limit | `0` | About › Developer |
+| `logs_keep` | integer | saved reports kept, crash files kept, session logs kept and links of reports sent online kept (`logs/reports/`, `logs/crashes/`, `logs/sessions/`, `logs/uploads/`, each on its own): the newest `5`, `10`, `20` or `50`; `0` all of them. A file goes when any of the three `logs_keep*` says so, at start-up and when one changes; the newest file of each folder always stays | `20` | Preferences › Logs |
+| `logs_keep_days` | integer | the same, by age: those of the last `7`, `30`, `90` or `365` days (from the date in the file name); `0` no limit | `0` | Preferences › Logs |
+| `logs_keep_mb` | integer | the same, by size: the newest that fit in `1`, `5` or `20` MB together; `0` no limit | `0` | Preferences › Logs |
+| `log_level` | string | the level recorded in the journal: `"error"`, `"warn"`, `"info"`, `"debug"` or `"verbose"`. Debug and Verbose only count while developer mode is on (Info otherwise). The agent follows it through `agent.conf` | `"info"` | Preferences › Logs |
+| `log_max_kb` | integer | size of one journal file before it rotates, in KB: `256`, `512`, `1024`, `1536` or `2048` | `512` | Preferences › Logs |
+| `log_keep_files` | integer | rotated journal files kept: `1`, `2`, `3`, `5` or `10` | `3` | Preferences › Logs |
 | `extra_amounts` | array of 3 integers | the *Extra time today* choices, in minutes: `[15, 30, 60]`, `[10, 20, 30]`, `[30, 60, 90]` or `[5, 10, 15]` | `[15, 30, 60]` | Play timer |
 
 ## `pin_lock`
@@ -284,6 +287,9 @@ line; the order does not matter when it reads them:
   "logs_keep": 20,
   "logs_keep_days": 0,
   "logs_keep_mb": 0,
+  "log_level": "info",
+  "log_max_kb": 512,
+  "log_keep_files": 3,
   "extra_amounts": [15, 30, 60],
   "pin_lock": "open",
   "ntp_server": "",

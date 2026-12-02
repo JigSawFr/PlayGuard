@@ -26,6 +26,7 @@
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/date.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -179,7 +180,11 @@ static void store(history::Entry e)
 void record_values(const char* kind, std::vector<int> before, std::vector<int> after,
                    const std::string& source, const std::string& detail, const std::string& when)
 {
-    if (before == after) return;
+    if (before == after) {
+        klog::verbose("history", "{} unchanged by {}, not recorded", kind, source);
+        return;
+    }
+    klog::debug("history", "{} changed by {} ({} values -> {})", kind, source, before.size(), after.size());
     history::Entry e;
     e.when   = when;
     e.kind   = kind;
@@ -192,6 +197,7 @@ void record_values(const char* kind, std::vector<int> before, std::vector<int> a
 
 void record_event(const char* kind, const std::string& source, const std::string& detail, const std::string& when)
 {
+    klog::debug("history", "{} event from {}", kind, source);
     history::Entry e;
     e.when   = when;
     e.kind   = kind;

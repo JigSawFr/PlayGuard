@@ -21,7 +21,6 @@
 #include "app.hpp"
 #include "kit_text.hpp"
 #include "core/sysinfo.h"
-#include "tab/logs_keep_tab.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/diagnostics.hpp"
@@ -34,13 +33,6 @@ using namespace aurore::literals;
 DevTab::DevTab()
     : TabBase("xml/tab/dev.xml", false)
 {
-    // Reports kept: a screen of its own (it only reads the SD card, so also
-    // offered in read-only mode).
-    logs_keep->registerClickAction([](aurore::View*) {
-        ui::open_screen(new LogsKeepTab(), "playguard/tools/logs_keep"_i18n);
-        return true;
-    });
-
     // Turning a developer switch off asks first: the switch goes back on
     // until it is confirmed. Turning one on does not ask.
     dev_mode->init("playguard/dev/mode"_i18n, app::dev_mode(), [this](bool on) {
@@ -157,7 +149,7 @@ DevTab::DevTab()
     if (aurore::Box* tiles = list.tiles({ { "dv_launch", "gamepad" }, { "dv_data", "folder" } }, false))
         tiles->setMarginBottom(20);
     list.apply({ { "dv_mode", "code" }, { "dv_read_only", "eye" },
-                 { "dv_report", "file" }, { "dv_logs_keep", "folder" }, { "dv_clear_cache", "trash" }, { "dv_clear_logs", "trash" },
+                 { "dv_report", "file" }, { "dv_clear_cache", "trash" }, { "dv_clear_logs", "trash" },
                  { "dv_pt_log", "list" }, { "dv_frame_stats", "activity" }, { "dv_glow", "sparkle" },
                  { "dv_crypto", "lock" }, { "dv_crypto_bench", "activity" },
                  { "dv_self_test", "check" }, { "dv_pt_block", "timer" }, { "dv_gate", "shield" },
@@ -178,7 +170,6 @@ void DevTab::refresh()
     ams->setDetailText(si.ams_valid ? std::format("{}.{}.{}", si.ams_major, si.ams_minor, si.ams_micro)
                                     : "cadran/common/unavailable"_i18n);
     build_id->setDetailText(app::commit().empty() ? app::display_version() : app::display_version() + " · " + app::commit());
-    logs_keep->setDetailText(logs_keep::summary());
     dev_mode->setOn(app::dev_mode(), false);
     dev_read_only->setOn(app::read_only(), false);
     dev_pt_log->setOn(cfg.pt_log, false);

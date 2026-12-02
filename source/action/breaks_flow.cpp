@@ -6,6 +6,7 @@
 #include "app.hpp"
 #include "util/paths.hpp"
 #include "util/rules_file.hpp"
+#include "util/klog.hpp"
 
 namespace breaks_flow
 {
@@ -50,14 +51,24 @@ Result set(const break_logic::Settings& s, const PtState& pt)
         for (int d = 0; d < 7; d++) week[d] = pt.day_min[d] == PT_DAY_NOLIMIT ? 1440 : pt.day_min[d];
     // Read again here: the file may have changed since the screen read it.
     const break_logic::Write w = break_logic::rules_with(read_rules(), s, week, week_ok);
-    if (w.status == break_logic::Write::Status::Newer) return Result::Newer;
-    if (w.status == break_logic::Write::Status::NoWeek) return Result::NoWeek;
-    if (w.text.empty()) return Result::Written;
+    if (w.status == break_logic::Write::Status::Newer) {
+        klog::warn("breaks", "rules.json written by a newer version: left as it is");
+        return Result::Newer;
+    }
+    if (w.status == break_logic::Write::Status::NoWeek) {
+        klog::debug("breaks", "no week of limits to follow: rules not written");
+        return Result::NoWeek;
+    }
+    if (w.text.empty()) {
+        klog::verbose("breaks", "rules already say so, nothing to write");
+        return Result::Written;
+    }
     std::string why;
     if (!paths::ensure_dir(paths::nand_dir()) || !paths::atomic_write(rules_path(), w.text, &why)) {
         aurore::Logger::warning("breaks: rules.json not written: {}", why);
         return Result::NotWritten;
     }
+    klog::info("breaks", "rules.json written ({} bytes)", w.text.size());
     return Result::Written;
 }
 

@@ -1354,7 +1354,15 @@
             "full": "Always full",
             "auto": "Automatic: full on the TV",
             "reduced": "Reduced motion"
-        }
+        },
+        "section_logs": "Logs",
+        "log_level": "Level recorded",
+        "log_max_kb": "Size of a journal file",
+        "log_keep_files": "Older files kept",
+        "log_note": "The app's journal and the remote link agent's follow these settings. Debug and Verbose, offered in developer mode, record much more and fill the files faster. A file is cut at the size set and the older ones are kept, up to the number set.",
+        "size_kb": "{} KB",
+        "size_mb": "{} MB",
+        "log_open": "Open the app's journal"
     },
     "backup": {
         "saved": "Settings backed up: {}",
@@ -1625,16 +1633,32 @@
         "maintenance": "Maintenance Mode"
     },
     "log": {
-        "note": "Newest first. A line in amber is a stop of the agent's loop.",
-        "kind": "Type",
-        "shown_count": "{}: {} lines",
         "none_shown": "No line of this kind.",
-        "filters": {
-            "0": "All",
-            "1": "App",
-            "2": "Remote link",
-            "3": "Loop"
-        }
+        "source": "Source",
+        "sources": {
+            "0": "Agent",
+            "1": "App"
+        },
+        "level": "Level shown",
+        "levels": {
+            "0": "Error",
+            "1": "Warning",
+            "2": "Info",
+            "3": "Debug",
+            "4": "Verbose"
+        },
+        "level_notes": {
+            "0": "Failures only",
+            "1": "Failures and degraded steps",
+            "2": "What the app does (default)",
+            "3": "Steps with their durations, codes and states",
+            "4": "Every exchange, line by line: large files"
+        },
+        "module": "Module",
+        "module_all": "All",
+        "recorded": "Level recorded",
+        "bottom": "Go to the latest line",
+        "count": "{} of {} lines"
     },
     "sync": {
         "title": "Remote access",

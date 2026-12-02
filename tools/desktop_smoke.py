@@ -1413,10 +1413,6 @@ if GATE:
     key("Return")
     shot("06_dev_report")
     key("Escape")
-    key("Down")                # Reports kept: its own screen
-    key("Return")
-    shot("06_logs_keep")       # the three limits and where they apply
-    key("Escape")
     time.sleep(0.6)            # the Developer screen back, its focus restored
     key("Down", 8)             # the two cleanup cells, the measures (five), Console self-test
     key("Return")
@@ -2680,9 +2676,29 @@ if CADRAN:
     key("Return")
     shot("17_text_size")
     key("Escape")
+    # Preferences › Logs: the level recorded, then this run's journal as a
+    # terminal (its lines are the clock's, so it is not a reference).
+    go_to("Level recorded", most=40)
+    key("Return")
+    shot("17a_log_level")      # Error, Warning, Info (Debug and Verbose only in developer mode)
+    key("Escape")
+    go_to("Open the app's journal", "Up")
+    key("Return")
+    wait_log("the app's journal", "journal: ", 10)
+    if logged("journal: 0 of 0 lines"):
+        fail("the app's journal has no line")
+    time.sleep(0.5)
+    shot("17b_journal_app")
+    key("Down", 2)             # into the lines
+    time.sleep(0.5)
+    shot("17c_journal_lines")
+    key("Up", 3)
+    time.sleep(0.5)
+    shot("17d_journal_up")
+    key("Escape")
     # Start on: the tabs as a grid of tiles; down keeps the column. Its line
     # sits above the intro's, below the shared look's.
-    go_to("Start on")
+    go_to("Start on", "Up", most=40)
     key("Return")
     key("Down")                # PIN, under Today
     key("Right", 2)            # Preferences

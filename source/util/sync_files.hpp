@@ -29,6 +29,7 @@ namespace sync_files
 std::string conf_file();    // data_dir()/sync.conf
 std::string link_file();    // sd:/config/boreale/link.conf, the broker's settings every Boréale homebrew shares
 std::string app_file();     // sd:/config/boreale/apps/playguard.conf, PlayGuard in the Boréale homebrews' registry
+std::string agent_log_file();   // sd:/config/boreale/agent.log, the agent's journal (rotated: .1, .2 …)
 std::string agent_file();   // sd:/config/boreale/agent.conf, what the agent may ask of the network (boreale-link's bl_agent_conf)
 std::string dir();          // data_dir()/sync: shared by every system
 std::string system_dir();   // nand_dir()/sync: this system's
@@ -59,6 +60,14 @@ struct AgentSettings
 AgentSettings load_agent();
 bool agent_written_by_newer();
 bool save_agent(const AgentSettings& s, std::string* error = nullptr);
+
+// The agent's journal (agent.conf's log_level, log_max_kb, log_keep_files;
+// Preferences › Logs): written only when it differs from what the file says
+// (nothing is created for the defaults), the other keys kept. The agent reads
+// it again when the file changes. False, with `error`, when it could not be
+// written or a newer version wrote the file; `changed` tells whether it was.
+bool save_agent_log(const std::string& level, int max_kb, int keep_files, bool* changed = nullptr,
+                    std::string* error = nullptr);
 
 // PlayGuard in the registry of the Boréale homebrews installed (bl_app.h),
 // so that the others know it is there: its version, and where its .nro is

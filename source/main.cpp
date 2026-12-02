@@ -32,6 +32,8 @@
 #include "action/crypto_flow.hpp"
 #include "action/frame_stats_flow.hpp"
 #include "action/fw_gate.hpp"
+#include "action/log_logic.hpp"
+#include "action/log_prefs_flow.hpp"
 #include "action/log_prune_flow.hpp"
 #include "action/migration_flow.hpp"
 #include "action/pin_lock.hpp"
@@ -152,7 +154,11 @@ void keep_log_lines()
         static const char LEVELS[] = "EWIDV";
         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(when.time_since_epoch()).count() % 1000;
         const unsigned l = (unsigned)level;
-        session_log::add(std::chrono::system_clock::to_time_t(when), (int)ms, l < 5 ? LEVELS[l] : '?', text);
+        // The module and the level of the app's own lines (log_logic::route).
+        const log_logic::Routed r = log_logic::route(l < 5 ? LEVELS[l] : '?', text);
+        const std::time_t t = std::chrono::system_clock::to_time_t(when);
+        if (r.module.empty()) session_log::add(t, (int)ms, r.level, r.text);
+        else session_log::add(t, (int)ms, r.level, r.module, r.text);
     });
 }
 
@@ -488,6 +494,9 @@ int main(int argc, char* argv[])
         aurore::sync([]() { ui::notify(kit_text::str("toast/save_err"), ui::Toast::Refused); });
     });
     config::set_saved_hook(sync_files::export_nro_state);
+    // What the journals record and how their files rotate (Preferences › Logs):
+    // the app's and, in agent.conf, the agent's.
+    log_prefs_flow::apply();
 
     if (!aurore::Application::init()) {
         aurore::Logger::error("Unable to init Aurore Application");

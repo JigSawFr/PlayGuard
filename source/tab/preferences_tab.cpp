@@ -5,11 +5,18 @@
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
 
+#include <functional>
+
+#include "action/log_prefs_flow.hpp"
+#include "activity/log_activity.hpp"
+#include "action/log_prune_flow.hpp"
 #include "action/notices.hpp"
 #include "action/sys_update_flow.hpp"
 #include "ui/festive_overlay.hpp"
 #include "ui/play_ui.hpp"
+#include "kit_text.hpp"
 #include "util/config.hpp"
+#include "util/paths.hpp"
 
 using namespace aurore::literals;
 
@@ -26,6 +33,39 @@ int index_of(const char* const (&list)[N], const std::string& value)
 std::string tab_name(const std::string& tab)
 {
     return aurore::getStr("playguard/tabs/" + tab);
+}
+
+// The limits of the reports and crash files kept (config logs_keep*).
+std::string keep_text(int n)
+{
+    return n == 0 ? "playguard/tools/logs_keep_all"_i18n : aurore::getStr("playguard/tools/logs_keep_n", n);
+}
+std::string days_text(int n)
+{
+    return n == 0 ? "playguard/tools/logs_days_never"_i18n : aurore::getStr("playguard/tools/logs_days_n", n);
+}
+std::string mb_text(int n)
+{
+    return n == 0 ? "playguard/common/no_limit"_i18n : kit_text::str("dev/size_mb", n);
+}
+
+// A picker over `values` for `field`; the limits apply at once.
+template <size_t N>
+void pick_limit(const std::string& title, const int (&values)[N], int& field, std::string (*text)(int),
+                std::function<void()> done)
+{
+    std::vector<std::string> labels;
+    int selected = 0;
+    for (size_t i = 0; i < N; i++) {
+        labels.push_back(text(values[i]));
+        if (values[i] == field) selected = (int)i;
+    }
+    ui::pick(title, labels, selected, [&values, &field, done](int i) {
+        field = values[i];
+        ui::save_config();
+        log_prune_flow::run();
+        done();
+    });
 }
 }   // namespace
 
@@ -153,11 +193,49 @@ PreferencesTab::PreferencesTab()
         ui::save_config();
     });
 
+    // Logs: what the journals record and how their files rotate (action/log_prefs_flow), and how
+    // many reports are kept (the newest always stays).
+    logs_note->setSingleLine(false);
+    logs_note->setText("playguard/prefs/log_note"_i18n + "\n\n" + aurore::getStr("playguard/tools/logs_note", paths::logs_dir()));
+    log_open->registerClickAction([](aurore::View*) {
+        aurore::Application::pushActivity(new LogActivity(LogActivity::Source::App));
+        return true;
+    });
+    log_level->registerClickAction([this](aurore::View*) {
+        log_prefs_flow::pick_level(this->refresher());
+        return true;
+    });
+    log_max_kb->registerClickAction([this](aurore::View*) {
+        log_prefs_flow::pick_max_kb(this->refresher());
+        return true;
+    });
+    log_keep_files->registerClickAction([this](aurore::View*) {
+        log_prefs_flow::pick_keep_files(this->refresher());
+        return true;
+    });
+    logs_keep->registerClickAction([this](aurore::View*) {
+        pick_limit("playguard/tools/logs_keep"_i18n, config::LOGS_KEEP, config::get().logs_keep, keep_text,
+                   this->refresher());
+        return true;
+    });
+    logs_days->registerClickAction([this](aurore::View*) {
+        pick_limit("playguard/tools/logs_keep_days"_i18n, config::LOGS_KEEP_DAYS, config::get().logs_keep_days,
+                   days_text, this->refresher());
+        return true;
+    });
+    logs_mb->registerClickAction([this](aurore::View*) {
+        pick_limit("playguard/tools/logs_keep_mb"_i18n, config::LOGS_KEEP_MB, config::get().logs_keep_mb, mb_text,
+                   this->refresher());
+        return true;
+    });
+
     this->list.tiles({ { "pf_language", "language" }, { "pf_theme", "contrast" }, { "pf_palette", "palette" },
                        { "pf_text_size", "eye" } }, false);
     this->list.apply({ { "pf_week_start", "calendar" }, { "pf_effects", "sparkle" }, { "pf_rail", "rail-auto" }, { "pf_look_shared", "palette" }, { "pf_start_tab", "home" }, { "pf_start_child", "timer" }, { "pf_intro", "bolt" }, { "pf_festive", "sparkle" }, { "pf_notices_system", "chip" }, { "pf_notices_summary", "calendar" },
                        { "pf_notices_reminders", "bell" }, { "pf_notices_ack_remind", "alert" }, { "pf_notices_others", "list" },
-                       { "pf_support_reminder", "heart" } });
+                       { "pf_support_reminder", "heart" }, { "pf_log_open", "list" }, { "pf_log_level", "list" }, { "pf_log_max_kb", "save" },
+                       { "pf_log_keep_files", "folder" }, { "pf_logs_keep", "folder" }, { "pf_logs_days", "calendar" },
+                       { "pf_logs_mb", "save" } });
 }
 
 void PreferencesTab::refresh()
@@ -181,6 +259,12 @@ void PreferencesTab::refresh()
     notices_others->setOn(cfg.notices_others, false);
     look_shared->setOn(cfg.look_shared, false);
     support_reminder->setOn(cfg.support_reminder, false);
+    log_level->setDetailText(log_prefs_flow::level_label(log_prefs_flow::level_index()));
+    log_max_kb->setDetailText(log_prefs_flow::size_text(cfg.log_max_kb));
+    log_keep_files->setDetailText(std::to_string(cfg.log_keep_files));
+    logs_keep->setDetailText(keep_text(cfg.logs_keep));
+    logs_days->setDetailText(days_text(cfg.logs_keep_days));
+    logs_mb->setDetailText(mb_text(cfg.logs_keep_mb));
     this->list.sync();
     cadran::set_pill("");
 }

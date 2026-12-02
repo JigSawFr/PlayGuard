@@ -21,6 +21,7 @@
 #include "util/ntp_client.hpp"
 #include "util/ntp_servers.hpp"
 #include "util/pctl_ops_c.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -142,6 +143,7 @@ void measure(const std::string& server, std::function<void(const Measurement&)> 
     SysInfo si;
     sysinfo_get(&si);
     const bool in_series = si.applet_mode;
+    klog::debug("clock", "measure: {} server(s), the first {}, {}", hosts.size(), server, in_series ? "in series" : "in parallel");
     auto run = [hosts, done, in_series]() {
         // Query the servers in parallel so an unreachable one costs a single
         // timeout (one after the other in applet mode, or when no thread can
@@ -190,6 +192,7 @@ void measure(const std::string& server, std::function<void(const Measurement&)> 
             for (size_t i = 0; i < hosts.size(); i++) {
                 const auto& r = replies[i];
                 const auto& h = sum.hosts[i];
+                klog::debug("ntp", "{}: {}", hosts[i], r.ok ? std::string("answered") : r.error);
                 ServerLine line;
                 line.host = hosts[i];
                 line.ok   = r.ok;
@@ -213,6 +216,8 @@ void measure(const std::string& server, std::function<void(const Measurement&)> 
             m.ok           = true;
             m.unix_seconds = sum.median;
             m.spread       = sum.spread;
+            klog::debug("clock", "median {}, spread {} s, offset {}", (unsigned long long)sum.median, (long long)sum.spread,
+                        m.offset_known ? signed_seconds(m.offset) : std::string("unknown"));
             if (m.offset_known) m.offset = sum.offset;
             const std::string diff = m.offset_known ? signed_seconds(m.offset) : "?";
             m.report += aurore::getStr("playguard/clock/result_summary", ui::time_text(m.unix_seconds), diff);

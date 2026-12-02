@@ -1,6 +1,9 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "activity/screen_hooks.hpp"
 
+#include <dirent.h>
+#include <sys/stat.h>
+
 #include <aurore.hpp>
 
 #include <string>
@@ -35,6 +38,7 @@
 #include "ui/app_hooks.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "bl_cache.h"
 #include "util/paths.hpp"
 #include "util/pt_upload.hpp"
 #include "util/sync_files.hpp"
@@ -309,6 +313,27 @@ void install_screen_hooks()
         // The recorder's file only while it records: the developer is after it.
         const bool pt_log = config::get().pt_log;
         return [pt_log]() { return pt_upload::debug_files(pt_log); };
+    };
+    // The shared icon cache (boreale-link's bl_cache, config/boreale/cache/icons):
+    // what the diagnostic report's "caches" section counts, in developer mode.
+    a.icon_cache_stats = [](uint64_t* files, uint64_t* bytes) {
+        std::string dir = paths::sd_root();
+        if (dir.empty()) return false;
+        if (dir.back() != '/') dir += '/';
+        dir += BL_CACHE_ICONS_DIR;
+        DIR* d = opendir(dir.c_str());
+        if (!d) return false;
+        *files = 0;
+        *bytes = 0;
+        while (const dirent* e = readdir(d)) {
+            if (e->d_name[0] == '.') continue;
+            struct stat st;
+            if (stat((dir + "/" + e->d_name).c_str(), &st) != 0 || !S_ISREG(st.st_mode)) continue;
+            (*files)++;
+            *bytes += (uint64_t)st.st_size;
+        }
+        closedir(d);
+        return true;
     };
     a.notice_set = [](const std::string& id, const std::string& title, const std::string& text, const std::string& button,
                       std::function<void()> action, bool action_needed) {

@@ -18,6 +18,7 @@
 #include "util/number.hpp"
 #include "util/system_titles.hpp"
 #include "util/title_id.hpp"
+#include "util/klog.hpp"
 
 namespace play_data
 {
@@ -199,9 +200,13 @@ void fetch(const PlayAccount* account)
 {
     const Key key = key_of(account);
     Entry& e = entry(key);
-    if (e.busy) return;
+    if (e.busy) {
+        klog::verbose("play", "read already running");
+        return;
+    }
     e.busy = true;
     const bool one = account != nullptr;
+    klog::debug("play", "reading the play log ({})", account ? "one account" : "every account");
     const PlayAccount who = one ? *account : PlayAccount{};
     // The last read (this run's, or the SD card's): the names it holds are
     // not read from each game again.
@@ -209,7 +214,9 @@ void fetch(const PlayAccount* account)
     aurore::async([key, one, who, known]() {
         auto data = std::make_shared<PlayStats>();
         playstats_remember(known.get());
+        const auto started = std::chrono::steady_clock::now();
         playstats_fetch_for(data.get(), one ? &who : nullptr);
+        klog::debug("play", "play log read in {} ms: rc {:#010x}, {} games", (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count(), (unsigned)data->rc, (size_t)data->count);
         // Quitting: cut short, so neither kept nor shown.
         if (playstats_cancelled()) return;
         if (data->approximate) aurore::Logger::info("play_data: only the newest part of the log was read (clock set back?)");
