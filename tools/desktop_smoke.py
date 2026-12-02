@@ -674,8 +674,8 @@ if CADRANUNLOCKED:
 if CADRAN or OUTSIDE:
     # The PIN entered (cadran: on the way back from the child screen;
     # outside: the weak PIN ignored) pauses parental controls (Security ›
-    # Pause parental controls while I'm in PlayGuard, on by default, set here all the same): the
-    # rest of the file as an earlier run left it.
+    # Pause parental controls while I'm in PlayGuard, on by default, kept on here): the rest
+    # of the file as an earlier run left it.
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
     cadran_config = json.load(open(config_file)) if os.path.exists(config_file) else {"schema": 1}
     cadran_config["pin_pauses"] = True
