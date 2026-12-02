@@ -151,7 +151,6 @@ void AboutTab::count_version_press()
 
 void AboutTab::refresh()
 {
-    const auto& cfg = config::get();
     std::string flags;
     if (app::read_only()) flags += " · " + "playguard/tools/flag_read_only"_i18n;
     if (app::dev_mode()) flags += " · " + "playguard/tools/flag_dev"_i18n;
