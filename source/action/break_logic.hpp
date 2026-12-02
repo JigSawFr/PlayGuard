@@ -26,7 +26,8 @@
 namespace break_logic
 {
 
-constexpr int kMinInterval = 5;     // minutes of play in a row, least and most
+constexpr int kMinInterval = 2;     // minutes of play in a row, least and most (the agent's floor)
+constexpr int kMinIntervalUser = 5; // what the screen offers outside developer mode
 constexpr int kMaxInterval = 240;
 constexpr int kMinPause = 1;        // minutes of rest, least and most
 constexpr int kMaxPause = 60;

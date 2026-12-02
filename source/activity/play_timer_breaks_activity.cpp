@@ -2,6 +2,7 @@
 #include "activity/play_timer_breaks_activity.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <vector>
 
 #include "action/breaks_flow.hpp"
@@ -16,15 +17,18 @@ namespace
 {
 constexpr int INTERVALS[] = { 0, 30, 45, 60, 90 };   // 0: the pauses off
 constexpr int PAUSES[] = { 5, 10, 15 };
+// Developer mode adds short values, to try the pauses without waiting (the
+// console holds limits in whole minutes: nothing under a minute).
+constexpr int INTERVALS_DEV[] = { 0, 2, 5, 10, 30, 45, 60, 90 };
+constexpr int PAUSES_DEV[] = { 1, 2, 5, 10, 15 };
 
 // The index of `value` among `values` (taken as they are listed), else the
 // "Other…" row after them.
-template <size_t N>
-int index_of(const int (&values)[N], int value)
+int index_of(const std::vector<int>& values, int value)
 {
-    for (size_t i = 0; i < N; i++)
+    for (size_t i = 0; i < values.size(); i++)
         if (values[i] == value) return static_cast<int>(i);
-    return static_cast<int>(N);
+    return static_cast<int>(values.size());
 }
 }   // namespace
 
@@ -93,17 +97,25 @@ void PlayTimerBreaksActivity::apply(break_logic::OrderResult (*change)(break_log
 void PlayTimerBreaksActivity::pick_interval()
 {
     const break_logic::Settings s = breaks_flow::load();
+    const bool dev = app::dev_mode();
+    const std::vector<int> values = dev ? std::vector<int>(std::begin(INTERVALS_DEV), std::end(INTERVALS_DEV))
+                                        : std::vector<int>(std::begin(INTERVALS), std::end(INTERVALS));
     std::vector<std::string> options;
-    for (int v : INTERVALS) options.push_back(v == 0 ? "playguard/common/off"_i18n : ui::fmt_played(v));
+    for (int v : values) options.push_back(v == 0 ? "playguard/common/off"_i18n : ui::fmt_played(v));
     options.push_back("playguard/breaks/other"_i18n);
-    const int current = s.enabled ? index_of(INTERVALS, s.interval_min) : 0;
-    ui::pick("playguard/breaks/interval"_i18n, options, current, [this, s](int i) {
-        if (i < static_cast<int>(std::size(INTERVALS))) {
-            this->apply(break_logic::apply_interval, INTERVALS[i]);
+    const int current = s.enabled ? index_of(values, s.interval_min) : 0;
+    ui::pick("playguard/breaks/interval"_i18n, options, current, [this, s, values, dev](int i) {
+        if (i < static_cast<int>(values.size())) {
+            this->apply(break_logic::apply_interval, values[i]);
             return;
         }
-        ui::prompt_minutes("playguard/breaks/interval"_i18n, s.enabled ? s.interval_min : 30,
-                           [this](uint16_t v) { this->apply(break_logic::apply_interval, v); });
+        ui::prompt_minutes("playguard/breaks/interval"_i18n, s.enabled ? s.interval_min : 30, [this, dev](uint16_t v) {
+            if (!dev && v != 0 && v < break_logic::kMinIntervalUser) {
+                ui::notify("playguard/breaks/range"_i18n);
+                return;
+            }
+            this->apply(break_logic::apply_interval, v);
+        });
     });
 }
 
@@ -111,12 +123,14 @@ void PlayTimerBreaksActivity::pick_pause()
 {
     const break_logic::Settings s = breaks_flow::load();
     if (!s.enabled) return;
+    const std::vector<int> values = app::dev_mode() ? std::vector<int>(std::begin(PAUSES_DEV), std::end(PAUSES_DEV))
+                                                     : std::vector<int>(std::begin(PAUSES), std::end(PAUSES));
     std::vector<std::string> options;
-    for (int v : PAUSES) options.push_back(ui::fmt_played(v));
+    for (int v : values) options.push_back(ui::fmt_played(v));
     options.push_back("playguard/breaks/other"_i18n);
-    ui::pick("playguard/breaks/pause"_i18n, options, index_of(PAUSES, s.pause_min), [this, s](int i) {
-        if (i < static_cast<int>(std::size(PAUSES))) {
-            this->apply(break_logic::apply_pause, PAUSES[i]);
+    ui::pick("playguard/breaks/pause"_i18n, options, index_of(values, s.pause_min), [this, s, values](int i) {
+        if (i < static_cast<int>(values.size())) {
+            this->apply(break_logic::apply_pause, values[i]);
             return;
         }
         ui::prompt_minutes("playguard/breaks/pause"_i18n, s.pause_min, [this](uint16_t v) { this->apply(break_logic::apply_pause, v); });
