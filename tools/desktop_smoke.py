@@ -241,6 +241,12 @@ if DEVBUILD:
     # The pull requests by number (Y on the builds' screen; the keyboard has no Y).
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
     json.dump({"schema": 1, "dev_builds_order": "number"}, open(config_file, "w"))
+if not SCENARIO or GAMES:
+    # Console › Check the installed games opens on covers by default; this run drives its list.
+    os.makedirs(os.path.dirname(config_file), exist_ok=True)
+    list_config = json.load(open(config_file)) if os.path.exists(config_file) else {"schema": 1}
+    list_config["check_grid"] = False
+    json.dump(list_config, open(config_file, "w"))
 block_ref = os.path.join(run_dir, "playguard_data", "logs", "play_timer", "block.json")
 if GATE and os.path.exists(block_ref):
     os.remove(block_ref)     # the developer tool must write a new one
@@ -668,7 +674,7 @@ if CADRANUNLOCKED:
 if CADRAN or OUTSIDE:
     # The PIN entered (cadran: on the way back from the child screen;
     # outside: the weak PIN ignored) pauses parental controls (Security ›
-    # Pause parental controls while I'm in PlayGuard, off by default): the
+    # Pause parental controls while I'm in PlayGuard, on by default, set here all the same): the
     # rest of the file as an earlier run left it.
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
     cadran_config = json.load(open(config_file)) if os.path.exists(config_file) else {"schema": 1}

@@ -38,5 +38,5 @@
   "dev_mode": false,
   "pt_log": false,
   "dev_builds_order": "newest",
-  "extra_auto_restore": false
+  "extra_auto_restore": true
 }

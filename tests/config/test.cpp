@@ -42,7 +42,7 @@ static void test_defaults()
     config::load();
     const auto& c = config::get();
     CHECK(c.look.language == "system" && c.look.theme == "dark" && c.auto_relock && !c.dev_mode && !c.pt_log);
-    CHECK(!c.extra_auto_restore);
+    CHECK(c.extra_auto_restore);
     CHECK(c.extra_weekday == -1 && !c.relock_pending && c.fw_gate_choice.empty());
     CHECK(c.update_via == "inplace" && c.update_latest.empty());   // the update method: in PlayGuard until chosen
 
@@ -289,10 +289,10 @@ static void test_preferences()
     config::Config d;
     CHECK(d.start_tab == "dashboard" && d.extra_amounts == std::vector<int>({ 15, 30, 60 }));
     CHECK(d.week_start == -1);   // follows the language until chosen
-    CHECK(d.activity_period == 1 && d.games_grid && !d.check_grid && d.export_format == 0 && d.backup_keep == 0);
+    CHECK(d.activity_period == 1 && d.games_grid && d.check_grid && d.export_format == 0 && d.backup_keep == 0);
     CHECK(d.activity_account == "last" && d.activity_account_last.empty());
     CHECK(d.logs_keep == 20 && d.logs_keep_days == 0 && d.logs_keep_mb == 0);
-    CHECK(d.update_daily && d.update_checked.empty() && d.clock_check && d.pin_lock == "changes" && !d.pin_ask_again && !d.pin_pauses);
+    CHECK(d.update_daily && d.update_checked.empty() && d.clock_check && d.pin_lock == "changes" && d.pin_ask_again && d.pin_pauses);
     CHECK(!d.start_child && d.onboarding_at_start && d.intro && d.redraw_on_demand && d.dev_builds_order == "newest");
     CHECK(d.look.effects == "full");
     CHECK(d.support_reminder && d.support_reminded.empty() && d.seen_version.empty());
