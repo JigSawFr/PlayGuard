@@ -16,29 +16,59 @@
 namespace icon_logic
 {
 
-// The icons' bytes for at most `capacity` games: past it, the one used
-// least recently goes.
-class Lru
+// Values for at most `capacity` games (an icon's bytes, a decoded icon): past
+// it, the one used least recently goes.
+template <class T>
+class LruCache
 {
   public:
-    explicit Lru(size_t most) : capacity(most) { }
+    explicit LruCache(size_t most) : capacity(most) { }
 
-    // The bytes for `id`, now the most recently used; nullptr when not kept.
+    // The value for `id`, now the most recently used; nullptr when not kept.
     // Valid until the next put().
-    const std::vector<unsigned char>* get(uint64_t id);
+    const T* get(uint64_t id)
+    {
+        const auto it = this->index.find(id);
+        if (it == this->index.end()) return nullptr;
+        this->order.splice(this->order.begin(), this->order, it->second);
+        return &it->second->second;
+    }
     bool contains(uint64_t id) const { return this->index.count(id) != 0; }
     // Kept as the most recently used (replacing what `id` had).
-    void put(uint64_t id, std::vector<unsigned char> bytes);
+    void put(uint64_t id, T value)
+    {
+        const auto it = this->index.find(id);
+        if (it != this->index.end()) {
+            it->second->second = std::move(value);
+            this->order.splice(this->order.begin(), this->order, it->second);
+            return;
+        }
+        this->order.emplace_front(id, std::move(value));
+        this->index[id] = this->order.begin();
+        while (this->index.size() > this->capacity && !this->order.empty()) {
+            this->index.erase(this->order.back().first);
+            this->order.pop_back();
+        }
+    }
     // No longer kept (nothing when it was not).
-    void erase(uint64_t id);
+    void erase(uint64_t id)
+    {
+        const auto it = this->index.find(id);
+        if (it == this->index.end()) return;
+        this->order.erase(it->second);
+        this->index.erase(it);
+    }
     size_t size() const { return this->index.size(); }
 
   private:
-    using Entry = std::pair<uint64_t, std::vector<unsigned char>>;
+    using Entry = std::pair<uint64_t, T>;
     size_t capacity;
     std::list<Entry> order;   // most recently used first
-    std::map<uint64_t, std::list<Entry>::iterator> index;
+    std::map<uint64_t, typename std::list<Entry>::iterator> index;
 };
+
+// The icons' bytes.
+using Lru = LruCache<std::vector<unsigned char>>;
 
 // The size a `w` x `h` image is shrunk to so its longer side is at most
 // `max_side`, keeping its shape (at least 1 x 1); a smaller one keeps its own.

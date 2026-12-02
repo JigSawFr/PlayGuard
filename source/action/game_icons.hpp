@@ -7,6 +7,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <cstddef>
 #include <functional>
 #include <vector>
 
@@ -18,6 +19,12 @@ namespace game_icons
 // Icons are decoded at this size at most: a cover of the Games screen's grid
 // is drawn at 144 px. The control data's are 256 x 256.
 constexpr int ICON_PX = 144;
+
+// Games around the selected one whose icons are read and shown: a few rows
+// behind, more ahead (a row is 6 covers). The textures kept for the run are
+// sized on this window.
+constexpr size_t ICONS_BEHIND = 12;
+constexpr size_t ICONS_AHEAD = 30;
 
 // False in applet mode: no icon is read at all.
 bool wanted();
