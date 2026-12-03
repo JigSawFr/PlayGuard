@@ -718,7 +718,6 @@
         "weekdays": "Segunda a sexta…",
         "weekend": "Fim de semana…",
         "copy_today": "Copiar {} para todos",
-        "text_size": "Texto",
         "start_tab": "Abrir em"
     },
     "tools": {
@@ -782,10 +781,6 @@
         "mode_forwarder": "Aplicação, pelo seu ícone HOME (memória completa)",
         "mode_applet": "Applet (aberto a partir do álbum)",
         "data": "Pasta de dados",
-        "license": "Licença",
-        "source": "Código-fonte",
-        "flag_read_only": "só de leitura",
-        "flag_dev": "programador",
         "storage_note_emummc": "Está na emuMMC: a sysMMC tem o seu próprio controlo parental, que o PlayGuard não consegue ver daqui. Configure-o lá também, ou oculte o menu de arranque do hekate.",
         "storage_note_sysmmc": "Está na sysMMC e há uma emuMMC configurada neste cartão SD: tem o seu próprio controlo parental, que o PlayGuard não consegue ver daqui. Configure-o lá também, ou oculte o menu de arranque do hekate.",
         "games_ok": "{} jogos, todos OK",
@@ -1313,37 +1308,22 @@
     },
     "about": {
         "changelog_full": "Lista completa de alterações",
-        "credits_open": "Créditos e licença",
-        "credit_author": "Programador",
         "credit_upstream": "Baseado em",
         "credit_upstream_value": "Pctl Manager de Taylor",
         "credit_fixes": "Correções fw 22.5 e NTP",
-        "credit_ui": "Interface",
-        "credit_family": "Faz parte de",
         "section_support": "Apoiar o PlayGuard",
-        "section_help": "Ajuda",
         "support_note": "O PlayGuard é gratuito, de código aberto e sem anúncios. Se ajuda a sua família, pode apoiar o seu desenvolvimento: leia um código com o telemóvel (selecione-o para o ampliar).",
         "whats_new_close": "Continuar"
     },
     "prefs": {
-        "section_app": "Aplicação",
         "week_start": "A semana começa em",
         "start_child": "Iniciar no ecrã da criança",
-        "intro": "Mostrar a introdução durante 2 segundos",
-        "support_reminder": "Lembrar-me todos os meses de apoiar o PlayGuard",
         "section_notices": "Notificações",
         "notices_system": "Versões do Atmosphère, hekate e firmware",
         "notices_summary": "O tempo de jogo da semana",
         "notices_reminders": "Avisos: cópias, segundo sistema da consola, jogos bloqueados",
         "notices_ack_remind": "Voltar a contar os avisos ignorados após 30 dias",
         "notices_others": "As notificações dos outros homebrews Boréale",
-        "look_shared": "Mesmo aspeto que os outros homebrews Boréale",
-        "effects": "Efeitos visuais",
-        "effects_values": {
-            "full": "Sempre completos",
-            "auto": "Automático: completos na TV",
-            "reduced": "Menos movimento"
-        },
         "section_logs": "Registos"
     },
     "backup": {
@@ -1423,10 +1403,7 @@
         "migration_icons_detail": "Pasta de ícones própria do PlayGuard removida",
         "migrations_confirm": "Executar",
         "migrations_done": "Migrações executadas de novo ({} passos). Elementos movidos: {}. O detalhe está no registo de sessão.",
-        "already_on": "O modo de programador já está ativo.",
         "enabled": "Modo de programador ativo: veja Sobre › Programador.",
-        "presses_left": "Prima mais {} vezes para ativar o modo de programador.",
-        "presses_left_one": "Prima mais 1 vez para ativar o modo de programador.",
         "self_test": "Autoteste da consola",
         "self_test_written": "Guardado em {}: cole-o no pull request.",
         "self_test_not_written": "Não guardado: {}",

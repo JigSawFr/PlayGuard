@@ -533,13 +533,12 @@ La section *Homebrews* de l'onglet *Boréale* liste les homebrews de la famille 
   - **La semaine commence le** : le premier jour de la semaine, que suivent les jours du minuteur de jeu, les heures de jeu des 7 derniers jours et les alarmes de coucher par jour. Tant qu'on n'a pas choisi, c'est le jour que donne la langue (dimanche pour l'anglais, le français canadien, le japonais, le coréen, le portugais et le chinois ; lundi pour l'allemand, l'espagnol, le français, l'italien, le néerlandais et le russe) ; le changer déplace les jours, pas les limites.
   - **La palette** (une tuile, avec le thème) : les couleurs de PlayGuard (*Par défaut*), les palettes fournies avec lui (contraste élevé sombre et clair, Océan, Améthyste, Sable, une par saison et par fête, et *Au fil des saisons*, qui suit le calendrier) ou un thème à vous copié dans `config/playguard/themes/` sur la carte SD, appliquée tout de suite : un fichier, ou un dossier avec des images (un fond derrière chaque écran, un logo, l'image de l'écran de chargement, des décorations, des particules qui ne bougent que si les *Effets visuels* permettent le mouvement). Chaque ligne de la liste montre les couleurs de la palette et son motif. Comment en écrire un : [themes.md](themes.md).
   - **Même apparence que les autres homebrews Boréale** (activé par défaut) : la langue, le thème, la taille du texte et les effets visuels sont partagés avec les autres homebrews Boréale de la console (`config/boreale/prefs.conf`). Au lancement, PlayGuard reprend ceux qu'un autre homebrew a choisis, et un changement fait ici gagne les autres à leur prochain lancement. Désactivé, PlayGuard garde les siens.
-  - **Ouvrir sur**, juste au-dessus de l'intro : l'onglet sur lequel PlayGuard s'ouvre (*Aujourd'hui* par défaut ; une valeur que cette version ne connaît pas retombe sur *Aujourd'hui*).
+  - **Ouvrir sur**, sous la barre latérale : l'onglet sur lequel PlayGuard s'ouvre (*Aujourd'hui* par défaut ; une valeur que cette version ne connaît pas retombe sur *Aujourd'hui*).
   - **Décor de saison** (activé par défaut) : du 1er au 28 décembre, une guirlande de lumières en haut, des sapins en bas, de la neige et un traîneau par-dessus les écrans, et un message les 24, 25 et 26 décembre. Désactivé, les écrans restent sobres quel que soit le jour.
   - **Démarrer sur l'écran enfant** : PlayGuard s'ouvre sur l'écran enfant (*L'écran enfant*), désactivé par défaut ; le parent y entre avec Ⓐ et le code PIN.
   - **L'intro** au lancement : l'écran de chargement (son icône à l'anneau tournant, la barre, le cadran de Cadran à droite) pendant 2 secondes (activée par défaut ; Ⓐ *Passer* la termine, Ⓑ *Quitter* ferme PlayGuard, les deux dans les aides ; désactivée, PlayGuard s'ouvre dès qu'il est prêt).
-- Les messages qu'il affiche :
-  - Les types de notifications (voir [plus haut](#comportement-des-entrées)).
-  - Un **rappel mensuel pour soutenir PlayGuard** (activé par défaut, jamais le premier mois ni juste après une mise à jour ; *Ne plus afficher* sur le rappel ou cet interrupteur le désactive pour de bon, mises à jour comprises).
+  - Un **rappel mensuel pour soutenir PlayGuard** (sous le décor de saison ; activé par défaut, jamais le premier mois ni juste après une mise à jour ; *Ne plus afficher* sur le rappel ou cet interrupteur le désactive pour de bon, mises à jour comprises).
+- Les messages qu'il affiche : les types de notifications (voir [plus haut](#comportement-des-entrées)).
 - Un réglage qui ne concerne qu'une fonction est à côté d'elle : le temps en plus dans *Temps de jeu*, la réactivation dans *Sécurité*, la vérification de l'horloge dans *Temps de jeu › Horloge réseau*. L'historique des modifications et les sauvegardes ont leur onglet, [Historique](#historique--ce-que-playguard-a-changé-et-les-sauvegardes) ; sa mise à jour, *Premiers pas* et *Aide et diagnostic* sont dans *À propos* ; le lien distant, les modules facultatifs et les autres homebrews Boréale dans *Boréale*.
 
 ## À propos
@@ -558,7 +557,7 @@ La section *Homebrews* de l'onglet *Boréale* liste les homebrews de la famille 
 
 ### Aide et diagnostic
 
-Sous *Aide* : *Premiers pas*, puis *Aide et diagnostic ›*, un écran à part :
+Sous *Aide* : *Aide et diagnostic ›*, un écran à part (et *Développeur ›* en mode développeur) :
 
 - **Pour commencer** : *Premiers pas* et *Envoyer un rapport…* (ce qu'il fait est dit dessous).
 - **Premiers pas** rouvre le guide (avec une étape *Dissocier l'application mobile* tant qu'elle est associée, une étape *Réactiver l'alarme « temps écoulé »* tant qu'elle est désactivée, une étape *Protéger PlayGuard* une fois le code PIN défini — le choix *Protéger PlayGuard par le code PIN* —, et un interrupteur pour qu'il ne s'ouvre plus au lancement). Sous *Fermer*, *Soutenir PlayGuard* affiche les QR codes de soutien.

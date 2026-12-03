@@ -718,7 +718,6 @@
         "weekdays": "Montag bis Freitag…",
         "weekend": "Wochenende…",
         "copy_today": "{} auf alle kopieren",
-        "text_size": "Textgröße",
         "start_tab": "Start-Tab"
     },
     "tools": {
@@ -782,10 +781,6 @@
         "mode_forwarder": "Anwendung, über sein HOME-Symbol (voller Speicher)",
         "mode_applet": "Applet (aus dem Album gestartet)",
         "data": "Datenordner",
-        "license": "Lizenz",
-        "source": "Quellcode",
-        "flag_read_only": "schreibgeschützt",
-        "flag_dev": "Entwickler",
         "storage_note_emummc": "Dies ist die emuMMC: Die sysMMC hat eigene Altersbeschränkungen, die PlayGuard von hier aus nicht sieht. Legen Sie sie dort ebenfalls fest oder blenden Sie das Startmenü von hekate aus.",
         "storage_note_sysmmc": "Dies ist die sysMMC, und auf dieser SD-Karte ist eine emuMMC eingerichtet: Sie hat eigene Altersbeschränkungen, die PlayGuard von hier aus nicht sieht. Legen Sie sie dort ebenfalls fest oder blenden Sie das Startmenü von hekate aus.",
         "games_ok": "{} Spiele, alle in Ordnung",
@@ -1313,37 +1308,22 @@
     },
     "about": {
         "changelog_full": "Alle Änderungen",
-        "credits_open": "Mitwirkende und Lizenz",
-        "credit_author": "Entwickler",
         "credit_upstream": "Basiert auf",
         "credit_upstream_value": "Pctl Manager von Taylor",
         "credit_fixes": "fw-22.5-Korrekturen und NTP",
-        "credit_ui": "Oberfläche",
-        "credit_family": "Teil von",
         "section_support": "PlayGuard unterstützen",
-        "section_help": "Hilfe",
         "support_note": "PlayGuard ist kostenlos, quelloffen und werbefrei. Wenn es Ihrer Familie hilft, können Sie die Entwicklung unterstützen: Scannen Sie einen Code mit Ihrem Smartphone (auswählen zum Vergrößern).",
         "whats_new_close": "Weiter"
     },
     "prefs": {
-        "section_app": "App",
         "week_start": "Die Woche beginnt am",
         "start_child": "Mit dem Kinderbildschirm starten",
-        "intro": "Intro 2 Sekunden lang zeigen",
-        "support_reminder": "Einmal im Monat daran erinnern, PlayGuard zu unterstützen",
         "section_notices": "Benachrichtigungen",
         "notices_system": "Neue Versionen von Atmosphère, hekate und Firmware",
         "notices_summary": "Die Spielzeit der Woche",
         "notices_reminders": "Erinnerungen: Sicherungen, zweites System der Konsole, Spielsperre",
         "notices_ack_remind": "Ignorierte Warnungen nach 30 Tagen wieder zählen",
         "notices_others": "Benachrichtigungen der anderen Boréale-Homebrews",
-        "look_shared": "Gleiches Aussehen wie die anderen Boréale-Homebrews",
-        "effects": "Visuelle Effekte",
-        "effects_values": {
-            "full": "Immer vollständig",
-            "auto": "Automatisch: vollständig am Fernseher",
-            "reduced": "Weniger Bewegung"
-        },
         "section_logs": "Protokolle"
     },
     "backup": {
@@ -1423,10 +1403,7 @@
         "migration_icons_detail": "PlayGuards eigener Symbolordner entfernt",
         "migrations_confirm": "Ausführen",
         "migrations_done": "Migrationen erneut ausgeführt ({} Schritte). Verschobene Einträge: {}. Die Einzelheiten stehen im Sitzungsprotokoll.",
-        "already_on": "Der Entwicklermodus ist bereits aktiv.",
         "enabled": "Entwicklermodus aktiv: siehe Info › Entwickler.",
-        "presses_left": "Noch {} Mal drücken, um den Entwicklermodus zu aktivieren.",
-        "presses_left_one": "Noch 1 Mal drücken, um den Entwicklermodus zu aktivieren.",
         "self_test": "Selbsttest der Konsole",
         "self_test_written": "Gespeichert in {}: in den Pull-Request einfügen.",
         "self_test_not_written": "Nicht gespeichert: {}",

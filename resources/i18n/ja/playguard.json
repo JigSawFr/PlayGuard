@@ -718,7 +718,6 @@
         "weekdays": "月曜日～金曜日…",
         "weekend": "週末…",
         "copy_today": "{}を全曜日にコピー",
-        "text_size": "文字の大きさ",
         "start_tab": "起動時のタブ"
     },
     "tools": {
@@ -782,10 +781,6 @@
         "mode_forwarder": "アプリケーション、HOMEのアイコンから（フルメモリー）",
         "mode_applet": "アプレット（アルバムから起動）",
         "data": "データフォルダー",
-        "license": "ライセンス",
-        "source": "ソースコード",
-        "flag_read_only": "閲覧のみ",
-        "flag_dev": "開発者",
         "storage_note_emummc": "現在はemuMMCです。sysMMCには別のみまもり設定があり、PlayGuardはここからは確認できません。そちらでも設定するか、hekateの起動メニューを非表示にしてください。",
         "storage_note_sysmmc": "現在はsysMMCで、このSDカードにはemuMMCも設定されています。emuMMCには別のみまもり設定があり、PlayGuardはここからは確認できません。そちらでも設定するか、hekateの起動メニューを非表示にしてください。",
         "games_ok": "{}本、すべて正常",
@@ -1313,37 +1308,22 @@
     },
     "about": {
         "changelog_full": "すべての変更点",
-        "credits_open": "クレジットとライセンス",
-        "credit_author": "開発者",
         "credit_upstream": "ベース",
         "credit_upstream_value": "Pctl Manager（Taylor）",
         "credit_fixes": "fw 22.5の修正とNTP",
-        "credit_ui": "インターフェース",
-        "credit_family": "所属",
         "section_support": "PlayGuardを応援する",
-        "section_help": "ヘルプ",
         "support_note": "PlayGuardは無料・オープンソースで、広告はありません。ご家族の役に立っていれば、開発を応援できます：スマートフォンでコードを読み取ってください（選ぶと拡大します）。",
         "whats_new_close": "続ける"
     },
     "prefs": {
-        "section_app": "アプリ",
         "week_start": "週の開始曜日",
         "start_child": "お子さま画面で起動する",
-        "intro": "イントロを2秒間表示する",
-        "support_reminder": "月に一度、PlayGuardの応援についてお知らせする",
         "section_notices": "お知らせ",
         "notices_system": "Atmosphère・hekate・ファームウェアの新しいバージョン",
         "notices_summary": "この週のプレイ時間",
         "notices_reminders": "リマインダー：バックアップ、本体のもう一つのシステム、ソフトのブロック",
         "notices_ack_remind": "無視した警告を30日後に再び数える",
         "notices_others": "ほかの Boréale homebrew の通知",
-        "look_shared": "ほかの Boréale のHomebrewと同じ見た目",
-        "effects": "視覚効果",
-        "effects_values": {
-            "full": "常にすべて",
-            "auto": "自動：テレビではすべて",
-            "reduced": "動きを減らす"
-        },
         "section_logs": "ログ"
     },
     "backup": {
@@ -1423,10 +1403,7 @@
         "migration_icons_detail": "PlayGuard 独自のアイコンフォルダーを削除",
         "migrations_confirm": "実行",
         "migrations_done": "移行をもう一度実行しました（{} ステップ）。移動した項目：{}。詳細はセッションログにあります。",
-        "already_on": "開発者モードはすでにONです。",
         "enabled": "開発者モードをONにしました。「情報 › 開発者」を見てください。",
-        "presses_left": "あと{}回押すと開発者モードになります。",
-        "presses_left_one": "あと1回押すと開発者モードになります。",
         "self_test": "本体のセルフテスト",
         "self_test_written": "{}に保存しました：プルリクエストに貼り付けてください。",
         "self_test_not_written": "保存できませんでした：{}",
