@@ -39,6 +39,7 @@ using namespace game_check_parts;
 
 void GameCheckActivity::onContentAvailable()
 {
+    perf::Timed timed("Game check open");   // the diagnostic report's timings
     note->setSingleLine(false);
     status->setSingleLine(false);
     hint->setSingleLine(false);
@@ -115,6 +116,7 @@ void GameCheckActivity::onContentAvailable()
 
 void GameCheckActivity::build_group(GameCategory category)
 {
+    perf::Timed timed("Game check group list");   // the diagnostic report's timings
     Group& group = this->groups[category];
     group.box = new aurore::Box(aurore::Axis::COLUMN);
     group.box->setAlignItems(aurore::AlignItems::STRETCH);

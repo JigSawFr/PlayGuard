@@ -17,6 +17,7 @@
 #include "ui/play_ui.hpp"
 #include "util/patches.hpp"
 #include "util/paths.hpp"
+#include "util/perf.hpp"
 #include "view/row_icon.hpp"
 
 using namespace aurore::literals;
@@ -115,6 +116,7 @@ ConsoleTab::ConsoleTab()
 
 void ConsoleTab::refresh()
 {
+    perf::Timed timed("Console refresh");   // the diagnostic report's timings
     SysInfo si;
     sysinfo_get(&si);
     // Each tile: the installed version after a check once a check knows it is

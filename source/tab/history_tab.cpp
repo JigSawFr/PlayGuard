@@ -14,6 +14,7 @@
 #include "util/config.hpp"
 #include "util/app_paths.hpp"
 #include "util/paths.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 
@@ -69,6 +70,7 @@ HistoryTab::HistoryTab()
 
 void HistoryTab::refresh()
 {
+    perf::Timed timed("History refresh");   // the diagnostic report's timings
     const size_t n = history_flow::count();
     ui::set_detail(changes, std::to_string(n));
 

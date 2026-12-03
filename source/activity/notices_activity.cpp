@@ -17,6 +17,7 @@
 #include "util/config.hpp"
 #include "util/launcher.hpp"
 #include "util/paths.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 
@@ -208,6 +209,7 @@ aurore::DetailCell* NoticesActivity::other_cell(const shared_bell_logic::Other& 
 
 void NoticesActivity::rebuild()
 {
+    perf::Timed timed("Notices list");   // the diagnostic report's timings
     const auto all = notices::list();
     const auto ignored = notices::ignored();
     const auto from_others = others();
