@@ -239,7 +239,10 @@ static void test_requests_status_log(void)
     c.buf_out = text;
     c.buf_out_cap = sizeof(text);
     CHECK(agent_dispatch(&S, AgentCmd_GetLog, &c) == 0 && c.buf_out_len == strlen(text));
-    CHECK(!strncmp(text, "line 5\n", 7) && strstr(text, "line 204\n") && !strstr(text, "line 4\n"));
+    char first[32], last[32];
+    snprintf(first, sizeof(first), "line 5\n");
+    snprintf(last, sizeof(last), "line %d\n", AGENT_LOG_LINES + 4);
+    CHECK(!strncmp(text, first, strlen(first)) && strstr(text, last) && !strstr(text, "line 4\n"));
     // A small buffer gets whole lines only.
     c.buf_out_cap = 20;
     CHECK(agent_dispatch(&S, AgentCmd_GetLog, &c) == 0 && !strcmp(text, "line 5\nline 6\n"));

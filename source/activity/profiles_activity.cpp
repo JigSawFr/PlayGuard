@@ -11,6 +11,7 @@
 #include "action/schedule_flow.hpp"
 #include "activity/play_timer_perday_activity.hpp"
 #include "ui/play_ui.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 
@@ -69,6 +70,7 @@ void ProfilesActivity::show_schedule()
 
 void ProfilesActivity::rebuild(const std::string& focus_file)
 {
+    perf::Timed timed("Profiles list");   // the diagnostic report's timings
     // Move the focus to a cell that survives before deleting the old list,
     // so Aurore never holds a pointer to a deleted cell.
     aurore::Application::giveFocus(save_cell);

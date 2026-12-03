@@ -43,6 +43,7 @@ bool played_days(std::vector<week_budget_logic::DaySpent>* out)
         uint64_t s = 0;
         for (uint32_t g = 0; g < stats->count; g++) s += stats->games[g].day_s[k];
         out->push_back({ date::add_days(today, -k), (uint32_t)std::min<uint64_t>(s, UINT32_MAX) });
+        aurore::Logger::verbose("week budget: {} played {} s over {} game(s)", out->back().date, s, stats->count);
     }
     return true;
 }
@@ -55,12 +56,16 @@ week_budget_logic::Plan plan_for(const PtState& pt, uint16_t budget, const uint1
     in.first_day = ui::week_first();
     in.today = ui::today_date();
     *played_ok = played_days(&in.journal);
+    if (!*played_ok) aurore::Logger::debug("week budget: no usable play data, the plan counts nothing played");
     // Today's play counts in the week too: the plan takes it from the ledger.
     in.ledger = in.journal;
     uint16_t current[7];
     for (int d = 0; d < 7; d++) current[d] = wire(pt.day_min[d]);
     in.current = current;
-    return week_budget_logic::plan(in);
+    const week_budget_logic::Plan plan = week_budget_logic::plan(in);
+    aurore::Logger::debug("week budget: plan for {} min, week starts on day {}, played data {}, {}", budget, in.first_day,
+                          *played_ok ? "read" : "missing", plan.active ? "active" : "not active");
+    return plan;
 }
 
 // What the console should hold for the budget `budget` over `nominal`: the
@@ -71,6 +76,8 @@ std::array<uint16_t, 7> week_to_hold(const PtState& pt, uint16_t budget, const u
     const week_budget_logic::Plan p = plan_for(pt, budget, nominal, &ok);
     std::array<uint16_t, 7> out{};
     for (int d = 0; d < 7; d++) out[d] = to_console(budget > 0 && p.active ? p.effective[d] : nominal[d]);
+    aurore::Logger::verbose("week budget: the console should hold {} {} {} {} {} {} {} min", out[0], out[1], out[2], out[3],
+                            out[4], out[5], out[6]);
     return out;
 }
 
@@ -88,13 +95,17 @@ void apply(const PtState& pt, const rules_file::Rules& rules, const std::array<u
     std::array<uint16_t, 7> shown = days;
     pt_flow::confirm_write("", confirm_label, [pt, rules, shown, done](bool did_unlock) {
         std::string error;
+        aurore::Logger::debug("week budget: saving rules.json ({} min a week), limits {}", rules.week_budget_min,
+                              differs(pt, shown) ? "to write" : "unchanged");
         if (!rules_store::save(rules, &error)) {
+            aurore::Logger::error("week budget: rules.json not saved: {}", error);
             ui::error("playguard/week_budget/save_err"_i18n, error);
             if (done) done();
             return;
         }
         Result rc = 0;
         if (differs(pt, shown)) rc = pt_flow::write_days(shown.data(), "week_budget");
+        if (differs(pt, shown)) aurore::Logger::info("week budget: limits written, result 0x{:08X}", (unsigned)rc);
         pt_flow::finish_write(rc, did_unlock, "playguard/week_budget/saved"_i18n, "playguard/play_timer/write_err"_i18n,
                               done ? done : []() {});
     }, shown.data(), false, "");
@@ -121,17 +132,20 @@ bool active()
 void set_budget(const PtState& pt, uint16_t minutes, std::function<void()> done)
 {
     if (!pt.valid) {
+        aurore::Logger::warning("week budget: not set, the console's limits cannot be read");
         ui::notify("playguard/play_timer/perday/unavailable"_i18n);
         return;
     }
     rules_file::Rules r = rules_store::load();
     if (r.newer) {
+        aurore::Logger::warning("week budget: rules.json was written by a newer version, left alone");
         ui::error("playguard/week_budget/save_err"_i18n, "rules.json was written by a newer version");
         return;
     }
     // The week the parent set: rules.json's while it is on, else what the
     // console holds now.
     const bool had = r.valid && r.active;
+    aurore::Logger::info("week budget: set to {} min a week ({})", minutes, had ? "rules.json already on" : "rules.json created");
     if (!had) {
         r.valid = true;
         for (int d = 0; d < 7; d++) r.nominal[d] = wire(pt.day_min[d]);
@@ -148,10 +162,12 @@ void save_week(const PtState& pt, const uint16_t nominal[7], std::function<void(
 {
     rules_file::Rules r = rules_store::load();
     if (!r.valid || r.newer) {
+        aurore::Logger::warning("week budget: week not saved, rules.json is {}", r.newer ? "newer" : "not valid");
         ui::error("playguard/week_budget/save_err"_i18n, "rules.json is not usable");
         return;
     }
     for (int d = 0; d < 7; d++) r.nominal[d] = wire(nominal[d]);
+    aurore::Logger::info("week budget: nominal week saved ({} min budget)", r.week_budget_min);
     r.week_first_day = ui::week_first();
     const auto days = week_to_hold(pt, r.week_budget_min, r.nominal);
     apply(pt, r, days, "playguard/week_budget/apply_week"_i18n, done);
@@ -161,11 +177,14 @@ SyncOutcome take_order(const SyncIntent& in, bool remote_timer_writes)
 {
     SyncOutcome out;
     sync_outcome_init(&out);
+    aurore::Logger::debug("week budget: order for {} min a week from the agent", in.minutes);
     if (!remote_timer_writes) {
+        aurore::Logger::info("week budget: order refused, remote timer writes are off");
         out.reason = SyncReason_TimerWritesDisabled;
         return out;
     }
     if (app::read_only()) {
+        aurore::Logger::info("week budget: order refused, the app is read-only");
         out.reason = SyncReason_ReadOnly;
         return out;
     }
@@ -178,11 +197,18 @@ SyncOutcome take_order(const SyncIntent& in, bool remote_timer_writes)
     // Read again here: the agent may have rewritten the file since.
     const auto res = week_budget_logic::order(rules_store::load(), in.minutes, week, week_ok, ui::week_first());
     out.source = "remote_week_budget";
+    aurore::Logger::debug("week budget: order checked, status {}", (int)res.status);
     switch (res.status) {
-        case week_budget_logic::OrderStatus::OutOfRange: out.reason = SyncReason_OutOfRange; return out;
+        case week_budget_logic::OrderStatus::OutOfRange:
+            aurore::Logger::warning("week budget: order out of range ({} min)", in.minutes);
+            out.reason = SyncReason_OutOfRange;
+            return out;
         case week_budget_logic::OrderStatus::NoWeek:
-        case week_budget_logic::OrderStatus::Newer: out.reason = SyncReason_NoRules; return out;
-        case week_budget_logic::OrderStatus::Same: break;
+        case week_budget_logic::OrderStatus::Newer:
+            aurore::Logger::warning("week budget: order refused, no usable rules.json");
+            out.reason = SyncReason_NoRules;
+            return out;
+        case week_budget_logic::OrderStatus::Same: aurore::Logger::debug("week budget: order already in place"); break;
         case week_budget_logic::OrderStatus::Changed: {
             std::string error;
             if (!rules_store::save(res.rules, &error)) {
@@ -191,6 +217,7 @@ SyncOutcome take_order(const SyncIntent& in, bool remote_timer_writes)
                 return out;
             }
             out.changed = true;
+            aurore::Logger::info("week budget: rules.json updated by the agent's order ({} min)", in.minutes);
             break;
         }
     }

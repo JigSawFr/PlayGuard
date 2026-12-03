@@ -13,6 +13,7 @@
 #include "util/launcher.hpp"
 #include "util/modules.hpp"
 #include "util/paths.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 
@@ -51,6 +52,7 @@ BorealeHubTab::BorealeHubTab()
 
 void BorealeHubTab::refresh()
 {
+    perf::Timed timed("Boreale hub refresh");   // the diagnostic report's timings
     remote->setDetailText(ModulesActivity::remote_state());
     // Each module's state under its title, amber with an amber outline when
     // it needs an update, calm otherwise.

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Preferences: only what sets PlayGuard itself up — the app (language,
-     theme, palette and text size as tiles first, then the
-     effects, the sidebar, the start tab next to the intro),
-     the messages it shows (the kinds of notifications, the monthly "Support
-     PlayGuard" reminder). A
+<!-- Preferences: only what sets PlayGuard itself up, built by PreferencesTab
+     (its lines are in code, in this order): the app (boreale-kit's language,
+     theme, palette and text size as tiles, then the effects and the look
+     shared with the other homebrews; PlayGuard's week start, sidebar and start
+     tabs; boreale-kit's intro, seasonal decor and monthly support reminder),
+     the messages it shows (the kinds of notifications), the logs (what the
+     journals record, how their files rotate and how many reports are kept). A
      setting that shapes one feature sits with it (extra time in Play timer,
      relocking in Security, the clock check in Console › Network clock); the
      change history and backups have their tab, how it updates, the first steps
@@ -28,27 +30,6 @@
             paddingRight="@style/aurore/tab_frame/content_padding_sides"
             paddingTop="@style/aurore/tab_frame/content_padding_top_bottom"
             paddingBottom="@style/aurore/tab_frame/content_padding_top_bottom">
-
-            <aurore:Header title="@i18n/playguard/prefs/section_app" marginBottom="8"/>
-            <aurore:DetailCell id="pf_language" title="@i18n/cadran/tools/language"/>
-            <aurore:DetailCell id="pf_theme" title="@i18n/cadran/tools/theme"/>
-            <aurore:DetailCell id="pf_palette" title="@i18n/cadran/tools/palette"/>
-            <aurore:DetailCell id="pf_text_size" title="@i18n/playguard/tiles/text_size"/>
-            <aurore:DetailCell id="pf_week_start" title="@i18n/playguard/prefs/week_start"/>
-            <aurore:DetailCell id="pf_effects" title="@i18n/playguard/prefs/effects"/>
-            <aurore:DetailCell id="pf_rail" title="@i18n/cadran/prefs/rail"/>
-            <aurore:BooleanCell id="pf_look_shared"/>
-            <aurore:DetailCell id="pf_start_tab" title="@i18n/playguard/tiles/start_tab"/>
-            <aurore:BooleanCell id="pf_start_child"/>
-            <aurore:BooleanCell id="pf_intro"/>
-            <aurore:BooleanCell id="pf_festive"/>
-            <aurore:Header title="@i18n/playguard/prefs/section_notices" marginTop="24" marginBottom="8"/>
-            <aurore:BooleanCell id="pf_notices_system"/>
-            <aurore:BooleanCell id="pf_notices_summary"/>
-            <aurore:BooleanCell id="pf_notices_reminders"/>
-            <aurore:BooleanCell id="pf_notices_ack_remind"/>
-            <aurore:BooleanCell id="pf_notices_others"/>
-            <aurore:BooleanCell id="pf_support_reminder"/>
 
         </aurore:Box>
 

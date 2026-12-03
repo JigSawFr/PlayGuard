@@ -20,6 +20,7 @@
 #include "core/platform.h"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -124,11 +125,20 @@ static void limits_replaced(const std::string& source)
     if (source != "console_lock") console_lock::forget();
 }
 
+// The seven days' minutes for a journal line ("65535" is no limit).
+static std::string days_minutes(const uint16_t days[7])
+{
+    std::string s;
+    for (int i = 0; i < 7; i++) s += (i ? "," : "") + std::to_string(days[i]);
+    return s;
+}
+
 Result write_days(const uint16_t days[7], const std::string& source, const std::string& detail)
 {
     PtState before;
     pctl_play_timer_query(&before);
     const Result rc = pctl_play_timer_set_days(days);
+    klog::info("limits", "daily limits written by {} -> {:#010x}: {}", source, (unsigned)rc, days_minutes(days));
     if (R_SUCCEEDED(rc)) limits_replaced(source);
     if (R_SUCCEEDED(rc) && before.valid)
         history_flow::record_values("limits", history_flow::days_values(before.day_min), history_flow::days_values(days),
@@ -144,6 +154,7 @@ Result clear_days(const std::string& source)
     PtState before;
     pctl_play_timer_query(&before);
     const Result rc = pctl_play_timer_clear();
+    klog::info("limits", "daily limits cleared by {} -> {:#010x}", source, (unsigned)rc);
     if (R_SUCCEEDED(rc)) limits_replaced(source);
     uint16_t none[7];
     for (auto& d : none) d = PT_DAY_NOLIMIT;

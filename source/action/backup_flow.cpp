@@ -60,6 +60,8 @@ std::string summary(const backup::Snapshot& s, backup::RestoreTally* tally)
     auto compare = [&](const std::string& label, bool known, const std::string& now, const std::string& then,
                        bool restored = true) {
         tally->add(known, now == then, restored);
+        aurore::Logger::verbose("backup: compared '{}': console {}, backup '{}', {}", label, known ? now : unknown, then,
+                                (known && now == then) ? "same" : "differs");
         if (known && now == then) return;
         rows.push_back({ label, (known ? now : unknown) + " → " + then });
     };
@@ -125,7 +127,12 @@ void write_all(const backup::Snapshot& s, bool did_unlock, std::function<void()>
     PctlStatus was;   // for the history: what each value was before
     pctl_status_fetch(&was);
     backup_logic::Tally tally;
-    auto check = [&](Result rc, const std::string& what) { tally.add(rc, what); };
+    auto check = [&](Result rc, const std::string& what) {
+        tally.add(rc, what);
+        if (R_SUCCEEDED(rc)) aurore::Logger::debug("backup: restored {}", what);
+        else aurore::Logger::warning("backup: {} not restored, 0x{:08X}", what, (unsigned)rc);
+    };
+    aurore::Logger::info("backup: restoring the backup of {}", s.created.empty() ? "?" : s.created);
     if (s.level) {
         const Result rc = pctl_set_safety_level(*s.level);
         check(rc, "playguard/restrictions/section_level"_i18n);
@@ -157,6 +164,7 @@ void write_all(const backup::Snapshot& s, bool did_unlock, std::function<void()>
     // Recorded only when something was restored: every write refused
     // changed nothing.
     if (tally.any_written()) history_flow::record_event("restore", "", s.created);
+    aurore::Logger::info("backup: restore done, {}", tally.any_written() ? "something written" : "nothing written");
 
     pt_flow::finish_write(tally.first, did_unlock, "playguard/backup/restored"_i18n,
                           aurore::getStr("playguard/backup/restore_err", tally.failed_list()), refresh);
@@ -177,6 +185,8 @@ void offer_forwarders(const backup::Snapshot& s)
                            "playguard/backup/forwarders_lock"_i18n);
             });
     };
+    aurore::Logger::debug("backup: {} forwarder(s) of the backup missing, lock {}", missing.size(),
+                          relock ? "to put back" : "fine");
     if (missing.empty()) return tell_lock();
     std::string names;
     for (const auto& m : missing) names += (names.empty() ? "" : ", ") + m.name;
@@ -192,10 +202,12 @@ void restore(const backup::Snapshot& s, std::function<void()> refresh)
 {
     backup::RestoreTally tally;
     const std::string body = summary(s, &tally);
+    aurore::Logger::debug("backup: restore asked for {}, {} value(s) already the same", s.created, tally.same);
     // The console already has these values: say so, and touch nothing (no
     // unlock, no write, no "restored" in the history); its forwarders may
     // still be missing.
     if (tally.nothing_to_write()) {
+        aurore::Logger::info("backup: nothing to write, the console already holds the backup's values");
         if (s.forwarders && !forwarder_flow::missing_from(s.forwarders->made).empty()) offer_forwarders(s);
         else ui::info(body);
         return;
@@ -224,12 +236,18 @@ std::string save_snapshot(std::string* error)
     notices::sd_written();
     const backup::Snapshot s = capture();
     if (s.empty()) {
+        aurore::Logger::error("backup: the console's values cannot be read, nothing saved");
         *error = "playguard/backup/unreadable_console"_i18n;
         return "";
     }
     const std::string path = backup::save(s, error);
+    if (path.empty()) aurore::Logger::error("backup: not saved: {}", *error);
+    else aurore::Logger::info("backup: saved to {}", path);
     // History › Backups kept: the oldest beyond that number go (never the new one).
-    if (!path.empty()) backup::prune((size_t)config::get().backup_keep, path);
+    if (!path.empty()) {
+        aurore::Logger::debug("backup: keeping the last {}", config::get().backup_keep);
+        backup::prune((size_t)config::get().backup_keep, path);
+    }
     return path;
 }
 }   // namespace
@@ -276,6 +294,7 @@ void choose_and_restore(std::function<void()> refresh)
     // and kept for Today and the count.
     const auto names = backup::list();
     s_listing.set(names);
+    aurore::Logger::debug("backup: {} backup(s) on the SD card", names.size());
     if (names.empty()) {
         ui::notify("playguard/backup/none"_i18n);
         return;
@@ -287,6 +306,8 @@ void choose_and_restore(std::function<void()> refresh)
         backup::Snapshot s;
         const bool ok = backup::load(name, s);
         loaded->emplace_back(ok, s);
+        if (!ok) aurore::Logger::warning("backup: {} cannot be read", name);
+        else aurore::Logger::verbose("backup: {} read, made {}", name, s.created);
         if (!ok) labels.push_back(aurore::getStr("playguard/backup/unreadable", name));
         else labels.push_back(backup_logic::list_label(name, s));
     }
@@ -302,10 +323,12 @@ void backup_then(std::function<void()> next)
     std::string err;
     const std::string path = save_snapshot(&err);
     if (!path.empty()) {
+        aurore::Logger::debug("backup: saved before a delete, going on");
         ui::notify(aurore::getStr("playguard/backup/saved", path));
         next();
         return;
     }
+    aurore::Logger::warning("backup: not saved before a delete ({}), the parent decides", err);
     aurore::sync([err, next]() {
         ui::confirm_danger(aurore::getStr("playguard/backup/before_delete_err", err),
                            "playguard/backup/delete_anyway"_i18n, next);

@@ -108,7 +108,12 @@ def run(out, lang, size):
                PLAYGUARD_SIM_CHECK_MS="0", PLAYGUARD_SIM_CUT_TEXT="1",
                # The unlock Stop for today needs fails: its failure dialog.
                PLAYGUARD_SIM_FAIL="unlock",
-               PLAYGUARD_SIM_NTP="offline")
+               PLAYGUARD_SIM_NTP="offline",
+               # No daily update check: it would ask GitHub's real API, which answers 403
+               # once a runner has used its 60 unauthenticated requests per hour. Whatever
+               # still asks (the Later > Check button) finds nothing, offline.
+               PLAYGUARD_SIM_NO_DAILY="1", PLAYGUARD_SIM_LATEST="offline",
+               PLAYGUARD_SIM_SYS_LATEST="offline")
     with open(log, "w") as lf:
         # Line-buffered, so "first screen ready" reaches the log at once; in
         # a D-Bus session of its own, as tools/desktop_smoke.py starts it.

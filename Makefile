@@ -177,10 +177,10 @@ web-serve: web
 
 # C: the service layer (source/core) against the fake <switch.h> of each
 # suite (-DNX_HOST_TEST), and the C helpers of source/util.
-pctl_SRC   := $(PG)/core/pctl_ops.c $(PG)/core/pctl_dump.c $(PG)/core/pure.c $(PG)/core/rescue.c $(KIT)/core/write_guard.c tests/pctl_session/test.c
-pctl_FLAGS := -std=gnu11 -DNX_HOST_TEST -Itests/pctl_session -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
-time_SRC   := $(PG)/core/time_ops.c $(KIT)/core/local_time.c $(KIT)/core/calendar.c $(KIT)/core/write_guard.c tests/time_ops/test.c
-time_FLAGS := -std=gnu11 -DNX_HOST_TEST -Itests/time_ops -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+pctl_SRC   := $(PG)/core/pctl_ops.c $(PG)/core/pctl_dump.c $(PG)/core/pure.c $(PG)/core/rescue.c $(KIT)/core/write_guard.c library/boreale-link/source/bl_trace.c tests/pctl_session/test.c
+pctl_FLAGS := -std=gnu11 -DNX_HOST_TEST -Itests/pctl_session -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -Ilibrary/boreale-link/source
+time_SRC   := $(PG)/core/time_ops.c $(KIT)/core/local_time.c $(KIT)/core/calendar.c $(KIT)/core/write_guard.c library/boreale-link/source/bl_trace.c tests/time_ops/test.c
+time_FLAGS := -std=gnu11 -DNX_HOST_TEST -Itests/time_ops -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -Ilibrary/boreale-link/source
 sysinfo_SRC   := $(KIT)/core/sysinfo.c $(PG)/core/pure.c tests/sysinfo/test.c
 sysinfo_FLAGS := -std=gnu11 -DNX_HOST_TEST -Itests/sysinfo -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 gamecheck_SRC   := source/core/gamecheck.c source/core/gamecheck_rules.c $(KIT)/core/nacp.c $(KIT)/core/nacp_read.c $(KIT)/core/write_guard.c tests/gamecheck/test.c
@@ -226,7 +226,6 @@ session_pause_logic_SRC   := source/action/session_pause_logic.cpp tests/session
 break_logic_SRC   := source/action/break_logic.cpp source/util/rules_file.cpp tests/break_logic/test.cpp
 console_lock_logic_SRC   := source/action/console_lock_logic.cpp tests/console_lock_logic/test.cpp
 history_logic_SRC   := $(KIT)/util/date.cpp source/action/history_logic.cpp tests/history_logic/test.cpp
-log_logic_SRC   := source/action/log_logic.cpp tests/log_logic/test.cpp
 self_test_logic_SRC   := source/action/self_test_logic.cpp tests/self_test_logic/test.cpp
 gate_tally_SRC   := $(KIT)/util/date.cpp source/util/gate_tally.cpp tests/gate_tally/test.cpp
 timer_health_logic_SRC   := source/action/timer_health_logic.cpp tests/timer_health_logic/test.cpp
@@ -346,7 +345,7 @@ modules_SRC   := $(KIT)/util/paths.cpp $(KIT)/util/sha256.cpp $(KIT)/util/sysmod
 # The remote link's files on the SD card, with its C parts (built by $(CC):
 # g++ would build a .c as C++).
 sync_files_SRC   := $(KIT)/util/date.cpp $(KIT)/util/paths.cpp source/util/app_paths.cpp source/util/config.cpp source/util/profiles.cpp source/util/sync_files.cpp tests/sync_files/test.cpp
-sync_files_CSRC  := $(CALENDAR_C) library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_link_conf.c library/boreale-link/source/bl_agent_conf.c library/boreale-link/source/bl_app.c $(PG)/sync/sync_conf.c $(PG)/sync/sync_records.c
+sync_files_CSRC  := $(CALENDAR_C) library/boreale-link/source/bl_log.c library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_link_conf.c library/boreale-link/source/bl_agent_conf.c library/boreale-link/source/bl_app.c $(PG)/sync/sync_conf.c $(PG)/sync/sync_records.c
 sync_files_CFLAGS := -std=gnu11 -I$(PG)/sync -I$(PG) -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 
 # C: the remote link ($(PG)/sync/) and the agent sysmodule's core. sync_core
@@ -354,16 +353,16 @@ sync_files_CFLAGS := -std=gnu11 -I$(PG)/sync -I$(PG) -Ilibrary/boreale-link/sour
 sync_core_SRC   := $(SYNC_PURE) tests/sync_core/test.c
 sync_core_FLAGS := -std=gnu11 -I$(PG)/sync -I$(PG) -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 sync_core_ARGS  := $(TESTOUT)/sync
-sync_exec_SRC   := $(PG)/core/pctl_ops.c $(PG)/core/pure.c $(PG)/core/rescue.c $(KIT)/core/write_guard.c $(PG)/sync/sync_exec.c $(PG)/sync/sync_records.c $(PG)/sync/sync_apply.c library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_link_conf.c $(PG)/sync/sync_conf.c $(PG)/sync/sync_state.c $(PG)/sync/sync_titles.c library/boreale-link/source/bl_json.c tests/sync_exec/test.c
+sync_exec_SRC   := $(PG)/core/pctl_ops.c $(PG)/core/pure.c $(PG)/core/rescue.c $(KIT)/core/write_guard.c $(PG)/sync/sync_exec.c $(PG)/sync/sync_records.c $(PG)/sync/sync_apply.c library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_link_conf.c $(PG)/sync/sync_conf.c $(PG)/sync/sync_state.c $(PG)/sync/sync_titles.c library/boreale-link/source/bl_json.c tests/sync_exec/test.c library/boreale-link/source/bl_trace.c
 sync_exec_FLAGS := -std=gnu11 -DNX_HOST_TEST -Itests/pctl_session -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -I$(PG)/sync -I$(PG) -Ilibrary/boreale-link/source
-sync_engine_SRC   := $(SYNC_PURE) library/boreale-link/source/mqtt_client.c library/boreale-link/source/bl_session.c $(PG)/sync/sync_engine.c tests/sync_engine/test.c
+sync_engine_SRC   := $(SYNC_PURE) library/boreale-link/source/mqtt_client.c library/boreale-link/source/bl_session.c library/boreale-link/source/bl_trace.c $(PG)/sync/sync_engine.c tests/sync_engine/test.c
 sync_engine_FLAGS := -std=gnu11 -I$(PG)/sync -I$(PG) -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 agent_SRC   := library/boreale-link/agent/source/agent_core.c library/boreale-link/source/bl_kv.c library/boreale-link/source/bl_link_conf.c $(PG)/sync/sync_conf.c $(PG)/sync/sync_records.c tests/agent/test.c
 agent_FLAGS := -std=gnu11 -I$(PG)/sync -I$(PG) -Ilibrary/boreale-link/source -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -Ilibrary/boreale-link/agent/source
 agent_relay_SRC   := library/boreale-link/agent/source/agent_relay.c library/boreale-link/source/bl_relay.c library/boreale-link/source/bl_app.c library/boreale-link/source/bl_kv.c tests/agent_relay/test.c
 agent_relay_FLAGS := $(agent_FLAGS)
 # The agent's link against a real broker (mosquitto; skipped without it, REQUIRE_MOSQUITTO makes that a failure).
-agent_e2e_SRC   := $(SYNC_PURE) library/boreale-link/source/mqtt_client.c library/boreale-link/source/bl_session.c library/boreale-link/source/bl_net.c library/boreale-link/source/bl_relay.c $(PG)/sync/sync_engine.c library/boreale-link/agent/source/agent_relay.c tests/agent_e2e/test.c
+agent_e2e_SRC   := $(SYNC_PURE) library/boreale-link/source/mqtt_client.c library/boreale-link/source/bl_session.c library/boreale-link/source/bl_net.c library/boreale-link/source/bl_relay.c library/boreale-link/source/bl_trace.c library/boreale-link/source/bl_log.c $(PG)/sync/sync_engine.c library/boreale-link/agent/source/agent_relay.c tests/agent_e2e/test.c
 agent_e2e_FLAGS := $(agent_FLAGS) -D_GNU_SOURCE
 
 TESTS := $(sort $(patsubst %_SRC,%,$(filter %_SRC,$(.VARIABLES))))

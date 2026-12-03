@@ -20,6 +20,7 @@
 #include "ui/play_ui.hpp"
 #include "util/activity_summary.hpp"
 #include "util/config.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 
@@ -199,6 +200,7 @@ std::shared_ptr<const PlayStats> ActivityTab::shown_data()
 
 void ActivityTab::refresh()
 {
+    perf::Timed timed("Activity refresh");   // the diagnostic report's timings
     this->list.sync();
     cadran::set_pill("");
     // The period, as All games may have changed it.
@@ -231,6 +233,7 @@ void ActivityTab::fetch(bool shown)
 
 void ActivityTab::rebuild()
 {
+    perf::Timed timed("Activity rebuild");   // the diagnostic report's timings
     const PlayAccount* who = chosen_account();
     const bool reading = play_data::busy(play_data::key_of(who));
     if (!reading) this->spinner = false;
@@ -561,6 +564,7 @@ void ActivityTab::build_chips()
 
 void ActivityTab::show_top()
 {
+    perf::Timed timed("Activity top games list");   // the diagnostic report's timings
     const int who = shown_account();
     for (size_t i = 0; i < this->chips.size(); i++) {
         // The account shown: a soft fill and its ink, the hairline kept; the

@@ -152,8 +152,12 @@ Every object is always there; a value the console could not read is `null`
   `false` and `blocked_by` `null` (a bedtime window still counts), and
   `timer.used_min` / `remaining_min` are `null`: the time played is
   `activity_today.used_min`.
-- `versions.app_version`: PlayGuard's version, as its last session said it
-  (the agent keeps it after PlayGuard closes); `null` when none ran yet.
+- `versions.app_version`: PlayGuard's whole version, as its last session said
+  it (the agent keeps it after PlayGuard closes); `null` when none ran yet.
+  The Hello's own version field is cut at 23 characters, so a longer build
+  (`1.10.0-dev.12345+abcdef0`, 24 characters) is sent whole afterwards, in the agent's
+  `SetAppVersion` command (boreale-link `agent_ipc.h`). An agent from before
+  that command keeps the cut version.
 - `alarm_on`: the "time's up" alarm sounds (command 1953 reads it off).
 - `bedtime.start` / `end`: `HH:MM:SS`, as Home Assistant's `time` entity
   takes them. `start` is `null` when bedtime is off; `end` is the console's

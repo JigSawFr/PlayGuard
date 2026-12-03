@@ -55,6 +55,7 @@ PlayGuard's look is called Cadran: an icon rail for the tabs, a navy or cool-whi
   - The 25 % come from a 55" TV in 4K: the smallest text (15 px) is then 14.6 mm high in capitals, 20′ of arc from 2.5 m, where reading is comfortable (16′ in normal size, the bare minimum).
 - **Visual effects** (*Preferences*): *Automatic: full on the TV* keeps the background glow and every movement of the look while the console is on its dock: the screens and their lines rising into place, the ring drawing itself and sweeping to a new value, the beat of the child screen's ring in its last minutes, the small answers to a press. In hand (handheld or on its stand, charging or not) it leaves all of them out, and docking the console brings them back. *Always full*, the default, keeps them in hand too. *Reduced motion* leaves out every movement for show, on the dock too, and keeps the glow: for whom motion tires.
 - **Sidebar** (*Preferences*): *Automatic: open to choose a tab*, the default, keeps the sidebar on its icons while a tab has the focus, so the tab has the room; back on the sidebar (Ⓑ or ← from a tab, or a touch on an icon), it opens over the tab with the names, and folds again once a tab is entered (→, Ⓐ or a touch on the tab). The tab keeps its width either way: nothing moves under it. *Always open* keeps the names beside the icons, as before; *Icons only* keeps the icons alone, the tabs wider. Folded, a tab's amber badge sits on its icon's corner.
+- **Logs** (*Preferences*): *Journal ›* opens the journal as a terminal (the agent's or the app's: time, level, module, text; scroll, filter by level, module or search, export). *Level recorded* is Error, Warning, Info, Debug or Verbose (Debug and Verbose only while developer mode is on); *Size of a file* and *Files kept* set the rotation of the app's and the agent's journal files. *Reports kept ›* sets how many saved reports, crash files, session logs and links of reports sent online are kept, by number, age or size.
 - **Undo:** after a change is saved, **ZR** *Undo* stays in the footer for a few seconds: it opens that change in the change history, to put the previous value back. An empty change history says so in a card.
 
 ## Notifications — what needs you, from any tab
@@ -531,13 +532,12 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
   - **The week starts on**: the first day of the week, which the days of the play timer, the hours played over the last 7 days and the bedtime alarms by day follow. Until you choose, it is the day the language gives (Sunday for English, Canadian French, Japanese, Korean, Portuguese and Chinese; Monday for German, Spanish, French, Italian, Dutch and Russian); changing it moves the days, not the limits.
   - **The palette** (a tile, with the theme): PlayGuard's own colours (*Default*), the palettes that come with it (high contrast dark and light, Ocean, Amethyst, Sand, one for each season and feast, and *Seasonal*, which follows the calendar) or a theme of your own copied to `config/playguard/themes/` on the SD card, applied at once: a file, or a folder with pictures (a background behind every screen, a logo, the loading screen's picture, decorations, particles that drift only when *Visual effects* allows movement). Each row of the list shows the palette's colours and its motif. How to write one: [themes.md](themes.md).
   - **Same look as the other Boréale homebrews** (on by default): the language, the theme, the text size and the visual effects are shared with the other Boréale homebrews on the console (`config/boreale/prefs.conf`). At start-up PlayGuard takes the ones another homebrew chose, and a change made here reaches the others when they next start. Off, PlayGuard keeps its own.
-  - **Start on**, just above the intro: the tab PlayGuard opens on (*Today* by default; a value this version does not know falls back to *Today*).
+  - **Start on**, under the sidebar: the tab PlayGuard opens on (*Today* by default; a value this version does not know falls back to *Today*).
   - **Seasonal decor** (on by default): from 1 to 28 December, a garland of lights along the top, firs along the bottom, snow and a sleigh over the screens, and a greeting on 24, 25 and 26 December. Off, the screens stay plain whatever the day.
   - **Start on the child screen**: PlayGuard opens on the child screen (*The child screen*), off by default; the parent comes in with Ⓐ and the PIN.
   - **The intro** at start-up: the loading screen (its icon with the ring turning, the bar, Cadran's dial on the right) for 2 seconds (on by default; Ⓐ *Skip* ends it, Ⓑ *Quit* closes PlayGuard, both named in the hints; off, PlayGuard opens as soon as it is ready).
-- The messages it shows:
-  - The kinds of notifications (see [above](#how-entries-behave)).
-  - A **monthly reminder to support PlayGuard** (on by default, never in the first month nor right after an update; *Don't show again* on the reminder or this switch turns it off for good, updates included).
+  - **A monthly reminder to support PlayGuard** (under the seasonal decor) (on by default, never in the first month nor right after an update; *Don't show again* on the reminder or this switch turns it off for good, updates included).
+- The messages it shows: the kinds of notifications (see [above](#how-entries-behave)).
 - A setting that shapes one feature sits with it: extra time in *Play timer*, turning parental controls back on in *Security*, the clock check in *Play timer › Network clock*. The change history and the backups have their tab, [History](#history--what-playguard-changed-and-the-backups); how it updates, *First steps* and *Help & diagnostics* are in *About*; the remote link, the optional modules and the other Boréale homebrews in *Boréale*.
 
 ## About
@@ -556,7 +556,7 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
 
 ### Help & diagnostics
 
-Under *Help*: *First steps*, then *Help & diagnostics ›*, a screen of its own:
+Under *Help*: *Help & diagnostics ›*, a screen of its own (and *Developer ›* in developer mode):
 
 - **Getting started**: *First steps* and *Send a report…* (with what it does under them).
 - **First steps** opens the guide again (with an *Unlink the companion app* step while linked, a *Turn the "Time's up" alarm back on* step while it is off, a *Protect PlayGuard* step once a PIN is set — the *Protect PlayGuard with the PIN* choice —, and a switch to stop it coming up at start-up). Below *Close*, *Support PlayGuard* shows the funding QR codes.
@@ -568,7 +568,7 @@ Under *Help*: *First steps*, then *Help & diagnostics ›*, a screen of its own:
 
 - **Developer**: *Developer mode*, *Read-only mode* and installing another build.
 - **System**: the firmware, Atmosphère and PlayGuard builds, how PlayGuard was launched (an application over a game or from its HOME icon, or an applet) and its data folder.
-- **Reports**: the diagnostic report, *Reports kept ›* (a screen with how many saved reports, crash files, session logs and links of reports sent online are kept, by number, age or size), clearing the cache and deleting the log files.
+- **Reports**: the diagnostic report, clearing the cache and deleting the log files.
 - **Measures**: recording the play timer, frame statistics, the background glow, encryption and its benchmark.
 - **Firmware**: the console self-test, the play-timer block comparison, the firmware screen again and the migrations again. See [Developer mode](troubleshooting.md#developer-mode-investigating-a-new-firmware).
 

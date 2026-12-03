@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "util/http.hpp"
+#include "util/http_cache.hpp"
 #include "util/sys_updates.hpp"
 
 // The fake network: the URL each releases/latest page redirects to, or
@@ -45,9 +46,18 @@ Result<Reply> get(const std::string& url, size_t max_bytes, long, const Headers&
     s_max_asked = max_bytes;
     const auto it = s_pages.find(url);
     if (it == s_pages.end()) return std::unexpected(Failure{ "not served" });
-    return Reply{ it->second, 200 };
+    return Reply{ it->second, 200, "" };
 }
 }   // namespace http
+
+// The cached GET (boreale-kit) is the same fake page here: the answers are scripted, not kept.
+namespace http_cache
+{
+http::Result<http::Reply> get(const std::string& url, size_t max_bytes, long timeout_s, const http::Headers& headers, bool*)
+{
+    return http::get(url, max_bytes, timeout_s, headers);
+}
+}   // namespace http_cache
 
 #ifdef __SWITCH__
 static const std::string ATMOSPHERE = "https://github.com/Atmosphere-NX/Atmosphere/releases/latest";

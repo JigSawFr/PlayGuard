@@ -130,27 +130,47 @@ bool save_records(void*, const SyncRecords* r)
     return ui::save_config_now();
 }
 
+// One line per order result: Info when it was applied, Warning when the order
+// was refused or failed, Info when the parent declined it here.
+void log_result(const Order& o, const SyncOutcome& out)
+{
+    if (out.applied)
+        aurore::Logger::info("sync: {}={} -> applied{}", o.entity, o.payload, out.changed ? "" : " (nothing changed)");
+    else if (out.reason == SyncReason_NotConfirmed && !out.rc)
+        aurore::Logger::info("sync: {}={} -> declined at the console", o.entity, o.payload);
+    else
+        aurore::Logger::warning("sync: {}={} -> refused: {} (rc 0x{:08X})", o.entity, o.payload, sync_reason_name(out.reason),
+                                (unsigned)out.rc);
+    aurore::Logger::debug("sync: {} result: change {}, {} value(s), source '{}', relock {}", o.entity, (int)out.change, out.n,
+                          out.source ? out.source : "", out.relock_failed ? "failed" : "fine");
+}
+
 SyncOutcome execute(const Order& o, bool remote_timer_writes)
 {
+    aurore::Logger::debug("sync: running order {}={} (kind {}, timer writes {})", o.entity, o.payload, (int)o.intent.kind,
+                          remote_timer_writes ? "allowed" : "off");
     // Security › Pause parental controls while I'm in PlayGuard: the
     // console's unlock is then PlayGuard's own, ended as the parent leaves.
     const SyncIntentKind kind = o.intent.kind;
     // The pauses and the weekly budget are rules.json's, not the console's: no unlock, no history.
     if (sync_intent_is_breaks(kind)) {
         const SyncOutcome out = breaks_flow::take_order(o.intent, remote_timer_writes);
-        aurore::Logger::info("sync: {}={} -> {}", o.entity, o.payload, out.applied ? "applied" : sync_reason_name(out.reason));
+        log_result(o, out);
         return out;
     }
     if (sync_intent_is_week_budget(kind)) {
         const SyncOutcome out = week_budget_flow::take_order(o.intent, remote_timer_writes);
-        aurore::Logger::info("sync: {}={} -> {}", o.entity, o.payload, out.applied ? "applied" : sync_reason_name(out.reason));
+        log_result(o, out);
         return out;
     }
     const auto pause = session_pause_logic::on_remote(session_pause::active(), kind == SyncIntent_Unlock,
                                                       kind == SyncIntent_LockNow);
     // Already unlocked: kept so once PlayGuard is left (before the records,
     // which say whether to undo it at the next start, are read).
-    if (pause == session_pause_logic::Remote::Adopt) session_pause::adopt();
+    if (pause == session_pause_logic::Remote::Adopt) {
+        aurore::Logger::info("sync: the console was already unlocked, kept so when PlayGuard is left");
+        session_pause::adopt();
+    }
     auto& cfg = config::get();
     SyncRecords rec = sync_files::records_from(cfg);
     const std::string today = ui::today_date();
@@ -172,8 +192,7 @@ SyncOutcome execute(const Order& o, bool remote_timer_writes)
     if (pause == session_pause_logic::Remote::End && out.applied) session_pause::stop();
     if (sync_files::records_into(rec, cfg)) ui::save_config();
     record(o, out, &before);
-    aurore::Logger::info("sync: {}={} -> rc 0x{:08X} {}", o.entity, o.payload, (unsigned)out.rc,
-                       out.applied ? "applied" : sync_reason_name(out.reason));
+    log_result(o, out);
     return out;
 }
 
@@ -233,6 +252,8 @@ std::string describe(const SyncIntent& in)
 
 void run(const Order& o, SyncPolicy policy, bool remote_timer_writes, std::function<void(const SyncOutcome&)> done)
 {
+    aurore::Logger::debug("sync: order {}={} received, policy {}", o.entity, o.payload,
+                          policy == SyncPolicy_Auto ? "automatic" : "ask first");
     if (policy == SyncPolicy_Auto || !asks(o.intent.kind)) {
         // The broker authenticated the sender: Security's "ask for the PIN
         // before a change" is for someone at the console.
@@ -256,7 +277,9 @@ void run(const Order& o, SyncPolicy policy, bool remote_timer_writes, std::funct
 void tell(const Order& o, const SyncOutcome& out)
 {
     const std::string what = describe(o.intent);
+    aurore::Logger::verbose("sync: telling the parent about {} ({})", o.entity, out.applied ? "applied" : "not applied");
     if (out.relock_failed) {
+        aurore::Logger::error("sync: {} applied but the console could not be locked again", o.entity);
         ui::error(aurore::getStr("playguard/sync/done", what) + "\n\n" + "playguard/toast/relock_err"_i18n);
         return;
     }
@@ -274,7 +297,12 @@ void tell(const Order& o, const SyncOutcome& out)
 
 void import(const sync_files::AgentEvent& ev, const std::string& when)
 {
-    if (!ev.applied) return;
+    if (!ev.applied) {
+        aurore::Logger::verbose("sync: agent event {} not applied, skipped", ev.entity);
+        return;
+    }
+    aurore::Logger::debug("sync: agent event {}={} imported (change {}, source '{}')", ev.entity, ev.payload, ev.change,
+                          ev.source);
     Order o;
     o.entity = ev.entity;
     o.payload = ev.payload;

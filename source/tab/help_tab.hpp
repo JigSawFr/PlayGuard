@@ -6,6 +6,7 @@
 #pragma once
 
 #include "tab/tab_base.hpp"
+#include "view/help_rows.hpp"
 
 class HelpTab : public TabBase
 {
@@ -16,10 +17,6 @@ class HelpTab : public TabBase
     void refresh() override;
 
   private:
-    AURORE_BIND(aurore::DetailCell,  first_steps, "hp_first_steps");
-    AURORE_BIND(aurore::DetailCell,  export_cell, "hp_export");
-    AURORE_BIND(aurore::Label,       export_note, "hp_export_note");
-    AURORE_BIND(aurore::DetailCell,  upload,      "hp_upload");
-    AURORE_BIND(aurore::DetailCell,  github,      "hp_github");
-    AURORE_BIND(aurore::Label,       upload_note, "hp_upload_note");
+    AURORE_BIND(aurore::Box, column, "hp_column");
+    help_rows::Rows rows;   // boreale-kit's lines
 };

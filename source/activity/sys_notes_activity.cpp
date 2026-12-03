@@ -15,6 +15,7 @@
 #include "ui/play_ui.hpp"
 #include "view/build_cell.hpp"
 #include "view/release_notes.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 using sys_notes::Which;
@@ -69,6 +70,7 @@ SysNotesActivity::~SysNotesActivity()
 
 void SysNotesActivity::onContentAvailable()
 {
+    perf::Timed timed("System notes open");   // the diagnostic report's timings
     auto* applet = dynamic_cast<aurore::AppletFrame*>(this->getContentView());
     if (applet) applet->setTitle(aurore::getStr("playguard/sys_notes/title", title_of(this->which)));
     // The bar in the header, at its right (as on Install another build), not

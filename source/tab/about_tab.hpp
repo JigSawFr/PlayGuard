@@ -1,15 +1,18 @@
-// AboutTab — the installed PlayGuard and help with it: version (Ⓐ opens its
-// release notes, SysNotesActivity; seven presses of a hidden Ⓨ on it turn the
-// developer tools on, at the end of Help & diagnostics), launch mode and data
-// folder; its updates (check now, every day, how, sphaira's menu); Help (the first steps again, a line to Help & diagnostics (HelpTab, on a screen of its own)); one to the Boréale homebrews installed; the credits; how to
-// support it (the funding links as QR codes, to scan with a phone); "Made in
-// France".
+// AboutTab — the installed PlayGuard and help with it: the hero (Ⓐ opens every
+// version's release notes, SysNotesActivity; seven presses of a hidden Ⓨ turn the
+// developer tools on), its updates (check now, every day, how, sphaira's menu),
+// Help (Help & diagnostics on a screen of its own, Developer), the credits, how to
+// support it (the funding links as QR codes, to scan with a phone) and "Made in
+// France". The parts are boreale-kit's (view/about_rows, view/updates_rows); PlayGuard
+// gives them its tagline, release notes, screens and credits.
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #pragma once
 
 #include <aurore/cadran/ui/cadran_list.hpp>
 
 #include "tab/tab_base.hpp"
+#include "view/about_rows.hpp"
+#include "view/updates_rows.hpp"
 
 class AboutTab : public TabBase
 {
@@ -22,20 +25,7 @@ class AboutTab : public TabBase
 
   private:
     cadran::List list;
-    aurore::Label* version_line = nullptr;   // the top's version and commit
-    int        version_presses    = 0;
-    aurore::Time last_version_press = 0;
-
-    void count_version_press();
-
-    AURORE_BIND(aurore::DetailCell,  update_cell,      "ab_update");
-    AURORE_BIND(aurore::BooleanCell, update_daily,     "ab_update_daily");
-    AURORE_BIND(aurore::DetailCell,  update_via,       "ab_update_via");
-    AURORE_BIND(aurore::BooleanCell, sphaira_entry,    "ab_sphaira_entry");
-    AURORE_BIND(aurore::DetailCell,  first_steps,      "ab_first_steps");
-    AURORE_BIND(aurore::DetailCell,  help,             "ab_help");
-    AURORE_BIND(aurore::DetailCell,  dev,              "ab_dev");
-    AURORE_BIND(aurore::DetailCell,  credits,          "ab_credits");
-    AURORE_BIND(aurore::Label,       support_note,     "ab_support_note");
-    AURORE_BIND(aurore::Box,         funding,          "ab_funding");
+    AURORE_BIND(aurore::Box, updates_box, "ab_updates");
+    updates_rows::Rows updates;   // boreale-kit's lines, added in the constructor
+    about_rows::Rows   about;     // the hero, Help, the credits and Support, boreale-kit's too
 };

@@ -58,7 +58,10 @@ Pixels decode(const unsigned char* bytes, size_t size)
     Pixels out;
     int w = 0, h = 0, comp = 0;
     unsigned char* rgba = stbi_load_from_memory(bytes, (int)size, &w, &h, &comp, 4);
-    if (!rgba) return out;
+    if (!rgba) {
+        aurore::Logger::warning("icons: {} bytes cannot be decoded: {}", size, stbi_failure_reason());
+        return out;
+    }
     const auto fit = icon_logic::fit(w, h, ICON_PX);
     if (fit.first == w && fit.second == h) out.rgba.assign(rgba, rgba + (size_t)w * h * 4);
     else out.rgba = icon_logic::shrink(rgba, w, h, fit.first, fit.second);
@@ -66,6 +69,7 @@ Pixels decode(const unsigned char* bytes, size_t size)
     if (!out.rgba.empty()) {
         out.w = fit.first;
         out.h = fit.second;
+        aurore::Logger::verbose("icons: decoded {}x{} -> {}x{} ({} bytes)", w, h, out.w, out.h, size);
     }
     return out;
 }
@@ -84,6 +88,7 @@ void read_queued()
     for (u64 id : s.queued) wanted->push_back(PlayIcon{ id, nullptr, 0 });
     s.queued.clear();
     s.busy = true;
+    aurore::Logger::debug("icons: reading {} icon(s) from the console", wanted->size());
     aurore::async([wanted]() {
         playstats_icons(wanted->data(), wanted->size());
         auto decoded = std::make_shared<std::vector<Pixels>>();
@@ -92,11 +97,13 @@ void read_queued()
             decoded->push_back(icon.jpeg && icon.size ? decode(icon.jpeg, icon.size) : Pixels{});
         }
         if (playstats_cancelled()) {   // quitting: nobody to show them
+            aurore::Logger::debug("icons: read cancelled, {} icon(s) dropped", wanted->size());
             for (PlayIcon& icon : *wanted) std::free(icon.jpeg);
             return;
         }
         aurore::sync([wanted, decoded]() {
             s.busy = false;
+            size_t none = 0;
             for (size_t i = 0; i < wanted->size(); i++) {
                 PlayIcon& icon = (*wanted)[i];
                 if (icon.jpeg && icon.size) {
@@ -109,10 +116,14 @@ void read_queued()
                     }
                 } else {
                     s.no_icon.insert(icon.app_id);
+                    none++;
+                    aurore::Logger::verbose("icons: {:016X} has none", (unsigned long long)icon.app_id);
                 }
                 std::free(icon.jpeg);
                 icon.jpeg = nullptr;
             }
+            aurore::Logger::debug("icons: {} read, {} without icon; {} texture(s), {} still queued", wanted->size(), none,
+                                  s.textures.size(), s.queued.size());
             if (s.done) s.done();
             read_queued();
         });
@@ -127,6 +138,7 @@ bool wanted()
         sysinfo_get(&si);
         s.wanted  = !si.applet_mode;
         s.checked = true;
+        aurore::Logger::debug("icons: {} ({} mode)", s.wanted ? "shown" : "not shown", s.wanted ? "title" : "applet");
     }
     return s.wanted;
 }
@@ -152,6 +164,8 @@ int texture(u64 app_id, bool& owned)
     if (t && s.textures.size() < TEXTURES_KEPT) {
         s.textures.emplace(app_id, t);
         s.pixels.erase(app_id);
+        aurore::Logger::verbose("icons: texture {} for {:016X} kept ({}/{})", t, (unsigned long long)app_id, s.textures.size(),
+                                TEXTURES_KEPT);
         return t;
     }
     // A texture the cell frees: its pixels stay for the next one.

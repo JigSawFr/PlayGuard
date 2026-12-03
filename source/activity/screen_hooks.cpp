@@ -1,6 +1,9 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "activity/screen_hooks.hpp"
 
+#include <dirent.h>
+#include <sys/stat.h>
+
 #include <aurore.hpp>
 
 #include <string>
@@ -11,9 +14,11 @@
 #include <aurore/cadran/ui/hooks.hpp>
 #include <aurore/cadran/ui/prefs.hpp>
 
+#include "action/export_flow.hpp"
 #include "action/fw_gate.hpp"
 #include "action/ha_update_flow.hpp"
 #include "action/hbmenu_lock.hpp"
+#include "action/log_logic.hpp"
 #include "action/others_update.hpp"
 #include "action/pin_lock.hpp"
 #include "action/sys_update_flow.hpp"
@@ -28,6 +33,8 @@
 #include "activity/main_activity.hpp"
 #include "activity/notices_activity.hpp"
 #include "tab/dev_tab.hpp"
+#include "util/sync_files.hpp"
+#include "util/table_export.hpp"
 #include "app.hpp"
 #include "core/sim_env.h"
 #include "core/sysinfo.h"
@@ -35,6 +42,7 @@
 #include "ui/app_hooks.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "bl_cache.h"
 #include "util/paths.hpp"
 #include "util/pt_upload.hpp"
 #include "util/sync_files.hpp"
@@ -309,6 +317,49 @@ void install_screen_hooks()
         // The recorder's file only while it records: the developer is after it.
         const bool pt_log = config::get().pt_log;
         return [pt_log]() { return pt_upload::debug_files(pt_log); };
+    };
+    // The shared icon cache (boreale-link's bl_cache, config/boreale/cache/icons):
+    // what the diagnostic report's "caches" section counts, in developer mode.
+    a.icon_cache_stats = [](uint64_t* files, uint64_t* bytes) {
+        std::string dir = paths::sd_root();
+        if (dir.empty()) return false;
+        if (dir.back() != '/') dir += '/';
+        dir += BL_CACHE_ICONS_DIR;
+        DIR* d = opendir(dir.c_str());
+        if (!d) return false;
+        *files = 0;
+        *bytes = 0;
+        while (const dirent* e = readdir(d)) {
+            if (e->d_name[0] == '.') continue;
+            struct stat st;
+            if (stat((dir + "/" + e->d_name).c_str(), &st) != 0 || !S_ISREG(st.st_mode)) continue;
+            (*files)++;
+            *bytes += (uint64_t)st.st_size;
+        }
+        closedir(d);
+        return true;
+    };
+    // The journal screen (boreale-kit): the agent's file and what it answers over IPC,
+    // the settings written into agent.conf, and the table export of the lines shown.
+    a.agent_log_file = []() { return sync_files::agent_log_file(); };
+    a.agent_log_lines = []() { return sync_flow::log_lines(); };
+    a.save_agent_log = [](const std::string& level, int max_kb, int keep_files, bool* changed, std::string* error) {
+        return sync_files::save_agent_log(level, max_kb, keep_files, changed, error);
+    };
+    a.export_log = [](const std::vector<log_logic::Line>& shown) {
+        table_export::Table t;
+        t.title    = "PlayGuard — " + "playguard/sync/log"_i18n;
+        t.subtitle = ui::now_stamp();
+        t.sheet    = "playguard/sync/log"_i18n;
+        t.columns  = {
+            { "when", "playguard/history/when"_i18n, false },
+            { "level", "kit/log/level"_i18n, false },
+            { "module", "kit/log/module"_i18n, false },
+            { "text", "playguard/history/columns/details"_i18n, false },
+        };
+        for (const log_logic::Line& l : shown)
+            t.rows.push_back({ l.time, log_logic::level_name(l.level), l.module, l.text });
+        export_flow::choose("export journal", "journal", [t]() { return t; });
     };
     a.notice_set = [](const std::string& id, const std::string& title, const std::string& text, const std::string& button,
                       std::function<void()> action, bool action_needed) {

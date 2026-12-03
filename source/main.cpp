@@ -9,10 +9,12 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <cxxabi.h>
 #include <exception>
 #include <format>
 #include <functional>
 #include <typeinfo>
+#include <vector>
 #ifndef __SWITCH__
 #include <fcntl.h>
 #include <unistd.h>
@@ -32,6 +34,8 @@
 #include "action/crypto_flow.hpp"
 #include "action/frame_stats_flow.hpp"
 #include "action/fw_gate.hpp"
+#include "action/log_logic.hpp"
+#include "action/log_prefs_flow.hpp"
 #include "action/log_prune_flow.hpp"
 #include "action/migration_flow.hpp"
 #include "action/pin_lock.hpp"
@@ -93,6 +97,13 @@ using namespace aurore::literals;
 
 namespace
 {
+// A start-up step reached (util/startup.h), with the time since main().
+void mark_step(StartupStep step, const char* name)
+{
+    startup_mark(step);
+    aurore::Logger::debug("start-up: step {} after {} ms", name, startup_elapsed_ms(StartupStep_Main, step));
+}
+
 // The return addresses from the caller up, for a crash file: "" when
 // none could be read (desktop).
 std::string backtrace_here()
@@ -145,14 +156,35 @@ std::string build_name()
     return std::format("PlayGuard {} ({})", app::version(), app::commit().empty() ? "?" : app::commit());
 }
 
+// The multi-word prefixes of the app's lines: a module is one word of 11
+// characters at most (log_logic::set_prefixes; the table outlives the program).
+const log_logic::Prefix LOG_PREFIXES[] = {
+    { "session pause: ", "pause" },      { "hbmenu lock: ", "hbmenu" },      { "release notes: ", "notes" },
+    { "ha integration: ", "ha" },        { "week budget: ", "budget" },      { "extra time: ", "extra" },
+    { "lock at exit: ", "lock" },        { "timer health: ", "timer" },      { "games list: ", "games" },
+    { "games check: ", "games" },        { "games cache: ", "games" },       { "history list: ", "history" },
+    { "rescue report: ", "rescue" },     { "rescue report ", "rescue" },     { "clock check at start-up: ", "clock" },
+    { "shared bell: ", "shared" },       { "shared look: ", "shared" },      { "remote link: ", "link" },
+    { "dev tools: ", "dev" },            { "system update check: ", "sysupdate" }, { "system versions: ", "sysupdate" },
+    { "agent update: ", "agent" },       { "Icon picker: ", "icons" },       { "developer mode: ", "mode" },
+    { "child screen while unlocked: ", "lock" }, { "quitting while unlocked: ", "lock" },
+    { "Boréale registry: ", "registry" }, { "main screen opened", "ui" },    { "NTP ", "ntp" },
+    { "pctl_", "pctl" },
+};
+
 // Every line logged, also in this run's session file (util/session_log.hpp).
 void keep_log_lines()
 {
+    log_logic::set_prefixes(LOG_PREFIXES, sizeof(LOG_PREFIXES) / sizeof(LOG_PREFIXES[0]));
     aurore::Logger::getLogEvent()->subscribe([](aurore::Logger::TimePoint when, aurore::LogLevel level, std::string text) {
         static const char LEVELS[] = "EWIDV";
         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(when.time_since_epoch()).count() % 1000;
         const unsigned l = (unsigned)level;
-        session_log::add(std::chrono::system_clock::to_time_t(when), (int)ms, l < 5 ? LEVELS[l] : '?', text);
+        // The module and the level of the app's own lines (log_logic::route).
+        const log_logic::Routed r = log_logic::route(l < 5 ? LEVELS[l] : '?', text);
+        const std::time_t t = std::chrono::system_clock::to_time_t(when);
+        if (r.module.empty()) session_log::add(t, (int)ms, r.level, r.text);
+        else session_log::add(t, (int)ms, r.level, r.module, r.text);
     });
 }
 
@@ -220,7 +252,7 @@ void show_first(aurore::Activity* first)
     aurore::Application::setRedrawOnDemand(config::get().redraw_on_demand && !frame_stats_flow::running());
     crypto_flow::apply();       // Help & diagnostics › Developer › Encryption: which AES and SHA-256 the sealed secrets run on
     log_prune_flow::run();  // the reports and crashes past the limits of About › Help & diagnostics
-    startup_mark(StartupStep_FirstScreen);
+    mark_step(StartupStep_FirstScreen, "firstscreen");
     rollback_flow::started();   // this build starts: nothing to go back from
     aurore::Logger::info("start-up: first screen ready after {} ms", startup_elapsed_ms(StartupStep_Main, StartupStep_FirstScreen));
 }
@@ -232,7 +264,7 @@ void after_intro(LoadingActivity* loading, aurore::Activity* first)
         aurore::sync([loading, first]() { after_intro(loading, first); });
         return;
     }
-    startup_mark(StartupStep_Intro);
+    mark_step(StartupStep_Intro, "intro");
     show_first(first);
 }
 
@@ -289,14 +321,14 @@ aurore::Activity* choose_first()
 
 void start(LoadingActivity* loading)
 {
-    startup_mark(StartupStep_LoadingDrawn);
+    mark_step(StartupStep_LoadingDrawn, "loadingdrawn");
     aurore::Logger::info("start-up: loading screen drawn after {} ms", startup_elapsed_ms(StartupStep_Main, StartupStep_LoadingDrawn));
     if (config::get().intro) {
         loading->startIntro();
         aurore::Logger::info("start-up: intro, {} ms at least", LoadingActivity::INTRO_US / 1000);
     }
     const bool probed = app::init();
-    startup_mark(StartupStep_Probed);
+    mark_step(StartupStep_Probed, "probed");
     if (!probed) {
         aurore::Logger::error("pctl probe failed (0x{:08X}) — showing InitErrorActivity", app::pctl_init_result());
         show_first(new InitErrorActivity());
@@ -305,7 +337,7 @@ void start(LoadingActivity* loading)
     loading->show(LoadingActivity::Step::Settings);
     aurore::sync([loading]() {
         aurore::Activity* first = choose_first();
-        startup_mark(StartupStep_Settings);
+        mark_step(StartupStep_Settings, "settings");
         loading->show(LoadingActivity::Step::Screen);
 #ifndef __SWITCH__
         // Desktop simulation, for a screenshot of the loading screen.
@@ -409,10 +441,83 @@ void close_stats()
 #endif
 }
 
+// A class name as the code spells it ("GamesActivity"), for the journal.
+std::string readable_type(const char* mangled)
+{
+    int status = 0;
+    char* name = abi::__cxa_demangle(mangled, nullptr, nullptr, &status);
+    std::string out = status == 0 && name ? name : mangled;
+    std::free(name);
+    return out;
+}
+
+// The console's sleep and PlayGuard's focus. The wall clock jumps ahead of the
+// monotonic one while the console sleeps (the process is stopped): a marker line
+// ("session": the journal shows it apart). Looked at about twice a second.
+void trace_session()
+{
+    static unsigned frame = 0;
+    static auto steady_then = std::chrono::steady_clock::now();
+    static auto wall_then = std::chrono::system_clock::now();
+    static int focus = -1;
+    if (++frame % 30 != 0) return;
+    const auto steady = std::chrono::steady_clock::now();
+    const auto wall = std::chrono::system_clock::now();
+    const long long gap = std::chrono::duration_cast<std::chrono::seconds>((wall - wall_then) - (steady - steady_then)).count();
+    if (gap >= 10) aurore::Logger::info("session: the console woke after about {} s of sleep", gap);
+    steady_then = steady;
+    wall_then = wall;
+    const int now_focus = app::in_focus() ? 1 : 0;
+    if (now_focus != focus) {
+        aurore::Logger::debug("focus: PlayGuard {}", now_focus ? "in front" : "in the background");
+        focus = now_focus;
+    }
+}
+
+// Debug: which screen is on top and which tab is shown, logged when either
+// changes (looked at every few frames: a screen that opens and closes in
+// between is not seen). Verbose: the whole stack.
+void trace_screens()
+{
+    static unsigned frame = 0;
+    static aurore::Activity* last_top = nullptr;
+    static size_t last_depth = 0;
+    static aurore::View* last_tab = nullptr;
+    if (++frame % 6 != 0) return;
+    const std::vector<aurore::Activity*> stack = aurore::Application::getActivitiesStack();
+    aurore::Activity* top = stack.empty() ? nullptr : stack.back();
+    if (top != last_top || stack.size() != last_depth) {
+        if (top)
+            aurore::Logger::debug("screen: {} {} (depth {})", stack.size() >= last_depth ? "opened" : "back to",
+                                  readable_type(typeid(*top).name()), stack.size());
+        if (stack.size() > 1) {
+            std::string names;
+            for (aurore::Activity* a : stack) names += (names.empty() ? "" : " > ") + readable_type(typeid(*a).name());
+            aurore::Logger::verbose("screen: stack {}", names);
+        }
+        last_top = top;
+        last_depth = stack.size();
+    }
+    for (aurore::Activity* a : stack) {
+        auto* main = dynamic_cast<MainActivity*>(a);
+        if (!main) continue;
+        auto* frame_view = dynamic_cast<aurore::TabFrame*>(main->getView("main_tabs"));
+        if (!frame_view || frame_view->getChildren().size() < 2) break;
+        aurore::View* tab = frame_view->getChildren().back();
+        if (tab != last_tab) {
+            aurore::Logger::debug("tab: {} shown", readable_type(typeid(*tab).name()));
+            last_tab = tab;
+        }
+        break;
+    }
+}
+
 // One frame; false once PlayGuard quits.
 bool run_frame()
 {
     if (!aurore::Application::mainLoop()) return false;
+    trace_screens();
+    trace_session();
     // The lines the session file waits for, written off the UI thread
     // once they waited long enough (util/session_log.hpp).
     if (session_log::due()) ui::write_later("session log", []() { session_log::flush(); }, "session_log");
@@ -434,7 +539,7 @@ bool run_frame()
 
 int main(int argc, char* argv[])
 {
-    startup_mark(StartupStep_Main);
+    mark_step(StartupStep_Main, "main");
 #ifdef __SWITCH__
     // Started by a forwarder protected with the PIN as its gate (one made
     // before the gate had its own .nro, core/gate_nx.h): the PIN screen and
@@ -447,9 +552,9 @@ int main(int argc, char* argv[])
     app::set_open_route(argc, argv);
 
     migration_flow::at_start();
-    startup_mark(StartupStep_Migrations);
+    mark_step(StartupStep_Migrations, "migrations");
     start_session();
-    startup_mark(StartupStep_Session);
+    mark_step(StartupStep_Session, "session");
     // A way out of main() that skips the end of this function.
     std::atexit([]() { session_log::end("exit"); });
     // Before anything that could crash: the last start of a build just
@@ -460,9 +565,9 @@ int main(int argc, char* argv[])
         session_log::end("exit at start-up (the start-up screen of the previous build)");
         return EXIT_SUCCESS;
     }
-    startup_mark(StartupStep_Rollback);
+    mark_step(StartupStep_Rollback, "rollback");
     select_nand_and_log_system();
-    startup_mark(StartupStep_System);
+    mark_step(StartupStep_System, "system");
 
     // What ui/ and view/ ask of the screens above them, before any opens.
     install_screen_hooks();
@@ -476,7 +581,7 @@ int main(int argc, char* argv[])
     // Preferences first: their language replaces the console's once Aurore
     // has read it (Aurore's Cadran, in Application::init()).
     config::load();
-    startup_mark(StartupStep_Preferences);
+    mark_step(StartupStep_Preferences, "preferences");
     // Remote link: what the agent sysmodule needs of the settings follows
     // every save (nro_state.txt, only once the link was set up), its files
     // written off the UI thread as the settings are.
@@ -488,13 +593,27 @@ int main(int argc, char* argv[])
         aurore::sync([]() { ui::notify(kit_text::str("toast/save_err"), ui::Toast::Refused); });
     });
     config::set_saved_hook(sync_files::export_nro_state);
+    // What the journals record and how their files rotate (Preferences › Logs):
+    // the app's and, in agent.conf, the agent's.
+    log_prefs_flow::apply();
+    {
+        const config::Loaded how = config::loaded();
+        const char* what = how == config::Loaded::Read ? "read" : how == config::Loaded::Missing ? "missing (first run)"
+                           : how == config::Loaded::PutAside ? "unreadable, put aside, defaults used"
+                                                             : "unreadable and could not be put aside, never written";
+        if (how == config::Loaded::Read || how == config::Loaded::Missing) aurore::Logger::info("config: {}", what);
+        else aurore::Logger::error("config: {}", what);
+        if (config::shared_newer() || config::state_newer())
+            aurore::Logger::warning("config: written by a newer version ({}{}), read as missing and never written over",
+                                    config::shared_newer() ? "config.json" : "", config::state_newer() ? " state.json" : "");
+    }
 
     if (!aurore::Application::init()) {
         aurore::Logger::error("Unable to init Aurore Application");
         session_log::end("exit: Aurore could not start");
         return EXIT_FAILURE;
     }
-    startup_mark(StartupStep_Borealis);
+    mark_step(StartupStep_Borealis, "borealis");
     // In the Boréale homebrews' registry, for the others to know it is there
     // (written only when its version or place changed).
     ui::write_later("Boréale registry", []() {
@@ -516,7 +635,7 @@ int main(int argc, char* argv[])
     // size, the footer's hints, the header's version badge and settings, and
     // every screen's look (in createWindow()).
     aurore::Application::createWindow("playguard/title"_i18n);
-    startup_mark(StartupStep_Window);
+    mark_step(StartupStep_Window, "window");
 
     // No cross-fade when a screen opens or closes: on the console's LCD the
     // two screens blended for 200 ms read as ghosting. 2 ms, not 0: Aurore

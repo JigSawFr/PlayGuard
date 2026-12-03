@@ -24,6 +24,7 @@
 #include "util/forwarders.hpp"
 #include "util/nro.hpp"
 #include "util/paths.hpp"
+#include "util/perf.hpp"
 #include "view/game_cell.hpp"
 
 using namespace aurore::literals;
@@ -417,6 +418,7 @@ void ForwardersActivity::rebuild(uint64_t focus_id, aurore::View* keep)
 
 void ForwardersActivity::build(uint64_t focus_id, aurore::View* keep)
 {
+    perf::Timed timed("Forwarders list");   // the diagnostic report's timings
     // The focus to a cell that stays before the old rows go.
     aurore::Application::giveFocus(keep ? keep : (aurore::View*)self_cell.getView());
     this->cells.clear();

@@ -43,3 +43,6 @@ Result mock_dispatch(Service *srv, u32 command, void *out, size_t out_size,
 #define serviceDispatchInOut(srv, command, in_value, out_value, ...) \
     mock_dispatch((srv), (command), &(out_value), sizeof(out_value), &(in_value), sizeof(in_value), \
                   (SfDispatchParams){ __VA_ARGS__ })
+
+static inline u64 armGetSystemTick(void) { return 0; }
+static inline u64 armTicksToNs(u64 t) { return t; }
