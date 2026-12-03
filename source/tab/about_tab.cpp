@@ -33,6 +33,7 @@ about_rows::Hooks hooks()
     h.tagline = "playguard/cadran/about/tagline"_i18n;
     h.open_notes = []() { sys_notes_flow::open(sys_notes::Which::PlayGuard); };
     h.newer_status = newer_status;
+    h.release_pr = app::release_pr;   // "RC #n" on the version line of a release pull request build
     h.turn_dev_mode_on = []() {
         app::set_dev_mode(true, true, "playguard/dev/enabled"_i18n,
                           "playguard/dev/enabled"_i18n + " " + kit_text::str("toast/config_err"));
