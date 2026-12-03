@@ -196,7 +196,7 @@ PreferencesTab::PreferencesTab()
     // Logs: what the journals record and how their files rotate (action/log_prefs_flow), and how
     // many reports are kept (the newest always stays).
     logs_note->setSingleLine(false);
-    logs_note->setText("playguard/prefs/log_note"_i18n + "\n\n" + aurore::getStr("playguard/tools/logs_note", paths::logs_dir()));
+    logs_note->setText("kit/log/note"_i18n + "\n\n" + aurore::getStr("playguard/tools/logs_note", paths::logs_dir()));
     log_open->registerClickAction([](aurore::View*) {
         aurore::Application::pushActivity(new LogActivity(LogActivity::Source::App));
         return true;

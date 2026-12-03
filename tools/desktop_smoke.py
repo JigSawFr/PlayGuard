@@ -1409,12 +1409,12 @@ if GATE:
     key("Return")
     shot("06b_dev_mode_off")
     key("Escape")
-    key("Down", 3)             # Read-only, Install another build: Show the diagnostic report
+    key("Down", 2)             # Read-only: Show the diagnostic report
     key("Return")
     shot("06_dev_report")
     key("Escape")
     time.sleep(0.6)            # the Developer screen back, its focus restored
-    key("Down", 8)             # the two cleanup cells, the measures (five), Console self-test
+    key("Down", 9)             # the two cleanup cells, the measures (five), Install another build, Console self-test
     key("Return")
     time.sleep(1)
     shot("06_self_test")       # the console, the forwarders, the homebrew menu: each checked; the report written
@@ -1434,7 +1434,7 @@ if GATE:
     # nothing on the console changes): a confirmation, then a result screen.
     # The log files go but the upload links and the block reference just saved;
     # the cache's files go, its folder stays.
-    key("Up", 7)               # the self-test, the measures (five): Delete the log files
+    key("Up", 8)               # the self-test, the build, the measures (five; boreale-kit's order): Delete the log files
     key("Return")
     shot("06c_clear_logs")     # how many files, what goes, what stays; Delete in red
     key("Right")               # Delete
@@ -1458,7 +1458,7 @@ if GATE:
     app_log = open(os.path.join(OUT, "app.log"), errors="replace").read()
     if "cleanup (clear cache)" not in app_log or "cleanup (clear logs)" not in app_log:
         fail("no cleanup line in the log; messages: " + repr(messages()))
-    key("Down", 10)            # the log files, the measures, the self-test, the block, the firmware screen: Forget the firmware choice
+    key("Down", 11)            # the log files, the measures, Install another build, the self-test, the block, the firmware screen: Forget the firmware choice
     key("Return")
     shot("06g_forget")
     key("Right")               # Forget
@@ -1504,7 +1504,7 @@ if DEVBUILD:
     key("Up", 2)               # past Credits: Developer
     key("Return")
     key_to_end("Down", hold=0.15) # down to its last cell (Run the migrations again)
-    key("Up", 12)              # the firmware cells, the measures and the reports' ones, up to Install another build
+    key("Up", 4)               # the firmware cells (Forget, the block comparison, the self-test), up to Install another build
     key("Return")              # signed out, the releases and "Sign in"
     time.sleep(1)              # once fetched (the simulated GitHub takes 0.6 s an answer)
     shot("01_dev_builds_signed_out")
@@ -3421,7 +3421,7 @@ key("Right")
 key_to_end("Down", hold=0.15) # its last line: the funding QR codes
 key("Up", 2)               # past Credits: Help & diagnostics
 key("Return")
-key("Down")                # past First steps: Send a report online
+# Send a report online is Help & diagnostics' first line (boreale-kit's order; First steps follows it)
 key("Return")
 if saved:                  # reports saved by an earlier local run: this report is the first choice
     key("Return")

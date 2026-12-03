@@ -30,23 +30,14 @@
             <aurore:DetailCell id="dv_build_id" focusable="false" title="@i18n/playguard/dev/build_id"/>
             <aurore:DetailCell id="dv_launch" focusable="false" title="@i18n/playguard/tools/mode"/>
             <aurore:DetailCell id="dv_data" focusable="false" title="@i18n/playguard/tools/data"/>
-            <aurore:Header title="@i18n/playguard/dev/section" marginTop="24" marginBottom="8"/>
-            <aurore:BooleanCell id="dv_mode"/>
-            <aurore:BooleanCell id="dv_read_only"/>
-            <aurore:DetailCell id="dv_build" title="@i18n/playguard/dev_build/open"/>
-            <aurore:Header title="@i18n/playguard/tools/section_reports" marginTop="24" marginBottom="8"/>
-            <aurore:DetailCell id="dv_report" opens="true" title="@i18n/playguard/dev/report"/>
-            <aurore:DetailCell id="dv_clear_cache" title="@i18n/playguard/dev/clear_cache"/>
-            <aurore:DetailCell id="dv_clear_logs" title="@i18n/playguard/dev/clear_logs"/>
-            <aurore:Header title="@i18n/playguard/dev/section_measure" marginTop="24" marginBottom="8"/>
+            <!-- The modes, reports, measures and build lines are boreale-kit's (activity/dev_rows), added by DevTab
+                 into these boxes; the play-timer recording is PlayGuard's own, under the measures. -->
+            <aurore:Box id="dv_modes_box" width="auto" height="auto" axis="column" alignItems="stretch" marginTop="24"/>
+            <aurore:Box id="dv_reports_box" width="auto" height="auto" axis="column" alignItems="stretch"/>
+            <aurore:Box id="dv_measures_box" width="auto" height="auto" axis="column" alignItems="stretch"/>
             <aurore:BooleanCell id="dv_pt_log"/>
             <aurore:Label id="dv_pt_log_note" text="@i18n/playguard/dev/pt_log_note" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
-            <aurore:BooleanCell id="dv_frame_stats"/>
-            <aurore:Label id="dv_frame_stats_note" text="@i18n/playguard/dev/frame_stats_note" fontSize="20" marginTop="10" marginBottom="6" textColor="@theme/cadran/text3"/>
-            <aurore:Label id="dv_frame_stats_last" fontSize="18" marginBottom="10" textColor="@theme/cadran/text3"/>
-            <aurore:BooleanCell id="dv_glow"/>
-            <aurore:DetailCell id="dv_crypto" title="@i18n/playguard/dev/crypto"/>
-            <aurore:DetailCell id="dv_crypto_bench" title="@i18n/playguard/dev/crypto_bench"/>
+            <aurore:Box id="dv_build_box" width="auto" height="auto" axis="column" alignItems="stretch" marginTop="24"/>
             <aurore:Header title="@i18n/playguard/dev/section_firmware" marginTop="24" marginBottom="8"/>
             <aurore:DetailCell id="dv_self_test" title="@i18n/playguard/dev/self_test"/>
             <aurore:DetailCell id="dv_pt_block" title="@i18n/playguard/dev/pt_block"/>

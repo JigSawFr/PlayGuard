@@ -715,7 +715,6 @@
     },
     "tiles": {
         "games": "已安裝的遊戲",
-        "upload": "傳送報告…",
         "weekdays": "星期一至星期五…",
         "weekend": "週末…",
         "copy_today": "將{}的上限套用至每天",
@@ -723,12 +722,7 @@
         "start_tab": "啟動時顯示"
     },
     "tools": {
-        "section_diag": "診斷",
-        "section_reports": "報告",
         "section_system": "系統",
-        "export": "匯出診斷報告",
-        "export_note": "儲存於{}。請附加在錯誤回報中。報告絕不包含PIN碼或序號。",
-        "section_start": "開始使用",
         "section_backup": "設定備份",
         "section_update": "更新",
         "backup_save": "備份設定",
@@ -790,13 +784,8 @@
         "data": "資料夾",
         "license": "授權",
         "source": "原始碼",
-        "update": "檢查更新",
-        "update_daily": "每天檢查更新",
-        "sphaira_entry": "在 sphaira 的 GitHub 選單中顯示",
-        "update_last": "上次檢查：{}",
         "flag_read_only": "唯讀",
         "flag_dev": "開發者",
-        "upload_note": "將報告傳送到你 GitHub 帳號中的私密 gist（如有需要請先登入），並顯示其連結與 QR 碼：交給協助你的人，或用它提交錯誤回報。",
         "storage_note_emummc": "目前為emuMMC：sysMMC有自己的家長監護設定，PlayGuard在此無法看到。請在那邊也進行設定，或隱藏hekate的開機選單。",
         "storage_note_sysmmc": "目前為sysMMC，且此SD卡上已設定emuMMC：它有自己的家長監護設定，PlayGuard在此無法看到。請在那邊也進行設定，或隱藏hekate的開機選單。",
         "games_ok": "{} 款遊戲，全部正常",
@@ -1355,14 +1344,7 @@
             "auto": "自動：電視上完整",
             "reduced": "減少動態效果"
         },
-        "section_logs": "日誌",
-        "log_level": "記錄等級",
-        "log_max_kb": "日誌檔案大小",
-        "log_keep_files": "保留的舊檔案",
-        "log_note": "應用程式的日誌與遠端連線代理的日誌都遵循這些設定。開發者模式下可選的「偵錯」與「詳細」記錄得多得多，檔案也會更快寫滿。檔案達到設定大小時被截斷，舊檔案保留到設定的數量。",
-        "size_kb": "{} KB",
-        "size_mb": "{} MB",
-        "log_open": "開啟應用程式日誌"
+        "section_logs": "日誌"
     },
     "backup": {
         "saved": "已備份設定：{}",
@@ -1405,14 +1387,8 @@
     },
     "dev": {
         "section": "開發者",
-        "section_measure": "量測",
         "section_firmware": "韌體",
         "build_id": "建置",
-        "crypto": "加密 (AES、SHA-256)",
-        "crypto_bench": "加密效能測試",
-        "mode": "開發者模式",
-        "read_only": "唯讀模式",
-        "report": "顯示診斷報告",
         "report_title": "診斷報告",
         "pt_block": "比對遊玩時間限制資料區塊",
         "pt_block_intro": "要將目前的遊玩時間限制設定儲存為參考嗎？\n\n接著在「Nintendo Switch 家長監護」應用程式中變更一項設定，等待主機同步後再回到此處：PlayGuard會列出有變更的數值。藉此可解讀PlayGuard尚未顯示的設定（就寢時間、僅鬧鐘提醒或中斷軟體）。",
@@ -1427,13 +1403,7 @@
         "pt_block_new": "新的參考",
         "pt_log": "記錄遊玩時間限制",
         "pt_log_note": "PlayGuard 開啟期間，每 30 秒在 logs/play_timer/log.csv 中寫入一行遊玩時間限制回報的內容（剩餘時間、已用時間、1459、設定區塊），並在 PlayGuard 每次變更後立即再寫一行，說明是哪項變更。時鐘移動幅度超過實際經過時間時也會記錄。讓 PlayGuard 一直開到午夜之後或時間用完，可以看到主機屆時的行為。會隨診斷報告一起傳送。",
-        "clear_cache": "清除快取",
-        "clear_logs": "刪除記錄檔",
         "pt_log_on": "每 30 秒記錄到 {}",
-        "frame_stats": "影格統計",
-        "frame_stats_note": "PlayGuard 開啟期間，每秒在 logs/frame_stats.txt 寫一行：模式（電視或手提）與畫面尺寸、顯示的畫面、每秒影格數、介面每影格的計算時間（平均與最大，毫秒）、兩影格間隔（平均與最大）以及延遲的影格數（超過 20 毫秒）。要比較不同畫面，或背景光暈開啟與關閉：每個畫面不做任何操作停留 30 秒，先電視模式再手提模式。每次開啟時檔案都會重新開始。",
-        "frame_stats_on": "每秒一行，寫入 {}",
-        "frame_stats_wait": "一秒後出現第一行…",
         "gate": "再次顯示韌體畫面",
         "forget": "清除韌體的選擇",
         "forgotten": "下次啟動時會再次詢問韌體的選擇。",
@@ -1453,15 +1423,10 @@
         "migration_icons_detail": "已刪除 PlayGuard 自己的圖示資料夾",
         "migrations_confirm": "執行",
         "migrations_done": "已重新執行移轉（{} 個步驟）。移動的項目：{}。詳細資訊請見工作階段記錄。",
-        "mode_off_body": "關閉開發者模式？「關於 › 開發者」會消失，遊玩時間限制記錄也會停止。在「關於」的「版本」上按 Y 七次即可恢復。",
-        "mode_off_confirm": "關閉",
-        "read_only_off_body": "退出唯讀模式？PlayGuard 將可以再次變更主機的家長監護和時鐘。",
-        "read_only_off_confirm": "允許變更",
         "already_on": "開發者模式已開啟。",
         "enabled": "開發者模式已開啟：請查看「關於 › 開發者」。",
         "presses_left": "再按{}次即可開啟開發者模式。",
         "presses_left_one": "再按1次即可開啟開發者模式。",
-        "glow": "背景光暈",
         "self_test": "主機自我檢測",
         "self_test_written": "已寫入{}：請貼到拉取請求中。",
         "self_test_not_written": "未寫入：{}",
@@ -1473,10 +1438,7 @@
         "sign_in": "登入 GitHub 以取得 main 與提取要求的建置",
         "open_github": "在 GitHub 上查看"
     },
-    "github": {
-        "not_signed_in": "未登入",
-        "signed_in_short": "已登入"
-    },
+    "github": {},
     "toast": {
         "relocked": "已重新鎖定家長監護。",
         "relock_err": "無法重新鎖定家長監護",
@@ -1632,34 +1594,6 @@
         "amiibo": "amiibo設定",
         "maintenance": "維護模式"
     },
-    "log": {
-        "none_shown": "沒有此類行。",
-        "source": "來源",
-        "sources": {
-            "0": "代理",
-            "1": "應用程式"
-        },
-        "level": "顯示等級",
-        "levels": {
-            "0": "錯誤",
-            "1": "警告",
-            "2": "資訊",
-            "3": "偵錯",
-            "4": "詳細"
-        },
-        "level_notes": {
-            "0": "僅故障",
-            "1": "故障與降級的步驟",
-            "2": "應用程式的行為（預設）",
-            "3": "含時長、代碼與狀態的步驟",
-            "4": "每次交換逐行記錄：檔案很大"
-        },
-        "module": "模組",
-        "module_all": "全部",
-        "recorded": "記錄等級",
-        "bottom": "跳到最新一行",
-        "count": "{} / {} 行"
-    },
     "sync": {
         "title": "遠端存取",
         "intro": "將這台主機連線到 MQTT broker（Home Assistant 的 Mosquitto 應用程式，或其他任何 broker）：Home Assistant 隨後會顯示它的狀態和遊玩時間，並可以向它傳送指令。連線在 PlayGuard 開啟期間運作，有 Boréale 代理程式（Boréale › Boréale 代理程式）時則會一直運作，並為所有 Boréale Homebrews 保持連線。Broker 的設定儲存在 {} 中，其餘儲存在 {} 中。",
@@ -1669,7 +1603,6 @@
         "sync_now_done": "正在重新發布所有內容。",
         "not_running": "連線未在運作：請先開啟它並填寫 broker。",
         "log": "紀錄",
-        "log_empty": "尚無紀錄。",
         "section_broker": "Broker（MQTT）",
         "broker": "代理伺服器設定",
         "none": "未設定",

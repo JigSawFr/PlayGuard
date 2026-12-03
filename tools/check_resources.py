@@ -365,9 +365,6 @@ DYNAMIC_KEYS = {
     "days_short/": numbers(7),
     "restrictions/levels/": numbers(5),  # format_text.cpp, level_name: up to 4
     "history/filters/": numbers(enum_count("source/action/history_logic.hpp", "Filter")),
-    "log/levels/": numbers(5),         # log_prefs_flow.cpp: error … verbose, log_logic::Level
-    "log/level_notes/": numbers(5),    # log_prefs_flow.cpp
-    "log/sources/": numbers(2),        # log_activity.cpp: the agent's, the app's
     # The code's lists (the days, months, languages, themes, text sizes and
     # sidebars are Aurore's Cadran's, in its own cadran.json).
     "clock/region_names/": re.findall(r'^\s*\{\s*"(\w+)",\s*\{', read(f"{ROOT}/source/util/ntp_servers.cpp"), re.M) +
@@ -526,6 +523,27 @@ for path in glob.glob(f"{xml_dir}/**/*.xml", recursive=True):
     except xml.parsers.expat.ExpatError:
         pass   # reported above
     xml_ids[path[len(xml_dir) + 1:]] = (ids, tags)
+
+# The kit's own layouts (library/boreale-kit/resources/xml, merged into the app's resources at build; the app's win).
+kit_xml_dir = f"{ROOT}/library/boreale-kit/resources/xml"
+for path in glob.glob(f"{kit_xml_dir}/**/*.xml", recursive=True):
+    res = path[len(kit_xml_dir) + 1:]
+    if res in xml_ids:
+        continue
+    ids, tags = set(), set()
+
+    def kit_start(name, attrs, ids=ids, tags=tags):
+        tags.add(name)
+        if "id" in attrs:
+            ids.add(attrs["id"])
+
+    parser = xml.parsers.expat.ParserCreate()
+    parser.StartElementHandler = kit_start
+    try:
+        parser.Parse(open(path, "rb").read(), True)
+    except xml.parsers.expat.ExpatError:
+        pass
+    xml_ids[res] = (ids, tags)
 
 
 def ids_of(res, seen):

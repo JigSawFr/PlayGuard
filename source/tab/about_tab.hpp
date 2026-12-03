@@ -10,6 +10,7 @@
 #include <aurore/cadran/ui/cadran_list.hpp>
 
 #include "tab/tab_base.hpp"
+#include "view/updates_rows.hpp"
 
 class AboutTab : public TabBase
 {
@@ -28,10 +29,8 @@ class AboutTab : public TabBase
 
     void count_version_press();
 
-    AURORE_BIND(aurore::DetailCell,  update_cell,      "ab_update");
-    AURORE_BIND(aurore::BooleanCell, update_daily,     "ab_update_daily");
-    AURORE_BIND(aurore::DetailCell,  update_via,       "ab_update_via");
-    AURORE_BIND(aurore::BooleanCell, sphaira_entry,    "ab_sphaira_entry");
+    AURORE_BIND(aurore::Box,         updates_box,      "ab_updates");
+    updates_rows::Rows updates;   // boreale-kit's lines, added in the constructor
     AURORE_BIND(aurore::DetailCell,  first_steps,      "ab_first_steps");
     AURORE_BIND(aurore::DetailCell,  help,             "ab_help");
     AURORE_BIND(aurore::DetailCell,  dev,              "ab_dev");

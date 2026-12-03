@@ -5,6 +5,7 @@
 #endif
 #include "util/github_auth.hpp"
 #include "util/http.hpp"
+#include "util/http_cache.hpp"
 #include "util/sys_notes.hpp"
 
 namespace sys_notes
@@ -29,7 +30,7 @@ bool get(const std::string& url, const std::string& name, const http::Headers& h
     return sim_net::get(sim_net::value("PLAYGUARD_SIM_SYS_NOTES"), name, body, error);
 #else
     (void)name;
-    auto got = http::get(url, max, 20, headers);
+    auto got = http_cache::get(url, max, 20, headers);
     if (!got) {
         if (error) *error = got.error().error;
         return false;

@@ -715,7 +715,6 @@
     },
     "tiles": {
         "games": "Giochi installati",
-        "upload": "Invia un rapporto…",
         "weekdays": "Da lunedì a venerdì…",
         "weekend": "Fine settimana…",
         "copy_today": "Copia {} su tutti",
@@ -723,12 +722,7 @@
         "start_tab": "All'avvio"
     },
     "tools": {
-        "section_diag": "Diagnostica",
-        "section_reports": "Report",
         "section_system": "Sistema",
-        "export": "Esporta un rapporto di diagnostica",
-        "export_note": "Salvato in {}. Allegalo a una segnalazione di bug. Non contiene mai il PIN né il numero di serie.",
-        "section_start": "Per iniziare",
         "section_backup": "Backup delle impostazioni",
         "section_update": "Aggiornamenti",
         "backup_save": "Esegui il backup delle impostazioni",
@@ -790,13 +784,8 @@
         "data": "Cartella dei dati",
         "license": "Licenza",
         "source": "Codice sorgente",
-        "update": "Cerca aggiornamenti",
-        "update_daily": "Cerca aggiornamenti ogni giorno",
-        "sphaira_entry": "Voce nel menu GitHub di sphaira",
-        "update_last": "Ultima ricerca: {}",
         "flag_read_only": "sola lettura",
         "flag_dev": "sviluppatore",
-        "upload_note": "Invia un rapporto in un gist segreto del tuo account GitHub (accedi prima, se serve) e ne mostra il link con un codice QR: dallo a chi ti aiuta, o apri una segnalazione di bug con esso.",
         "storage_note_emummc": "Sei sulla emuMMC: la sysMMC ha un proprio filtro famiglia, che PlayGuard non può vedere da qui. Impostalo anche lì, oppure nascondi il menu di avvio di hekate.",
         "storage_note_sysmmc": "Sei sulla sysMMC e su questa scheda SD è configurata una emuMMC: ha un proprio filtro famiglia, che PlayGuard non può vedere da qui. Impostalo anche lì, oppure nascondi il menu di avvio di hekate.",
         "games_ok": "{} giochi, tutti a posto",
@@ -1355,14 +1344,7 @@
             "auto": "Automatico: completi sulla TV",
             "reduced": "Meno movimento"
         },
-        "section_logs": "Registri",
-        "log_level": "Livello registrato",
-        "log_max_kb": "Dimensione di un file di registro",
-        "log_keep_files": "File precedenti conservati",
-        "log_note": "Il registro dell'app e quello dell'agente del collegamento remoto seguono queste impostazioni. Debug e Dettagliato, offerti in modalità sviluppatore, registrano molto di più e riempiono i file più in fretta. Un file viene tagliato alla dimensione scelta e quelli più vecchi sono conservati fino al numero scelto.",
-        "size_kb": "{} KB",
-        "size_mb": "{} MB",
-        "log_open": "Apri il registro dell'app"
+        "section_logs": "Registri"
     },
     "backup": {
         "saved": "Backup delle impostazioni eseguito: {}",
@@ -1405,14 +1387,8 @@
     },
     "dev": {
         "section": "Sviluppatore",
-        "section_measure": "Misure",
         "section_firmware": "Firmware",
         "build_id": "Build",
-        "crypto": "Crittografia (AES, SHA-256)",
-        "crypto_bench": "Benchmark della crittografia",
-        "mode": "Modalità sviluppatore",
-        "read_only": "Modalità sola lettura",
-        "report": "Mostra il rapporto di diagnostica",
         "report_title": "Rapporto di diagnostica",
         "pt_block": "Confronta blocco tempo di gioco",
         "pt_block_intro": "Vuoi salvare le impostazioni attuali del tempo di gioco come riferimento?\n\nPoi modifica una sola impostazione nell'app Filtro famiglia per Nintendo Switch, lascia che la console si sincronizzi e torna qui: PlayGuard elenca i valori cambiati. In questo modo è possibile decodificare le impostazioni che PlayGuard non mostra ancora (Sogni d'oro, solo notifica o sospensione del software).",
@@ -1427,13 +1403,7 @@
         "pt_block_new": "Nuovo riferimento",
         "pt_log": "Registra il tempo di gioco",
         "pt_log_note": "Ogni 30 s mentre PlayGuard è aperto, una riga con ciò che riporta il tempo di gioco (tempo rimasto, tempo usato, 1459, il blocco delle impostazioni) in logs/play_timer/log.csv, e un'altra subito dopo ogni modifica fatta da PlayGuard, che dice quale. Viene annotato anche un orologio che si è spostato più del tempo trascorso. Lascia PlayGuard aperto oltre la mezzanotte, o fino alla fine del tempo, per vedere cosa fa allora la console. Inviato con il rapporto di diagnostica.",
-        "clear_cache": "Svuota la cache",
-        "clear_logs": "Elimina i file di log",
         "pt_log_on": "Registrazione ogni 30 s in {}",
-        "frame_stats": "Statistiche dei fotogrammi",
-        "frame_stats_note": "Una riga al secondo finché PlayGuard è aperto, in logs/frame_stats.txt: la modalità (TV o portatile) e la dimensione dell'immagine, la schermata mostrata, i fotogrammi al secondo, il tempo di calcolo dell'interfaccia per fotogramma (media e massimo, in ms), l'intervallo tra due fotogrammi (media e massimo) e quanti fotogrammi sono arrivati in ritardo (oltre 20 ms). Per confrontare le schermate, o l'alone di sfondo attivo e disattivato: lascia ogni schermata visibile 30 s senza toccare nulla, in modalità TV e poi portatile. Il file ricomincia da zero a ogni attivazione.",
-        "frame_stats_on": "Una riga al secondo in {}",
-        "frame_stats_wait": "Prima riga tra un secondo…",
         "gate": "Rivedi la schermata del firmware",
         "forget": "Dimentica la scelta per il firmware",
         "forgotten": "La scelta per il firmware verrà richiesta di nuovo al prossimo avvio.",
@@ -1453,15 +1423,10 @@
         "migration_icons_detail": "Cartella di icone propria di PlayGuard rimossa",
         "migrations_confirm": "Riesegui",
         "migrations_done": "Migrazioni rieseguite ({} passaggi). Elementi spostati: {}. I dettagli sono nel log di sessione.",
-        "mode_off_body": "Disattivare la modalità sviluppatore? I suoi strumenti spariscono da Informazioni › Sviluppatore e la registrazione del tempo di gioco si ferma. Sette pressioni di Y su Informazioni › Versione li riportano.",
-        "mode_off_confirm": "Disattiva",
-        "read_only_off_body": "Uscire dalla modalità sola lettura? PlayGuard potrà di nuovo modificare il filtro famiglia e l'orologio della console.",
-        "read_only_off_confirm": "Consenti le modifiche",
         "already_on": "La modalità sviluppatore è già attiva.",
         "enabled": "Modalità sviluppatore attiva: vedi Informazioni › Sviluppatore.",
         "presses_left": "Premi ancora {} volte per attivare la modalità sviluppatore.",
         "presses_left_one": "Premi ancora una volta per attivare la modalità sviluppatore.",
-        "glow": "Alone di sfondo",
         "self_test": "Autotest della console",
         "self_test_written": "Salvato in {}: incollalo nella pull request.",
         "self_test_not_written": "Non salvato: {}",
@@ -1473,10 +1438,7 @@
         "sign_in": "Accedi a GitHub per le build di main e delle pull request",
         "open_github": "Vedi su GitHub"
     },
-    "github": {
-        "not_signed_in": "Non connesso",
-        "signed_in_short": "Connesso"
-    },
+    "github": {},
     "toast": {
         "relocked": "Filtro famiglia di nuovo bloccato.",
         "relock_err": "Impossibile bloccare di nuovo il filtro famiglia",
@@ -1632,34 +1594,6 @@
         "amiibo": "Impostazioni amiibo",
         "maintenance": "Modalità manutenzione"
     },
-    "log": {
-        "none_shown": "Nessuna riga di questo tipo.",
-        "source": "Fonte",
-        "sources": {
-            "0": "Agente",
-            "1": "App"
-        },
-        "level": "Livello mostrato",
-        "levels": {
-            "0": "Errore",
-            "1": "Avviso",
-            "2": "Info",
-            "3": "Debug",
-            "4": "Dettagliato"
-        },
-        "level_notes": {
-            "0": "Solo i guasti",
-            "1": "I guasti e i passaggi degradati",
-            "2": "Ciò che fa l'app (predefinito)",
-            "3": "I passaggi con durate, codici e stati",
-            "4": "Ogni scambio, riga per riga: file grandi"
-        },
-        "module": "Modulo",
-        "module_all": "Tutti",
-        "recorded": "Livello registrato",
-        "bottom": "Vai all'ultima riga",
-        "count": "{} di {} righe"
-    },
     "sync": {
         "title": "Accesso remoto",
         "intro": "Collega questa console a un broker MQTT (l'app Mosquitto di Home Assistant, o un altro): Home Assistant mostra allora il suo stato e il suo tempo di gioco, e può inviarle comandi. Il collegamento funziona mentre PlayGuard è aperto, o sempre con l'agente Boréale (Boréale › Agente Boréale), che lo mantiene per tutti gli homebrew Boréale. Le impostazioni del broker sono conservate in {}, il resto in {}.",
@@ -1669,7 +1603,6 @@
         "sync_now_done": "Tutto viene ripubblicato.",
         "not_running": "Il collegamento non è attivo: attivalo e indica prima il broker.",
         "log": "Registro",
-        "log_empty": "Ancora niente nel registro.",
         "section_broker": "Broker (MQTT)",
         "broker": "Impostazioni del broker",
         "none": "Non impostato",

@@ -147,9 +147,26 @@ std::string build_name()
     return std::format("PlayGuard {} ({})", app::version(), app::commit().empty() ? "?" : app::commit());
 }
 
+// The multi-word prefixes of the app's lines: a module is one word of 11
+// characters at most (log_logic::set_prefixes; the table outlives the program).
+const log_logic::Prefix LOG_PREFIXES[] = {
+    { "session pause: ", "pause" },      { "hbmenu lock: ", "hbmenu" },      { "release notes: ", "notes" },
+    { "ha integration: ", "ha" },        { "week budget: ", "budget" },      { "extra time: ", "extra" },
+    { "lock at exit: ", "lock" },        { "timer health: ", "timer" },      { "games list: ", "games" },
+    { "games check: ", "games" },        { "games cache: ", "games" },       { "history list: ", "history" },
+    { "rescue report: ", "rescue" },     { "rescue report ", "rescue" },     { "clock check at start-up: ", "clock" },
+    { "shared bell: ", "shared" },       { "shared look: ", "shared" },      { "remote link: ", "link" },
+    { "dev tools: ", "dev" },            { "system update check: ", "sysupdate" }, { "system versions: ", "sysupdate" },
+    { "agent update: ", "agent" },       { "Icon picker: ", "icons" },       { "developer mode: ", "mode" },
+    { "child screen while unlocked: ", "lock" }, { "quitting while unlocked: ", "lock" },
+    { "Boréale registry: ", "registry" }, { "main screen opened", "ui" },    { "NTP ", "ntp" },
+    { "pctl_", "pctl" },
+};
+
 // Every line logged, also in this run's session file (util/session_log.hpp).
 void keep_log_lines()
 {
+    log_logic::set_prefixes(LOG_PREFIXES, sizeof(LOG_PREFIXES) / sizeof(LOG_PREFIXES[0]));
     aurore::Logger::getLogEvent()->subscribe([](aurore::Logger::TimePoint when, aurore::LogLevel level, std::string text) {
         static const char LEVELS[] = "EWIDV";
         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(when.time_since_epoch()).count() % 1000;

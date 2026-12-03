@@ -8,6 +8,7 @@
 #include "sim/sim_net.hpp"
 #endif
 #include "util/http.hpp"
+#include "util/http_cache.hpp"
 #include "util/paths.hpp"
 #include "util/sys_updates.hpp"
 
@@ -36,7 +37,7 @@ constexpr size_t      FIRMWARE_MAX  = 256 * 1024;
 // cannot be read.
 std::string latest_firmware(std::string* error)
 {
-    const auto page = http::get(FIRMWARE_PAGE, FIRMWARE_MAX, 20);
+    const auto page = http_cache::get(FIRMWARE_PAGE, FIRMWARE_MAX, 20);
     if (!page) {
         if (error && error->empty()) *error = "switchbrew: " + page.error().error;
         return "";
@@ -113,7 +114,7 @@ bool fetch_integration_changelog(const std::string& version, std::string* md, st
     return true;
 #else
     const std::string url = std::string("https://raw.githubusercontent.com/") + HA_REPO + "/v" + version + "/CHANGELOG.md";
-    auto got = http::get(url, CHANGELOG_MAX, 30);
+    auto got = http_cache::get(url, CHANGELOG_MAX, 30);
     if (!got) {
         if (error) *error = got.error().error;
         return false;
