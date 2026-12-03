@@ -52,6 +52,10 @@ dev_rows::Hooks dev_hooks()
         else
             ui::confirm(kit_text::str("dev/read_only_off_body"), kit_text::str("dev/read_only_off_confirm"), then);
     };
+    // The build reading: the next version for a development build, the pull
+    // request for a release candidate.
+    h.display_version = []() { return app::display_version(); };
+    h.release_pr      = app::release_pr;
     return h;
 }
 }   // namespace
@@ -63,6 +67,7 @@ DevTab::DevTab()
     rows.add_reports(reports_box);
     rows.add_measures(measures_box);
     rows.add_build(build_box);
+    rows.bind_build_reading(build_id);   // the kit's Build line, in PlayGuard's tile list
     dev_pt_log->init("playguard/dev/pt_log"_i18n, config::get().pt_log, [](bool on) {
         config::get().pt_log = on;
         ui::save_config();
@@ -123,10 +128,6 @@ void DevTab::refresh()
     firmware->setDetailText(ui::hos_text(si.hos_version));
     ams->setDetailText(si.ams_valid ? std::format("{}.{}.{}", si.ams_major, si.ams_minor, si.ams_micro)
                                     : "cadran/common/unavailable"_i18n);
-    std::string build_text = app::commit().empty() ? app::display_version() : app::display_version() + " · " + app::commit();
-    if (app::release_pr() > 0)   // a build of the release pull request is not the release
-        build_text += " · " + aurore::getStr("playguard/tools/release_candidate", std::to_string(app::release_pr()));
-    build_id->setDetailText(build_text);
     dev_pt_log->setOn(cfg.pt_log, false);
     rows.refresh();
     // The block comparison reads what the phone app changes: only while it

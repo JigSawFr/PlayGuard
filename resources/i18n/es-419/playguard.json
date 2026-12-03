@@ -721,7 +721,6 @@
         "start_tab": "Abrir en"
     },
     "tools": {
-        "release_candidate": "candidata a versión (pull request n.º {})",
         "section_system": "Sistema",
         "section_backup": "Respaldo de la configuración",
         "section_update": "Actualizaciones",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "Desarrollador",
         "section_firmware": "Firmware",
-        "build_id": "Compilación",
         "report_title": "Informe de diagnóstico",
         "pt_block": "Comparar bloque del temporizador",
         "pt_block_intro": "¿Guardar la configuración del temporizador de juego tal como está ahora, como referencia?\n\nDespués, cambie un solo ajuste en la app Control parental de Nintendo Switch, deje que la consola se sincronice y vuelva aquí: PlayGuard mostrará los valores que cambiaron. Así se pueden descifrar los ajustes que PlayGuard aún no muestra (hora de dormir, solo alarma o suspender el software).",

@@ -721,7 +721,6 @@
         "start_tab": "起動時のタブ"
     },
     "tools": {
-        "release_candidate": "リリース候補（プルリクエスト #{}）",
         "section_system": "システム",
         "section_backup": "設定のバックアップ",
         "section_update": "アップデート",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "開発者",
         "section_firmware": "ファームウェア",
-        "build_id": "ビルド",
         "report_title": "診断レポート",
         "pt_block": "プレイ時間ブロックを比較",
         "pt_block_intro": "現在のプレイ時間の設定を、基準として保存しますか？\n\n次に「Nintendo みまもり Switch」アプリで設定を1つだけ変更し、本体を同期させてからここに戻ってください。PlayGuardが変わった値を一覧にします。こうして、PlayGuardがまだ表示していない設定（おやすみアラーム、アラームのみ、ソフトの中断）を解読できます。",

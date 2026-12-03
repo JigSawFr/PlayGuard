@@ -721,7 +721,6 @@
         "start_tab": "啟動時顯示"
     },
     "tools": {
-        "release_candidate": "候選版本（合併請求 #{}）",
         "section_system": "系統",
         "section_backup": "設定備份",
         "section_update": "更新",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "開發者",
         "section_firmware": "韌體",
-        "build_id": "建置",
         "report_title": "診斷報告",
         "pt_block": "比對遊玩時間限制資料區塊",
         "pt_block_intro": "要將目前的遊玩時間限制設定儲存為參考嗎？\n\n接著在「Nintendo Switch 家長監護」應用程式中變更一項設定，等待主機同步後再回到此處：PlayGuard會列出有變更的數值。藉此可解讀PlayGuard尚未顯示的設定（就寢時間、僅鬧鐘提醒或中斷軟體）。",

@@ -721,7 +721,6 @@
         "start_tab": "Ouvrir sur"
     },
     "tools": {
-        "release_candidate": "version candidate (pull request n°{})",
         "section_system": "Système",
         "section_backup": "Sauvegarde des réglages",
         "section_update": "Mises à jour",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "Développeur",
         "section_firmware": "Firmware",
-        "build_id": "Build",
         "report_title": "Rapport de diagnostic",
         "pt_block": "Comparer le bloc du temps de jeu",
         "pt_block_intro": "Enregistrer les réglages du temps de jeu tels qu'ils sont maintenant, comme référence ?\n\nModifiez ensuite un seul réglage dans l'application Contrôle parental Nintendo Switch, laissez la console se synchroniser, puis revenez ici : PlayGuard liste les valeurs qui ont changé. C'est ainsi que les réglages que PlayGuard n'affiche pas encore (coucher, alarme seule ou suspension du logiciel) peuvent être décodés.",
