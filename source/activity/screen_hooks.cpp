@@ -22,6 +22,7 @@
 #include "action/others_update.hpp"
 #include "action/pin_lock.hpp"
 #include "action/sys_update_flow.hpp"
+#include "action/aurore_hooks_flow.hpp"
 #include "action/frame_stats_flow.hpp"
 #include "action/notices.hpp"
 #include "action/pt_log_flow.hpp"
@@ -376,6 +377,7 @@ void install_screen_hooks()
     a.mode_changed = []() {
         pt_log_flow::apply();
         frame_stats_flow::apply();
+        aurore_hooks_flow::apply();
         sync_flow::changed();   // read-only mode is in the remote link's state
         SysInfo si;             // and in what the agent may do
         sysinfo_get(&si);
