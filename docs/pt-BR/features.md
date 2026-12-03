@@ -484,7 +484,7 @@ Em um console sem internet, *Usar o relógio do console* é oferecido na caixa d
 - O que configura o próprio PlayGuard:
   - Primeiro, em blocos: idioma (todos os idiomas do console, ou o do próprio console), tema (escuro por padrão, claro, ou o do console), tamanho do texto (automático / normal / maior) e a aba inicial.
   - **A paleta**: as cores do próprio PlayGuard (*Padrão*), as paletas que vêm com ele (alto contraste escuro e claro, Oceano, Ametista, Areia, uma para cada estação e data comemorativa, e *Conforme a estação*, que segue o calendário) ou um tema seu copiado para `config/playguard/themes/` no cartão SD, aplicada na hora: um arquivo, ou uma pasta com imagens (um fundo atrás de cada tela, um logo, a imagem da tela de carregamento, decorações, partículas que só flutuam quando *Efeitos visuais* permite movimento). Cada linha da lista mostra as cores da paleta e o motivo dela. Como escrever um: [themes.md](../themes.md) (em inglês).
-  - **A introdução** na abertura: a tela de carregamento (o ícone com o anel girando, a barra, o mostrador do Cadran à direita) por 2 segundos (ativada por padrão; Ⓐ ou Ⓑ pula; desativada, o PlayGuard abre assim que estiver pronto).
+  - **A introdução** na abertura: a tela de carregamento (o ícone com o anel girando, a barra, o mostrador do Cadran à direita) por 0,8 segundos (ativada por padrão; Ⓐ ou Ⓑ pula; desativada, o PlayGuard abre assim que estiver pronto).
 - As mensagens que ele mostra:
   - Os tipos de notificações (veja [acima](#como-as-entradas-se-comportam)).
   - Um **lembrete mensal para apoiar o PlayGuard** (ativado por padrão, nunca no primeiro mês nem logo depois de uma atualização; *Não mostrar de novo* no lembrete ou esta chave o desativa de vez, inclusive nas atualizações).
