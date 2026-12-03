@@ -34,17 +34,6 @@ concurrency:
   group: web-${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && github.ref || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
 
-env:
-  # Emscripten, pinned: a new one is a pull request of its own (its ports, its
-  # threads and its file packager can change).
-  EMSDK_VERSION: 6.0.13
-  # The emsdk tool itself, at that version's tag, checked against the commit
-  # the tag pointed to when pinned: a tag can be moved, a commit cannot.
-  EMSDK_COMMIT: 35659964bc2762fffec0d257997fb61475f765b7
-  # Playwright, pinned, for the simulator's smoke test (Python) and the
-  # website's screenshots (Node): one version, one Chromium for both.
-  PLAYWRIGHT_VERSION: 1.64.0
-
 jobs:
   build:
     runs-on: ubuntu-26.04
@@ -85,6 +74,10 @@ jobs:
       # The website itself is built every time (seconds); its layout on a
       # phone, a tablet and a desktop is checked for a pull request that
       # changes what it is made of (about half a minute, below).
+      - name: Tool versions
+        # Emscripten and Playwright come from Aurore (library/aurore/tools/versions.env):
+        # one place for the pins, moved by the submodule bump.
+        run: grep -E '^[A-Z_]+=' library/aurore/tools/versions.env >> "$GITHUB_ENV"
       - name: What to build
         id: what
         env:
