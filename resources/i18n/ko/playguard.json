@@ -721,7 +721,6 @@
         "start_tab": "시작 탭"
     },
     "tools": {
-        "release_candidate": "릴리스 후보 (풀 리퀘스트 #{})",
         "section_system": "시스템",
         "section_backup": "설정 백업",
         "section_update": "업데이트",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "개발자",
         "section_firmware": "펌웨어",
-        "build_id": "빌드",
         "report_title": "진단 보고서",
         "pt_block": "플레이 타이머 블록 비교",
         "pt_block_intro": "현재 플레이 타이머 설정을 기준으로 저장하시겠습니까?\n\n그런 다음 Nintendo Switch 자녀 보호 기능 앱에서 설정을 하나만 바꾸고, 본체가 동기화되면 여기로 돌아오세요. PlayGuard가 바뀐 값을 표시합니다. 이렇게 해서 PlayGuard가 아직 표시하지 못하는 설정(취침 시간, 알람만 또는 소프트웨어 중단)을 해독할 수 있습니다.",

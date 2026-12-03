@@ -721,7 +721,6 @@
         "start_tab": "Start-Tab"
     },
     "tools": {
-        "release_candidate": "Release-Kandidat (Pull Request #{})",
         "section_system": "System",
         "section_backup": "Sicherung der Einstellungen",
         "section_update": "Updates",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "Entwickler",
         "section_firmware": "Firmware",
-        "build_id": "Build",
         "report_title": "Diagnosebericht",
         "pt_block": "Spielzeit-Block vergleichen",
         "pt_block_intro": "Die aktuellen Spielzeit-Einstellungen als Referenz speichern?\n\nÄndern Sie dann eine Einstellung in der App für die Nintendo Switch-Altersbeschränkungen, lassen Sie die Konsole synchronisieren und kehren Sie hierher zurück: PlayGuard listet die geänderten Werte auf. So lassen sich die Einstellungen entschlüsseln, die PlayGuard noch nicht anzeigt (Gute-Nacht-Alarm, nur Alarm oder Software pausieren).",

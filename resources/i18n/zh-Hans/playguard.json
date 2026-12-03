@@ -721,7 +721,6 @@
         "start_tab": "启动时显示"
     },
     "tools": {
-        "release_candidate": "候选版本（拉取请求 #{}）",
         "section_system": "系统",
         "section_backup": "设置备份",
         "section_update": "更新",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "开发者",
         "section_firmware": "固件",
-        "build_id": "构建",
         "report_title": "诊断报告",
         "pt_block": "比较游戏时间数据块",
         "pt_block_intro": "要将当前的游戏时间设置保存为参照吗？\n\n然后在“Nintendo Switch家长控制”应用中只更改一项设置，等主机同步后回到这里：PlayGuard会列出发生变化的值。借此可以解析PlayGuard尚未显示的设置（就寝、仅提醒或中断软件）。",

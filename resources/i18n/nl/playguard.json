@@ -721,7 +721,6 @@
         "start_tab": "Starttabblad"
     },
     "tools": {
-        "release_candidate": "releasekandidaat (pull request #{})",
         "section_system": "Systeem",
         "section_backup": "Back-up van instellingen",
         "section_update": "Updates",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "Ontwikkelaar",
         "section_firmware": "Firmware",
-        "build_id": "Build",
         "report_title": "Diagnoserapport",
         "pt_block": "Speeltijdblok vergelijken",
         "pt_block_intro": "De huidige speeltijdinstellingen opslaan als referentie?\n\nWijzig daarna één instelling in de app Nintendo Switch Ouderlijk toezicht, laat de console synchroniseren en kom hier terug: PlayGuard toont de waarden die zijn veranderd. Zo kunnen de instellingen die PlayGuard nog niet toont (bedtijd, alleen alarm of software onderbreken) worden ontcijferd.",

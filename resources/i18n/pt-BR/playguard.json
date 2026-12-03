@@ -721,7 +721,6 @@
         "start_tab": "Abrir em"
     },
     "tools": {
-        "release_candidate": "candidata a versão (pull request nº {})",
         "section_system": "Sistema",
         "section_backup": "Backup das configurações",
         "section_update": "Atualizações",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "Desenvolvedor",
         "section_firmware": "Firmware",
-        "build_id": "Build",
         "report_title": "Relatório de diagnóstico",
         "pt_block": "Comparar bloco do tempo de jogo",
         "pt_block_intro": "Salvar as configurações atuais do tempo de jogo como referência?\n\nDepois, altere uma configuração no app Controle dos pais do Nintendo Switch, deixe o console sincronizar e volte aqui: o PlayGuard lista os valores que mudaram. É assim que dá para decifrar as configurações que o PlayGuard ainda não mostra (hora de dormir, só alarme ou suspender o software).",

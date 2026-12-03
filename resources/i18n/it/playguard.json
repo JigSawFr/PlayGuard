@@ -721,7 +721,6 @@
         "start_tab": "All'avvio"
     },
     "tools": {
-        "release_candidate": "candidata al rilascio (pull request n. {})",
         "section_system": "Sistema",
         "section_backup": "Backup delle impostazioni",
         "section_update": "Aggiornamenti",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "Sviluppatore",
         "section_firmware": "Firmware",
-        "build_id": "Build",
         "report_title": "Rapporto di diagnostica",
         "pt_block": "Confronta blocco tempo di gioco",
         "pt_block_intro": "Vuoi salvare le impostazioni attuali del tempo di gioco come riferimento?\n\nPoi modifica una sola impostazione nell'app Filtro famiglia per Nintendo Switch, lascia che la console si sincronizzi e torna qui: PlayGuard elenca i valori cambiati. In questo modo è possibile decodificare le impostazioni che PlayGuard non mostra ancora (Sogni d'oro, solo notifica o sospensione del software).",

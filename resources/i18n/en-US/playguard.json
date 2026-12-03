@@ -721,7 +721,6 @@
         "start_tab": "Start on"
     },
     "tools": {
-        "release_candidate": "release candidate (pull request #{})",
         "section_system": "System",
         "section_backup": "Settings backup",
         "section_update": "Updates",
@@ -1369,7 +1368,6 @@
     "dev": {
         "section": "Developer",
         "section_firmware": "Firmware",
-        "build_id": "Build",
         "report_title": "Diagnostic report",
         "pt_block": "Compare the play-timer block",
         "pt_block_intro": "Save the play-timer settings as they are now, as a reference?\n\nThen change one setting in the Nintendo Switch Parental Controls app, let the console sync, and come back here: PlayGuard lists the values that changed. This is how the settings PlayGuard does not show yet (bedtime, alarm only or suspend the software) can be decoded.",
