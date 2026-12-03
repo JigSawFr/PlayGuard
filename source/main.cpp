@@ -184,12 +184,12 @@ void keep_log_lines()
     log_logic::set_prefixes(LOG_PREFIXES, sizeof(LOG_PREFIXES) / sizeof(LOG_PREFIXES[0]));
     s_start_sink = aurore::Logger::addSink(
         "start-journal", { aurore::LogLevel::LOG_DEBUG, {} },
-        [](aurore::Logger::TimePoint when, aurore::LogLevel level, const std::string&, const std::string& text) {
+        [](aurore::Logger::TimePoint when, aurore::LogLevel level, const std::string& module, const std::string& text) {
             static const char LEVELS[] = "EWIDV";
             const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(when.time_since_epoch()).count() % 1000;
             const unsigned l = (unsigned)level;
-            // The module and the level of the app's own lines (log_logic::route).
-            const log_logic::Routed r = log_logic::route(l < 5 ? LEVELS[l] : '?', text);
+            // The module and the level of the app's own lines, as the kit's sink does.
+            const log_logic::Routed r = log_logic::from_sink(l < 5 ? LEVELS[l] : '?', module, text);
             const std::time_t t = std::chrono::system_clock::to_time_t(when);
             if (r.module.empty()) session_log::add(t, (int)ms, r.level, r.text);
             else session_log::add(t, (int)ms, r.level, r.module, r.text);
