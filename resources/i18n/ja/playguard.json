@@ -1701,6 +1701,7 @@
             "bedtime_off": "おやすみアラームがオフ",
             "breaks_off": "目の休憩がオフ",
             "no_rules": "本体に休憩が設定されていない",
+            "expired": "命令が長く待たされたため無視された",
             "pctl_error": "本体が拒否した",
             "waiting_for_confirmation": "確認待ち",
             "busy": "PlayGuard が今は実行できなかった"

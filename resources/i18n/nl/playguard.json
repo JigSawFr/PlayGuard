@@ -1701,6 +1701,7 @@
             "bedtime_off": "het bedtijdalarm staat uit",
             "breaks_off": "de oogpauzes staan uit",
             "no_rules": "de pauzes zijn niet ingesteld op de console",
+            "expired": "de opdracht heeft te lang gewacht en is genegeerd",
             "pctl_error": "de console weigerde",
             "waiting_for_confirmation": "wacht op een bevestiging",
             "busy": "PlayGuard kon het nu niet doen"
