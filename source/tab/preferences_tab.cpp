@@ -1,7 +1,6 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #include "tab/preferences_tab.hpp"
 
-#include <string_view>
 #include <vector>
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
@@ -222,9 +221,7 @@ PreferencesTab::PreferencesTab()
         { "pf_notices_reminders", "bell" }, { "pf_notices_ack_remind", "alert" }, { "pf_notices_others", "list" },
         { "pf_log_open", "list" }, { "pf_log_level", "list" }, { "pf_log_max_kb", "save" }, { "pf_log_keep_files", "folder" },
         { "pf_logs_keep", "folder" }, { "pf_logs_days", "calendar" }, { "pf_logs_mb", "save" } };
-    // boreale-kit's table, but the intro's "play" is not one of Cadran's icons (a blank): "bolt", as before,
-    // until the kit says so (workbench plans/boreale/suivi.md).
-    for (const auto& i : prefs_rows::ICONS) icons.emplace_back(i.id, std::string_view(i.id) == prefs_rows::ID_INTRO ? "bolt" : i.icon);
+    for (const auto& i : prefs_rows::ICONS) icons.emplace_back(i.id, i.icon);
     this->list.apply(icons);
 }
 
