@@ -87,6 +87,7 @@ for 22 s, and connects again at once after a sleep longer than 45 s.
     "id": "a1b2c3d4", "name": "Salon",
     "firmware": "23.0.1", "atmosphere": "1.12.0",
     "app_version": "1.1.0", "agent_version": null,
+    "app_launched": null, "app_closed": null,
     "emummc": true, "read_only": false
   },
   "controls": {
@@ -152,6 +153,12 @@ Every object is always there; a value the console could not read is `null`
   `false` and `blocked_by` `null` (a bedtime window still counts), and
   `timer.used_min` / `remaining_min` are `null`: the time played is
   `activity_today.used_min`.
+- `console.app_launched` and `console.app_closed`: when PlayGuard last opened and
+  last closed, in POSIX seconds, as the agent noted it (`sync/app_seen.txt`, its
+  own `schema` 1); `null` when unknown. Only the agent fills them: the app's own
+  snapshot leaves them `null`. A launch more recent than the last close means
+  PlayGuard is open. Home Assistant shows both and warns when PlayGuard stays
+  closed for long.
 - `versions.app_version`: PlayGuard's whole version, as its last session said
   it (the agent keeps it after PlayGuard closes); `null` when none ran yet.
   The Hello's own version field is cut at 23 characters, so a longer build
