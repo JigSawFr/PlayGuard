@@ -721,6 +721,7 @@
         "start_tab": "Abrir em"
     },
     "tools": {
+        "release_candidate": "candidata a versão (pull request n.º {})",
         "section_system": "Sistema",
         "section_backup": "Cópia de segurança das definições",
         "section_update": "Atualizações",

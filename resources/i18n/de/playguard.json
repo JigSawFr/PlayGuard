@@ -721,6 +721,7 @@
         "start_tab": "Start-Tab"
     },
     "tools": {
+        "release_candidate": "Release-Kandidat (Pull Request #{})",
         "section_system": "System",
         "section_backup": "Sicherung der Einstellungen",
         "section_update": "Updates",

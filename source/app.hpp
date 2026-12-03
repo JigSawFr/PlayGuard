@@ -24,6 +24,13 @@ uint32_t    pctl_init_result();   // 0 if the probe succeeded
 // the release it leads to (PLAYGUARD_NEXT_VERSION, tools/next_version.py), as
 // version() is the last release's (the NACP and the update check use that).
 std::string display_version();
+// The number of the release pull request this build comes from (release-please's
+// "chore(main): release X.Y.Z"), 0 for any other build: it is a release candidate,
+// not a release, and must not be taken for one (PLAYGUARD_RELEASE_PR, CI).
+int release_pr();
+// What the header's badge shows beside the version: the commit, preceded by
+// "RC #<pull request>" for a release candidate.
+std::string badge_commit();
 // The full build, as the agent's (util/app_build.hpp): "1.4.0+<commit>" for a
 // release, "1.5.0-dev.<pull request>+<commit>" for any other. `max_size` is
 // the room of the field that carries it, terminator included.

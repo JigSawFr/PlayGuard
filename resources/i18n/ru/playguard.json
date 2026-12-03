@@ -721,6 +721,7 @@
         "start_tab": "При запуске"
     },
     "tools": {
+        "release_candidate": "кандидат в релиз (pull request №{})",
         "section_system": "Система",
         "section_backup": "Резервная копия настроек",
         "section_update": "Обновления",

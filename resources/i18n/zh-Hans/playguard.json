@@ -721,6 +721,7 @@
         "start_tab": "启动时显示"
     },
     "tools": {
+        "release_candidate": "候选版本（拉取请求 #{}）",
         "section_system": "系统",
         "section_backup": "设置备份",
         "section_update": "更新",

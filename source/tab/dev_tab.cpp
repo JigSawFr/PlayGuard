@@ -123,7 +123,10 @@ void DevTab::refresh()
     firmware->setDetailText(ui::hos_text(si.hos_version));
     ams->setDetailText(si.ams_valid ? std::format("{}.{}.{}", si.ams_major, si.ams_minor, si.ams_micro)
                                     : "cadran/common/unavailable"_i18n);
-    build_id->setDetailText(app::commit().empty() ? app::display_version() : app::display_version() + " · " + app::commit());
+    std::string build_text = app::commit().empty() ? app::display_version() : app::display_version() + " · " + app::commit();
+    if (app::release_pr() > 0)   // a build of the release pull request is not the release
+        build_text += " · " + aurore::getStr("playguard/tools/release_candidate", std::to_string(app::release_pr()));
+    build_id->setDetailText(build_text);
     dev_pt_log->setOn(cfg.pt_log, false);
     rows.refresh();
     // The block comparison reads what the phone app changes: only while it

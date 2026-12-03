@@ -721,6 +721,7 @@
         "start_tab": "시작 탭"
     },
     "tools": {
+        "release_candidate": "릴리스 후보 (풀 리퀘스트 #{})",
         "section_system": "시스템",
         "section_backup": "설정 백업",
         "section_update": "업데이트",
