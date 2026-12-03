@@ -897,7 +897,7 @@ if LATESTKEPT:
 if LOCK:
     # PIN › Protect PlayGuard with the PIN › To open PlayGuard: the lock screen comes
     # first, and the right PIN (the simulated PIN screen accepts) opens the
-    # app in its place. And without the intro (Preferences): no 2 s hold.
+    # app in its place. And without the intro (Preferences): no 0.8 s hold.
     os.makedirs(os.path.dirname(config_file), exist_ok=True)
     json.dump({"schema": 1, "pin_lock": "open", "intro": False}, open(config_file, "w"))
 if STARTCHILD_UNLOCKED:
@@ -1293,8 +1293,8 @@ if not SCENARIO or GAMES:
         time.sleep(0.25)
     else:
         fail("the installed games were not checked at start-up")
-# The intro (Preferences, on by default): the loading screen stays 2 s.
-intro = logged("start-up: intro, 2000 ms at least")
+# The intro (Preferences, on by default): the loading screen stays 0.8 s.
+intro = logged("start-up: intro, 800 ms at least")
 if (LOCK or STARTCHILD) and intro:
     fail("the intro was shown with \"intro\": false in config.json")
 if not (LOCK or STARTCHILD) and not intro:
@@ -1302,7 +1302,7 @@ if not (LOCK or STARTCHILD) and not intro:
 if not LOADING and not LOCK and not STARTCHILD:
     ready = [l for l in open(os.path.join(OUT, "app.log"), errors="replace") if "start-up: first screen ready after" in l]
     m = re.search(r"after (\d+) ms", ready[0]) if ready else None
-    if not m or int(m.group(1)) < 2000:
+    if not m or int(m.group(1)) < 800:
         fail("the first screen came before the end of the intro: " + (ready[0].strip() if ready else "no line"))
 
 tabs = ["dashboard", "play_timer", "activity", "restrictions", "security", "history", "console", "boreale", "preferences", "about"]
