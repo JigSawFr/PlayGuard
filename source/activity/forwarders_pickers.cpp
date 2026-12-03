@@ -118,7 +118,7 @@ void pause(std::weak_ptr<bool> alive, std::function<void()> done)
 
 void wait(std::weak_ptr<bool> alive, std::function<void()> done)
 {
-    // Off, then seconds: the default (2 s, as PlayGuard's intro) among them.
+    // Off, then seconds: the default (1 s) among them.
     static const unsigned MS[] = { 0, 1000, 2000, 3000, 5000 };
     const unsigned now = forwarder_flow::launch_wait();
     std::vector<std::string> names;
@@ -135,7 +135,7 @@ void wait(std::weak_ptr<bool> alive, std::function<void()> done)
                 if (!weak.expired()) done();
             });
         });
-    }, true, { "", "", "playguard/forwarders/pause_default"_i18n, "", "" });
+    }, true, { "", "playguard/forwarders/pause_default"_i18n, "", "", "" });
 }
 
 }   // namespace forwarders_pickers

@@ -433,7 +433,7 @@ static void test_steady_pause(void)
 // GATE_WAIT_MAX_MS; the default without one or for one it cannot read.
 static void test_wait(void)
 {
-    CHECK(gate_wait_parse(NULL, 0) == GATE_WAIT_MS && GATE_WAIT_MS == 2000);
+    CHECK(gate_wait_parse(NULL, 0) == GATE_WAIT_MS && GATE_WAIT_MS == 1000);
     CHECK(gate_wait_parse("3500\n", 5) == 3500);
     CHECK(gate_wait_parse("0\n", 2) == 0);
     CHECK(gate_wait_parse("1000", 4) == 1000 && gate_wait_parse("1000\r\n", 6) == 1000);
