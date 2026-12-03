@@ -1257,7 +1257,11 @@ def main():
     ROOT = sys.argv[2] if len(sys.argv) > 2 else "."
     version = "v" + read_json(".release-please-manifest.json")["."]
     global VERSIONS, CATALOGS
-    VERSIONS = {**boreale.latest_versions(), "playguard": version[1:]}
+    # The menu's versions, PlayGuard's from this tree. A Releases, not a plain
+    # dict: its `unknown` lets the menu deduce "coming soon" from the releases.
+    latest = boreale.latest_versions()
+    VERSIONS = boreale.Releases({**latest, "playguard": version[1:]},
+                                unknown=latest.unknown - {"playguard"})
     CATALOGS = boreale.catalogs(Path(ROOT) / "site" / "i18n")
     # The documentation in two versions: main's, and the latest release's
     # out of its tag, with what main has since (git's history: none in a
