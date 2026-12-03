@@ -13,6 +13,7 @@
 #include "action/pt_flow.hpp"
 #include "ui/play_ui.hpp"
 #include "view/cadran_week.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 
@@ -162,6 +163,7 @@ void PlayTimerPerDayActivity::onContentAvailable()
 // timer's state keeps its warnings only.
 void PlayTimerPerDayActivity::build_week()
 {
+    perf::Timed timed("Play timer week build");   // the diagnostic report's timings
     this->cadran_card = aurore::View::createFromXMLResource("view/cadran_week_card.xml");
     static_cast<aurore::Box*>(this->getContentView()->getView("pt_week_card"))->addView(this->cadran_card);
 

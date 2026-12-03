@@ -11,6 +11,7 @@
 #include "action/session_pause.hpp"
 #include "app.hpp"
 #include "ui/play_ui.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 
@@ -330,6 +331,7 @@ void RestrictionsTab::apply_custom(const PctlCustomSettings& s, bool to_custom)
 
 void RestrictionsTab::refresh()
 {
+    perf::Timed timed("Restrictions refresh");   // the diagnostic report's timings
     pctl_status_fetch(&this->st);
     ui::note_unlocked(this->st.temp_unlocked_ok, this->st.temp_unlocked);
     session_pause::shown_as_locked(&this->st, nullptr);   // the restrictions as they are for the child
