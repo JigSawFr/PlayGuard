@@ -1703,6 +1703,7 @@
             "bedtime_off": "der Gute-Nacht-Alarm ist aus",
             "breaks_off": "die Augenpausen sind aus",
             "no_rules": "die Pausen sind auf der Konsole nicht eingerichtet",
+            "expired": "der Befehl hat zu lange gewartet und wurde ignoriert",
             "pctl_error": "die Konsole hat abgelehnt",
             "waiting_for_confirmation": "wartet auf eine Bestätigung",
             "busy": "PlayGuard konnte es gerade nicht tun"

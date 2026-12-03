@@ -87,6 +87,7 @@ for 22 s, and connects again at once after a sleep longer than 45 s.
     "id": "a1b2c3d4", "name": "Salon",
     "firmware": "23.0.1", "atmosphere": "1.12.0",
     "app_version": "1.1.0", "agent_version": null,
+    "app_launched": null, "app_closed": null,
     "emummc": true, "read_only": false
   },
   "controls": {
@@ -152,6 +153,12 @@ Every object is always there; a value the console could not read is `null`
   `false` and `blocked_by` `null` (a bedtime window still counts), and
   `timer.used_min` / `remaining_min` are `null`: the time played is
   `activity_today.used_min`.
+- `console.app_launched` and `console.app_closed`: when PlayGuard last opened and
+  last closed, in POSIX seconds, as the agent noted it (`sync/app_seen.txt`, its
+  own `schema` 1); `null` when unknown. Only the agent fills them: the app's own
+  snapshot leaves them `null`. A launch more recent than the last close means
+  PlayGuard is open. Home Assistant shows both and warns when PlayGuard stays
+  closed for long.
 - `versions.app_version`: PlayGuard's whole version, as its last session said
   it (the agent keeps it after PlayGuard closes); `null` when none ran yet.
   The Hello's own version field is cut at 23 characters, so a longer build
@@ -502,7 +509,8 @@ one of them to show, it is no game: none of the lists has it.
 ## Orders: `<entity>/set`
 
 The publisher (HA, the integration, anything) publishes a **retained scalar**
-payload (text, no JSON). The console applies it through the same guarded path
+payload (plain text, or the envelope below). The console applies it through
+the same guarded path
 as a press on the console, publishes an `event`, **clears the retained
 message** (an empty retained publish on the same topic) and republishes
 `state`. An order the broker replays at reconnection (delivered with the RETAIN
@@ -512,6 +520,24 @@ at each new subscription: that copy, RETAIN set and the same payload, is not
 taken a second time; a press that comes live meanwhile is. Orders received
 while PlayGuard is open are applied by PlayGuard, with its policy (*ask* shows
 the usual confirmation on the console).
+
+An order is plain text, or a JSON object that says when it was sent:
+
+```json
+{ "schema": 1, "ts": 1764797000, "value": "45" }
+```
+
+`ts` is POSIX seconds on the sender's clock and `value` the plain text of the
+table below (a string, or a number written as is); unknown members are
+skipped. An object without `schema` or `value`, or with a `schema` newer than
+1, is refused (`invalid`) and cleared, never guessed at. Plain text stays
+accepted and is never judged for age. A *one-shot* order (extra time,
+`stop_today`, `console_lock`, `lock_now`, a button press) that waited on the
+broker (RETAIN set) for longer than `order_ttl_min` (30 minutes by default) plus
+5 minutes for the clocks to differ is ignored, cleared on the broker and
+reported as `command_rejected` with the reason `expired`. A live order, one
+with no stamp, and the settings (limits, bedtime, switches) are never
+expired: they stay retained without a delay.
 
 Orders carry no `schema` of their own: they follow the `schema` of the
 `state` the console publishes. That is how the console says which orders it
@@ -560,7 +586,8 @@ was not entered), `gated` (the timer counts down and the unlock did not
 happen), `unlock_failed`, `not_custom`, `no_such_profile`, `no_limit_today`,
 `console_locked`, `unsupported` (firmware, or a bedtime the block does not
 hold as the console reports it), `bedtime_off`, `pctl_error` (with `rc`),
-`busy`.
+`busy`, `expired` (a retained one-shot order that waited too long; the app
+never sees it, the agent reports it).
 
 ## `event`
 
@@ -725,7 +752,7 @@ password.
 `publish_report`, `publish_activity`, `publish_games`, `publish_icons`, `publish_console`,
 `publish_network`, `publish_hardware`, `publish_serial` (0: the serial number
 stays off the broker, on by default; it needs `publish_hardware` too) (see *What is
-published* below), `ha_discovery`, `poll_s` (30, 10–300),
+published* below), `ha_discovery`, `poll_s` (30, 10–300), `order_ttl_min` (30, 0–1440, 0 = never: how long a retained one-shot order waits for its console),
 `legacy_prefix` (below),
 `log_level`. A value out of range keeps its default; unknown keys are kept
 when PlayGuard writes the file again. A file with a higher `schema` (a newer

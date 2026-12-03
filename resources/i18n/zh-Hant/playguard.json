@@ -1703,6 +1703,7 @@
             "bedtime_off": "就寢鬧鐘已關閉",
             "breaks_off": "護眼休息已關閉",
             "no_rules": "主機上未設定休息",
+            "expired": "指令等待過久，已被忽略",
             "pctl_error": "主機拒絕了",
             "waiting_for_confirmation": "等待確認",
             "busy": "PlayGuard 目前無法執行"

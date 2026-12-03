@@ -1703,6 +1703,7 @@
             "bedtime_off": "o alarme de hora de dormir está desativado",
             "breaks_off": "as pausas para os olhos estão desativadas",
             "no_rules": "as pausas não estão configuradas no console",
+            "expired": "a ordem esperou demais e foi ignorada",
             "pctl_error": "o console recusou",
             "waiting_for_confirmation": "aguardando uma confirmação",
             "busy": "o PlayGuard não conseguiu fazer isso agora"

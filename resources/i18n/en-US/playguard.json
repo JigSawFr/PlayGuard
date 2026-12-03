@@ -1703,6 +1703,7 @@
             "bedtime_off": "the bedtime alarm is off",
             "breaks_off": "the eye-care pauses are off",
             "no_rules": "the pauses are not set up on the console",
+            "expired": "the order waited too long and was ignored",
             "pctl_error": "the console refused",
             "waiting_for_confirmation": "waiting for a confirmation",
             "busy": "PlayGuard could not do it now"
