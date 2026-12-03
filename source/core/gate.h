@@ -125,7 +125,7 @@ const char *gate_result_name(GateResult r);   // "pin", "free", "refused", "erro
 // rest. Its file (GATE_WAIT_NAME, PlayGuard's, Console › Forwarders): the
 // milliseconds, "2000\n"; 0 for none (a glimpse, as before it). Not a rule:
 // on the SD card, not in the forwarder, read at each start.
-#define GATE_WAIT_MS     2000
+#define GATE_WAIT_MS     1000
 #define GATE_WAIT_MAX_MS 10000
 // The file's milliseconds, at most GATE_WAIT_MAX_MS; GATE_WAIT_MS without
 // a file (NULL) or one it cannot read.
