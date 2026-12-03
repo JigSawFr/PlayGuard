@@ -70,6 +70,7 @@
   {"name": "still_focus", "group": "capture", "type": "bool"},
   {"name": "no_festive", "group": "capture", "type": "bool", "panel": false},
   {"name": "version", "group": "capture", "type": "text", "placeholder": "1.0.0:1a2b3c4"},
+  {"name": "release_pr", "group": "capture", "type": "number", "min": 1, "panel": false},
   {"name": "hold_loading", "group": "capture", "type": "bool"},
   {"name": "cadran_noglow", "group": "capture", "type": "bool"},
   {"name": "cadran_noring", "group": "capture", "type": "bool"},
