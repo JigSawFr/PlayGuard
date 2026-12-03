@@ -300,6 +300,11 @@ if GATE:
     # Started through hbloader, with sphaira on the SD card: the update can be
     # handed over to it.
     env.setdefault("PLAYGUARD_SIM_HBLOADER", "1")
+    # A simulated GitHub with nothing in it: without one the program asks the real
+    # GitHub at start-up and caches its answer under cache/http/ (~58 KB) when the
+    # host reaches it. The cleanup dialog (06e, 06f) counts the cache's files:
+    # "4 files (71 KB)" or "3 files (13 KB)" depending on the network.
+    env.setdefault("PLAYGUARD_SIM_DEV_BUILDS", os.path.join(run_dir, "sim_github_empty"))
     sphaira = os.path.join(run_dir, "playguard_data", "sd", "switch", "sphaira", "sphaira.nro")
     os.makedirs(os.path.dirname(sphaira), exist_ok=True)
     open(sphaira, "w").write("NRO0")
