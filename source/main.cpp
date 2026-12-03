@@ -32,6 +32,7 @@
 #include <aurore/cadran/view/scroll_view.hpp>
 
 #include "action/crypto_flow.hpp"
+#include "action/aurore_hooks_flow.hpp"
 #include "action/frame_stats_flow.hpp"
 #include "action/fw_gate.hpp"
 #include "action/log_logic.hpp"
@@ -172,20 +173,27 @@ const log_logic::Prefix LOG_PREFIXES[] = {
     { "pctl_", "pctl" },
 };
 
-// Every line logged, also in this run's session file (util/session_log.hpp).
+// Aurore's lines for the journal until the kit plugs its own sink in
+// (log_prefs_flow::apply() once the preferences are read): without it the
+// start-up lines (migrations, session, system, rollback) would be lost.
+// Dropped right after, or each line would be written twice.
+aurore::HookToken s_start_sink;
+
 void keep_log_lines()
 {
     log_logic::set_prefixes(LOG_PREFIXES, sizeof(LOG_PREFIXES) / sizeof(LOG_PREFIXES[0]));
-    aurore::Logger::getLogEvent()->subscribe([](aurore::Logger::TimePoint when, aurore::LogLevel level, std::string text) {
-        static const char LEVELS[] = "EWIDV";
-        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(when.time_since_epoch()).count() % 1000;
-        const unsigned l = (unsigned)level;
-        // The module and the level of the app's own lines (log_logic::route).
-        const log_logic::Routed r = log_logic::route(l < 5 ? LEVELS[l] : '?', text);
-        const std::time_t t = std::chrono::system_clock::to_time_t(when);
-        if (r.module.empty()) session_log::add(t, (int)ms, r.level, r.text);
-        else session_log::add(t, (int)ms, r.level, r.module, r.text);
-    });
+    s_start_sink = aurore::Logger::addSink(
+        "start-journal", { aurore::LogLevel::LOG_DEBUG, {} },
+        [](aurore::Logger::TimePoint when, aurore::LogLevel level, const std::string&, const std::string& text) {
+            static const char LEVELS[] = "EWIDV";
+            const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(when.time_since_epoch()).count() % 1000;
+            const unsigned l = (unsigned)level;
+            // The module and the level of the app's own lines (log_logic::route).
+            const log_logic::Routed r = log_logic::route(l < 5 ? LEVELS[l] : '?', text);
+            const std::time_t t = std::chrono::system_clock::to_time_t(when);
+            if (r.module.empty()) session_log::add(t, (int)ms, r.level, r.text);
+            else session_log::add(t, (int)ms, r.level, r.module, r.text);
+        });
 }
 
 // This run's session file, and a crash file for the run before it when it
@@ -246,6 +254,7 @@ void show_first(aurore::Activity* first)
     MainActivity::open_child_if_asked();   // Preferences › Start on the child screen
     pt_log_flow::apply();   // Help & diagnostics › Developer › Record the play timer, when on (after fw_gate::prepare)
     frame_stats_flow::apply();  // Help & diagnostics › Developer › Frame statistics, when on
+    aurore_hooks_flow::apply(); // the profiler's counters and the inspector's panel, in developer mode
     // Drawn when something changed, and once a second for what changes without
     // saying so (config.json: redraw_on_demand). Not while the frame statistics
     // run: they measure every frame.
@@ -596,6 +605,8 @@ int main(int argc, char* argv[])
     // What the journals record and how their files rotate (Preferences › Logs):
     // the app's and, in agent.conf, the agent's.
     log_prefs_flow::apply();
+    s_start_sink.reset();   // the kit's sink (Logger::addSink "journal") takes over
+    aurore_hooks_flow::install();
     {
         const config::Loaded how = config::loaded();
         const char* what = how == config::Loaded::Read ? "read" : how == config::Loaded::Missing ? "missing (first run)"
