@@ -84,7 +84,7 @@ void fetch_notes(const std::string& newer_release)
         aurore::sync([md, fetched, error]() {
             s_fetching_notes = false;
             if (!fetched) {
-                aurore::Logger::info("ha integration: changelog: {}", error);
+                aurore::Logger::warning("ha integration: changelog: {}", error);
                 return;
             }
             const std::string file = changelog_file();
@@ -122,7 +122,7 @@ void check()
         if (ui::quitting()) return;
         aurore::sync([installed, found, error]() {
             s_checking = false;
-            if (!error.empty()) aurore::Logger::info("ha integration: update check: {}", error);
+            if (!error.empty()) aurore::Logger::warning("ha integration: update check: {}", error);
             if (found.empty()) return;   // what the last check found stays
             s_own = found;
             s_own_at = (int64_t)std::time(nullptr);

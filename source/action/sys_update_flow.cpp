@@ -44,6 +44,7 @@ std::string kept_file() { return paths::cache_dir() + "/sys_latest.json"; }
 void keep_own()
 {
     const std::string text = sys_updates::encode_latest(s_own, s_own_at);
+    aurore::Logger::verbose("system versions: keeping the reading ({} bytes)", text.size());
     ui::write_later("system versions", [text]() {
         std::string err;
         // Only saves a wait on the next opening: a write that fails is just logged.
@@ -70,6 +71,8 @@ void note()
     const std::string ams = si.ams_valid ? std::format("{}.{}.{}", si.ams_major, si.ams_minor, si.ams_micro) : "";
     const std::string fw = ui::hos_text(si.hos_version);
     const std::string hekate = installed_hekate();
+    aurore::Logger::verbose("system versions: running Atmosphère {}, hekate {}, firmware {}; latest {}, {}, {}", ams, hekate, fw,
+                            latest.atmosphere, latest.hekate, latest.firmware);
     entry("sys_atmosphere", latest.atmosphere, ams, aurore::getStr("playguard/notices/sys_atmosphere", latest.atmosphere),
           aurore::getStr("playguard/notices/sys_atmosphere_detail", ams));
     entry("sys_hekate", latest.hekate, hekate, aurore::getStr("playguard/notices/sys_hekate", latest.hekate),
@@ -86,8 +89,12 @@ void note()
 
 void check()
 {
-    if (s_checking) return;
+    if (s_checking) {
+        aurore::Logger::debug("system update check: already running");
+        return;
+    }
     s_checking = true;
+    aurore::Logger::debug("system update check: started");
     ui::in_background("system update check", []() {
         std::string error;
         const sys_updates::Latest found = sys_updates::fetch(&error);
@@ -98,7 +105,10 @@ void check()
         aurore::sync([found, error, lists]() {
             sys_notes_flow::keep(lists);
             s_checking = false;
-            if (!error.empty()) aurore::Logger::info("system update check: {}", error);
+            if (!error.empty()) aurore::Logger::warning("system update check: {}", error);
+            else aurore::Logger::info("system update check: Atmosphère {}, hekate {}, firmware {}, syspatch {}",
+                                      found.atmosphere.empty() ? "?" : found.atmosphere, found.hekate.empty() ? "?" : found.hekate,
+                                      found.firmware.empty() ? "?" : found.firmware, found.syspatch.empty() ? "?" : found.syspatch);
             // What could not be read keeps what the last check found.
             if (!found.atmosphere.empty()) s_own.atmosphere = found.atmosphere;
             if (!found.hekate.empty()) s_own.hekate = found.hekate;
@@ -175,7 +185,10 @@ void at_start()
         auto latest = std::make_shared<sys_updates::Latest>();
         auto at     = std::make_shared<int64_t>(0);
         std::string text;
-        if (!paths::read_file(file, text) || !sys_updates::decode_latest(text, latest.get(), at.get())) *at = 0;
+        if (!paths::read_file(file, text) || !sys_updates::decode_latest(text, latest.get(), at.get())) {
+            *at = 0;
+            aurore::Logger::debug("system versions: no kept reading ({} bytes read)", text.size());
+        }
         if (ui::quitting()) return;
         aurore::sync([latest, at]() {
             // A check made meanwhile is newer: it keeps its result.
@@ -191,7 +204,10 @@ void at_start()
             // "Check for updates every day" says: the tiles are not left empty.
             const int64_t now = (int64_t)std::time(nullptr);
             const bool own_fresh = s_own_at != 0 && s_own_at <= now && now - s_own_at < agent_latest::VERSIONS_FRESH_S;
-            if (!agent_latest::versions_fresh(agent_latest::read(), now) && !own_fresh) check();
+            const bool agent_fresh = agent_latest::versions_fresh(agent_latest::read(), now);
+            aurore::Logger::debug("system versions: agent reading {}, own reading {}", agent_fresh ? "fresh" : "old or absent",
+                                  own_fresh ? "fresh" : "old or absent");
+            if (!agent_fresh && !own_fresh) check();
         });
     });
 }

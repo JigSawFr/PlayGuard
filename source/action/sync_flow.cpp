@@ -241,7 +241,13 @@ void host_log(void* ctx, const char* line)
 {
     auto* sh = (Shared*)ctx;
     std::lock_guard<std::mutex> lk(sh->m);
-    aurore::Logger::info("sync: {}", without_broker(line, sh->conf.host));
+    // The link says what went wrong in words ("refused", "error"): Warning;
+    // the rest of what it says is routine: Debug.
+    const std::string text = without_broker(line, sh->conf.host);
+    const bool bad = text.find("refused") != std::string::npos || text.find("error") != std::string::npos ||
+                     text.find("failed") != std::string::npos || text.find("lost") != std::string::npos;
+    if (bad) aurore::Logger::warning("sync: {}", text);
+    else aurore::Logger::debug("sync: {}", text);
     sh->log.push_back(ui::now_hms() + "  " + line);
     while (sh->log.size() > LOG_LINES) sh->log.pop_front();
 }
@@ -1064,6 +1070,7 @@ void agent_tick()
 {
     const bool fg = app::in_focus();
     if ((fg ? 1 : 0) != s_agent_fg) {
+        aurore::Logger::debug("sync: PlayGuard {} the foreground, telling the agent", fg ? "is in" : "left");
         if (!agent_ok(agent_client::set_foreground(fg), "foreground")) return;
         s_agent_fg = fg ? 1 : 0;
         if (fg) s_dirty = true;   // back in front: PlayGuard reads the console again
@@ -1089,6 +1096,7 @@ void agent_tick()
             o.payload.assign(a.payload, strnlen(a.payload, sizeof(a.payload)));
             o.retained = a.retained;
             aurore::Logger::info("sync: order {} from the agent: {}={}", o.id, o.entity, o.payload);
+            aurore::Logger::debug("sync: order {} retained {}, kind {}", o.id, o.retained ? "yes" : "no", (int)o.intent.kind);
             s_queue.push_back(o);
         }
     }
@@ -1203,7 +1211,7 @@ void agent_leave()
 void agent_lost()
 {
     if (!s_agent) return;
-    aurore::Logger::warning("sync: the agent went away");
+    aurore::Logger::warning("session: the agent went away");
     agent_leave();
     s_last_probe = {};   // the next second: PlayGuard's own session, or the agent again
 }
@@ -1276,7 +1284,7 @@ bool agent_join()
     s_state_body.clear();
     s_read_only_sent = app::read_only() ? 1 : 0;
     s_profiles_known = false;
-    aurore::Logger::info("sync: the agent {} holds the link", s_hello.version);
+    aurore::Logger::info("session: the agent {} holds the link", s_hello.version);
     agent_adopt();
     if (s_agent) agent_ok(agent_client::sync_now(), "sync now");
     if (s_agent) on_play_data();
