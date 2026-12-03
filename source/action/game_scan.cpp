@@ -38,6 +38,8 @@ void store(game_cache::Cache cache, bool keep_verified)
     if (keep_verified && s_saved)
         for (GameFacts& g : cache.games) game_cache::carry_verified(*s_saved, &g);
     std::string encoded = game_cache::encode(cache);
+    aurore::Logger::debug("games cache: {} game(s) queued for the SD card ({} bytes{})", cache.games.size(), encoded.size(),
+                          keep_verified ? ", integrity results kept" : "");
     s_saved = std::make_shared<const game_cache::Cache>(std::move(cache));
     ui::write_later("games cache", [encoded = std::move(encoded)]() {
         std::string error;
@@ -60,7 +62,15 @@ bool read(game_cache::Cache* out)
 {
     std::string bytes;
     game_cache::Cache cache;
-    if (!paths::read_file(cache_file(), bytes) || !game_cache::decode(bytes, &cache)) return false;
+    if (!paths::read_file(cache_file(), bytes)) {
+        aurore::Logger::debug("games cache: no file yet");
+        return false;
+    }
+    if (!game_cache::decode(bytes, &cache)) {
+        aurore::Logger::warning("games cache: {} unreadable ({} bytes), checked again", cache_file(), bytes.size());
+        return false;
+    }
+    aurore::Logger::verbose("games cache: read {} game(s), {} bytes", cache.games.size(), bytes.size());
     *out = std::move(cache);
     return true;
 }
@@ -104,6 +114,7 @@ void at_start(u32 hos, std::function<void(const game_cache::Cache&)> done)
 {
     s_starting = true;
     s_stop = false;
+    aurore::Logger::debug("games: start-up check begins (firmware {:#x})", (unsigned)hos);
     ui::in_background("game check", [hos, done]() {
         // The last check, then what changed since: what the screen does.
         auto cache = std::make_shared<game_cache::Cache>();
@@ -114,6 +125,7 @@ void at_start(u32 hos, std::function<void(const game_cache::Cache&)> done)
         const Result rc = gamecheck_records(records.data(), GAMECHECK_MAX, &count, &truncated);
         if (ui::quitting()) return;
         if (R_FAILED(rc)) {
+            aurore::Logger::warning("games: the installed games cannot be listed, 0x{:08X}", (unsigned)rc);
             aurore::sync([]() { finished(); });
             return;
         }
@@ -123,6 +135,8 @@ void at_start(u32 hos, std::function<void(const game_cache::Cache&)> done)
         time_local_now(&now, nullptr);
         const bool full = game_cache::expired(*cache, (int64_t)now, hos);
         const std::vector<GameRecord> check = game_cache::to_check(cache.get(), records, (int64_t)now, hos);
+        aurore::Logger::debug("games: {} installed{}, {} to check ({} check)", count, truncated ? " (list truncated)" : "",
+                              check.size(), full ? "full" : "partial");
         bool complete = true;
         if (!check.empty()) {
             // Stopped at the next game when the app quits or a screen waits.
@@ -133,6 +147,7 @@ void at_start(u32 hos, std::function<void(const game_cache::Cache&)> done)
             const u32 checked = gamecheck_check_reusing(check.data(), (u32)check.size(), prior.data(), facts.data(), keep_going, nullptr);
             for (u32 i = 0; i < checked; i++) game_cache::put(cache.get(), facts[i]);
             complete = checked == check.size();
+            if (!complete) aurore::Logger::info("games: check stopped after {} of {} (a screen waits or the app quits)", checked, check.size());
         }
         if (complete && full) {
             cache->checked_at = (int64_t)now;
@@ -155,6 +170,7 @@ void when_free(std::function<void(bool waited)> go)
         go(false);
         return;
     }
+    aurore::Logger::debug("games: a screen waits for the start-up check, asking it to stop");
     s_stop = true;
     s_waiting.push_back(std::move(go));
 }

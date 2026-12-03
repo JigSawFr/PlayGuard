@@ -45,7 +45,10 @@ sysmodule_flow::Answer answers(std::string& why)
 {
     AgentHelloReply reply{};
     Result rc = 0;
-    if (!agent_client::available() || !agent_client::open(&reply, &rc)) return sysmodule_flow::Answer::Waiting;
+    if (!agent_client::available() || !agent_client::open(&reply, &rc)) {
+        aurore::Logger::verbose("agent update: the agent does not answer yet (rc 0x{:08X})", (unsigned)rc);
+        return sysmodule_flow::Answer::Waiting;
+    }
     const bool ok = reply.accepted;
     agent_client::close();
     reply.version[sizeof(reply.version) - 1] = '\0';
@@ -53,6 +56,8 @@ sysmodule_flow::Answer answers(std::string& why)
         aurore::Logger::info("agent update: the agent {} answers", reply.version);
         return sysmodule_flow::Answer::Yes;
     }
+    aurore::Logger::warning("agent update: the agent {} refused PlayGuard's Hello, it speaks protocol {}", reply.version,
+                            (int)reply.protocol);
     why = aurore::getStr("playguard/modules/agent/other_protocol", (int)reply.protocol);
     return sysmodule_flow::Answer::Refused;
 }
@@ -80,6 +85,7 @@ void install_hooks()
     // The PIN, as for a console change: the agent can change the console.
     h.allowed = []() {
         if (pin_lock::allow_change()) return true;
+        aurore::Logger::info("agent update: refused, the PIN was not given");
         ui::notify(pin_lock::refusal_text());
         return false;
     };
@@ -92,6 +98,7 @@ bool running()
 
 void run(std::function<void()> done)
 {
+    aurore::Logger::info("agent update: started by the parent");
     install_hooks();
     agent_manage_flow::install(std::move(done));
 }
@@ -105,16 +112,27 @@ void offer_when_free(aurore::Activity* main, const std::string& bundle_dir, int 
 {
     auto stack = aurore::Application::getActivitiesStack();
     if (stack.empty() || stack.back() != main || sysmodule_flow::running()) {
+        aurore::Logger::verbose("agent update: the offer waits for the main screen ({} tries left)", tries_left);
         if (tries_left > 0)
             aurore::delay(FREE_STEP_MS, [main, bundle_dir, tries_left]() { offer_when_free(main, bundle_dir, tries_left - 1); });
         return;
     }
     // A newer PlayGuard first (found meanwhile too): it carries a newer agent.
-    if (update_flow::pending_at_start()) return;
+    if (update_flow::pending_at_start()) {
+        aurore::Logger::debug("agent update: offer left, a newer PlayGuard comes first");
+        return;
+    }
     const modules::Module& m = agent();
     const modules::Bundle b = modules::bundled(bundle_dir, m);
-    if (modules::offer(modules::state(paths::sd_root(), m), b) != modules::Offer::Update) return;
-    if (config::get().agent_update_skipped == b.sha256) return;
+    if (modules::offer(modules::state(paths::sd_root(), m), b) != modules::Offer::Update) {
+        aurore::Logger::debug("agent update: no update to offer (bundled {})", b.version);
+        return;
+    }
+    if (config::get().agent_update_skipped == b.sha256) {
+        aurore::Logger::debug("agent update: {} was put off by the parent", b.version);
+        return;
+    }
+    aurore::Logger::info("agent update: offering {}", b.version);
     std::string body = aurore::getStr("playguard/modules/agent/offer_body", b.version);
     if (sync_flow::status().agent_refused) body += "\n\n" + "playguard/modules/agent/offer_refused"_i18n;
     const std::string sha = b.sha256;
@@ -122,6 +140,7 @@ void offer_when_free(aurore::Activity* main, const std::string& bundle_dir, int 
     dialog->addButton(kit_text::str("common/later"), [sha]() {
         // Not at start again for this build (Console › Optional modules
         // still offers it).
+        aurore::Logger::info("agent update: put off for this build");
         config::get().agent_update_skipped = sha;
         ui::save_config();
     });
