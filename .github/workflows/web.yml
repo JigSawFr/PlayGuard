@@ -37,13 +37,13 @@ concurrency:
 env:
   # Emscripten, pinned: a new one is a pull request of its own (its ports, its
   # threads and its file packager can change).
-  EMSDK_VERSION: 6.0.13
+  EMSDK_VERSION: 7.0.1
   # The emsdk tool itself, at that version's tag, checked against the commit
   # the tag pointed to when pinned: a tag can be moved, a commit cannot.
-  EMSDK_COMMIT: 35659964bc2762fffec0d257997fb61475f765b7
+  EMSDK_COMMIT: a7c808831a666cc903fedb906c171a718cd97341
   # Playwright, pinned, for the simulator's smoke test (Python) and the
   # website's screenshots (Node): one version, one Chromium for both.
-  PLAYWRIGHT_VERSION: 1.64.0
+  PLAYWRIGHT_VERSION: 1.65.3
 
 jobs:
   build:
