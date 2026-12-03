@@ -718,7 +718,6 @@
         "weekdays": "星期一至星期五…",
         "weekend": "周末…",
         "copy_today": "将{}复制到每天",
-        "text_size": "文字大小",
         "start_tab": "启动时显示"
     },
     "tools": {
@@ -782,10 +781,6 @@
         "mode_forwarder": "应用，从HOME图标打开（完整内存）",
         "mode_applet": "小程序（从相册启动）",
         "data": "数据文件夹",
-        "license": "许可证",
-        "source": "源代码",
-        "flag_read_only": "只读",
-        "flag_dev": "开发者",
         "storage_note_emummc": "当前为emuMMC：sysMMC有自己的家长控制，PlayGuard在这里无法看到。请在那边也进行设置，或隐藏hekate的启动菜单。",
         "storage_note_sysmmc": "当前为sysMMC，且此SD卡上设置了emuMMC：它有自己的家长控制，PlayGuard在这里无法看到。请在那边也进行设置，或隐藏hekate的启动菜单。",
         "games_ok": "{} 款游戏，全部正常",
@@ -1313,37 +1308,22 @@
     },
     "about": {
         "changelog_full": "完整更新列表",
-        "credits_open": "致谢与许可证",
-        "credit_author": "开发者",
         "credit_upstream": "基于",
         "credit_upstream_value": "Taylor 的 Pctl Manager",
         "credit_fixes": "fw 22.5 修复与 NTP",
-        "credit_ui": "界面",
-        "credit_family": "所属",
         "section_support": "支持 PlayGuard",
-        "section_help": "帮助",
         "support_note": "PlayGuard 免费、开源且无广告。如果它对您的家庭有帮助，可以支持它的开发：用手机扫描二维码（选中可放大）。",
         "whats_new_close": "继续"
     },
     "prefs": {
-        "section_app": "应用",
         "week_start": "每周的第一天",
         "start_child": "从孩子界面启动",
-        "intro": "显示开场画面 2 秒",
-        "support_reminder": "每月提醒一次支持 PlayGuard",
         "section_notices": "通知",
         "notices_system": "Atmosphère、hekate 和固件的新版本",
         "notices_summary": "本周游戏时间",
         "notices_reminders": "提醒：备份、主机的第二个系统、阻止游戏",
         "notices_ack_remind": "30 天后重新计入已忽略的警告",
         "notices_others": "其他 Boréale homebrew 的通知",
-        "look_shared": "与其他 Boréale 自制软件外观相同",
-        "effects": "视觉效果",
-        "effects_values": {
-            "full": "始终完整",
-            "auto": "自动：电视上完整",
-            "reduced": "减少动态效果"
-        },
         "section_logs": "日志"
     },
     "backup": {
@@ -1423,10 +1403,7 @@
         "migration_icons_detail": "已删除 PlayGuard 自己的图标文件夹",
         "migrations_confirm": "运行",
         "migrations_done": "已重新运行迁移（{} 步）。移动的项目：{}。详细信息见会话日志。",
-        "already_on": "开发者模式已开启。",
         "enabled": "开发者模式已开启：请查看“关于 › 开发者”。",
-        "presses_left": "再按{}次即可开启开发者模式。",
-        "presses_left_one": "再按1次即可开启开发者模式。",
         "self_test": "主机自检",
         "self_test_written": "已写入{}：请粘贴到拉取请求中。",
         "self_test_not_written": "未写入：{}",

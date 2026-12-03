@@ -718,7 +718,6 @@
         "weekdays": "Maandag t/m vrijdag…",
         "weekend": "Weekend…",
         "copy_today": "{} naar elke dag",
-        "text_size": "Tekstgrootte",
         "start_tab": "Starttabblad"
     },
     "tools": {
@@ -782,10 +781,6 @@
         "mode_forwarder": "Applicatie, via zijn HOME-pictogram (volledig geheugen)",
         "mode_applet": "Applet (gestart vanuit het album)",
         "data": "Gegevensmap",
-        "license": "Licentie",
-        "source": "Broncode",
-        "flag_read_only": "alleen-lezen",
-        "flag_dev": "ontwikkelaar",
         "storage_note_emummc": "Dit is de emuMMC: de sysMMC heeft een eigen ouderlijk toezicht, dat PlayGuard van hieruit niet kan zien. Stel het daar ook in, of verberg het opstartmenu van hekate.",
         "storage_note_sysmmc": "Dit is de sysMMC, en op deze SD-kaart is een emuMMC ingesteld: die heeft een eigen ouderlijk toezicht, dat PlayGuard van hieruit niet kan zien. Stel het daar ook in, of verberg het opstartmenu van hekate.",
         "games_ok": "{} games, alle in orde",
@@ -1313,37 +1308,22 @@
     },
     "about": {
         "changelog_full": "Volledige lijst met wijzigingen",
-        "credits_open": "Dankwoord en licentie",
-        "credit_author": "Ontwikkelaar",
         "credit_upstream": "Gebaseerd op",
         "credit_upstream_value": "Pctl Manager van Taylor",
         "credit_fixes": "fw 22.5-fixes en NTP",
-        "credit_ui": "Interface",
-        "credit_family": "Onderdeel van",
         "section_support": "PlayGuard steunen",
-        "section_help": "Help",
         "support_note": "PlayGuard is gratis, open source en zonder advertenties. Helpt het je gezin, dan kun je de ontwikkeling steunen: scan een code met je telefoon (selecteer hem om te vergroten).",
         "whats_new_close": "Doorgaan"
     },
     "prefs": {
-        "section_app": "App",
         "week_start": "De week begint op",
         "start_child": "Starten op het kindscherm",
-        "intro": "De intro 2 seconden tonen",
-        "support_reminder": "Herinner me één keer per maand om PlayGuard te steunen",
         "section_notices": "Meldingen",
         "notices_system": "Nieuwe versies van Atmosphère, hekate en firmware",
         "notices_summary": "De speeltijd van de week",
         "notices_reminders": "Herinneringen: back-ups, tweede systeem, games op slot",
         "notices_ack_remind": "Genegeerde waarschuwingen na 30 dagen weer meetellen",
         "notices_others": "Meldingen van de andere Boréale-homebrews",
-        "look_shared": "Hetzelfde uiterlijk als de andere Boréale-homebrews",
-        "effects": "Visuele effecten",
-        "effects_values": {
-            "full": "Altijd volledig",
-            "auto": "Automatisch: volledig op de tv",
-            "reduced": "Minder beweging"
-        },
         "section_logs": "Logboeken"
     },
     "backup": {
@@ -1423,10 +1403,7 @@
         "migration_icons_detail": "Eigen pictogrammenmap van PlayGuard verwijderd",
         "migrations_confirm": "Uitvoeren",
         "migrations_done": "Migraties opnieuw uitgevoerd ({} stappen). Verplaatste items: {}. De details staan in het sessielog.",
-        "already_on": "De ontwikkelaarsmodus staat al aan.",
         "enabled": "De ontwikkelaarsmodus staat aan: zie Info › Ontwikkelaar.",
-        "presses_left": "Nog {} keer drukken om de ontwikkelaarsmodus aan te zetten.",
-        "presses_left_one": "Nog 1 keer drukken om de ontwikkelaarsmodus aan te zetten.",
         "self_test": "Zelftest van de console",
         "self_test_written": "Opgeslagen in {}: plak het in de pull request.",
         "self_test_not_written": "Niet opgeslagen: {}",

@@ -28,7 +28,7 @@ Ouvrez PlayGuard **par-dessus un jeu** (maintenez R en lançant un jeu, avec hbm
 
 ## 3. Suivre *Premiers pas*
 
-Au premier lancement, le guide *Premiers pas* s'ouvre (plus tard : *À propos › Premiers pas*). *Aujourd'hui* montre les mêmes étapes dans une carte tant qu'elles ne sont pas faites (*1 sur 3*) :
+Au premier lancement, le guide *Premiers pas* s'ouvre (plus tard : *À propos › Aide et diagnostic › Premiers pas*). *Aujourd'hui* montre les mêmes étapes dans une carte tant qu'elles ne sont pas faites (*1 sur 3*) :
 
 1. **Le code PIN.** Celui de la console elle-même, que le menu HOME demande pour lancer un jeu au-delà de la limite ou pour changer les réglages. Évitez 0000, 1234 ou 2580 : PlayGuard signale un code PIN que n'importe qui essaierait en premier.
 2. **Une limite quotidienne.** La même tous les jours, ou une pour la semaine et une pour le week-end. Changez un jour en particulier plus tard dans *Temps de jeu*.

@@ -381,7 +381,6 @@ DYNAMIC_KEYS = {
     "tabs/": array_of("source/util/config.hpp", "START_TABS") +
     re.findall(r'open_label\("(\w+)"\)', read(f"{ROOT}/source/action/notices.cpp")) +
     re.findall(r'"tab/(\w+)"', read(f"{ROOT}/source/activity/screen_hooks.cpp")),   # a tab's screen name, for the way back
-    "prefs/effects_values/": array_of(PREFS_HPP, "EFFECTS"),
     "restrictions/org_where/": array_of("source/tab/restrictions_tab.cpp", "ORG_WHERE"),
     "forwarders/icon_lib/": array_of("source/util/forwarder_library.cpp", "IDS"),   # icon_sheet.cpp: the library's icons
     # notices::reason_of: what a row's badge is for, the ids its tab marks
@@ -586,6 +585,8 @@ for path in glob.glob(f"{ROOT}/resources/xml/**/*.xml", recursive=True):
 id_prefixes = {i.split("_")[0] for i in all_ids if "_" in i and "/" not in i}
 for text in code_text.values():
     all_ids |= set(re.findall(r'setId\("([^"]+)"\)', text)) | set(re.findall(r'\bid="([^"]+)"', text))
+    # A tab's own helpers that make a line and give it its id: detail(column, "pf_rail", ...), toggle(column, "pf_intro", ...).
+    all_ids |= set(re.findall(r'\b(?:detail|toggle|notice_toggle)\(\w+, "([^"]+)"', text))
 for path in sorted(set(glob.glob(f"{ROOT}/source/tab/*.cpp")) | set(glob.glob(f"{ROOT}/source/**/cadran_*.cpp", recursive=True))):
     for i in sorted(set(re.findall(r'"([a-z]+_[a-z0-9_]+)"', read(path)))):
         if i.split("_")[0] in id_prefixes and i not in all_ids:

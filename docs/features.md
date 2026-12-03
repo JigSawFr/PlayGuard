@@ -532,13 +532,12 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
   - **The week starts on**: the first day of the week, which the days of the play timer, the hours played over the last 7 days and the bedtime alarms by day follow. Until you choose, it is the day the language gives (Sunday for English, Canadian French, Japanese, Korean, Portuguese and Chinese; Monday for German, Spanish, French, Italian, Dutch and Russian); changing it moves the days, not the limits.
   - **The palette** (a tile, with the theme): PlayGuard's own colours (*Default*), the palettes that come with it (high contrast dark and light, Ocean, Amethyst, Sand, one for each season and feast, and *Seasonal*, which follows the calendar) or a theme of your own copied to `config/playguard/themes/` on the SD card, applied at once: a file, or a folder with pictures (a background behind every screen, a logo, the loading screen's picture, decorations, particles that drift only when *Visual effects* allows movement). Each row of the list shows the palette's colours and its motif. How to write one: [themes.md](themes.md).
   - **Same look as the other Boréale homebrews** (on by default): the language, the theme, the text size and the visual effects are shared with the other Boréale homebrews on the console (`config/boreale/prefs.conf`). At start-up PlayGuard takes the ones another homebrew chose, and a change made here reaches the others when they next start. Off, PlayGuard keeps its own.
-  - **Start on**, just above the intro: the tab PlayGuard opens on (*Today* by default; a value this version does not know falls back to *Today*).
+  - **Start on**, under the sidebar: the tab PlayGuard opens on (*Today* by default; a value this version does not know falls back to *Today*).
   - **Seasonal decor** (on by default): from 1 to 28 December, a garland of lights along the top, firs along the bottom, snow and a sleigh over the screens, and a greeting on 24, 25 and 26 December. Off, the screens stay plain whatever the day.
   - **Start on the child screen**: PlayGuard opens on the child screen (*The child screen*), off by default; the parent comes in with Ⓐ and the PIN.
   - **The intro** at start-up: the loading screen (its icon with the ring turning, the bar, Cadran's dial on the right) for 2 seconds (on by default; Ⓐ *Skip* ends it, Ⓑ *Quit* closes PlayGuard, both named in the hints; off, PlayGuard opens as soon as it is ready).
-- The messages it shows:
-  - The kinds of notifications (see [above](#how-entries-behave)).
-  - A **monthly reminder to support PlayGuard** (on by default, never in the first month nor right after an update; *Don't show again* on the reminder or this switch turns it off for good, updates included).
+  - **A monthly reminder to support PlayGuard** (under the seasonal decor) (on by default, never in the first month nor right after an update; *Don't show again* on the reminder or this switch turns it off for good, updates included).
+- The messages it shows: the kinds of notifications (see [above](#how-entries-behave)).
 - A setting that shapes one feature sits with it: extra time in *Play timer*, turning parental controls back on in *Security*, the clock check in *Play timer › Network clock*. The change history and the backups have their tab, [History](#history--what-playguard-changed-and-the-backups); how it updates, *First steps* and *Help & diagnostics* are in *About*; the remote link, the optional modules and the other Boréale homebrews in *Boréale*.
 
 ## About
@@ -557,7 +556,7 @@ The *Homebrews* section of the *Boréale* tab lists the homebrews of the Boréal
 
 ### Help & diagnostics
 
-Under *Help*: *First steps*, then *Help & diagnostics ›*, a screen of its own:
+Under *Help*: *Help & diagnostics ›*, a screen of its own (and *Developer ›* in developer mode):
 
 - **Getting started**: *First steps* and *Send a report…* (with what it does under them).
 - **First steps** opens the guide again (with an *Unlink the companion app* step while linked, a *Turn the "Time's up" alarm back on* step while it is off, a *Protect PlayGuard* step once a PIN is set — the *Protect PlayGuard with the PIN* choice —, and a switch to stop it coming up at start-up). Below *Close*, *Support PlayGuard* shows the funding QR codes.
