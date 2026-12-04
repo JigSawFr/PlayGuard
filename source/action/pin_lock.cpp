@@ -1,6 +1,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "action/pin_lock.hpp"
 #include "kit_text.hpp"
+#include "util/perf.hpp"
 
 #include <aurore.hpp>
 #include <chrono>
@@ -112,7 +113,11 @@ bool at_start()
 
 bool ask()
 {
-    const Result rc = pctl_ask_pin();
+    Result rc;
+    {
+        perf::Timed timed("PIN asked (pctl_ask_pin)");   // the diagnostic report's timings
+        rc = pctl_ask_pin();
+    }
     s_last_rc = rc;
     aurore::Logger::info("pctl_ask_pin returned 0x{:08X}", (unsigned)rc);
     klog::debug("pin", "PIN asked: {}", R_SUCCEEDED(rc) ? "entered" : (rc == NXM_RC_NO_PIN ? "none set" : "refused or cancelled"));

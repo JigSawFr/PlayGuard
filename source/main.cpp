@@ -34,6 +34,7 @@
 #include "action/crypto_flow.hpp"
 #include "action/aurore_hooks_flow.hpp"
 #include "action/frame_stats_flow.hpp"
+#include "util/perf.hpp"
 #include "action/fw_gate.hpp"
 #include "action/log_logic.hpp"
 #include "action/log_prefs_flow.hpp"
@@ -250,15 +251,21 @@ std::string system_line(const SysInfo& si)
 // stack (ui::replace_screen pops a lock or recovery screen).
 void show_first(aurore::Activity* first)
 {
+    // The loading scene ends here: its freezes are no longer set aside in the
+    // diagnostic report (kit perf::set_loading).
+    perf::set_loading(false);
+    aurore::Logger::debug("start-up: loading scene over, showing the first screen");
+    perf::Timed timed("First screen");   // the diagnostic report's timings
     aurore::Application::pushActivity(first, aurore::TransitionAnimation::NONE);
     MainActivity::open_child_if_asked();   // Preferences › Start on the child screen
     pt_log_flow::apply();   // Help & diagnostics › Developer › Record the play timer, when on (after fw_gate::prepare)
     frame_stats_flow::apply();  // Help & diagnostics › Developer › Frame statistics, when on
     aurore_hooks_flow::apply(); // the profiler's counters and the inspector's panel, in developer mode
     // Drawn when something changed, and once a second for what changes without
-    // saying so (config.json: redraw_on_demand). Not while the frame statistics
-    // run: they measure every frame.
-    aurore::Application::setRedrawOnDemand(config::get().redraw_on_demand && !frame_stats_flow::running());
+    // saying so (config.json: redraw_on_demand). The frame statistics count
+    // the frames drawn and skipped, so they no longer cut it.
+    aurore::Application::setRedrawOnDemand(config::get().redraw_on_demand);
+    aurore::Logger::debug("start-up: redraw on demand {}", config::get().redraw_on_demand ? "on" : "off");
     crypto_flow::apply();       // Help & diagnostics › Developer › Encryption: which AES and SHA-256 the sealed secrets run on
     log_prune_flow::run();  // the reports and crashes past the limits of About › Help & diagnostics
     mark_step(StartupStep_FirstScreen, "firstscreen");
@@ -663,6 +670,7 @@ int main(int argc, char* argv[])
     // (no fade: a frame at alpha 0 is a black one). The rest of the start-up
     // runs from the end of that first frame.
     auto* loading = new LoadingActivity();
+    perf::set_loading(true);   // ends in show_first
     aurore::Application::pushActivity(loading, aurore::TransitionAnimation::NONE);
     aurore::sync([loading]() { start(loading); });
 
