@@ -34,6 +34,7 @@
 #include "action/crypto_flow.hpp"
 #include "action/aurore_hooks_flow.hpp"
 #include "action/frame_stats_flow.hpp"
+#include "action/screen_name_logic.hpp"
 #include "util/perf.hpp"
 #include "action/fw_gate.hpp"
 #include "action/log_logic.hpp"
@@ -513,6 +514,14 @@ void trace_screens()
         }
         last_top = top;
         last_depth = stack.size();
+        // Developer › Frame statistics: the screen on top by its name (the main
+        // screen goes by its tab).
+        if (top) {
+            const std::string name = dynamic_cast<MainActivity*>(top)
+                                         ? TabBase::shown_screen()
+                                         : screen_name_logic::activity_screen(readable_type(typeid(*top).name()));
+            if (!name.empty()) frame_stats_flow::set_screen(name);
+        }
     }
     for (aurore::Activity* a : stack) {
         auto* main = dynamic_cast<MainActivity*>(a);
