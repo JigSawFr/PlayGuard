@@ -69,6 +69,12 @@ bool save_agent(const AgentSettings& s, std::string* error = nullptr);
 bool save_agent_log(const std::string& level, int max_kb, int keep_files, bool* changed = nullptr,
                     std::string* error = nullptr);
 
+// The agent's time server (agent.conf's ntp_server; Console › Clock, the
+// agent's screen): written only when it differs from what the file says, the
+// other keys kept. False, with `error`, when it could not be written, the name
+// is not valid or a newer version wrote the file; `changed` tells whether it was.
+bool save_agent_ntp(const std::string& host, bool* changed = nullptr, std::string* error = nullptr);
+
 // PlayGuard in the registry of the Boréale homebrews installed (bl_app.h),
 // so that the others know it is there: its version, and where its .nro is
 // from the SD card's root ("/switch/PlayGuard/PlayGuard.nro", app::self_path();

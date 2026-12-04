@@ -12,6 +12,7 @@
 #include "tab/clock_tab.hpp"
 #include "ui/play_ui.hpp"
 #include "util/agent_latest.hpp"
+#include "action/ntp_pick_flow.hpp"
 #include "util/config.hpp"
 #include "util/ntp_client.hpp"
 #include "util/ntp_servers.hpp"
@@ -56,7 +57,7 @@ void at_start()
                reading.clock_server.empty() ? ntp::default_server_for_console() : reading.clock_server);
         return;
     }
-    const std::string server = cfg.ntp_server.empty() ? ntp::default_server_for_console() : cfg.ntp_server;
+    const std::string server = ntp_pick::current_server();
     ui::in_background("clock check", [server]() {
         const ntp::Reply reply = ntp::fetch(server, 2500, 2, ui::quitting);
         if (ui::quitting()) return;

@@ -30,9 +30,7 @@ struct Config : kit_settings::Settings
         if (const char* off = std::getenv("PLAYGUARD_SIM_NO_DAILY"); off && *off == '1') update_daily = false;
 #endif
     }
-    // The look, the update settings, the logs kept and the support reminder: kit_settings::Settings.
-    std::string ntp_server;            // empty: pick from the console region
-    std::vector<std::string> custom_servers;
+    // The look, the update settings, the logs kept, the time server (ntp_server, custom_servers) and the support reminder: kit_settings::Settings.
     bool advanced = false;             // show debug-class play-timer actions
     bool auto_relock = true;           // lock again right after a change that needed an unlock
     bool dev_mode = false;             // developer tools (7 presses on About > Version)

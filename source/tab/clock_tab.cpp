@@ -13,7 +13,7 @@
 
 #include "action/clock_logic.hpp"
 #include "action/nintendo_dns.hpp"
-#include "action/ntp_pick.hpp"
+#include "action/ntp_pick_flow.hpp"
 #include "action/notices.hpp"
 #include "action/offline_clock_logic.hpp"
 #include "app.hpp"
@@ -25,7 +25,6 @@
 #include "util/perf.hpp"
 
 using namespace aurore::literals;
-using ntp_pick::find_region;
 using ntp_pick::host_icon;
 using ntp_pick::region_icon;
 using ntp_pick::region_label;
@@ -67,8 +66,8 @@ ClockTab::ClockTab()
         ui::save_config();
     });
 
-    this->server = clock_flow::current_server();
-    this->region_id = find_region(this->server);
+    this->server = ntp_pick::current_server();
+    this->region_id = ntp::region_of(this->server);
 
     // A state of System Settings, which an application cannot open: say where it is.
     autosync->registerClickAction([](aurore::View*) {
@@ -265,7 +264,7 @@ void ClockTab::choose_region()
     for (const std::string& region_key : ids) icons.push_back(region_icon(region_key));
     int selected = (int)(std::find(ids.begin(), ids.end(), this->region_id) - ids.begin());
     if (selected >= (int)ids.size()) selected = 0;
-    ui::pick("playguard/clock/region"_i18n, labels, selected, [this, ids](int index) {
+    ui::pick("kit/clock/region"_i18n, labels, selected, [this, ids](int index) {
         const std::string region_key = ids[index];
         if (region_key == "custom") {
             this->set_server(config::get().custom_servers.front(), region_key);
@@ -288,7 +287,7 @@ void ClockTab::choose_server()
     if (selected >= (int)hosts.size()) selected = 0;
     std::vector<std::string> icons;
     for (const std::string& h : hosts) icons.push_back(host_icon(h));
-    ui::pick("playguard/clock/server"_i18n, hosts, selected, [this, hosts](int index) {
+    ui::pick("kit/clock/server"_i18n, hosts, selected, [this, hosts](int index) {
         this->set_server(hosts[index], this->region_id);
     }, true, {}, icons);
 }
@@ -304,7 +303,7 @@ void ClockTab::enter_custom()
         std::erase(servers, host);
         servers.insert(servers.begin(), host);
         if (servers.size() > 10) servers.resize(10);
-        this->set_server(host, find_region(host));
+        this->set_server(host, ntp::region_of(host));
     });
 }
 

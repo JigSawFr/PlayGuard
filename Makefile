@@ -251,7 +251,6 @@ sys_updates_sim_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source -Isource/core
 agent_latest_SRC   := $(KIT)/util/paths.cpp source/util/agent_latest.cpp tests/agent_latest/test.cpp
 agent_latest_CSRC  := library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
 agent_latest_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
-ntp_servers_SRC   := source/util/ntp_servers.cpp tests/ntp_servers/test.cpp
 dns_hosts_SRC   := source/util/dns_hosts.cpp tests/dns_hosts/test.cpp
 app_build_SRC   := source/util/app_build.cpp tests/app_build/test.cpp
 sys_notes_SRC   := $(KIT)/util/date.cpp $(C)/util/safe_text.cpp $(C)/util/markdown.cpp $(KIT)/util/update.cpp source/util/sys_updates.cpp source/util/sys_notes.cpp tests/sys_notes/test.cpp

@@ -367,8 +367,6 @@ DYNAMIC_KEYS = {
     "history/filters/": numbers(enum_count("source/action/history_logic.hpp", "Filter")),
     # The code's lists (the days, months, languages, themes, text sizes and
     # sidebars are Aurore's Cadran's, in its own cadran.json).
-    "clock/region_names/": re.findall(r'^\s*\{\s*"(\w+)",\s*\{', read(f"{ROOT}/source/util/ntp_servers.cpp"), re.M) +
-    ["custom"],   # clock_tab.cpp: the servers the parent typed
     "games/group_note/": returned_by("source/action/game_check_text.cpp", "category_key"),
     "games/groups/": returned_by("source/action/game_check_text.cpp", "category_key"),
     "games/issues/": issue_suffixes(),

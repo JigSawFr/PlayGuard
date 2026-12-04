@@ -16,6 +16,7 @@
 #include "action/history_flow.hpp"
 #include "action/offline_clock_logic.hpp"
 #include "ui/play_ui.hpp"
+#include "action/ntp_pick_flow.hpp"
 #include "util/config.hpp"
 #include "util/diagnostics.hpp"
 #include "util/ntp_client.hpp"
@@ -127,12 +128,6 @@ aurore::Dialog* progress_dialog(const std::string& text, std::shared_ptr<std::at
     return dialog;
 }
 }   // namespace
-
-std::string current_server()
-{
-    const auto& cfg = config::get();
-    return cfg.ntp_server.empty() ? ntp::default_server_for_console() : cfg.ntp_server;
-}
 
 void measure(const std::string& server, std::function<void(const Measurement&)> done)
 {
@@ -352,7 +347,7 @@ void offer_console_clock(const Measurement& m, std::function<void()> done)
 void guided(std::function<void()> done)
 {
     if (ui::refuse_read_only()) return;
-    const std::string server = current_server();
+    const std::string server = ntp_pick::current_server();
     ui::confirm(aurore::getStr("playguard/clock/guided_body", server), "playguard/clock/guided_measure"_i18n, [server, done]() {
         aurore::sync([server, done]() {
             auto cancelled = std::make_shared<std::atomic<bool>>(false);

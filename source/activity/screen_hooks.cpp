@@ -347,6 +347,9 @@ void install_screen_hooks()
     a.save_agent_log = [](const std::string& level, int max_kb, int keep_files, bool* changed, std::string* error) {
         return sync_files::save_agent_log(level, max_kb, keep_files, changed, error);
     };
+    a.save_agent_ntp = [](const std::string& host, bool* changed, std::string* error) {
+        return sync_files::save_agent_ntp(host, changed, error);
+    };
     a.export_log = [](const std::vector<log_logic::Line>& shown) {
         table_export::Table t;
         t.title    = "PlayGuard — " + "playguard/sync/log"_i18n;

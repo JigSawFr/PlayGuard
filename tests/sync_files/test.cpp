@@ -411,6 +411,8 @@ static void test_agent()
     CHECK(!sync_files::save_agent(sync_files::AgentSettings{true, true, "pool.ntp.org"}, &err));
     CHECK(paths::read_file(file, text) && text == newer);
     bool changed = true;
+    CHECK(!sync_files::save_agent_ntp("fr.pool.ntp.org", &changed, &err) && !changed);
+    CHECK(paths::read_file(file, text) && text == newer);
     CHECK(!sync_files::save_agent_log("debug", 512, 3, &changed, &err) && !changed);
     CHECK(paths::read_file(file, text) && text == newer);
     std::remove(file.c_str());
@@ -430,6 +432,22 @@ static void test_agent()
     CHECK(sync_files::save_agent_log("nonsense", 100000, 0, &changed) && changed);
     CHECK(paths::read_file(file, text) && text.find("log_level=info\n") != std::string::npos &&
           text.find("log_max_kb=2048\n") != std::string::npos && text.find("log_keep_files=1\n") != std::string::npos);
+    std::remove(file.c_str());
+
+    // The agent's time server (Console › Clock): the server the file already
+    // says is not written again, a change keeps the other keys, an invalid
+    // name leaves the file as it is.
+    CHECK(sync_files::save_agent_ntp("pool.ntp.org", &changed) && !changed);
+    CHECK(!paths::read_file(file, text));
+    CHECK(paths::atomic_write(file, "schema=2\ncheck_clock=0\nfuture_key=7\n"));
+    CHECK(sync_files::save_agent_ntp("fr.pool.ntp.org", &changed) && changed);
+    CHECK(sync_files::load_agent().ntp_server == "fr.pool.ntp.org");
+    CHECK(paths::read_file(file, text) && text.find("ntp_server=fr.pool.ntp.org\n") != std::string::npos &&
+          text.find("check_clock=0\n") != std::string::npos && text.find("future_key=7\n") != std::string::npos);
+    CHECK(sync_files::save_agent_ntp("fr.pool.ntp.org", &changed) && !changed);
+    const std::string before = text;
+    CHECK(!sync_files::save_agent_ntp("bad host name", &changed, &err) && !changed && !err.empty());
+    CHECK(paths::read_file(file, text) && text == before);
     std::remove(file.c_str());
 }
 
