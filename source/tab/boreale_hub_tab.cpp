@@ -2,6 +2,8 @@
 #include "tab/boreale_hub_tab.hpp"
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
+#include <chrono>
+#include <memory>
 
 #include "action/agent_manage_flow.hpp"
 #include "action/agent_update.hpp"
@@ -112,9 +114,43 @@ aurore::DetailCell* BorealeHubTab::homebrew_cell(const boreale_apps_logic::App& 
     return cell;
 }
 
+namespace
+{
+struct PrefetchedApps
+{
+    std::vector<boreale_apps_logic::App> apps;
+    std::chrono::steady_clock::time_point at;
+};
+std::shared_ptr<PrefetchedApps> s_prefetched;   // main thread only
+}   // namespace
+
+void BorealeHubTab::prefetch_apps(std::function<void()> done)
+{
+    ui::in_background("homebrews list", [done]() {
+        auto read = std::make_shared<PrefetchedApps>();
+        const auto start = std::chrono::steady_clock::now();
+        read->apps = boreale_apps_logic::installed(paths::sd_root());
+        read->at   = std::chrono::steady_clock::now();
+        aurore::Logger::debug("hub: {} homebrew(s) listed in {:.1f} ms", read->apps.size(),
+                              std::chrono::duration<double, std::milli>(read->at - start).count());
+        if (ui::quitting()) return;
+        aurore::sync([read, done]() {
+            s_prefetched = read;
+            done();
+        });
+    });
+}
+
 void BorealeHubTab::refresh_homebrews()
 {
-    const auto apps = boreale_apps_logic::installed(paths::sd_root());
+    std::vector<boreale_apps_logic::App> apps;
+    if (s_prefetched && std::chrono::steady_clock::now() - s_prefetched->at < std::chrono::seconds(30)) {
+        apps = std::move(s_prefetched->apps);
+        aurore::Logger::verbose("hub: list taken from the start-up reading");
+    } else {
+        apps = boreale_apps_logic::installed(paths::sd_root());
+    }
+    s_prefetched.reset();   // used, or too old
     // Built again only when it changed (each time the screen comes back,
     // after a dialog too: the focus stays where it was).
     std::string now;

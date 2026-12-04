@@ -87,10 +87,11 @@ std::string restart_path()
 
 // The module was updated and the console has not restarted since (the old
 // one still runs at boot until then): an entry to do until it has.
-// `updated`: just now, whether or not the marker could be written.
-void note_restart(bool updated = false)
+// `pending`: the marker is there, or the module was updated just now (whether
+// or not the marker could be written). The marker is read by scan_version().
+void note_restart(bool pending)
 {
-    if (!updated && !paths::exists_or_pending(restart_path())) {
+    if (!pending) {
         notices::clear("rescue_restart");
         return;
     }
@@ -134,21 +135,33 @@ bool outdated()
     return installed() && *revision() && installed_revision(nullptr) != revision();
 }
 
-void note_version()
+VersionScan scan_version()
 {
-    if (!installed() || !*revision()) {
+    VersionScan out;
+    out.installed = installed();
+    if (!out.installed || !*revision()) return out;
+    out.restart_pending = paths::exists_or_pending(restart_path());
+    out.revision        = installed_revision(&out.version);
+    out.bundled         = bundled();
+    return out;
+}
+
+void note_version() { note_version(scan_version()); }
+
+void note_version(const VersionScan& found)
+{
+    if (!found.installed || !*revision()) {
         notices::clear("rescue_old");
         notices::clear("rescue_restart");
         return;
     }
-    note_restart();
-    std::string version;
-    const std::string rev = installed_revision(&version);
-    if (rev == revision()) {
+    note_restart(found.restart_pending);
+    const std::string& version = found.version;
+    if (found.revision == revision()) {
         notices::clear("rescue_old");
         return;
     }
-    if (!bundled()) {
+    if (!found.bundled) {
         const std::string detail = version.empty()
             ? aurore::getStr("playguard/notices/rescue_unknown", app::version())
             : aurore::getStr("playguard/notices/rescue_old_detail", version, app::version());

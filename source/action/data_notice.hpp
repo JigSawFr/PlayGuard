@@ -7,6 +7,11 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include <cstddef>
+
+#include "util/config.hpp"
+#include "util/history.hpp"
+
 namespace data_notice
 {
 
@@ -16,8 +21,23 @@ void rescue_unreadable();
 // at once when that is past.
 void history_put_aside();
 
-// MainActivity, once per start: puts a damaged history aside now
-// (history::check), then shows what was found, if anything.
-void at_start();
+// What the start-up found in the files, read off the UI thread (scan) and
+// shown on it (at_start).
+struct Scan
+{
+    config::Loaded cfg     = config::Loaded::Missing;
+    history::Damage hist   = history::Damage::None;
+    size_t          entries = 0;   // the history's, counted by the same reading
+    bool            newer_config = false, newer_state = false, newer_history = false, newer_forwarders = false;
+};
+
+// MainActivity, once per start, on a task of its own (it reads the SD card):
+// puts a damaged history aside now (history::check) and reads the "written by
+// a newer PlayGuard" marks. Touches no screen and no notice.
+Scan scan();
+
+// MainActivity, once per start, on the UI thread: shows what `scanned` says, if
+// anything.
+void at_start(const Scan& scanned);
 
 }   // namespace data_notice

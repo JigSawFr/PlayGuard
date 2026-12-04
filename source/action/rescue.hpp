@@ -59,6 +59,19 @@ std::string installed_version();
 // module has run (it removes RESCUE_RESTART_PATH at boot).
 void note_version();
 
+// What note_version reads from the SD card, so that a task of its own can read
+// it and the notice be set after, on the UI thread.
+struct VersionScan
+{
+    bool        installed       = false;
+    bool        restart_pending = false;   // updated, the console not restarted since
+    bool        bundled         = false;
+    std::string version;                   // the PlayGuard the module came with, "" when unknown
+    std::string revision;                  // "" when there is none
+};
+VersionScan scan_version();
+void note_version(const VersionScan& found);
+
 // Whether this build carries its module (romfs:/sysmodules/rescue/, the one
 // Console › Optional modules installs: Switch builds; the desktop one does not).
 bool bundled();

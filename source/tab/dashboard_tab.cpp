@@ -262,13 +262,19 @@ void DashboardTab::refresh()
 
     // Every 5 s: one pctl session with only what this screen shows, and the
     // network clock's accuracy flag alone.
+    // Each reading timed on its own: the cold first refresh (125 ms on the
+    // console) is not told apart otherwise.
     PctlStatus s;
-    pctl_overview_fetch(&s, &this->pt);
-    const PtState& timer = this->pt;
     bool network_accurate = false;
-    const Result network_rc = time_network_accuracy(&network_accurate);
+    Result network_rc = 0;
     SysInfo si;
-    sysinfo_get(&si);
+    {
+        perf::Timed t("Overview: console readings");
+        pctl_overview_fetch(&s, &this->pt);
+        network_rc = time_network_accuracy(&network_accurate);
+        sysinfo_get(&si);
+    }
+    const PtState& timer = this->pt;
 
     ui::note_unlocked(s.temp_unlocked_ok, s.temp_unlocked);
     // Paused for the parent here: the day as it is for the child.
@@ -276,16 +282,28 @@ void DashboardTab::refresh()
     const bool unlocked = s.temp_unlocked_ok && s.temp_unlocked;
     const bool has_pin  = s.pin_length_ok && s.pin_length > 0;
 
-    const TodayLog log = read_today_log();
+    TodayLog log;
+    {
+        perf::Timed t("Overview: today's log");
+        log = read_today_log();
+    }
 
     // Changes seen outside PlayGuard, and whether the console counts at all.
-    outside_watch::observe(timer);
-    outside_watch::observe_accounts();   // once per run; flagged in the Activity tab
-    const std::vector<std::string> outside_notes = outside_watch::notice_lines();
-    const bool stalled = timer_health::observe(timer);
-    // The same readings for the notification bell.
-    notices::note_timer_stalled(stalled);
-    notices::refresh_status(s, timer, si, network_rc, network_accurate);
+    std::vector<std::string> outside_notes;
+    bool stalled = false;
+    {
+        perf::Timed t("Overview: outside watch");
+        outside_watch::observe(timer);
+        outside_watch::observe_accounts();   // once per run; flagged in the Activity tab
+        outside_notes = outside_watch::notice_lines();
+        stalled = timer_health::observe(timer);
+    }
+    {
+        perf::Timed t("Overview: bell");
+        // The same readings for the notification bell.
+        notices::note_timer_stalled(stalled);
+        notices::refresh_status(s, timer, si, network_rc, network_accurate);
+    }
 
     this->status = s;
     this->sys = si;

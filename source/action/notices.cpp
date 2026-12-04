@@ -95,16 +95,27 @@ void changed()
 // sweep, the listeners told when it changed.
 int s_others = 0;
 
-void count_others()
+// The count itself reads the other homebrews' files: not on the UI thread at
+// start-up (read_others), where only its result is applied.
+int read_others(bool enabled, const std::string& locale)
 {
     int count = 0;
-    if (config::get().notices_others)
-        for (const auto& other : shared_bell_logic::others(paths::sd_root(), aurore::Application::getLocale(),
-                                                           (int64_t)std::time(nullptr)))
+    if (enabled)
+        for (const auto& other : shared_bell_logic::others(paths::sd_root(), locale, (int64_t)std::time(nullptr)))
             for (const auto& n : other.notices) count += n.attention;
+    return count;
+}
+
+void apply_others(int count)
+{
     if (count == s_others) return;
     s_others = count;
     tell_listeners();
+}
+
+void count_others()
+{
+    apply_others(read_others(config::get().notices_others, aurore::Application::getLocale()));
 }
 
 std::string open_label(const char* tab)
@@ -610,20 +621,36 @@ void note_timer_stalled(bool stalled)
            "playguard/play_timer/not_counting"_i18n, open_label("play_timer"), []() { open_tab(ui::tab::play_timer); });
 }
 
-void note_crash()
+StartScan scan_start(bool others_enabled, const std::string& crash_seen)
 {
+    StartScan out;
     const std::vector<std::string> crashes = log_files::list(paths::crashes_dir(), log_files::CRASH);
-    if (crashes.empty()) return;
+    if (!crashes.empty()) {
+        out.newest = crashes.front();
+        // The file's line: when, the version, what was thrown; only for a
+        // crash that will be told about.
+        if (out.newest != crash_seen && !crash_seen.empty()) {
+            std::string text;
+            if (paths::read_file(paths::crashes_dir() + "/" + out.newest, text)) out.crash_line = text.substr(0, text.find('\n'));
+        }
+    }
+    out.others = read_others(others_enabled, aurore::Application::getLocale());
+    aurore::Logger::debug("notices: start-up reading done ({} crash files, newest '{}', {} entries to do elsewhere)",
+                          crashes.size(), out.newest, out.others);
+    return out;
+}
+
+void note_crash(const StartScan& found)
+{
+    if (found.newest.empty()) return;
     auto& cfg = config::get();
-    const std::string newest = crashes.front();
+    const std::string newest = found.newest;
     if (newest == cfg.crash_seen) return;
     const bool first = cfg.crash_seen.empty();
     cfg.crash_seen = newest;
     ui::save_config();
     if (first) return;
-    // The file's line: when, the version, what was thrown.
-    std::string text;
-    if (paths::read_file(paths::crashes_dir() + "/" + newest, text)) text = text.substr(0, text.find('\n'));
+    const std::string text = found.crash_line;
     set("crash", Level::Info, "playguard/notices/crash"_i18n, text, "cadran/notices/send_report"_i18n, []() {
         dismiss("crash");
         upload_flow::choose();
@@ -674,10 +701,10 @@ void sweep()
     count_others();
 }
 
-void publish()
+void publish(const StartScan& found)
 {
     write_shared_bell();
-    count_others();
+    apply_others(found.others);
 }
 
 void open_tab(int position, const std::string& row)

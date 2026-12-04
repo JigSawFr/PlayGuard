@@ -36,6 +36,7 @@
 #include "activity/notices_activity.hpp"
 #include "activity/onboarding_activity.hpp"
 #include "app.hpp"
+#include "tab/boreale_hub_tab.hpp"
 #include "tab/tab_base.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
@@ -318,14 +319,41 @@ void MainActivity::start_steps()
         if (OnboardingActivity::wanted_at_start() && ui::claim_start_screen("first steps"))
             aurore::sync([]() { aurore::Application::pushActivity(new OnboardingActivity()); });
     } });
-    steps->push_back({ "Start-up: data notices", []() {
-        // Settings, history or a recovery report found damaged, a build gone
-        // back from: in the notification bell.
-        data_notice::at_start();
-        rollback_flow::note_went_back();
-        notices::note_crash();
-        notices::publish();
-        rescue::note_version();
+    // Settings, history or a recovery report found damaged, a build gone back
+    // from, a crash since the last start, the recovery module's version, what
+    // the other homebrews have to do: in the notification bell. The files are
+    // read on a task of their own (a tenth of a second or more on a cold SD
+    // card), the notices set after, on the main thread.
+    steps->push_back({ "Start-up: data notices", nullptr, [](std::function<void()> finish) {
+        const bool others_enabled = config::get().notices_others;
+        const std::string crash_seen = config::get().crash_seen;
+        ui::in_background("data notices", [finish, others_enabled, crash_seen]() {
+            const auto start = std::chrono::steady_clock::now();
+            struct Read
+            {
+                data_notice::Scan data;
+                notices::StartScan bell;
+                rescue::VersionScan rescue;
+            };
+            auto read = std::make_shared<Read>();
+            read->data   = data_notice::scan();
+            read->bell   = notices::scan_start(others_enabled, crash_seen);
+            read->rescue = rescue::scan_version();
+            aurore::Logger::debug("start-up: data notices read in {:.1f} ms",
+                                  std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count());
+            if (ui::quitting()) return;
+            aurore::sync([finish, read]() {
+                {
+                    perf::Timed timed("Start-up: data notices shown");
+                    data_notice::at_start(read->data);
+                    rollback_flow::note_went_back();
+                    notices::note_crash(read->bell);
+                    notices::publish(read->bell);
+                    rescue::note_version(read->rescue);
+                }
+                finish();
+            });
+        });
     } });
     // The HOME menu is read on a task of its own (a second or more with many
     // games), then the homebrew menu's lock and the forwarders made here (the
@@ -336,6 +364,11 @@ void MainActivity::start_steps()
     steps->push_back({ "Start-up: homebrew menu", []() {
         hbmenu_lock::at_start([]() { aurore::Application::pushActivity(new ForwardersActivity()); });
         forwarder_flow::release_home_menu();
+    } });
+    // The Boréale tab's list of homebrews, read now on a task of its own: its
+    // first refresh only copies it.
+    steps->push_back({ "Start-up: homebrews list", nullptr, [](std::function<void()> finish) {
+        BorealeHubTab::prefetch_apps(std::move(finish));
     } });
     steps->push_back({ "Start-up: DNS.mitm", []() { nintendo_dns::at_start(); } });
     steps->push_back({ "Start-up: reminders", [this]() {
