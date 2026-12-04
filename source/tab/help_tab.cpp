@@ -5,6 +5,7 @@
 
 #include "activity/onboarding_activity.hpp"
 #include "kit_text.hpp"
+#include "ui/inline_box.hpp"
 #include "ui/play_ui.hpp"
 
 using namespace aurore::literals;
@@ -24,6 +25,7 @@ HelpTab::HelpTab()
     });
     column->addView(first_steps);
     help_rows::add_diagnostics(column, rows, this->refresher());
+    ui::inline_box(column);   // its lines join the screen's column, so that the list dresses them
 
     std::vector<std::pair<const char*, const char*>> icons = { { "hp_first_steps", "sparkle" }, { help_rows::ID_UPLOAD, "upload" } };
     for (const auto& i : help_rows::ICONS) icons.emplace_back(i.id, i.icon);
