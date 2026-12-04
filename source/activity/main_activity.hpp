@@ -20,7 +20,7 @@ class MainActivity : public aurore::Activity
 
     // "PlayGuard", and the header's pill again (temporarily unlocked and
     // read-only say so on every tab: view/title_state).
-    void update_title(const aurore::View* just_opened = nullptr);
+    void update_title();
 
     // Shows tab `position` (ui::tab) and focuses its content: the view
     // with id `row` when given and shown, else its first one.
