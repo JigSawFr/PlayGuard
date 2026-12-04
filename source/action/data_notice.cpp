@@ -48,7 +48,24 @@ void history_put_aside()
     });
 }
 
-void at_start()
+Scan scan()
+{
+    Scan out;
+    out.cfg = config::loaded();
+    // Before the entry below, which would otherwise put it aside on its own.
+    // Not while a change is being written to it (ui::write_later).
+    ui::settle_writes("history");
+    out.hist             = history::check(&out.entries);
+    out.newer_config     = config::shared_newer();
+    out.newer_state      = config::state_newer();
+    out.newer_history    = history::written_by_newer();
+    out.newer_forwarders = forwarders::written_by_newer();
+    aurore::Logger::debug("data: files read for the notices (config {}, history {} entries, damage {})",
+                          (int)out.cfg, out.entries, (int)out.hist);
+    return out;
+}
+
+void at_start(const Scan& scanned)
 {
     if (s_started) return;
     s_started = true;
@@ -59,17 +76,13 @@ void at_start()
         found = true;
     };
 
-    const config::Loaded cfg = config::loaded();
+    const config::Loaded cfg = scanned.cfg;
     if (cfg == config::Loaded::PutAside) add("data_config", false, "playguard/data_notice/config_reset"_i18n);
     else if (cfg == config::Loaded::Stuck) add("data_config", true, "playguard/data_notice/config_stuck"_i18n);
 
-    // Before the entry below, which would otherwise put it aside on its own.
-    // Not while a change is being written to it (ui::write_later).
-    ui::settle_writes("history");
-    size_t entries = 0;
-    const history::Damage hist = history::check(&entries);
+    const history::Damage hist = scanned.hist;
     // The same reading counts them for the History tab.
-    history_flow::counted(entries);
+    history_flow::counted(scanned.entries);
     if (hist == history::Damage::PutAside || s_history) add("data_history", false, "playguard/data_notice/history_reset"_i18n);
     else if (hist == history::Damage::Stuck) add("data_history", true, "playguard/data_notice/history_stuck"_i18n);
     if (s_rescue) add("data_rescue", false, "playguard/data_notice/rescue_unreadable"_i18n);
@@ -82,10 +95,10 @@ void at_start()
         if (!newer.empty()) newer += ", ";
         newer += file;
     };
-    name(config::shared_newer(), "config.json");
-    name(config::state_newer(), "state.json");
-    name(history::written_by_newer(), "history.json");
-    name(forwarders::written_by_newer(), "forwarders.json");
+    name(scanned.newer_config, "config.json");
+    name(scanned.newer_state, "state.json");
+    name(scanned.newer_history, "history.json");
+    name(scanned.newer_forwarders, "forwarders.json");
     if (!newer.empty()) {
         add("data_newer", false, aurore::getStr("playguard/data_notice/newer", newer));
         aurore::Logger::warning("data: written by a newer PlayGuard, left as they are ({})", newer);

@@ -19,6 +19,12 @@ class BorealeHubTab : public TabBase
     BorealeHubTab();
     static aurore::View* create();
 
+    // At start-up, on a task of its own: reads the homebrews' list (the SD
+    // card's /config/boreale/apps, a tenth of a second when cold), so that the
+    // tab's first refresh copies it instead of reading it on the UI thread.
+    // Used once, within half a minute; later refreshes read it as before (warm).
+    static void prefetch_apps(std::function<void()> done);
+
   protected:
     void refresh() override;
 

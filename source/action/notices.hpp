@@ -101,16 +101,31 @@ void sweep();
 // seconds: the main screen's minute timer.
 void sweep_if_stale();
 
-// MainActivity, once per start: a crash file newer than the last one told
-// about (PlayGuard closed unexpectedly since). The first start with this
-// only remembers the newest, so an old crash is not told as new.
-void note_crash();
+// What the start-up reads from the SD card for the bell: the newest crash
+// file (and its first line, when it will be told about) and the entries the
+// other Boréale homebrews have to do.
+struct StartScan
+{
+    std::string newest;       // "" when there is no crash file
+    std::string crash_line;   // its first line, "" when it will not be told about
+    int         others = 0;
+};
 
-// MainActivity, once per start: the bell written for the other Boréale
-// homebrews (sd:/config/boreale/notices/playguard.json), as it is now,
-// even when nothing changes after it (what the last start left goes). It is
-// written again at each change of what the bell shows.
-void publish();
+// MainActivity, once per start, on a task of its own (it reads the SD card):
+// touches no notice and no setting. `others_enabled` and `crash_seen` are
+// config's, read by the caller on the UI thread.
+StartScan scan_start(bool others_enabled, const std::string& crash_seen);
+
+// MainActivity, once per start, on the UI thread: a crash file newer than the
+// last one told about (PlayGuard closed unexpectedly since). The first start
+// with this only remembers the newest, so an old crash is not told as new.
+void note_crash(const StartScan& found);
+
+// MainActivity, once per start, on the UI thread: the bell written for the
+// other Boréale homebrews (sd:/config/boreale/notices/playguard.json), as it
+// is now, even when nothing changes after it (what the last start left
+// goes). It is written again at each change of what the bell shows.
+void publish(const StartScan& found);
 
 // A file PlayGuard could not write to the SD card (`what`: "config",
 // "history"), or wrote again after that (`ok`): an entry to do until then.
