@@ -187,7 +187,7 @@ gamecheck_SRC   := source/core/gamecheck.c source/core/gamecheck_rules.c $(KIT)/
 gamecheck_FLAGS := -std=gnu11 -DNX_HOST_TEST -Itests/gamecheck -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 gamecheck_LIBS  := -lz
 console_info_SRC   := $(PG)/core/console_info_pure.c tests/console_info/test.c
-console_info_FLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+console_info_FLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -Ilibrary/boreale-link/source
 rescue_SRC   := $(PG)/core/rescue.c tests/rescue/test.c
 rescue_FLAGS := -std=c11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 gate_screen_SRC   := source/core/gate_screen.c source/core/gate_text.c extern/stb/pg_stb.c tests/gate_screen/test.c
