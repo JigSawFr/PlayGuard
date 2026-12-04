@@ -27,6 +27,7 @@
 #include "ui/play_ui.hpp"
 #include "util/forwarders.hpp"
 #include "util/paths.hpp"
+#include "util/perf.hpp"
 #include "util/rescue_page.hpp"
 #include "util/pctl_ops_c.hpp"
 
@@ -393,10 +394,21 @@ void forwarder_notices()
 void at_start(std::function<void()> open)
 {
     s_open = open;
-    take_report(open);
-    tell_refusals(forwarder_flow::at_start());
+    // One timing per call: the step's total hid which one was slow.
+    {
+        perf::Timed timed("hbmenu lock: sysmodule report");
+        take_report(open);
+    }
+    {
+        perf::Timed timed("hbmenu lock: gate and refusals");
+        tell_refusals(forwarder_flow::at_start());
+    }
     // Many more refused PINs this week than the week before: the bell, its week a press away.
-    const std::string climb = forwarder_flow::week_climb();
+    std::string climb;
+    {
+        perf::Timed timed("hbmenu lock: week climb");
+        climb = forwarder_flow::week_climb();
+    }
     if (climb.empty()) notices::clear("gate_climb");
     else
         notices::set("gate_climb", notices::Level::Info, "playguard/forwarders/climb_title"_i18n, climb,
@@ -420,7 +432,12 @@ void at_start(std::function<void()> open)
         notices::clear("forwarder_gone");
         return;
     }
-    const std::vector<forwarders_logic::Row> rows = forwarder_flow::rows();
+    std::vector<forwarders_logic::Row> rows;
+    {
+        perf::Timed timed("hbmenu lock: forwarder rows");
+        rows = forwarder_flow::rows();
+    }
+    aurore::Logger::debug("hbmenu lock: {} forwarder(s) on the HOME menu check", rows.size());
 
     // Made here, no longer on the HOME menu (deleted in System Settings):
     // recorded once, told while it lasts.
