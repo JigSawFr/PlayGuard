@@ -8,6 +8,7 @@
 #include "kit_text.hpp"
 #include "tab/dev_tab.hpp"
 #include "tab/help_tab.hpp"
+#include "ui/inline_box.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "view/made_in_france.hpp"
@@ -54,6 +55,7 @@ AboutTab::AboutTab()
     // The hero first, then the updates (the XML's box), Help, the credits and Support.
     about.add_hero(column);
     updates = updates_rows::add(updates_box, this->refresher());
+    ui::inline_box(updates_box);   // its lines join the column, so that the list dresses them as the others
     about.add_help(column);
     about.add_credits(column);
     about.add_support(column);

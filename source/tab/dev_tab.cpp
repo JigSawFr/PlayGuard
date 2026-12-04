@@ -21,6 +21,7 @@
 #include "app.hpp"
 #include "kit_text.hpp"
 #include "core/sysinfo.h"
+#include "ui/inline_box.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/diagnostics.hpp"
@@ -67,6 +68,11 @@ DevTab::DevTab()
     rows.add_reports(reports_box);
     rows.add_measures(measures_box);
     rows.add_build(build_box);
+    // Their lines join the screen's column, in order, so that the list dresses them as the others.
+    ui::inline_box(modes_box);
+    ui::inline_box(reports_box);
+    ui::inline_box(measures_box);
+    ui::inline_box(build_box);
     rows.bind_build_reading(build_id);   // the kit's Build line, in PlayGuard's tile list
     dev_pt_log->init("playguard/dev/pt_log"_i18n, config::get().pt_log, [](bool on) {
         config::get().pt_log = on;
