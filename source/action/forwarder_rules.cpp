@@ -22,6 +22,7 @@
 #include "util/forwarders.hpp"
 #include "util/gate_tally.hpp"
 #include "util/paths.hpp"
+#include "util/perf.hpp"
 
 using namespace aurore::literals;
 
@@ -360,14 +361,32 @@ std::string week_climb()
 std::vector<forwarders_logic::Refusals> at_start()
 {
     // The gate as this PlayGuard carries it, and the free hours, while a
-    // forwarder is protected.
+    // forwarder is protected: written on the card's queue (write_later), not
+    // on the UI thread, which only reads what the bell needs (take_log).
     bool any = false;
-    for (const forwarders::Made& m : forwarders::list()) any = any || m.pin;
-    if (any) {
-        gate_nro();
-        write_rules();
-        tidy_gates();
+    {
+        perf::Timed timed("forwarder at_start: list");
+        for (const forwarders::Made& m : forwarders::list()) any = any || m.pin;
     }
+    if (any) {
+        aurore::Logger::debug("forwarders: gate and rules written in the background");
+        ui::write_later(
+            "forwarder gate",
+            []() {
+                perf::Timed timed("forwarder gate files");
+                const Gate gate = gate_nro();
+                {
+                    perf::Timed t("write_rules");
+                    write_rules();
+                }
+                tidy_gates(gate.path);
+                aurore::Logger::info("forwarders: gate files up to date ({}{})", gate.path, gate.pinned ? ", pinned" : "");
+            },
+            "forwarder gate");
+    } else {
+        aurore::Logger::verbose("forwarders: none protected, nothing to write at start");
+    }
+    perf::Timed timed("forwarder at_start: take_log");
     return take_log();
 }
 

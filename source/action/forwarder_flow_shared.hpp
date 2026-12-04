@@ -47,8 +47,9 @@ struct Gate
     bool                       pinned = false;
 };
 Gate gate_nro();
-// The gate files PlayGuard wrote that no forwarder starts any more: gone.
-void tidy_gates();
+// The gate files PlayGuard wrote that no forwarder starts any more: gone
+// (`current`: the path gate_nro() gave, so it is not worked out again).
+void tidy_gates(const std::string& current);
 
 // Builds and installs `m` from its .nro; says how it went (`done_text`, the
 // change history's `kind`, nullptr for none), only when it fails with `quiet`. Protected with

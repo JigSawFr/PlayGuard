@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <format>
 #include <memory>
+#include <mutex>
 #include <aurore.hpp>
 
 #include <aurore/cadran/ui/cadran_modal.hpp>
@@ -103,48 +104,89 @@ bool assets_of(const std::string& sdmc, bool self, nro::Info& info, std::string&
 
 Gate gate_nro()
 {
+    // Worked out once per run: the romfs gate is read and hashed, the card's
+    // two copies compared with it, one time (two reads of the romfs file and
+    // four of the card cost over half a second at start-up). A later call
+    // gets the same answer as long as the pinned file is still there; one
+    // that went missing is written again. Called from the UI thread and from
+    // the start-up write (write_later), so one at a time.
+    static std::mutex lock;
+    static Gate       known;
+    static std::string known_file;   // the pinned file on the card
+    static bool       have = false;
+    std::lock_guard<std::mutex> guard(lock);
+    perf::Timed timed("gate_nro");
+    if (have && (!known.pinned || paths::file_exists(known_file))) {
+        aurore::Logger::verbose("forwarders: the gate is already known ({})", known.path);
+        return known;
+    }
     Gate g;
     std::string bundled;
-    if (paths::read_file(AURORE_ASSET("gate/gate.nro"), bundled) && !bundled.empty()) {
-        Sha256 h;
-        h.update(bundled);
-        g.sha256 = h.digest();
+    bool        read = false;
+    {
+        perf::Timed t("gate_nro: romfs read");
+        read = paths::read_file(AURORE_ASSET("gate/gate.nro"), bundled) && !bundled.empty();
+    }
+    if (read) {
+        {
+            perf::Timed t("gate_nro: sha256");
+            Sha256 h;
+            h.update(bundled);
+            g.sha256 = h.digest();
+        }
         std::string hex;
         for (size_t i = 0; i < 8; i++) hex += std::format("{:02x}", g.sha256[i]);
         const std::string pinned = paths::data_dir() + "/gate-" + hex + ".nro";
         const std::string plain = paths::data_dir() + "/" + GATE_NRO_NAME;
+        aurore::Logger::debug("forwarders: the bundled gate is {} bytes, {}", bundled.size(), hex);
         // Written when missing or not this one (a file changed on the card is
         // put back: the loader would refuse it).
         const auto put = [&bundled](const std::string& path, std::string* err) {
+            perf::Timed t("gate_nro: card file");
             std::string on_card;
-            return (paths::read_file(path, on_card) && on_card == bundled) ||
-                   (paths::ensure_dir(paths::data_dir()) && paths::atomic_write(path, bundled, err));
+            if (paths::read_file(path, on_card) && on_card == bundled) {
+                aurore::Logger::verbose("forwarders: {} is the bundled gate already", path);
+                return true;
+            }
+            aurore::Logger::debug("forwarders: {} written ({} bytes)", path, bundled.size());
+            return paths::ensure_dir(paths::data_dir()) && paths::atomic_write(path, bundled, err);
         };
         std::string err;
         if (put(pinned, &err)) {
             g.path = nro::sdmc_path(pinned);
             g.pinned = true;
             if (!put(plain, &err)) aurore::Logger::warning("forwarders: {} not written ({})", GATE_NRO_NAME, err);
+            known = g;
+            known_file = pinned;
+            have = true;
             return g;
         }
         aurore::Logger::warning("forwarders: the gate not written ({}): PlayGuard is the gate", err);
+    } else {
+        aurore::Logger::info("forwarders: this build carries no gate: PlayGuard is the gate");
     }
     g.path = self_nro();
+    // Not kept: the card may take the write next time.
     return g;
 }
 
-void tidy_gates()
+void tidy_gates(const std::string& current)
 {
-    const std::string current = gate_nro().path;
+    perf::Timed timed("tidy_gates");
     std::vector<std::string> used = { current };
     for (const forwarders::Made& m : forwarders::list())
         if (m.pin) used.push_back(m.gate);
+    int removed = 0;
     for (const std::string& f : paths::list_files(paths::data_dir(), ".nro")) {
         if (!f.starts_with("gate-")) continue;
         const std::string sdmc = nro::sdmc_path(paths::data_dir() + "/" + f);
         if (std::ranges::contains(used, sdmc)) continue;
-        if (std::remove((paths::data_dir() + "/" + f).c_str()) == 0) aurore::Logger::info("forwarders: {} no longer used", f);
+        if (std::remove((paths::data_dir() + "/" + f).c_str()) == 0) {
+            aurore::Logger::info("forwarders: {} no longer used", f);
+            removed++;
+        }
     }
+    aurore::Logger::debug("forwarders: {} gate file(s) removed, {} still used", removed, used.size());
 }
 
 // Builds and installs `m` from its .nro; says how it went (`done_text`, the
