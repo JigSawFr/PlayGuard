@@ -148,7 +148,7 @@ void lift_pause(const forwarders_logic::Row& row, std::function<void(bool)> done
 
 // The opening screen once a protected forwarder starts (GATE_WAIT_NAME,
 // read by the gate at each start): how long, in milliseconds (the gate's
-// GATE_WAIT_MS without the file); set; "2 s", or "Off" for 0.
+// GATE_WAIT_MS, as the intro, without the file); set; "2 s", "0.8 s", or "Off" for 0.
 unsigned launch_wait();
 void set_launch_wait(unsigned ms, std::function<void(bool)> done);
 std::string wait_label(unsigned ms);

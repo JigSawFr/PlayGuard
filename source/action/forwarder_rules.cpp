@@ -263,7 +263,10 @@ void set_launch_wait(unsigned ms, std::function<void(bool)> done)
 std::string wait_label(unsigned ms)
 {
     if (!ms) return "playguard/forwarders/wait_off"_i18n;
-    return aurore::getStr("playguard/forwarders/wait_seconds", (int)(ms / 1000));
+    // "0.8" for 800 ms, "2" for 2000.
+    std::string secs = std::to_string(ms / 1000);
+    if (ms % 1000) secs += "." + std::to_string(ms % 1000 / 100);
+    return aurore::getStr("playguard/forwarders/wait_seconds", secs);
 }
 
 std::string hours_label(const Hours& h)

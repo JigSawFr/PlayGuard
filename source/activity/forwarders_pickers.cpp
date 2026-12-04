@@ -6,6 +6,7 @@
 #include <aurore.hpp>
 #include <vector>
 
+#include "core/gate.h"
 #include "ui/play_ui.hpp"
 
 using namespace aurore::literals;
@@ -118,8 +119,8 @@ void pause(std::weak_ptr<bool> alive, std::function<void()> done)
 
 void wait(std::weak_ptr<bool> alive, std::function<void()> done)
 {
-    // Off, then seconds: the default (1 s) among them.
-    static const unsigned MS[] = { 0, 1000, 2000, 3000, 5000 };
+    // Off, then seconds: the default (0.8 s, PlayGuard's intro) among them.
+    static const unsigned MS[] = { 0, GATE_WAIT_MS, 2000, 3000, 5000 };
     const unsigned now = forwarder_flow::launch_wait();
     std::vector<std::string> names;
     int current = -1;
