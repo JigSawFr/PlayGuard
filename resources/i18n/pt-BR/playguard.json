@@ -1621,7 +1621,6 @@
         "agent_ntp": "Servidor de horário",
         "agent_note": "O agente faz essas verificações sozinho, mesmo com o PlayGuard fechado, e lê este arquivo de novo quando ele muda. Ambas vêm ativadas por padrão. O relógio só é comparado, nunca ajustado.",
         "agent_newer": "O agent.conf foi escrito por uma versão mais recente: mostrado como está, sem alterações aqui.",
-        "agent_ntp_invalid": "Nome de servidor inválido: apenas letras, números, pontos e hifens.",
         "note": "Uma ordem é executada como uma alteração feita aqui: valem o modo somente leitura, o desbloqueio do temporizador e o histórico de alterações. Pela conexão, nunca é possível excluir o controle dos pais, desvincular o app do celular nem mexer no PIN. A senha fica salva no cartão SD em texto simples.",
         "no_random": "O console não forneceu um número aleatório para o ID. Tente de novo.",
         "save_err": "Não foi possível salvar as configurações",

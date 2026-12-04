@@ -1621,7 +1621,6 @@
         "agent_ntp": "Zeitserver",
         "agent_note": "Der Agent führt diese Prüfungen selbst durch, auch wenn PlayGuard geschlossen ist, und liest diese Datei neu, sobald sie sich ändert. Beide sind standardmäßig aktiv. Die Uhr wird nur verglichen, nie gestellt.",
         "agent_newer": "agent.conf wurde von einer neueren Version geschrieben: unverändert angezeigt, hier nicht geändert.",
-        "agent_ntp_invalid": "Kein gültiger Servername: nur Buchstaben, Ziffern, Punkte und Bindestriche.",
         "note": "Ein Befehl wird wie eine hier vorgenommene Änderung ausgeführt: Der Schreibschutzmodus, das Aufheben für die Spielzeit und der Änderungsverlauf gelten. Das Löschen der Altersbeschränkungen, das Trennen der Smart-Geräte-App und alles zur Geheimzahl sind über die Verbindung nie möglich. Das Passwort wird im Klartext auf der SD-Karte gespeichert.",
         "no_random": "Die Konsole hat keine Zufallszahl für die ID geliefert. Versuchen Sie es erneut.",
         "save_err": "Einstellungen konnten nicht gespeichert werden",

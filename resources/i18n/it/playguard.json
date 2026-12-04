@@ -1621,7 +1621,6 @@
         "agent_ntp": "Server orario",
         "agent_note": "L'agente esegue questi controlli da solo, anche con PlayGuard chiuso, e rilegge questo file quando cambia. Entrambi sono attivi per impostazione predefinita. L'orologio viene solo confrontato, mai impostato.",
         "agent_newer": "agent.conf è stato scritto da una versione più recente: mostrato così com'è, non modificato qui.",
-        "agent_ntp_invalid": "Nome del server non valido: solo lettere, cifre, punti e trattini.",
         "note": "Un comando viene eseguito come una modifica fatta qui: valgono la modalità sola lettura, lo sblocco del tempo di gioco e la cronologia delle modifiche. Tramite il collegamento non si può mai eliminare il filtro famiglia, scollegare l'app Filtro famiglia né toccare il PIN. La password è salvata in chiaro sulla scheda SD.",
         "no_random": "La console non ha fornito un numero casuale per l'ID. Riprova.",
         "save_err": "Impossibile salvare le impostazioni",

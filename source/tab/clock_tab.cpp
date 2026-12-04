@@ -13,6 +13,7 @@
 
 #include "action/clock_logic.hpp"
 #include "action/nintendo_dns.hpp"
+#include "action/ntp_pick.hpp"
 #include "action/notices.hpp"
 #include "action/offline_clock_logic.hpp"
 #include "app.hpp"
@@ -24,42 +25,14 @@
 #include "util/perf.hpp"
 
 using namespace aurore::literals;
+using ntp_pick::find_region;
+using ntp_pick::host_icon;
+using ntp_pick::region_icon;
+using ntp_pick::region_label;
 
 namespace
 {
 constexpr auto SNAPSHOT_EVERY = std::chrono::seconds(10);
-
-std::string region_label(const std::string& id)
-{
-    return aurore::getStr("playguard/clock/region_names/" + id);
-}
-
-// A server's icon in the pickers: its flag or globe from the Twemoji set of
-// img/emoji/ (ntp::host_emoji()); a big provider's, or one whose picture the
-// set lacks, a server.
-std::string host_icon(const std::string& host)
-{
-    const std::string hex = ntp::host_emoji(host);
-    if (hex.empty() || !paths::file_exists(std::string(AURORE_ASSET("img/emoji/")) + hex + ".png")) return "server";
-    return "img/emoji/" + hex + ".png";
-}
-
-// A region's: its first server's (Europe's flag, the globe turned to the
-// Americas…); the saved servers, the save icon.
-std::string region_icon(const std::string& id)
-{
-    for (const auto& r : ntp::regions())
-        if (id == r.id) return host_icon(r.hosts.front());
-    return "save";
-}
-
-std::string find_region(const std::string& host)
-{
-    for (const auto& r : ntp::regions())
-        for (const char* h : r.hosts)
-            if (host == h) return r.id;
-    return "custom";
-}
 
 // "2026-10-08 16:00:00" -> { "2026-10-08", "16:00:00" }; else { "", text }.
 std::pair<std::string, std::string> split_time(const std::string& text)
@@ -252,6 +225,8 @@ void ClockTab::set_server(const std::string& host, const std::string& reg)
     auto& cfg = config::get();
     cfg.ntp_server = host;
     ui::save_config();
+    // The agent checks the clock against the same server.
+    ntp_pick::follow_agent(host);
     this->refresh();
 }
 
