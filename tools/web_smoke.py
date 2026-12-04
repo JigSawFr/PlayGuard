@@ -154,7 +154,12 @@ def wait_logged(page, text, seconds):
 def open_page(page, query, what, base=None):
     """Opens the simulator with `query`; True once its first screen is up."""
     t0 = time.time()
-    page.goto(f"{base or BASE}?{query}")
+    # goto's own default is 30 s: a slow first load (steps, replayed) needs START_S.
+    try:
+        page.goto(f"{base or BASE}?{query}", timeout=START_S * 1000)
+    except Exception as e:
+        fail(f"{what}: page did not load in {START_S} s ({str(e).splitlines()[0]})")
+        return False
     # The service worker reloads the page once (web/sw.js): waiting goes on
     # in the new one.
     while True:
