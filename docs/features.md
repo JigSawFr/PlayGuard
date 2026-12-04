@@ -39,7 +39,7 @@ The app is organised in tabs, like System Settings; each has its section below.
 
 ## The look: Cadran
 
-PlayGuard's look is called Cadran: an icon rail for the tabs, a navy or cool-white palette (with the theme), cards instead of lists. The header names the open tab after the app's name (*PlayGuard · Security*), so the icons alone never leave you guessing. Each tab opens on what matters most (a ring, tiles, cards, chips), its other settings underneath.
+PlayGuard's look is called Cadran: an icon rail for the tabs, a navy or cool-white palette (with the theme), cards instead of lists. The header shows the app's name and version, and the rail names the open tab. Each tab opens on what matters most (a ring, tiles, cards, chips), its other settings underneath.
 
 - **The header's pill** says what the tab is about (*Parental controls on*, *Play timer on*…); while parental controls are unlocked it says so on every tab, and a tap on it opens *Today › Turn back on*; while they are paused for you (see [below](#the-pin-pauses-parental-controls-while-you-are-in-playguard)) it says *Parental controls paused*, calmly, and a tap says what that is. Secondary text is never under 15 px, to read from the couch on a TV. The footer's clock shows the hours and minutes (*16:00*).
 - **Dialogs** are cards with their buttons as pills, the confirmation in teal (in coral when it removes or stops something).

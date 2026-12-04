@@ -40,7 +40,7 @@ L'application est organisée en onglets, comme les paramètres de la console ; c
 
 ## L'apparence : Cadran
 
-L'apparence de PlayGuard s'appelle Cadran : une barre d'icônes pour les onglets, une palette bleu nuit ou blanc froid (selon le thème), des cartes au lieu des listes. L'en-tête nomme l'onglet ouvert après le nom de l'appli (*PlayGuard · Sécurité*), pour que les icônes seules ne laissent jamais deviner. Chaque onglet s'ouvre sur l'essentiel (un anneau, des tuiles, des cartes, des puces), ses autres réglages en dessous.
+L'apparence de PlayGuard s'appelle Cadran : une barre d'icônes pour les onglets, une palette bleu nuit ou blanc froid (selon le thème), des cartes au lieu des listes. L'en-tête affiche le nom de l'appli et sa version, et la barre nomme l'onglet ouvert. Chaque onglet s'ouvre sur l'essentiel (un anneau, des tuiles, des cartes, des puces), ses autres réglages en dessous.
 
 - **La pastille de l'en-tête** dit de quoi parle l'onglet (*Contrôle parental actif*, *Minuteur actif*…) ; contrôle parental déverrouillé, elle le dit sur chaque onglet, et la toucher ouvre *Aujourd'hui › Réactiver* ; en pause pendant votre visite (voir [plus bas](#le-code-pin-met-le-contrôle-parental-en-pause-pendant-votre-visite)), elle dit *Contrôle parental en pause*, sans alerte, et la toucher explique ce que c'est. Le texte secondaire ne descend jamais sous 15 px, pour se lire depuis le canapé sur une télé. L'horloge du pied de page affiche les heures et les minutes (*16:00*).
 - **Les dialogues** sont des cartes aux boutons en pilules, la confirmation en turquoise (en corail quand elle supprime ou arrête quelque chose).

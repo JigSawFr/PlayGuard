@@ -9,7 +9,6 @@
 
 #include <aurore/cadran/ui/cadran_frame.hpp>
 #include <aurore/cadran/ui/cadran_modal.hpp>
-#include <aurore/cadran/ui/text_size.hpp>
 #include <aurore/cadran/view/tab_badge.hpp>
 
 #include "action/agent_update.hpp"
@@ -61,28 +60,6 @@ static void compact_sidebar(aurore::View* tab_frame)
         if (dynamic_cast<aurore::SidebarItem*>(v)) v->setHeight(46);
         else v->setHeight(16);   // a separator: its line is drawn at mid-height
     }
-}
-
-// The tabs by their place in the rail (ui::tab) and their name in the
-// catalogues (playguard/tabs/…): the header's title says which is open, as the
-// rail may be on its icons alone, some of which look alike.
-static const std::pair<int, const char*> TAB_NAMES[] = {
-    { ui::tab::dashboard, "dashboard" },     { ui::tab::play_timer, "play_timer" }, { ui::tab::activity, "activity" },
-    { ui::tab::restrictions, "restrictions" }, { ui::tab::security, "security" },   { ui::tab::history, "history" },
-    { ui::tab::console, "console" },         { ui::tab::preferences, "preferences" }, { ui::tab::about, "about" },
-};
-
-// The open tab's name ("" before the rail has one active). `just_opened` is the
-// item whose event is firing: the one left is not made inactive yet then.
-static std::string open_tab_name(aurore::View* tab_frame, const aurore::View* just_opened)
-{
-    auto* sidebar = tab_frame ? dynamic_cast<aurore::Sidebar*>(tab_frame->getView("aurore/tab_frame/sidebar")) : nullptr;
-    if (!sidebar) return "";
-    for (const auto& t : TAB_NAMES) {
-        aurore::SidebarItem* item = sidebar->getItem(t.first);
-        if (item && (just_opened ? item == just_opened : item->isActive())) return aurore::getStr(std::string("playguard/tabs/") + t.second);
-    }
-    return "";
 }
 
 // Quits, but first asks to lock again when parental controls are still
@@ -175,12 +152,6 @@ void MainActivity::onContentAvailable()
     aurore::Logger::info("main screen opened");
     this->update_title();
     compact_sidebar(this->getView("main_tabs"));
-    // The header names the tab each time another one opens.
-    if (auto* frame = this->getView("main_tabs"))
-        if (auto* sidebar = dynamic_cast<aurore::Sidebar*>(frame->getView("aurore/tab_frame/sidebar")))
-            for (const auto& t : TAB_NAMES)
-                if (aurore::SidebarItem* item = sidebar->getItem(t.first))
-                    item->getActiveEvent()->subscribe([this](aurore::View* opened) { this->update_title(opened); });
     // The frame after the design boards.
     cadran::style_frame(dynamic_cast<aurore::AppletFrame*>(this->getContentView()), this->getView("main_tabs"));
 
@@ -447,18 +418,15 @@ void MainActivity::open_tab(int position, const std::string& row)
     });
 }
 
-void MainActivity::update_title(const aurore::View* just_opened)
+void MainActivity::update_title()
 {
-    // "PlayGuard · Security": the app and the open tab, which the rail on its
-    // icons alone does not name; what the user must know whatever the tab (temporarily
-    // unlocked: the play timer is not counting; read-only) is the header's
-    // pill, which a tap undoes (view/title_state).
+    // The app's name alone: the rail names the open tab, and the version and the
+    // header's pill (below) need the room. What the user must know whatever the
+    // tab (temporarily unlocked: the play timer is not counting; read-only) is
+    // the pill, which a tap undoes (view/title_state).
     auto* frame = dynamic_cast<aurore::AppletFrame*>(this->getContentView());
     if (!frame) return;
-    const std::string tab = open_tab_name(this->getView("main_tabs"), just_opened);
-    // With the larger text, the tab's name alone: the app's name before it
-    // pushes the version out of the header in some languages (cut-text check).
-    frame->setTitle(tab.empty() ? "playguard/title"_i18n : text_size::larger() ? tab : "playguard/title"_i18n + "  ·  " + tab);
+    frame->setTitle("playguard/title"_i18n);
     // The header's pill says when parental controls are unlocked or the app
     // read-only, on every screen.
     cadran::refresh_pill();
