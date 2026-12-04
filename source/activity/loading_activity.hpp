@@ -17,6 +17,8 @@
 
 #include <aurore.hpp>
 
+#include "core/gate.h"
+
 #include <aurore/cadran/view/loading_bar.hpp>
 
 class LoadingActivity : public aurore::Activity
@@ -41,7 +43,7 @@ class LoadingActivity : public aurore::Activity
         Screen,     // building the first screen
     };
 
-    static constexpr aurore::Time INTRO_US = 800000;
+    static constexpr aurore::Time INTRO_US = GATE_WAIT_MS * 1000;   // as the forwarders' opening screen (core/gate.h)
 
     void onContentAvailable() override;
     // `step` is running: its text under the bar, and the bar at its share
