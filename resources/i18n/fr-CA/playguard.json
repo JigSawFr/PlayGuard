@@ -1621,7 +1621,6 @@
         "agent_ntp": "Serveur de temps",
         "agent_note": "L'agent fait ces vérifications lui-même, même quand PlayGuard est fermé, et relit ce fichier quand il change. Les deux sont actives par défaut. L'horloge est seulement comparée, jamais réglée.",
         "agent_newer": "agent.conf a été écrit par une version plus récente : affiché tel quel, non modifié ici.",
-        "agent_ntp_invalid": "Nom de serveur invalide : lettres, chiffres, points et tirets seulement.",
         "note": "Un ordre est exécuté comme un changement fait ici : le mode lecture seule, le déverrouillage du minuteur et l'historique des changements s'appliquent. Supprimer le contrôle parental, délier l'appli mobile et le code PIN ne sont jamais possibles par le lien. Le mot de passe est enregistré en clair sur la carte SD.",
         "no_random": "La console n'a pas fourni de nombre aléatoire pour l'identifiant. Réessayez.",
         "save_err": "Les réglages n'ont pas pu être enregistrés",

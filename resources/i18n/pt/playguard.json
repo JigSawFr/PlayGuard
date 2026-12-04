@@ -1621,7 +1621,6 @@
         "agent_ntp": "Servidor de hora",
         "agent_note": "O agente faz estas verificações por si, mesmo com o PlayGuard fechado, e volta a ler este ficheiro quando muda. Ambas estão ativas por predefinição. O relógio só é comparado, nunca acertado.",
         "agent_newer": "O agent.conf foi escrito por uma versão mais recente: mostrado tal como está, sem alterações aqui.",
-        "agent_ntp_invalid": "Nome de servidor inválido: apenas letras, algarismos, pontos e hífenes.",
         "note": "Uma ordem é executada como uma alteração feita aqui: aplicam-se o modo só de leitura, o desbloqueio do temporizador e o histórico de alterações. Pela ligação, nunca é possível eliminar o controlo parental, desvincular a aplicação móvel nem mexer no PIN. A palavra-passe é guardada no cartão SD em texto simples.",
         "no_random": "A consola não deu nenhum número aleatório para o identificador. Tente novamente.",
         "save_err": "Não foi possível guardar as definições",

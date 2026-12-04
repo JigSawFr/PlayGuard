@@ -8,7 +8,9 @@
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
 
+#include "action/clock_flow.hpp"
 #include "action/ha_update_flow.hpp"
+#include "action/ntp_pick.hpp"
 #include "action/pin_lock.hpp"
 #include "action/sync_conf_edit.hpp"
 #include "action/sync_flow.hpp"
@@ -18,6 +20,7 @@
 #include "bl_agent_conf.h"
 #include "bl_net.h"
 #include "ui/play_ui.hpp"
+#include "util/config.hpp"
 #include "util/paths.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "util/sync_files.hpp"
@@ -143,20 +146,24 @@ void SyncActivity::onContentAvailable()
         next.check_clock = on;
         if (!this->commit_agent(next)) agent_clock->setOn(this->agent.check_clock, false);
     });
+    // The agent starts from the server PlayGuard uses (region default included).
+    ntp_pick::follow_agent(clock_flow::current_server(), ui::guarded(this->alive, [this]() {
+        this->agent = sync_files::load_agent();
+        this->refresh();
+    }));
+    // The time server is PlayGuard's own (Tools › Clock); the agent follows it.
     agent_ntp->registerClickAction([this](aurore::View*) {
-        ui::prompt_text("playguard/sync/agent_ntp"_i18n, this->agent.ntp_server, BL_AGENT_NTP_MAX - 1, [this](std::string typed) {
-            while (!typed.empty() && typed.back() == ' ') typed.pop_back();
-            while (!typed.empty() && typed.front() == ' ') typed.erase(0, 1);
-            // Empty: the default pool back.
-            if (typed.empty()) typed = BL_AGENT_NTP_DEFAULT;
-            if (!bl_agent_ntp_valid(typed.c_str())) {
-                ui::error("playguard/sync/agent_ntp_invalid"_i18n);
-                return;
-            }
-            if (typed == this->agent.ntp_server) return;
-            sync_files::AgentSettings next = this->agent;
-            next.ntp_server = typed;
-            this->commit_agent(next);
+        if (!pin_lock::allow_change()) {
+            ui::notify(pin_lock::refusal_text());
+            return true;
+        }
+        ntp_pick::choose(clock_flow::current_server(), [this](const std::string& host) {
+            config::get().ntp_server = host;
+            ui::save_config();
+            ntp_pick::follow_agent(host, ui::guarded(this->alive, [this]() {
+                this->agent = sync_files::load_agent();
+                this->refresh();
+            }));
         });
         return true;
     });
@@ -319,7 +326,7 @@ void SyncActivity::refresh()
     discovery->setOn(conf.ha_discovery, false);
     agent_versions->setOn(agent.check_versions, false);
     agent_clock->setOn(agent.check_clock, false);
-    agent_ntp->setDetailText(agent.ntp_server);
+    agent_ntp->setDetailText(clock_flow::current_server());
     agent_note->setText(sync_files::agent_written_by_newer() ? "playguard/sync/agent_newer"_i18n
                                                             : "playguard/sync/agent_note"_i18n);
     published->setDetailText(PublishedActivity::summary(conf));

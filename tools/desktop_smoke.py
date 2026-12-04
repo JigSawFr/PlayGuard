@@ -1910,6 +1910,20 @@ if SYNC:
     wait_for("agent.conf: the clock check on again", lambda: "check_clock=1\n" in agent_conf_text(), 10)
     go_to("Time server", "Down")
     shot("04_agent_time_server")   # the server and the note under the section
+    # The same picker as the Clock tab (region, then server); the choice is PlayGuard's
+    # own setting (config.json) and the agent's copy follows it.
+    key("Return")
+    pause(KEY_BEFORE)
+    shot("04_agent_server_region")
+    go_to("Europe", "Down")
+    key("Return")
+    pause(KEY_BEFORE)
+    shot("04_agent_server_list")
+    go_to("fr.pool.ntp.org", "Down")
+    key("Return")
+    wait_for("agent.conf: the server PlayGuard uses", lambda: "ntp_server=fr.pool.ntp.org\n" in agent_conf_text(), 10)
+    go_to("Time server", "Down")
+    shot("04_agent_server_chosen")
     go_to("Connect to Home Assistant", "Down")
     # The integration says which version runs (retained): kept on the SD card,
     # its newer release found, and the same cell opens what changed since.
