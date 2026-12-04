@@ -48,9 +48,6 @@ struct Measurement
 // "1 min 5 s behind", "on time" (within a second).
 std::string offset_text(int64_t offset);
 
-// The NTP server the preferences name (or the console region's default).
-std::string current_server();
-
 // Queries `server` and two cross-check servers in parallel, off the UI thread;
 // `done(m)` runs on the UI thread (m.ok false when no server answered).
 void measure(const std::string& server, std::function<void(const Measurement&)> done);

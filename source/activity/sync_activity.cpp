@@ -8,9 +8,8 @@
 
 #include <aurore/cadran/ui/cadran_kit.hpp>
 
-#include "action/clock_flow.hpp"
 #include "action/ha_update_flow.hpp"
-#include "action/ntp_pick.hpp"
+#include "action/ntp_pick_flow.hpp"
 #include "action/pin_lock.hpp"
 #include "action/sync_conf_edit.hpp"
 #include "action/sync_flow.hpp"
@@ -147,7 +146,7 @@ void SyncActivity::onContentAvailable()
         if (!this->commit_agent(next)) agent_clock->setOn(this->agent.check_clock, false);
     });
     // The agent starts from the server PlayGuard uses (region default included).
-    ntp_pick::follow_agent(clock_flow::current_server(), ui::guarded(this->alive, [this]() {
+    ntp_pick::follow_agent(ntp_pick::current_server(), ui::guarded(this->alive, [this]() {
         this->agent = sync_files::load_agent();
         this->refresh();
     }));
@@ -157,14 +156,10 @@ void SyncActivity::onContentAvailable()
             ui::notify(pin_lock::refusal_text());
             return true;
         }
-        ntp_pick::choose(clock_flow::current_server(), [this](const std::string& host) {
-            config::get().ntp_server = host;
-            ui::save_config();
-            ntp_pick::follow_agent(host, ui::guarded(this->alive, [this]() {
-                this->agent = sync_files::load_agent();
-                this->refresh();
-            }));
-        });
+        ntp_pick::pick_server(ui::guarded(this->alive, [this]() {
+            this->agent = sync_files::load_agent();
+            this->refresh();
+        }));
         return true;
     });
 
@@ -326,7 +321,7 @@ void SyncActivity::refresh()
     discovery->setOn(conf.ha_discovery, false);
     agent_versions->setOn(agent.check_versions, false);
     agent_clock->setOn(agent.check_clock, false);
-    agent_ntp->setDetailText(clock_flow::current_server());
+    agent_ntp->setDetailText(ntp_pick::current_server());
     agent_note->setText(sync_files::agent_written_by_newer() ? "playguard/sync/agent_newer"_i18n
                                                             : "playguard/sync/agent_note"_i18n);
     published->setDetailText(PublishedActivity::summary(conf));

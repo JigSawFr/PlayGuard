@@ -286,6 +286,36 @@ bool save_agent_log(const std::string& level, int max_kb, int keep_files, bool* 
     return true;
 }
 
+bool save_agent_ntp(const std::string& host, bool* changed, std::string* error)
+{
+    if (changed) *changed = false;
+    BlAgentConf a;
+    bl_agent_conf_defaults(&a);
+    std::string text;
+    if (paths::read_file(agent_file(), text)) bl_agent_conf_parse(&a, text.data(), text.size());
+    if (!bl_agent_conf_may_write(&a)) {
+        if (error) *error = "agent.conf left as it is: written by a newer version";
+        return false;
+    }
+    if (host == a.ntp_server) return true;
+    if (!bl_agent_conf_set_ntp_server(&a, host.c_str())) {
+        if (error) *error = "not a valid server name";
+        return false;
+    }
+    text.assign(1024, '\0');
+    const size_t n = bl_agent_conf_write(&a, &text[0], text.size());
+    if (n == 0) {
+        if (error) *error = "the settings do not fit";
+        return false;
+    }
+    text.resize(n);
+    const std::string file = agent_file();
+    paths::ensure_dir(file.substr(0, file.rfind('/')));
+    if (!paths::atomic_write(file, text, error)) return false;
+    if (changed) *changed = true;
+    return true;
+}
+
 bool written_by_newer()
 {
     std::string text;
