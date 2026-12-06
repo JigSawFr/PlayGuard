@@ -89,6 +89,8 @@ SCREENSHOTS = ["dashboard", "play_timer", "per_day", "activity", "restrictions",
                "preferences"]
 # The screenshots in each language: the gallery's, and the documentation's "A game".
 LOCALIZED_SHOTS = SCREENSHOTS + ["activity_game"]
+# The forwarders section's two screens (English only, the repository's).
+FORWARDER_SHOTS = ("images/screenshots/forwarders.png", "images/screenshots/forwarder_protection.png")
 FAQ = ["closed", "offline", "ban", "children", "sysmodule", "emummc", "switch2", "free"]
 FEATURES = ["timer", "activity", "restrictions", "console", "app", "history", "notices", "languages"]
 # The three the home page puts first, each with the screen it shows; the
@@ -667,6 +669,24 @@ def home_body(t, lang, to_root):
       <ul class="cards cards-small">
 {others}
       </ul>
+    </section>
+
+    <section id="forwarders" class="section">
+      <p class="eyebrow">{t('fwd_eyebrow')}</p>
+      <h2>{t('fwd_title')}</h2>
+      <p class="lead">{t('fwd_lead')}</p>
+      <div class="fwd">
+        <ol class="fwd-points">
+          <li><h3>{t('fwd_what_h')}</h3><p>{t('fwd_what_p')}</p></li>
+          <li><h3>{t('fwd_why_h')}</h3><p>{t('fwd_why_p')}</p></li>
+          <li><h3>{t('fwd_how_h')}</h3><p>{t('fwd_how_p')}</p></li>
+        </ol>
+        <div class="fwd-shots">
+          <a href="{to_root}assets/{FORWARDER_SHOTS[0]}"><img src="{to_root}assets/{FORWARDER_SHOTS[0]}" alt="{t('fwd_shot_list')}" width="1280" height="720" loading="lazy"></a>
+          <a href="{to_root}assets/{FORWARDER_SHOTS[1]}"><img src="{to_root}assets/{FORWARDER_SHOTS[1]}" alt="{t('fwd_shot_protect')}" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <p><a href="{home}docs/features/{section_anchor('features', lang, 'forwarders')}">{t('fwd_link')}</a></p>
     </section>
 
     <section id="screens" class="section">
@@ -1284,7 +1304,7 @@ def main():
         base = f"{folder}/" if folder else ""
         to_root = "../" if folder else ""
         assets.update(screenshot(lang, s) for s in SCREENSHOTS)
-        assets.update((social_image(lang), tour_video(lang)))
+        assets.update((social_image(lang), tour_video(lang), *FORWARDER_SHOTS))
         hero, body = home_body(t, lang, to_root)
         write(out, f"{base}index.html", page(t, lang, to_root, "", "", body, body_class="home", hero=hero,
                                              full_title=f"PlayGuard — {t('hero_title', escape=False)}",
