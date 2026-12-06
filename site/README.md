@@ -57,6 +57,7 @@ PlayGuard's website, on GitHub Pages: <https://guard.boreale.dev/>.
   large over a strip of the others; the steps joined by a line; a short cross-fade from one page to
   the next where the browser can. Without script, or with less motion
   asked, everything stays in place.
+- **The forwarders section** (`#forwarders` on the home page, `fwd_*` keys in the 15 catalogs): what a forwarder is, why it helps, how it works, beside two of the repository's English screens (`FORWARDER_SHOTS`, not localized), and a link to the guide's *Forwarders*.
 - **The screenshots in each language**: the console's screens as the
   simulator shows them in that language (below), English where there are
   none (a local build); the console's dark ones, as the site is.

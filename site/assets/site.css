@@ -546,3 +546,15 @@ pre.has-copy { position: relative; padding-right: 76px; }
   .prose pre, .prose table, .shots figure, .callout { break-inside: avoid; }
 }
 
+
+/* Forwarders: the three points beside the screens that show them. */
+.lead { font-size: 1.125rem; max-width: 62ch; color: var(--muted); margin: 0 0 28px; }
+.fwd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-bottom: 24px; }
+.fwd-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.fwd-points li { background: rgb(14 26 51 / 0.55); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.fwd-points h3 { margin: 0 0 8px; font-size: 18px; }
+.fwd-points p { margin: 0; }
+.fwd-shots { display: grid; gap: 16px; }
+.fwd-shots a { display: block; }
+.fwd-shots img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+@media (max-width: 800px) { .fwd { grid-template-columns: 1fr; } }
