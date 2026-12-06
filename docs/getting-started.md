@@ -73,6 +73,11 @@ A console without Internet: when no server answers, PlayGuard offers to set the 
 | Switch between term time and holidays | *Play timer › Profiles*. |
 | See who played what | *Activity*: per game, per account, today, 7 days, all time; export. |
 | Block every game for now | *Play timer › Block all games*. Turned off, the previous limits come back. |
+| Ask for a break after a stretch of play | *Play timer › Pauses* ([eye-care pauses](features.md#eye-care-pauses)). |
+| Cap the whole week | *Play timer › Weekly limit ›* ([details](features.md#weekly-limit)). |
+| Set a bedtime, or one per day | *Play timer › Bedtime alarm* (Ⓨ *By day* for weekdays, the weekend or one day). |
+| Protect a homebrew on the HOME menu | *Security › Forwarders ›* ([details](features.md#forwarders)). |
+| Look at the journal | *Preferences › Journal ›* (the level recorded is set above it). |
 | Undo a change | **ZR** *Undo* right after it, or *History › Changes made with PlayGuard* any time. |
 | Keep a copy of the settings | *History › Back up the settings* (never the PIN). |
 | Know what needs you | The bell (Ⓨ): what to do in amber, what to know with an "i". |
