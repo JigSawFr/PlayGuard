@@ -1,4 +1,4 @@
-<!-- translated from docs/getting-started.md, sha256 6b46b5d26c07 -->
+<!-- translated from docs/getting-started.md, sha256 aaffbbe0351a -->
 # Prise en main
 
 De la carte SD à une console réglée pour votre enfant, en une dizaine de minutes, puis les tâches du quotidien. Retour au [README](../../README.md).
@@ -74,6 +74,11 @@ Une console sans Internet : quand aucun serveur ne répond, PlayGuard propose de
 | Passer de la période scolaire aux vacances | *Temps de jeu › Profils*. |
 | Voir qui a joué à quoi | *Activité* : par jeu, par compte, aujourd'hui, 7 jours, depuis toujours ; export. |
 | Bloquer tous les jeux pour l'instant | *Temps de jeu › Bloquer tous les jeux*. Une fois désactivé, les limites précédentes reviennent. |
+| Demander une pause après un temps de jeu | *Temps de jeu › Pauses* ([pauses pour les yeux](features.md#pauses-pour-les-yeux)). |
+| Plafonner toute la semaine | *Temps de jeu › Limite de la semaine ›* ([détails](features.md#limite-de-la-semaine)). |
+| Fixer un coucher, ou un par jour | *Temps de jeu › Alarme du coucher* (Ⓨ *Par jour* pour la semaine, le week-end ou un jour). |
+| Protéger un homebrew du menu HOME | *Sécurité › Forwarders ›* ([détails](features.md#forwarders)). |
+| Consulter le journal | *Préférences › Journal ›* (le niveau enregistré se règle au-dessus). |
 | Annuler une modification | **ZR** *Annuler* juste après, ou *Historique › Historique des modifications* à tout moment. |
 | Garder une copie des réglages | *Historique › Sauvegarder les réglages* (jamais le code PIN). |
 | Savoir ce qui demande votre attention | La cloche (Ⓨ) : ce qu'il faut faire en orange, ce qu'il faut savoir avec un « i ». |
