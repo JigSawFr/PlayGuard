@@ -30,12 +30,15 @@ PlayGuard brings the settings of Nintendo's [Parental Controls](https://apps.app
 ## ✨ Features
 
 - ⏱️ **Play-time limit** — every day or one per day, extra time or *no more play today* in one press, *Block all games* in one switch.
+- ⏸️ **Breaks, bedtime and weekly limit** — eye-care pauses, a bedtime alarm (the same every day, or per day of the week), and a budget of play time for the whole week.
 - 📊 **Activity** — time per game and per account, charts, exports.
 - 🔒 **Restrictions and PIN** — age rating, temporary unlock, PlayGuard itself behind the PIN.
-- 🕒 **Console** — a network clock that counts right offline, the installed games checked and repaired, homebrew on the HOME menu behind the PIN.
+- 🕒 **Console** — a network clock that counts right offline, the installed games checked and repaired.
+- 🚀 **Forwarders** — PlayGuard and other homebrew on the HOME menu, started from it like games, each one behind the PIN if you choose.
 - ↩️ **History, backups, notifications** — every change logged and undoable.
+- 🩺 **Journal and diagnostics** — the app's log by level and module, and a report to send with a question.
 - 🏠 **Home Assistant (optional)** — over MQTT on your local network: the state and play time in Home Assistant, orders from it (extra time, limits, *Block all games*). Off by default. [Guide](docs/home-assistant.md).
-- 🌍 **Everywhere** — every console language, light and dark themes, palettes, and [theme files of your own](docs/themes.md).
+- 🌍 **Everywhere** — every console language, the Cadran look, light and dark themes, palettes, and [theme files of your own](docs/themes.md).
 
 → Everything else: [**features**](https://guard.boreale.dev/docs/features/?utm_source=github&utm_medium=readme).
 
