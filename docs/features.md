@@ -460,7 +460,7 @@ Last in the tab: the optional recovery module, for a forgotten PIN with a 0-minu
 ### Backups
 
 - **Back up / restore the settings** on the SD card: restriction level, custom settings, VR mode, rating organisation, daily limits, the "time's up" alarm (with the advanced actions on), and the raw play-timer block for the record — never the PIN.
-- A restore lists only what would change (nothing to change: it just says so, with no unlock and nothing written), and says when the backup had a bedtime alarm on (it is not written back).
+- A restore lists what the backup holds, each setting with “now → backup”, and lets you tick which ones to write back (the ones that differ start ticked; one already the same is only listed). One confirmation names what will be written; the daily limits still go through the play-timer unlock. The forwarders no longer on the HOME menu are one more item. Nothing to change: it just says so, with no unlock and nothing written. A bedtime alarm the backup had on is listed as not written back.
 - Choose how many backups to keep.
 
 ## Console — the installed games, what the console runs

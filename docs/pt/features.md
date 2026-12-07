@@ -364,7 +364,7 @@ No fim do separador, o módulo de recuperação opcional, para um PIN esquecido 
 ### Cópias de segurança
 
 - **Fazer uma cópia de segurança / restaurar as definições** no cartão SD: nível de restrição, definições personalizadas, modo VR, organismo de classificação, limites diários, o alarme "Tempo esgotado" (com as ações avançadas ativas), e o bloco em bruto do temporizador, para registo — nunca o PIN.
-- Um restauro lista só o que mudaria (nada a mudar: diz isso, sem desbloqueio e sem escrever nada), e avisa quando a cópia de segurança tinha um alarme de hora de dormir ativo (não é reposto).
+- Um restauro lista o que a cópia contém, cada definição com «agora → cópia», e deixa escolher o que é reescrito (o que difere começa marcado; o que já é igual só é listado). Uma única confirmação nomeia o que será escrito; os limites diários continuam a passar pelo desbloqueio do temporizador. Os forwarders que já não estão no menu HOME são mais um item. Nada a mudar: diz isso, sem desbloqueio e sem escrever nada. Um alarme de hora de dormir que a cópia tinha ativo aparece como não reposto.
 - Escolha quantas cópias de segurança manter.
 
 ## Consola — o relógio de rede, os jogos instalados, o que a consola executa

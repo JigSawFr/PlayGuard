@@ -24,6 +24,31 @@ backup::Snapshot snapshot_of(const PctlStatus& st, const PtState& pt);
 // date alone without a firmware, the file name without a date.
 std::string list_label(const std::string& name, const backup::Snapshot& s);
 
+// The ids of the items a partial restore lists (the kit's partial_restore::Item
+// ids) and which of them were chosen. Nothing chosen writes nothing.
+namespace item
+{
+constexpr const char* LEVEL      = "level";
+constexpr const char* CUSTOM     = "custom";
+constexpr const char* VR         = "vr";
+constexpr const char* ORG        = "org";
+constexpr const char* DAYS       = "days";
+constexpr const char* ALARM      = "alarm";
+constexpr const char* FORWARDERS = "forwarders";
+}   // namespace item
+
+struct Selection
+{
+    bool level = false, custom = false, vr = false, org = false, days = false, alarm = false, forwarders = false;
+
+    // The ids the screen gives back; one it does not know is ignored.
+    static Selection from_ids(const std::vector<std::string>& ids);
+    // Something goes through the play-timer write gate.
+    bool timer() const { return days || alarm; }
+    // Something goes to the console (the forwarders are put back apart).
+    bool any_write() const { return level || custom || vr || org || days || alarm; }
+};
+
 // The writes of a restore: it goes on after a failure, and says at the end
 // what failed (and the first error).
 struct Tally

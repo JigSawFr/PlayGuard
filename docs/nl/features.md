@@ -364,7 +364,7 @@ Als laatste op het tabblad: de optionele herstelmodule, voor een vergeten pincod
 ### Back-ups
 
 - **Back-up maken / terugzetten van de instellingen** op de SD-kaart: beperkingsniveau, aangepaste instellingen, VR-modus, classificatie-instantie, daglimieten, het alarm "Tijd is om" (met de geavanceerde acties aan), en ter registratie het ruwe blok van de speeltijdtimer — nooit de pincode.
-- Een terugzetting toont alleen wat er zou veranderen (niets te veranderen: dan zegt het dat gewoon, zonder ontgrendelen en zonder iets te schrijven), en meldt wanneer de back-up een bedtijdalarm aan had (dat wordt niet teruggeschreven).
+- Een terugzetting toont wat de back-up bevat, elke instelling met "nu → back-up", en laat kiezen wat wordt teruggeschreven (wat verschilt, staat eerst aangevinkt; wat al gelijk is, wordt alleen getoond). Eén bevestiging noemt wat er wordt geschreven; de daglimieten gaan nog steeds via het ontgrendelen van de speeltijd. De forwarders die niet meer in het HOME-menu staan, zijn één item extra. Niets te veranderen: dan zegt het dat gewoon, zonder ontgrendelen en zonder iets te schrijven. Een bedtijdalarm dat in de back-up aanstond, staat erbij als niet teruggeschreven.
 - Kies hoeveel back-ups er bewaard blijven.
 
 ## Console — de netwerkklok, de geïnstalleerde games, wat de console draait

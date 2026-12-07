@@ -364,7 +364,7 @@ Al final de la pestaña, el módulo de recuperación opcional, para un PIN olvid
 ### Copias de seguridad
 
 - **Hacer una copia de seguridad / restaurar los ajustes** en la tarjeta SD: nivel de restricción, ajustes personalizados, modo RV, sistema de clasificación, límites diarios, la alarma de «Se acabó el tiempo» (con las acciones avanzadas activadas) y, como referencia, el bloque en bruto del temporizador; nunca el PIN.
-- Una restauración enumera solo lo que cambiaría (si no hay nada que cambiar, simplemente lo dice, sin desbloquear ni escribir nada), y avisa cuando la copia tenía una alarma de hora de dormir activada (no se vuelve a escribir).
+- Una restauración enumera lo que contiene la copia, cada ajuste con «ahora → copia», y deja marcar qué se vuelve a escribir (lo que difiere viene marcado; lo que ya es igual solo se enumera). Una sola confirmación nombra lo que se escribirá; los límites diarios siguen pasando por el desbloqueo del temporizador. Los forwarders que ya no están en el menú HOME son un elemento más. Si no hay nada que cambiar, simplemente lo dice, sin desbloquear ni escribir nada. Una alarma de hora de dormir que la copia tenía activada aparece como no restablecida.
 - Elige cuántas copias de seguridad conservar.
 
 ## Consola — el reloj de red, los juegos instalados, lo que ejecuta la consola

@@ -69,4 +69,19 @@ void Listing::set(std::vector<std::string> fresh)
     listed = true;
 }
 
+Selection Selection::from_ids(const std::vector<std::string>& ids)
+{
+    Selection sel;
+    for (const std::string& id : ids) {
+        if (id == item::LEVEL) sel.level = true;
+        else if (id == item::CUSTOM) sel.custom = true;
+        else if (id == item::VR) sel.vr = true;
+        else if (id == item::ORG) sel.org = true;
+        else if (id == item::DAYS) sel.days = true;
+        else if (id == item::ALARM) sel.alarm = true;
+        else if (id == item::FORWARDERS) sel.forwarders = true;
+    }
+    return sel;
+}
+
 }   // namespace backup_logic

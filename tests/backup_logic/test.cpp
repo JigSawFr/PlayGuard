@@ -122,6 +122,28 @@ static void test_tally()
     CHECK(!refused.any_written() && refused.first == 0x10 && refused.failed_list() == "Level, Limits");
 }
 
+// The ids the partial-restore screen gives back become the writes.
+static void test_selection()
+{
+    using backup_logic::Selection;
+    namespace item = backup_logic::item;
+    const Selection none = Selection::from_ids({});
+    CHECK(!none.any_write() && !none.timer() && !none.forwarders);
+
+    const Selection some = Selection::from_ids({ item::LEVEL, item::VR });
+    CHECK(some.level && some.vr && !some.custom && !some.org && some.any_write() && !some.timer());
+
+    // The limits and the alarm go through the play-timer gate.
+    CHECK(Selection::from_ids({ item::DAYS }).timer() && Selection::from_ids({ item::ALARM }).timer());
+
+    // The forwarders are put back apart: not a write to the console.
+    const Selection fw = Selection::from_ids({ item::FORWARDERS });
+    CHECK(fw.forwarders && !fw.any_write());
+
+    // An id the app does not know (a newer screen) is ignored.
+    CHECK(!Selection::from_ids({ "bedtime", "" }).any_write());
+}
+
 static void test_listing()
 {
     backup_logic::Listing l;
@@ -156,6 +178,7 @@ int main()
     test_snapshot();
     test_label();
     test_tally();
+    test_selection();
     test_listing();
-    return CHECK_DONE("backup_logic snapshot, label, tally and listing tests passed");
+    return CHECK_DONE("backup_logic snapshot, label, tally, selection and listing tests passed");
 }

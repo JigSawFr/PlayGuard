@@ -364,7 +364,7 @@ Ultimo nella scheda: il modulo di ripristino facoltativo, per un PIN dimenticato
 ### Backup
 
 - **Backup / ripristino delle impostazioni** sulla scheda SD: livello limitazioni, impostazioni personalizzate, modalità VR, sistema di classificazione, limiti giornalieri, l'avviso "Tempo scaduto" (con le azioni avanzate attive), e il blocco grezzo del timer per memoria — mai il PIN.
-- Un ripristino elenca solo ciò che cambierebbe (niente da cambiare: lo dice e basta, senza sblocco e senza scrivere nulla), e segnala quando il backup aveva Sogni d'oro attivo (non viene riscritto).
+- Un ripristino elenca ciò che contiene il backup, ogni impostazione con «ora → backup», e lascia scegliere quali riscrivere (quelle che differiscono partono selezionate; quella già uguale è solo elencata). Una sola conferma nomina ciò che verrà scritto; i limiti giornalieri passano ancora dallo sblocco del tempo di gioco. I forwarder non più nel menu HOME sono una voce in più. Niente da cambiare: lo dice e basta, senza sblocco e senza scrivere nulla. Un Sogni d'oro attivo nel backup è elencato come non riscritto.
 - Scegli quanti backup conservare.
 
 ## Console — l'orologio di rete, i giochi installati, cosa esegue la console
