@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/game_cache.hpp"
+#include "util/klog.hpp"
 
 #include <cstddef>
 #include <cstring>
@@ -65,11 +66,16 @@ std::string encode(const Cache& cache)
 bool decode(const std::string& bytes, Cache* out)
 {
     Header h;
-    if (bytes.size() < sizeof h) return false;
+    if (bytes.size() < sizeof h) {
+        klog::debug("games", "games cache: {} bytes, too short for a header, not used", bytes.size());
+        return false;
+    }
     bytes.copy(reinterpret_cast<char*>(&h), sizeof h, 0);
     if (std::memcmp(h.magic, MAGIC, sizeof MAGIC) != 0 || h.version != VERSION || h.game_size != sizeof(GameFacts) ||
-        h.count > MAX_GAMES || bytes.size() != sizeof h + (size_t)h.count * sizeof(GameFacts))
+        h.count > MAX_GAMES || bytes.size() != sizeof h + (size_t)h.count * sizeof(GameFacts)) {
+        klog::debug("games", "games cache: not this version's layout (version {}, {} games, {} bytes), not used", h.version, h.count, bytes.size());
         return false;
+    }
     Cache c;
     c.checked_at = h.checked_at;
     c.hos        = h.hos;
@@ -86,6 +92,7 @@ bool decode(const std::string& bytes, Cache* out)
                          &g.launch_checked })
             fix_bool(*b);
     }
+    klog::verbose("games", "games cache: {} games decoded", c.games.size());
     *out = std::move(c);
     return true;
 }
@@ -110,6 +117,8 @@ std::vector<GameRecord> to_check(Cache* cache, const std::vector<GameRecord>& re
         if (it != known.end()) kept.push_back(it->second);
     }
     cache->games = std::move(kept);
+    klog::debug("games", "games cache: {} of {} games to check ({}), {} kept meanwhile", check.size(), records.size(),
+                all ? "cache expired or another firmware" : "changed or failed last time", cache->games.size());
     return check;
 }
 
@@ -160,8 +169,10 @@ bool set_verified(Cache* cache, uint64_t app_id, uint8_t result, int64_t at, Res
         g.verified_version = installed_version(g);
         g.verified_at      = at > 0 ? (u64)at : 0;
         g.verified_code    = result == GC_VERIFIED_CORRUPT ? code : 0;
+        klog::info("games", "integrity result kept for {:016x}: {}", app_id, result == GC_VERIFIED_CORRUPT ? "corrupt" : "intact");
         return true;
     }
+    klog::debug("games", "integrity result for {:016x} not kept: the game is not in the cache", app_id);
     return false;
 }
 

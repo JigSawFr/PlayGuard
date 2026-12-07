@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/history.hpp"
+#include "util/klog.hpp"
 
 #include <aurore/extern/nlohmann/json.hpp>
 #include <climits>
@@ -70,11 +71,15 @@ bool load_array(nlohmann::json& entries, bool* newer = nullptr, nlohmann::json* 
     if (!paths::read_file(paths::history_file(), text)) return !paths::exists_or_pending(paths::history_file());   // missing: fine
     return json_util::parse_with(text, [&entries, newer, extra](const nlohmann::json& j) {
         if (json_util::newer_schema(j, SCHEMA)) {
+            klog::warn("history", "history.json was written by a newer PlayGuard (schema above {}), read as empty, never written", SCHEMA);
             if (newer) *newer = true;
             return true;
         }
         const nlohmann::json* in = json_util::array_at(j, "entries");
-        if (!in) return false;
+        if (!in) {
+            klog::warn("history", "history.json has no entries list");
+            return false;
+        }
         entries = *in;
         // The other top-level keys (a newer version's, a person's note) are kept.
         if (extra && j.is_object())
@@ -124,7 +129,10 @@ Damage check(size_t* count)
     // Damaged or unreadable: put it aside as history.json.bad (its undo
     // values can still be read by hand; the previous .bad is kept as .bad.1)
     // and start again.
-    return paths::put_aside(paths::history_file()) ? Damage::PutAside : Damage::Stuck;
+    const bool aside = paths::put_aside(paths::history_file());
+    if (aside) klog::warn("history", "damaged history.json put aside as .bad, a new one starts");
+    else klog::error("history", "damaged history.json could not be put aside, left as it is");
+    return aside ? Damage::PutAside : Damage::Stuck;
 }
 
 bool written_by_newer()
@@ -143,12 +151,16 @@ bool append(const Entry& e, std::string* error, bool* put_aside)
     if (!load_array(entries, &newer, &extra)) {
         // Should putting it aside fail, write nothing: it would overwrite the old file.
         if (check() != Damage::PutAside) {
+            klog::error("history", "entry '{}' not recorded: the history could not be read, nor put aside", e.kind);
             if (error) *error = "the change history could not be read, nor put aside";
             return false;
         }
         if (put_aside) *put_aside = true;
     }
-    if (newer) return true;   // a newer version's: left as it is
+    if (newer) {
+        klog::warn("history", "entry '{}' not recorded: the file belongs to a newer PlayGuard", e.kind);
+        return true;   // a newer version's: left as it is
+    }
     nlohmann::json j;
     j["when"]   = e.when;
     j["kind"]   = e.kind;
@@ -162,7 +174,10 @@ bool append(const Entry& e, std::string* error, bool* put_aside)
     if (!e.commit.empty()) j["commit"] = e.commit;
     if (e.pr > 0) j["pr"] = e.pr;
     entries.push_back(j);
-    while (entries.size() > MAX_ENTRIES) entries.erase(entries.begin());
+    while (entries.size() > MAX_ENTRIES) {
+        entries.erase(entries.begin());
+        klog::debug("history", "oldest entry dropped: more than {} entries", MAX_ENTRIES);
+    }
     // One change per line: 500 of them stay small (about 50 KB) and readable.
     std::string text = "{\n \"schema\": " + std::to_string(SCHEMA) + ",\n \"entries\": [";
     for (size_t i = 0; i < entries.size(); i++)
@@ -173,10 +188,14 @@ bool append(const Entry& e, std::string* error, bool* put_aside)
                 it.value().dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
     text += "\n}\n";
     if (!paths::ensure_dir(paths::nand_dir())) {
+        klog::error("history", "entry '{}' not recorded: the data folder cannot be created", e.kind);
         if (error) *error = "cannot create the data folder";
         return false;
     }
-    return paths::atomic_write(paths::history_file(), text, error);
+    const bool written = paths::atomic_write(paths::history_file(), text, error);
+    if (written) klog::info("history", "entry recorded: {} from {} ({} entries)", e.kind, e.source, entries.size());
+    else klog::error("history", "entry '{}' not written{}", e.kind, error ? ": " + *error : std::string());
+    return written;
 }
 
 std::vector<Entry> load()

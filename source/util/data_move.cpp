@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/data_move.hpp"
+#include "util/klog.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -90,8 +91,16 @@ size_t move(const std::string& from, const std::string& to)
 {
     struct stat src, dst;
     if (!stat_of(from, &src)) return 0;
-    if (!stat_of(to, &dst)) return std::rename(from.c_str(), to.c_str()) == 0 ? 1 : 0;
-    if (!S_ISDIR(src.st_mode) || !S_ISDIR(dst.st_mode)) return 0;   // a file already there wins
+    if (!stat_of(to, &dst)) {
+        const bool ok = std::rename(from.c_str(), to.c_str()) == 0;
+        if (ok) klog::debug("data", "moved {} -> {}", from, to);
+        else klog::warn("data", "{} could not be moved to {}", from, to);
+        return ok ? 1 : 0;
+    }
+    if (!S_ISDIR(src.st_mode) || !S_ISDIR(dst.st_mode)) {
+        klog::debug("data", "{} stays: {} already exists and a file there wins", from, to);
+        return 0;   // a file already there wins
+    }
     std::vector<std::string> names;
     if (DIR* d = opendir(from.c_str())) {
         while (dirent* e = readdir(d)) {
@@ -129,9 +138,13 @@ size_t run(const std::string& from, const std::string& to)
     size_t moved = 0;
     for (const std::string& n : names) {
         if (!stat_of(from + "/" + n, &st)) continue;
-        if (!paths::ensure_dir(to)) return moved;
+        if (!paths::ensure_dir(to)) {
+            klog::error("data", "{} cannot be created, move from {} stopped after {} items", to, from, moved);
+            return moved;
+        }
         moved += move(from + "/" + n, to + "/" + n);
     }
+    if (moved) klog::info("data", "{} items moved from {} to {}", moved, from, to);
     return moved;
 }
 
@@ -161,9 +174,14 @@ size_t to_nand(const std::string& data_dir, const std::string& nand_dir)
     for (const auto& m : moves) {
         if (!stat_of(data_dir + "/" + m.first, &st)) continue;
         const std::string to = nand_dir + "/" + m.second;
-        if (!paths::ensure_dir(to.substr(0, to.find_last_of('/')))) return moved;
+        if (!paths::ensure_dir(to.substr(0, to.find_last_of('/')))) {
+            klog::error("data", "{} cannot be created, move to the system memory stopped after {} items", to.substr(0, to.find_last_of('/')), moved);
+            return moved;
+        }
         moved += move(data_dir + "/" + m.first, to);
     }
+    if (moved) klog::info("data", "{} items moved to the system memory ({})", moved, nand_dir);
+    else klog::verbose("data", "nothing to move to the system memory ({} candidates)", moves.size());
     return moved;
 }
 
@@ -227,6 +245,8 @@ size_t logs(const std::string& logs_dir)
         const std::string from = logs_dir + "/" + f[0];
         if (has(f[0]) && paths::file_exists(from) && paths::ensure_dir(play_timer) && move_free(from, play_timer + "/" + f[1])) moved++;
     }
+    if (moved) klog::info("data", "{} log files moved into their folders (reports, crashes, uploads, play timer)", moved);
+    else klog::verbose("data", "no old log file to move");
     return moved;
 }
 

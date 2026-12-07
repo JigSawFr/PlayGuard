@@ -75,6 +75,7 @@
 #include "ui/festive_overlay.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/core_log_bridge.hpp"
 #include "util/crash_dump.h"
 #include "util/crash_report.hpp"
 #include "util/data_cleanup.hpp"
@@ -572,6 +573,7 @@ int main(int argc, char* argv[])
     if (gate_nx_run()) return EXIT_SUCCESS;
 #endif
     keep_log_lines();
+    core_log_bridge::install();
     std::set_terminate(on_terminate);
     app::set_self_path(argc > 0 ? argv[0] : nullptr);
     app::set_open_route(argc, argv);

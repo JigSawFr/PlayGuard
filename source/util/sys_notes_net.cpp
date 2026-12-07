@@ -6,6 +6,7 @@
 #include "util/github_auth.hpp"
 #include "util/http.hpp"
 #include "util/http_cache.hpp"
+#include "util/klog.hpp"
 #include "util/sys_notes.hpp"
 
 namespace sys_notes
@@ -51,17 +52,21 @@ bool fetch(Which which, const std::string& installed, bool pages, List* out, std
             github_auth::api_url(std::string("repos/") + repo(which) + "/releases?per_page=" + std::to_string(MAX_RELEASES));
         if (!get(url, std::string(key(which)) + ".json", github_auth::api_headers(github_auth::token()), MAX_LIST, &body,
                  &err)) {
+            klog::warn("notes", "{}: release list not fetched: {}", repo(which), err);
             if (error) *error = std::string(repo(which)) + ": " + err;
             return false;
         }
         if (!parse_github(body, which, &out->releases)) {
+            klog::warn("notes", "{}: the answer ({} bytes) is not a release list", repo(which), body.size());
             if (error) *error = std::string(repo(which)) + ": not a release list";
             return false;
         }
+        klog::debug("notes", "{}: {} releases read ({} bytes)", repo(which), out->releases.size(), body.size());
         return true;
     }
     if (!get("https://switchbrew.org/w/index.php?title=System_Versions&action=raw", "System_Versions.wiki", {}, MAX_PAGE,
              &body, &err)) {
+        klog::warn("notes", "switchbrew: versions table not fetched: {}", err);
         if (error) *error = "switchbrew: " + err;
         return false;
     }
@@ -73,9 +78,11 @@ bool fetch(Which which, const std::string& installed, bool pages, List* out, std
         out->releases.push_back(r);
     }
     if (out->releases.empty()) {
+        klog::warn("notes", "switchbrew: no versions in its table ({} bytes)", body.size());
         if (error) *error = "switchbrew: no versions in its table";
         return false;
     }
+    klog::debug("notes", "switchbrew: {} firmware versions read", out->releases.size());
     if (!pages) return true;
     size_t hidden = 0;
     int installed_at = -1;
@@ -85,8 +92,10 @@ bool fetch(Which which, const std::string& installed, bool pages, List* out, std
         if (get("https://switchbrew.org/w/index.php?title=" + r.version + "&action=raw", r.version + ".wiki", {}, MAX_PAGE,
                 &page, &err))
             parse_firmware_page(page, &r);
-        else if (error && error->empty())
-            *error = "switchbrew " + r.version + ": " + err;
+        else {
+            klog::warn("notes", "switchbrew {}: page not fetched: {}", r.version, err);
+            if (error && error->empty()) *error = "switchbrew " + r.version + ": " + err;
+        }
     }
     return true;
 }

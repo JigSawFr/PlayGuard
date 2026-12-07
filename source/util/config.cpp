@@ -2,6 +2,7 @@
 #include <functional>
 
 #include "util/config.hpp"
+#include "util/klog.hpp"
 
 #include "core/gate.h"
 
@@ -306,6 +307,8 @@ static void damaged()
 {
     s_config = Config{};
     s_loaded = paths::put_aside(paths::config_file()) ? Loaded::PutAside : Loaded::Stuck;
+    if (s_loaded == Loaded::PutAside) klog::warn("config", "config.json is damaged: put aside as .bad, defaults used");
+    else klog::error("config", "config.json is damaged and could not be put aside: defaults used, nothing will be written over it");
 }
 
 static void load_shared()
@@ -313,7 +316,10 @@ static void load_shared()
     std::string text;
     if (!paths::read_file(paths::config_file(), text)) {
         if (paths::exists_or_pending(paths::config_file())) damaged();   // missing: a first run, silently
-        else s_config.screens_seen = SCREENS_LAYOUT;                     // a first run: nothing moved for it
+        else {
+            s_config.screens_seen = SCREENS_LAYOUT;                      // a first run: nothing moved for it
+            klog::info("config", "no config.json: first run, defaults used");
+        }
         return;
     }
     const nlohmann::json j = parse_object(text);
@@ -323,6 +329,7 @@ static void load_shared()
     }
     s_loaded = Loaded::Read;
     if (json_util::newer_schema(j, SCHEMA)) {
+        klog::warn("config", "config.json was written by a newer PlayGuard (schema above {}): read-only for this run", SCHEMA);
         s_shared_newer = true;
         s_config.screens_seen = SCREENS_LAYOUT;   // never written: no card to dismiss for good
         return;
@@ -417,8 +424,10 @@ static void load_state()
         const nlohmann::json j = parse_object(text);
         if (!j.is_null()) {
             clear_system(s_config);
-            if (json_util::newer_schema(j, SCHEMA)) s_state_newer = true;
-            else {
+            if (json_util::newer_schema(j, SCHEMA)) {
+                s_state_newer = true;
+                klog::warn("config", "state.json was written by a newer PlayGuard (schema above {}): read-only for this run", SCHEMA);
+            } else {
                 s_state_read = j;
                 read_system(j, s_config);
             }
@@ -427,6 +436,8 @@ static void load_state()
     }
     clear_system(s_config);
     const bool aside = paths::put_aside(paths::state_file());
+    if (aside) klog::warn("config", "state.json is damaged: put aside as .bad, this system's settings start from their defaults");
+    else klog::error("config", "state.json is damaged and could not be put aside: left as it is");
     if (!aside) s_loaded = Loaded::Stuck;
     else if (s_loaded != Loaded::Stuck) s_loaded = Loaded::PutAside;
 }
@@ -441,6 +452,8 @@ void load()
     load_shared();
     load_state();
     sanitize(s_config);
+    klog::debug("config", "settings loaded (shared {}, state {})", s_shared_newer ? "newer, kept as it is" : "read",
+                s_state_newer ? "newer, kept as it is" : "read");
 }
 
 static void (*s_saved_hook)() = nullptr;
@@ -456,12 +469,18 @@ bool write(const Snapshot& snap)
     // version's file).
     const bool shared = snap.shared.empty() || paths::atomic_write(paths::config_file(), snap.shared);
     const bool system = snap.system.empty() || paths::atomic_write(paths::state_file(), snap.system);
+    if (!shared) klog::error("config", "config.json not written");
+    if (!system) klog::error("config", "state.json not written");
+    if (shared && system) klog::verbose("config", "settings written ({} + {} bytes)", snap.shared.size(), snap.system.size());
     return shared && system;
 }
 
 bool snapshot(Snapshot& snap)
 {
-    if (s_loaded == Loaded::Stuck) return false;   // it would overwrite the unreadable file
+    if (s_loaded == Loaded::Stuck) {
+        klog::warn("config", "settings not written: a damaged file could not be put aside and would be overwritten");
+        return false;   // it would overwrite the unreadable file
+    }
     const auto dump = [](const nlohmann::json& j) {
         return j.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n";
     };
