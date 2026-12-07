@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <aurore.hpp>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include <aurore/cadran/ui/cadran_text.hpp>
@@ -13,6 +14,7 @@
 #include "action/hbmenu_lock.hpp"
 #include "action/history_flow.hpp"
 #include "action/notices.hpp"
+#include "action/partial_restore_flow.hpp"
 #include "action/pt_flow.hpp"
 #include "app.hpp"
 #include "ui/play_ui.hpp"
@@ -44,85 +46,91 @@ std::string days_text(const std::array<uint16_t, 7>& days)
     return out;
 }
 
-// What a restore will change: one "now → backup" line per value that differs
-// from the console's (a value the console does not report counts as
-// different), and how many are already the same, counted in *tally. The
-// limits are not listed: the confirmation draws the week instead
-// (pt_flow::confirm_write).
-std::string summary(const backup::Snapshot& s, backup::RestoreTally* tally)
+// What the backup holds, one item per thing a restore writes: the console's
+// value now and the backup's, as the screen shows them (an item whose two
+// values are the same is listed, not written). A value the console does not
+// report counts as different. The limits stay one item: the write gate draws
+// the week (pt_flow::confirm_write).
+std::vector<partial_restore::Item> items_of(const backup::Snapshot& s, size_t forwarders_missing)
 {
     PctlStatus st;
     pctl_status_fetch(&st);
     PtState pt;
     pctl_play_timer_query(&pt);
-    const std::string unknown = "?";
-    cadran_text::Rows rows;   // what differs: now → backed up
-    auto compare = [&](const std::string& label, bool known, const std::string& now, const std::string& then,
-                       bool restored = true) {
-        tally->add(known, now == then, restored);
-        aurore::Logger::verbose("backup: compared '{}': console {}, backup '{}', {}", label, known ? now : unknown, then,
-                                (known && now == then) ? "same" : "differs");
-        if (known && now == then) return;
-        rows.push_back({ label, (known ? now : unknown) + " → " + then });
+    std::vector<partial_restore::Item> items;
+    auto add = [&](const char* id, const std::string& label, bool known, const std::string& now, const std::string& then,
+                   bool restorable = true, const std::string& note = "") {
+        partial_restore::Item it;
+        it.id = id;
+        it.label = label;
+        it.now = now;
+        it.then = then;
+        it.known = known;
+        it.restorable = restorable;
+        it.note = note;
+        aurore::Logger::verbose("backup: item '{}': console {}, backup '{}', {}", id, known ? now : "?", then,
+                                it.writable() ? "to write" : it.differs() ? "not written" : "same");
+        items.push_back(std::move(it));
     };
 
     if (s.level)
-        compare("playguard/restrictions/section_level"_i18n, st.safety_level_ok,
-                ui::level_name(st.safety_level), ui::level_name(*s.level));
+        add(backup_logic::item::LEVEL, "playguard/restrictions/section_level"_i18n, st.safety_level_ok,
+            ui::level_name(st.safety_level), ui::level_name(*s.level));
     if (s.level == PctlSafetyLevel_Custom && s.custom) {
-        compare("playguard/restrictions/age"_i18n, st.settings_ok, ui::age_text(st.settings.rating_age),
-                ui::age_text(s.custom->rating_age));
-        compare("playguard/restrictions/sns"_i18n, st.settings_ok, ui::yes_no(st.settings.sns_post_restriction),
-                ui::yes_no(s.custom->sns_restricted));
-        compare("playguard/restrictions/comm"_i18n, st.settings_ok, ui::yes_no(st.settings.free_communication_restriction),
-                ui::yes_no(s.custom->comm_restricted));
+        auto custom_text = [](int age, bool sns, bool comm) {
+            return ui::age_text(age) + " · " + "playguard/restrictions/sns"_i18n + ": " + ui::yes_no(sns) + " · " +
+                   "playguard/restrictions/comm"_i18n + ": " + ui::yes_no(comm);
+        };
+        add(backup_logic::item::CUSTOM, "playguard/restrictions/section_custom"_i18n, st.settings_ok,
+            custom_text(st.settings.rating_age, st.settings.sns_post_restriction, st.settings.free_communication_restriction),
+            custom_text(s.custom->rating_age, s.custom->sns_restricted, s.custom->comm_restricted));
     }
     if (s.vr_restricted.has_value())
-        compare("playguard/restrictions/vr"_i18n, st.stereo_vision_ok, ui::yes_no(st.stereo_vision_restricted),
-                ui::yes_no(*s.vr_restricted));
+        add(backup_logic::item::VR, "playguard/restrictions/vr"_i18n, st.stereo_vision_ok, ui::yes_no(st.stereo_vision_restricted),
+            ui::yes_no(*s.vr_restricted));
     if (s.rating_org)
-        compare("playguard/restrictions/org"_i18n, st.rating_org_ok, pctl_rating_org_name(st.rating_org),
-                pctl_rating_org_name(*s.rating_org));
+        add(backup_logic::item::ORG, "playguard/restrictions/org"_i18n, st.rating_org_ok, pctl_rating_org_name(st.rating_org),
+            pctl_rating_org_name(*s.rating_org));
     if (s.days) {
         std::array<uint16_t, 7> now{};
         for (int d = 0; d < 7; d++) now[d] = pt.day_min[d];
-        compare("playguard/play_timer/section_limit"_i18n, pt.valid, days_text(now), days_text(*s.days));
+        add(backup_logic::item::DAYS, "playguard/play_timer/section_limit"_i18n, pt.valid, days_text(now), days_text(*s.days));
     }
     // A debug-class command: written only with the advanced actions shown.
     if (s.alarm_disabled.has_value()) {
         auto on_off = [](bool disabled) { return disabled ? "playguard/common/off"_i18n : "playguard/common/on"_i18n; };
         const bool advanced = config::get().advanced;
-        if (pt.alarm_disabled_valid && pt.alarm_disabled == *s.alarm_disabled) tally->add(true, true);
-        else
-            compare("playguard/play_timer/alarm"_i18n, pt.alarm_disabled_valid, on_off(pt.alarm_disabled),
-                    on_off(*s.alarm_disabled) + (advanced ? "" : "playguard/backup/not_restored_advanced"_i18n), advanced);
+        add(backup_logic::item::ALARM, "playguard/play_timer/alarm"_i18n, pt.alarm_disabled_valid, on_off(pt.alarm_disabled),
+            on_off(*s.alarm_disabled), advanced, "playguard/backup/not_restored_advanced"_i18n);
     }
-
-    // Nothing to write: a statement, not the restore question.
-    const std::string created = s.created.empty() ? "?" : s.created;
-    std::string out = aurore::getStr(tally->nothing_to_write() ? "playguard/backup/backed_up_on" : "playguard/backup/restore_body",
-                                   created) + "\n";
-    out += "\n" + (rows.empty() ? "playguard/backup/nothing_differs"_i18n : cadran_text::table(rows));
-    if (tally->same > 0 && !rows.empty()) out += "\n\n" + (tally->same == 1 ? "playguard/backup/same_count_one"_i18n : aurore::getStr("playguard/backup/same_count", tally->same));
-    // The PIN is not in the backup (after "Delete all", there is none).
-    if (st.pin_length_ok && st.pin_length == 0) out += "\n\n" + "playguard/backup/no_pin_note"_i18n;
+    // The forwarders the backup made that are not on the HOME menu now.
+    if (forwarders_missing > 0) {
+        partial_restore::Item it;
+        it.id = backup_logic::item::FORWARDERS;
+        it.label = "playguard/backup/item_forwarders"_i18n;
+        it.now = aurore::getStr("playguard/backup/fw_missing", (int)forwarders_missing);
+        it.then = "playguard/backup/fw_put_back"_i18n;
+        items.push_back(std::move(it));
+    }
     // The bedtime is kept in the backup's raw block, but not written back:
-    // say so when the backup had one on.
+    // listed, with why, when the backup had one on.
     pt_block::Block raw;
     if (!s.raw_block.empty() && pt_block::from_hex(s.raw_block, &raw)) {
         PtBedtime bed[7];
         pt_bedtime_decode(raw.data(), bed);
         bool any = false;
         for (const PtBedtime& b : bed) any = any || b.on;
-        if (any) out += "\n\n" + "playguard/backup/bedtime_not_restored"_i18n;
+        if (any)
+            add("bedtime", "playguard/play_timer/section_bedtime"_i18n, true, "playguard/common/off"_i18n, "playguard/common/on"_i18n, false,
+                "playguard/backup/bedtime_note"_i18n);
     }
-    return out;
+    return items;
 }
 
 // Writes every value of the backup, in the order the service needs (the level
 // before the custom settings), and goes on after a failure so that one value
 // the console refuses does not leave the others unrestored.
-void write_all(const backup::Snapshot& s, bool did_unlock, std::function<void()> refresh)
+void write_all(const backup::Snapshot& s, const backup_logic::Selection& sel, bool did_unlock, std::function<void()> refresh)
 {
     PctlStatus was;   // for the history: what each value was before
     pctl_status_fetch(&was);
@@ -133,33 +141,34 @@ void write_all(const backup::Snapshot& s, bool did_unlock, std::function<void()>
         else aurore::Logger::warning("backup: {} not restored, 0x{:08X}", what, (unsigned)rc);
     };
     aurore::Logger::info("backup: restoring the backup of {}", s.created.empty() ? "?" : s.created);
-    if (s.level) {
+    if (s.level && sel.level) {
         const Result rc = pctl_set_safety_level(*s.level);
         check(rc, "playguard/restrictions/section_level"_i18n);
         if (R_SUCCEEDED(rc) && was.safety_level_ok)
             history_flow::record_values("level", { (int)was.safety_level }, { (int)*s.level }, "backup");
-        if (*s.level == PctlSafetyLevel_Custom && s.custom) {
-            PctlCustomSettings cs = { s.custom->rating_age, s.custom->sns_restricted, s.custom->comm_restricted };
-            const Result crc = pctl_set_custom_settings(&cs);
-            check(crc, "playguard/restrictions/section_custom"_i18n);
-            if (R_SUCCEEDED(crc) && was.settings_ok)
-                history_flow::record_values("custom", history_flow::custom_values(was.settings), history_flow::custom_values(cs), "backup");
-        }
     }
-    if (s.vr_restricted.has_value()) {
+    // After the level: the service needs it first.
+    if (sel.custom && s.level == PctlSafetyLevel_Custom && s.custom) {
+        PctlCustomSettings cs = { s.custom->rating_age, s.custom->sns_restricted, s.custom->comm_restricted };
+        const Result crc = pctl_set_custom_settings(&cs);
+        check(crc, "playguard/restrictions/section_custom"_i18n);
+        if (R_SUCCEEDED(crc) && was.settings_ok)
+            history_flow::record_values("custom", history_flow::custom_values(was.settings), history_flow::custom_values(cs), "backup");
+    }
+    if (s.vr_restricted.has_value() && sel.vr) {
         const Result rc = pctl_set_stereo_vision_restricted(*s.vr_restricted);
         check(rc, "playguard/restrictions/vr"_i18n);
         if (R_SUCCEEDED(rc) && was.stereo_vision_ok)
             history_flow::record_values("vr", { was.stereo_vision_restricted ? 1 : 0 }, { *s.vr_restricted ? 1 : 0 }, "backup");
     }
-    if (s.rating_org) {
+    if (s.rating_org && sel.org) {
         const Result rc = pctl_set_rating_org(*s.rating_org);
         check(rc, "playguard/restrictions/org"_i18n);
         if (R_SUCCEEDED(rc) && was.rating_org_ok)
             history_flow::record_values("org", { (int)was.rating_org }, { (int)*s.rating_org }, "backup");
     }
-    if (s.days) check(pt_flow::write_days(s.days->data(), "backup"), "playguard/play_timer/section_limit"_i18n);
-    if (s.alarm_disabled.has_value() && config::get().advanced)
+    if (s.days && sel.days) check(pt_flow::write_days(s.days->data(), "backup"), "playguard/play_timer/section_limit"_i18n);
+    if (s.alarm_disabled.has_value() && sel.alarm && config::get().advanced)
         check(pt_flow::write_alarm_disabled(*s.alarm_disabled, "backup"), "playguard/play_timer/alarm"_i18n);
     // Recorded only when something was restored: every write refused
     // changed nothing.
@@ -173,10 +182,12 @@ void write_all(const backup::Snapshot& s, bool did_unlock, std::function<void()>
 // The backup's forwarders that are not on the HOME menu now: offered to be
 // put back (remembered again, installed again), after the rest. The lock
 // is the parent's to put back (its checks first): only said.
-void offer_forwarders(const backup::Snapshot& s)
+void offer_forwarders(const backup::Snapshot& s, bool put_back)
 {
     if (!s.forwarders || app::read_only()) return;
-    const std::vector<forwarders::Made> missing = forwarder_flow::missing_from(s.forwarders->made);
+    // Not chosen: left as they are; the lock is said all the same.
+    const std::vector<forwarders::Made> missing =
+        put_back ? forwarder_flow::missing_from(s.forwarders->made) : std::vector<forwarders::Made>{};
     const bool relock = s.forwarders->hbmenu_locked && !hbmenu_lock::locked();
     const auto tell_lock = [relock]() {
         if (relock)
@@ -200,32 +211,49 @@ void offer_forwarders(const backup::Snapshot& s)
 
 void restore(const backup::Snapshot& s, std::function<void()> refresh)
 {
-    backup::RestoreTally tally;
-    const std::string body = summary(s, &tally);
-    aurore::Logger::debug("backup: restore asked for {}, {} value(s) already the same", s.created, tally.same);
+    if (ui::refuse_read_only()) return;
+    const std::vector<forwarders::Made> missing =
+        (s.forwarders && !app::read_only()) ? forwarder_flow::missing_from(s.forwarders->made) : std::vector<forwarders::Made>{};
+    partial_restore_flow::Request req;
+    req.title = "playguard/backup/pick_title"_i18n + " · " + (s.created.empty() ? "?" : s.created);
+    req.items = items_of(s, missing.size());
+    aurore::Logger::debug("backup: restore asked for {}, {} item(s), {} forwarder(s) missing", s.created, req.items.size(),
+                          missing.size());
     // The console already has these values: say so, and touch nothing (no
-    // unlock, no write, no "restored" in the history); its forwarders may
-    // still be missing.
-    if (tally.nothing_to_write()) {
+    // unlock, no write, no "restored" in the history); the lock may still
+    // need a word.
+    req.nothing_to_write = [s]() {
         aurore::Logger::info("backup: nothing to write, the console already holds the backup's values");
-        if (s.forwarders && !forwarder_flow::missing_from(s.forwarders->made).empty()) offer_forwarders(s);
-        else ui::info(body);
-        return;
-    }
-    const auto then = [s, refresh]() {
-        if (refresh) refresh();
-        offer_forwarders(s);
+        ui::info(aurore::getStr("playguard/backup/backed_up_on", s.created.empty() ? "?" : s.created) + "\n\n" +
+                 "playguard/backup/nothing_differs"_i18n);
+        offer_forwarders(s, true);
     };
-    auto run = [s, then](bool did_unlock) { write_all(s, did_unlock, then); };
-    // Limits to write: through the play-timer gate (unlock first when the
-    // timer is counting down). Restrictions only: a plain confirmation, as in
-    // the Restrictions tab.
-    // It overwrites the current settings: the confirm button says so by its colour.
-    // The alarm is a play-timer write as well.
-    const bool timer = s.days || (s.alarm_disabled.has_value() && config::get().advanced);
-    if (timer) pt_flow::confirm_write(body, "playguard/backup/restore_confirm"_i18n, run, s.days ? s.days->data() : nullptr, true);
-    else if (ui::refuse_read_only()) return;
-    else ui::confirm(pt_flow::with_link_note(body), "playguard/backup/restore_confirm"_i18n, [run]() { run(false); }, nullptr, true);
+    req.apply = [s, refresh](const std::vector<std::string>& ids) {
+        const backup_logic::Selection sel = backup_logic::Selection::from_ids(ids);
+        for (const std::string& id : ids) aurore::Logger::debug("backup: chosen '{}'", id);
+        aurore::Logger::info("backup: {} item(s) chosen to restore", ids.size());
+        const auto then = [s, sel, refresh]() {
+            if (refresh) refresh();
+            // The PIN is not in the backup (after "Delete all", there is none).
+            PctlStatus st;
+            pctl_status_fetch(&st);
+            if (sel.any_write() && st.pin_length_ok && st.pin_length == 0) {
+                aurore::Logger::debug("backup: no PIN on the console, saying it is not in the backup");
+                aurore::sync([]() { ui::info("playguard/backup/no_pin_note"_i18n); });
+            }
+            offer_forwarders(s, sel.forwarders);
+        };
+        // Only the forwarders chosen: nothing for the console.
+        if (!sel.any_write()) return then();
+        auto run = [s, sel, then](bool did_unlock) { write_all(s, sel, did_unlock, then); };
+        // Limits to write: through the play-timer gate (unlock first when the
+        // timer is counting down; the list was the confirmation, the gate adds
+        // only the unlock and the week).
+        if (sel.timer())
+            pt_flow::confirm_write("", "playguard/backup/restore_confirm"_i18n, run, sel.days && s.days ? s.days->data() : nullptr, true);
+        else run(false);
+    };
+    partial_restore_flow::run(std::move(req));
 }
 
 backup_logic::Listing s_listing;   // the backups on the SD card

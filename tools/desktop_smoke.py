@@ -3397,12 +3397,23 @@ if not GAMES:
     shot("24_backup_saved")
     if (len(os.listdir(backups)) if os.path.isdir(backups) else 0) != before + 1:
         fail("Return on 'Back up the settings' saved no backup (wrong cell focused?)")
+    # Made to differ from the console (the restriction level and the VR mode), so that the restore lists items to choose from.
+    newest = sorted(os.listdir(backups))[-1]
+    with open(os.path.join(backups, newest), encoding="utf-8") as f:
+        saved = json.load(f)
+    rest = saved.setdefault("restrictions", {})
+    rest["level"] = (rest.get("level", 0) + 1) % 5
+    rest["vr_restricted"] = not rest.get("vr_restricted", False)
+    with open(os.path.join(backups, newest), "w", encoding="utf-8") as f:
+        json.dump(saved, f)
     key("Down")                # Restore a backup…
     key("Return")
     shot("25_backup_list")
-    key("Return")
+    key("Return")              # the backup: the items it would write, all chosen
     shot("26_backup_restore")
-    key("Escape")
+    key("Return")              # untick the first item
+    shot("26_backup_restore_untick")
+    key("Escape")              # nothing written: back
     shot("27_back")
 
     # The change history (the bedtime alarm changed twice above): every change,

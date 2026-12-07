@@ -364,7 +364,7 @@ No fim da aba, o módulo de recuperação opcional, para um PIN esquecido com um
 ### Backups
 
 - **Fazer backup / restaurar as configurações** no cartão SD: nível de restrição, configurações personalizadas, modo VR, sistema de classificação, limites diários, o alarme "Tempo esgotado" (com as ações avançadas ativadas), e o bloco bruto do temporizador para registro — nunca o PIN.
-- Uma restauração lista só o que mudaria (nada a mudar: ela só avisa, sem desbloqueio e sem gravar nada), e avisa quando o backup tinha um alarme de hora de dormir ativado (ele não é regravado).
+- Uma restauração lista o que o backup contém, cada configuração com “agora → backup”, e deixa escolher o que é regravado (o que difere já vem marcado; o que já é igual só é listado). Uma única confirmação nomeia o que será gravado; os limites diários continuam passando pelo desbloqueio do tempo de jogo. Os forwarders que não estão mais no menu HOME são mais um item. Nada a mudar: ela só avisa, sem desbloqueio e sem gravar nada. Um alarme de hora de dormir que o backup tinha ativo aparece como não restaurado.
 - Escolha quantos backups manter.
 
 ## Console — o relógio de rede, os jogos instalados, o que o console executa

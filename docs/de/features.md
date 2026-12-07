@@ -364,7 +364,7 @@ Als Letztes im Tab: das optionale Wiederherstellungsmodul, für eine vergessene 
 ### Sicherungen
 
 - **Einstellungen sichern / wiederherstellen** auf der SD-Karte: Einschränkungskategorie, nutzerdefinierte Einstellungen, VR-Modus, Alterseinstufungssystem, Tageslimits, der Alarm „Zeit ist um“ (mit eingeschalteten erweiterten Aktionen) und der rohe Block des Timers zur Dokumentation — nie die Geheimzahl.
-- Eine Wiederherstellung listet nur auf, was sich ändern würde (nichts zu ändern: Sie sagt es einfach, ohne Aufheben und ohne etwas zu schreiben), und sagt, wenn in der Sicherung ein Gute-Nacht-Alarm an war (er wird nicht zurückgeschrieben).
+- Eine Wiederherstellung listet auf, was die Sicherung enthält, jede Einstellung mit „jetzt → Sicherung“, und lässt wählen, was zurückgeschrieben wird (was sich unterscheidet, ist zunächst gewählt; was schon gleich ist, wird nur aufgelistet). Eine einzige Bestätigung nennt, was geschrieben wird; die Tageslimits laufen weiter über die Aufhebung der Spielzeit-Sperre. Die Forwarder, die nicht mehr im HOME-Menü sind, sind ein weiterer Eintrag. Nichts zu ändern: Sie sagt es einfach, ohne Aufhebung und ohne etwas zu schreiben. Ein Gute-Nacht-Alarm, der in der Sicherung aktiv war, wird als nicht zurückgeschrieben aufgeführt.
 - Wähle, wie viele Sicherungen aufbewahrt werden.
 
 ## Konsole — die Netzwerkuhr, die installierten Spiele, was auf der Konsole läuft

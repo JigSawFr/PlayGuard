@@ -461,7 +461,7 @@ Le dernier de l'onglet : le sysmodule de récupération facultatif, pour un code
 ### Sauvegardes
 
 - **Sauvegarder / restaurer les réglages** sur la carte SD : niveau de restriction, réglages personnalisés, mode VR, organisme de classification, limites quotidiennes, alarme « temps écoulé » (avec les actions avancées activées), et pour mémoire le bloc brut du minuteur — jamais le code PIN.
-- La restauration ne liste que ce qui changerait (rien à changer : elle le dit simplement, sans déverrouillage ni écriture), et signale quand la sauvegarde avait une alarme du coucher (elle n'est pas réécrite).
+- La restauration liste ce que contient la sauvegarde, chaque réglage avec « maintenant → sauvegarde », et laisse cocher ce qui est réécrit (ce qui diffère est coché au départ ; ce qui est déjà identique est seulement listé). Une seule confirmation nomme ce qui sera écrit ; les limites quotidiennes passent toujours par le déverrouillage du temps de jeu. Les forwarders qui ne sont plus sur le menu HOME forment un élément de plus. Rien à changer : elle le dit simplement, sans déverrouillage ni écriture. Une alarme du coucher que la sauvegarde avait activée est listée comme non réécrite.
 - Nombre de sauvegardes conservées au choix.
 
 ## Console — les jeux installés, ce que fait tourner la console
