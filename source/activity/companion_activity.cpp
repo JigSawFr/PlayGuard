@@ -6,20 +6,24 @@
 #include "action/pt_block_flow.hpp"
 #include "app.hpp"
 #include "util/pctl_ops_c.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
 void CompanionActivity::onContentAvailable()
 {
+    klog::debug("companion", "CompanionActivity: opened");
     note->setSingleLine(false);
     // While linked, anyone can save the block before and after a change made
     // in the phone app: the data ROADMAP.md waits for (Developer tools has it too).
     ui::set_detail(decode, ui::fmt_played(2));   // how long it takes
     decode->registerClickAction([](aurore::View*) {
+        klog::debug("companion", "tap: decode");
         pt_block_flow::open();
         return true;
     });
     unlink->registerClickAction([this](aurore::View*) {
+        klog::debug("companion", "tap: unlink");
         console_actions::unlink("", ui::guarded(this->alive, [this]() { this->refresh(); }));
         return true;
     });
@@ -30,11 +34,13 @@ void CompanionActivity::onContentAvailable()
 
 void CompanionActivity::onResume()
 {
+    klog::verbose("companion", "CompanionActivity: resumed");
     this->refresh();
 }
 
 void CompanionActivity::refresh()
 {
+    klog::verbose("companion", "CompanionActivity: refresh");
     PctlStatus s;
     pctl_status_fetch(&s);
     // While linked, its next sync overwrites what is set here, unless

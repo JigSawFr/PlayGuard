@@ -16,6 +16,7 @@
 #include "view/build_cell.hpp"
 #include "view/release_notes.hpp"
 #include "util/perf.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 using sys_notes::Which;
@@ -70,6 +71,7 @@ SysNotesActivity::~SysNotesActivity()
 
 void SysNotesActivity::onContentAvailable()
 {
+    klog::debug("sys_notes", "SysNotesActivity: opened");
     perf::Timed timed("System notes open");   // the diagnostic report's timings
     auto* applet = dynamic_cast<aurore::AppletFrame*>(this->getContentView());
     if (applet) applet->setTitle(aurore::getStr("playguard/sys_notes/title", title_of(this->which)));
@@ -106,6 +108,7 @@ void SysNotesActivity::onContentAvailable()
         check->setMarginLeft(8);
         b->addView(check);
         b->registerClickAction([this, i](aurore::View*) {
+            klog::debug("sys_notes", "tap: b");
             this->show_tab(i);
             return true;
         });
@@ -133,15 +136,18 @@ void SysNotesActivity::onContentAvailable()
     cadran::style_button(aio.getView());
     cadran::style_button(daybreak.getView());
     aio->registerClickAction([this](aurore::View*) {
+        klog::debug("sys_notes", "tap: aio");
         this->open_tool(sys_notes_flow::Tool::Aio);
         return true;
     });
     daybreak->registerClickAction([this](aurore::View*) {
+        klog::debug("sys_notes", "tap: daybreak");
         this->open_tool(sys_notes_flow::Tool::Daybreak);
         return true;
     });
     cadran::style_button(online.getView());   // a pill, as every button of the boards
     online->registerClickAction([this](aurore::View*) {
+        klog::debug("sys_notes", "tap: online");
         this->show_page();
         return true;
     });

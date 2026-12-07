@@ -16,6 +16,7 @@
 #include "activity/main_activity.hpp"
 #include "ui/play_ui.hpp"
 #include "util/date.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -34,6 +35,7 @@ constexpr int BED_SOON     = 30;  // the bedtime chip in amber from then on
 
 void CadranChildActivity::onContentAvailable()
 {
+    klog::debug("cadran_child", "CadranChildActivity: opened");
     frame_stats_flow::set_screen("activity/cadran_child");
     auto* frame = dynamic_cast<aurore::AppletFrame*>(this->getContentView());
     if (frame) frame->addView(cadran::make_glow(640.0f, 330.0f, 330.0f, "cadran/glow_strong"), 0);
@@ -124,6 +126,7 @@ void CadranChildActivity::onContentAvailable()
 
 void CadranChildActivity::refresh()
 {
+    klog::verbose("cadran_child", "CadranChildActivity: refresh");
     // The weekday and the time of day below, read at one moment.
     ui::SameTime same;
     PtState pt;

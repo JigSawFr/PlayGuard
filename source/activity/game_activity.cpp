@@ -11,6 +11,7 @@
 #include "ui/play_ui.hpp"
 #include "util/activity_summary.hpp"
 #include "util/perf.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -23,6 +24,7 @@ GameActivity::GameActivity(GameStat shown, std::shared_ptr<const PlayStats> play
 
 void GameActivity::onContentAvailable()
 {
+    klog::debug("game", "GameActivity: opened");
     perf::Timed timed("Game screen open");   // the diagnostic report's timings
     accounts_note->setSingleLine(false);
     const std::string na = "cadran/common/unavailable"_i18n;

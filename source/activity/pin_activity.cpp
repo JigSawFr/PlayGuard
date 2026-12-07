@@ -7,17 +7,21 @@
 #include "app.hpp"
 #include "util/config.hpp"
 #include "util/pctl_ops_c.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
 void PinActivity::onContentAvailable()
 {
+    klog::debug("pin", "PinActivity: opened");
     lock_note->setSingleLine(false);
     set_pin->registerClickAction([this](aurore::View*) {
+        klog::debug("pin", "tap: set_pin");
         this->change_pin();
         return true;
     });
     show_pin->registerClickAction([this](aurore::View*) {
+        klog::debug("pin", "tap: show_pin");
         if (ui::refuse_read_only()) return true;
         // Each step a frame later, after a dialog: nothing once the screen is gone.
         const auto change = ui::guarded(this->alive, [this]() { this->change_pin(); });
@@ -38,21 +42,26 @@ void PinActivity::onContentAvailable()
     });
     const std::function<void()> again = ui::guarded(this->alive, [this]() { this->refresh(); });
     lock_cell->registerClickAction([again](aurore::View*) {
+        klog::debug("pin", "tap: lock_cell");
         pin_lock::choose(again);
         return true;
     });
     // Off by default: once entered, the PIN holds until PlayGuard closes.
     ask_again->init("playguard/pin_lock/ask_again"_i18n, config::get().pin_ask_again, [](bool) {});
     ask_again->registerClickAction([again](aurore::View*) {
+        klog::debug("pin", "tap: ask_again");
         pin_lock::set_ask_again(!config::get().pin_ask_again, again);
         return true;
     });
     // Off by default: entering the PIN leaves parental controls as they are.
     pauses->init("playguard/pin_lock/pauses"_i18n, config::get().pin_pauses, [](bool) {});
     pauses->registerClickAction([again](aurore::View*) {
+        klog::debug("pin", "tap: pauses");
         pin_lock::set_pauses(!config::get().pin_pauses, again);
         return true;
     });
+    klog::debug("pin", "opened: PIN lock mode '{}', ask again {}, pauses {}", pin_lock::mode_text(), config::get().pin_ask_again,
+                config::get().pin_pauses);
     this->list = std::make_unique<cadran::List>(this->getContentView(), true);
     this->list->apply({ { "pn_set", "key" }, { "pn_show", "eye" }, { "pn_lock", "lock" }, { "pn_ask_again", "timer" },
                         { "pn_pauses", "pause" } });
@@ -61,6 +70,7 @@ void PinActivity::onContentAvailable()
 
 void PinActivity::onResume()
 {
+    klog::verbose("pin", "PinActivity: resumed");
     this->refresh();
 }
 
@@ -71,6 +81,7 @@ void PinActivity::change_pin()
 
 void PinActivity::refresh()
 {
+    klog::verbose("pin", "PinActivity: refresh");
     PctlStatus s;
     pctl_status_fetch(&s);
     const bool has_pin = s.pin_length_ok && s.pin_length > 0;

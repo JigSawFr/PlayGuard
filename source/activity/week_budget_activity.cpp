@@ -9,6 +9,7 @@
 #include "app.hpp"
 #include "ui/play_ui.hpp"
 #include "util/week_start.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -33,11 +34,13 @@ std::string budget_text(int minutes)
 
 void WeekBudgetActivity::onContentAvailable()
 {
+    klog::debug("week_budget", "WeekBudgetActivity: opened");
     intro->setSingleLine(false);
     status->setSingleLine(false);
     lowered->setSingleLine(false);
     note->setSingleLine(false);
     budget->registerClickAction([this](aurore::View*) {
+        klog::debug("week_budget", "tap: budget");
         if (ui::refuse_read_only()) return true;
         this->pick_budget();
         return true;
@@ -65,7 +68,8 @@ void WeekBudgetActivity::pick_budget()
     options.push_back("playguard/play_timer/perday/pick_minutes"_i18n);
     if (st.budget_min > 0 && selected == 0) selected = custom;
     ui::pick("playguard/week_budget/pick"_i18n, options, selected, [this, st, custom](int index) {
-        auto set = [this](uint16_t minutes) {
+        auto set = [this, st](uint16_t minutes) {
+            klog::info("week_budget", "budget chosen: {} min (was {})", minutes, st.budget_min);
             week_budget_flow::set_budget(this->pt, minutes, [this]() { this->refresh(); });
         };
         if (index == 0) set(0);
@@ -77,10 +81,13 @@ void WeekBudgetActivity::pick_budget()
 
 void WeekBudgetActivity::refresh()
 {
+    klog::verbose("week_budget", "WeekBudgetActivity: refresh");
     pctl_play_timer_query(&this->pt);
     const bool writable = this->pt.fw_supported && !app::read_only();
     ui::show_writable(budget, writable);
     const week_budget_flow::Status st = week_budget_flow::status(this->pt);
+    klog::debug("week_budget", "status: budget {} min, plan {}, played ok {}, writable {}", st.budget_min,
+                st.plan.active ? "active" : "inactive", st.played_ok, writable);
     ui::set_detail(budget, budget_text(st.budget_min));
 
     const auto& p = st.plan;

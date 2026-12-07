@@ -4,6 +4,7 @@
 #include "action/sync_conf_edit.hpp"
 #include "ui/play_ui.hpp"
 #include "util/sync_files.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -27,6 +28,7 @@ std::string PublishedActivity::summary(const SyncConf& conf)
 
 void PublishedActivity::onContentAvailable()
 {
+    klog::debug("published", "PublishedActivity: opened");
     note->setSingleLine(false);
     this->conf = sync_files::load();
 
@@ -59,6 +61,7 @@ bool PublishedActivity::commit(SyncConf next)
 
 void PublishedActivity::refresh()
 {
+    klog::verbose("published", "PublishedActivity: refresh");
     for (const Item& p : this->items()) p.cell->setOn(conf.*p.flag, false);
     serial->setVisibility(conf.publish_hardware ? aurore::Visibility::VISIBLE : aurore::Visibility::GONE);
     note->setText("playguard/sync/published_note"_i18n);

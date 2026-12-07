@@ -18,6 +18,7 @@
 #include "util/activity_summary.hpp"
 #include "util/config.hpp"
 #include "util/perf.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -55,6 +56,7 @@ GamesActivity::~GamesActivity()
 
 void GamesActivity::onContentAvailable()
 {
+    klog::debug("games", "GamesActivity: opened");
     status->setSingleLine(false);
     capped->setSingleLine(false);
     this->grid = config::get().games_grid;
@@ -62,10 +64,12 @@ void GamesActivity::onContentAvailable()
     if (auto* frame = dynamic_cast<aurore::AppletFrame*>(this->getContentView()); frame && who)
         frame->setTitle("playguard/library/title"_i18n + " · " + (who->nickname[0] ? std::string(who->nickname) : "?"));
     view_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("games", "tap: view_cell");
         this->switch_view();
         return true;
     });
     period_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("games", "tap: period_cell");
         this->pick_period();
         return true;
     });
@@ -84,6 +88,7 @@ void GamesActivity::onContentAvailable()
     // The games the HOME menu cannot start: the other screen about the
     // installed games (Console › Installed games), one A away.
     check_cell->registerClickAction([](aurore::View*) {
+        klog::debug("games", "tap: check_cell");
         aurore::Application::pushActivity(new GameCheckActivity());
         return true;
     });
@@ -109,6 +114,7 @@ void GamesActivity::onContentAvailable()
 // (once Aurore has put the focus back on the cell it came from).
 void GamesActivity::onResume()
 {
+    klog::verbose("games", "GamesActivity: resumed");
     if (!this->stale) return;
     this->stale = false;
     aurore::sync(ui::guarded(this->alive, [this]() { this->rebuild(); }));
@@ -150,6 +156,7 @@ void GamesActivity::set_hints()
 void GamesActivity::switch_view()
 {
     this->grid = !this->grid;
+    klog::info("games", "view switched to {}", this->grid ? "grid" : "list");
     config::get().games_grid = this->grid;   // the next visit opens on it
     ui::save_config();
     // Next frame: rebuilding deletes the cell whose action runs now, and the
@@ -171,6 +178,7 @@ void GamesActivity::pick_period()
     }
     ui::pick("playguard/activity/period"_i18n, labels, current, [this](int index) {
         if (activity_summary::PERIODS[index] == this->period) return;
+        klog::info("games", "period changed: {} -> {}", this->period, activity_summary::PERIODS[index]);
         this->period = activity_summary::PERIODS[index];
         this->show_all = false;
         config::get().activity_period = this->period;   // the Activity tab's too
@@ -366,6 +374,7 @@ void GamesActivity::fill(Entry& e, const GameStat& g) const
     const std::shared_ptr<const activity_history::History> archive = this->history;
     const bool every = this->account_index < 0;
     e.view->registerClickAction([copy, stats, archive, every](aurore::View*) {
+        klog::debug("games", "tap: cell");
         // Its own screen: the seven days as bars, the figures, each account.
         std::vector<unsigned char> bytes;
         if (const auto* b = game_icons::bytes(copy.app_id)) bytes = *b;
