@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Report privately through GitHub, from the repository's **Security** tab:
-[Report a vulnerability](https://github.com/JigSawFr/PlayGuard/security/advisories/new).
+[Report a vulnerability](https://github.com/boreale-labs/PlayGuard/security/advisories/new).
 That opens a private advisory visible only to you and the maintainer. Please do not open a
 public issue: PlayGuard guards a child's play time, and a way around it is useful to exactly
 the people it is meant to hold back from the moment it is readable.

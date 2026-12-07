@@ -35,7 +35,7 @@ in every language of the console.
 *Seasonal* changes by itself: on the day a season or a feast begins, the
 screens take its palette at midnight, or as soon as the console wakes up. The
 seasons are the northern hemisphere's; Aurore's [theme
-guide](https://github.com/JigSawFr/Aurore/blob/main/docs/themes.md#the-seasons)
+guide](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#the-seasons)
 has the exact days.
 
 ## Adding your own
@@ -98,7 +98,7 @@ accent = #3ddc97
 
 Every key PlayGuard draws with is a theme key: Aurore's (`aurore/…`), Cadran's,
 the look PlayGuard shares with PlayShelf (`cadran/…`), and PlayGuard's own
-(`playguard/…`). Aurore's [theme guide](https://github.com/JigSawFr/Aurore/blob/main/docs/themes.md)
+(`playguard/…`). Aurore's [theme guide](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md)
 lists the first two with what each one colours, and what each palette key
 sets.
 

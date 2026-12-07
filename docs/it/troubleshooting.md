@@ -104,7 +104,7 @@ Qualcosa richiede la tua attenzione: Ⓨ apre l'elenco, e Ⓐ su una voce applic
 Un errore mostra il codice del sistema (per esempio `0x0001088E`) con ciò che se ne sa: cosa fare per i codici il cui significato è documentato, altrimenti un rapporto aiuta.
 
 1. *Informazioni › Aiuto e diagnostica › Esporta un rapporto di diagnostica* salva un file di testo in `sd:/config/playguard/logs/reports/`: firmware, versione di Atmosphère, quanto è durato l'avvio e quanto le schermate lente (la cronologia delle modifiche, *Tutti i giochi*, il controllo dei giochi installati, le schede che si aggiornano da sole), orologi, memoria, stato dell'oscuramento del numero di serie e delle patch dei giochi, cosa fa il reindirizzamento DNS di Atmosphère con i server del filtro famiglia e dell'ora di Nintendo (letto dal suo file hosts sulla scheda SD, non un test di rete, con la fine del `atmosphere/logs/dns_mitm_startup.log` di Atmosphère), il risultato grezzo di ogni richiesta al filtro famiglia, e i registri: come si è conclusa l'ultima sessione, la memoria e lo spazio libero sulla scheda SD, i file di crash più recenti e le ultime 80 righe registrate. **Non contiene mai il PIN né il numero di serie.**
-2. [Apri una issue](https://github.com/JigSawFr/PlayGuard/issues/new) e allegalo.
+2. [Apri una issue](https://github.com/boreale-labs/PlayGuard/issues/new) e allegalo.
 
 ### Inviare un rapporto online
 

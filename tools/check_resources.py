@@ -8,7 +8,7 @@
 - every forwarder icon of the library (source/util/forwarder_library.cpp's IDS,
   and the badge) has its source SVG (branding/forwarder-icons/) and its PNG
   (resources/img/forwarder/), and the SVGs use only the colours of Boréale's
-  kit (branding/tokens.json in JigSawFr/boreale; the icon's deep night too);
+  kit (branding/tokens.json in boreale-labs/boreale; the icon's deep night too);
 - every "playguard/..." key referenced from C++ or XML exists in en-US (but
   the theme keys source/ui/palette.hpp declares: colours);
 - a key built at runtime ("playguard/days_short/{}",

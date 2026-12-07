@@ -104,7 +104,7 @@ PIN碼已被接受，附有 Homebrew 圖示的畫面卻一直停著，之後什�
 發生錯誤時會顯示系統代碼（例如 `0x0001088E`），以及關於它的已知資訊：對於意義已有文件記載的代碼，會說明該怎麼做；其他情況，一份報告會很有幫助。
 
 1. *關於 › 說明與診斷 › 匯出診斷報告*會在 `sd:/config/playguard/logs/reports/` 儲存一個文字檔：韌體、Atmosphère 版本、啟動花了多久、較慢的畫面花了多久（變更紀錄、*所有遊戲*、已安裝遊戲的檢查、會自動重新整理的分頁）、時鐘、儲存空間、序號遮蔽與遊戲修補的狀態、Atmosphère 的 DNS 重新導向如何處理任天堂的家長監護和時間伺服器（從 SD 卡上它的 hosts 檔案讀取，而不是網路測試，並附上 Atmosphère 自己的 `atmosphere/logs/dns_mitm_startup.log` 的結尾）、每一次家長監護查詢的原始結果，以及記錄：上次執行如何結束、剩餘的記憶體和 SD 卡空間、最新的當機檔案，以及最後 80 行記錄。**它絕不包含PIN碼或序號。**
-2. [開一個 issue](https://github.com/JigSawFr/PlayGuard/issues/new)（英文），並附上這個檔案。
+2. [開一個 issue](https://github.com/boreale-labs/PlayGuard/issues/new)（英文），並附上這個檔案。
 
 ### 線上傳送報告
 

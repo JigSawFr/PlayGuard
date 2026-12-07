@@ -13,7 +13,7 @@ De la tarjeta SD a una consola configurada para tu hijo o tu hija, en unos diez 
 
 ## 1. Instálalo
 
-Busca *PlayGuard* en la Homebrew App Store o en la App Store de sphaira e instálalo. O a mano: extrae `playguard.zip` de la [última versión](https://github.com/JigSawFr/PlayGuard/releases/latest) en la raíz de la tarjeta SD ([instalación](install.md)).
+Busca *PlayGuard* en la Homebrew App Store o en la App Store de sphaira e instálalo. O a mano: extrae `playguard.zip` de la [última versión](https://github.com/boreale-labs/PlayGuard/releases/latest) en la raíz de la tarjeta SD ([instalación](install.md)).
 
 > [!TIP]
 > Extrae también `playguard-rescue.zip`, el sysmodule de recuperación opcional. No hace nada hasta que lo necesitas, y es la única forma de volver a entrar si un límite de 0 minutos lo bloquea todo y has olvidado el PIN ([¿Consola bloqueada?](troubleshooting.md#consola-bloqueada)).

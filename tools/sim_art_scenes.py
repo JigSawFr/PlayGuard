@@ -3,7 +3,7 @@ Chromium): each made-up game's scene, drawn in layers the way key art is (a
 sky, far shapes lost in the haze, nearer ones darker and sharper, a lit
 subject, light and grain over it all), and a screenshot's head-up display
 for its kind of game. The same scenes as PlayShelf's web demo
-(JigSawFr/PlayShelf, tools/web_demo_scenes.py), by the same author.
+(boreale-labs/PlayShelf, tools/web_demo_scenes.py), by the same author.
 
 Every scene is a function of a palette, random numbers seeded with the
 game's name (the same picture at every run) and `v`, which picture of the

@@ -1127,7 +1127,7 @@ jobs:
       - name: The reference screens
         run: python3 tools/visual_refs.py zip refs dist/playguard-screens.zip
       # Anyone can then check that a download came from this repository's CI, unchanged:
-      #   gh attestation verify playguard.nro -R JigSawFr/PlayGuard
+      #   gh attestation verify playguard.nro -R boreale-labs/PlayGuard
       # SHA256SUMS.txt says the files match each other; this says who built them.
       - name: Build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

@@ -73,7 +73,7 @@ START_S = 120
 # plays for about a minute), with the others on the other cores.
 SCENARIO_S = 300
 # build.json for the service worker's server: a commit in the files' URLs.
-BUILD = {"repo": "JigSawFr/PlayGuard", "sha": "0000000smoke", "ref": "smoke", "title": "", "pr": None}
+BUILD = {"repo": "boreale-labs/PlayGuard", "sha": "0000000smoke", "ref": "smoke", "title": "", "pr": None}
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

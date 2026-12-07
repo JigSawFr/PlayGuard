@@ -8,7 +8,7 @@ PlayGuard のインストール、アップデート、削除の方法と、Play
 次のどれかを選んでください。
 
 - **Homebrew App Store** / **sphaira の App Store**（同じカタログ） — *PlayGuard* を検索してインストールしてください。新しいリリースは審査のあとに自動で取り込まれます（多くは GitHub の数日後です）。PlayGuard はそこからインストールされたことを認識し、ストアでのアップデートをおすすめします。
-- **手動** — [最新リリース](https://github.com/JigSawFr/PlayGuard/releases/latest)から `playguard.zip` をダウンロードし、SD カードの**ルート**に展開します。アプリは `sd:/switch/playguard/` に、アプリのファイルは `sd:/config/playguard/` に入ります。
+- **手動** — [最新リリース](https://github.com/boreale-labs/PlayGuard/releases/latest)から `playguard.zip` をダウンロードし、SD カードの**ルート**に展開します。アプリは `sd:/switch/playguard/` に、アプリのファイルは `sd:/config/playguard/` に入ります。
 - **sphaira › GitHub** — リリースの zip にはエントリー（`/config/sphaira/github/playguard.json`）が入っています。一度インストールしたあとは、sphaira の *GitHub* からアップデートできます。
 
 オプションの**リカバリー sysmodule** は、PlayGuard からインストールするか（*Boréale › 追加モジュール*、または *セキュリティ › ロックされて入れない？*）、専用のダウンロード（`playguard-rescue.zip`）から手動でインストールします。手動の場合は、これも SD カードのルートに展開し、本体を再起動してください。`atmosphere/contents/4200000000505247/` に入り、`RESCUE` ファイルで求められたときにだけ動きます。[ロックされて入れない？](troubleshooting.md#ロックされて入れない)を参照してください。

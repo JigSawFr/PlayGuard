@@ -5,7 +5,7 @@
         "author": "JigSawFr",
         "category": "tool",
         "version": "{version}",
-        "url": "https://github.com/JigSawFr/PlayGuard",
+        "url": "https://github.com/boreale-labs/PlayGuard",
         "license": "GPLv3",
         "description": "Offline parental controls & play activity",
         "details": [
@@ -19,7 +19,7 @@
     },
     "assets": [
         {
-            "url": "https://github.com/JigSawFr/PlayGuard/releases/download/v{version}/playguard.zip",
+            "url": "https://github.com/boreale-labs/PlayGuard/releases/download/v{version}/playguard.zip",
             "type": "zip",
             "zip": [
                 {

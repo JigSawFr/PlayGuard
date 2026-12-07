@@ -210,7 +210,7 @@
   }
 
   // Links out (the rule "liens sortants anonymes"): our own sites
-  // (boreale.dev and its subdomains, the repositories of github.com/JigSawFr/)
+  // (boreale.dev and its subdomains, the repositories of github.com/boreale-labs/ and github.com/JigSawFr/)
   // get the origin alone, any other site nothing. A fork's repository, the
   // profile page or a look-alike is another site.
   function ownSite(href) {
@@ -218,7 +218,10 @@
     try { u = new URL(href); } catch { return false; }
     const host = u.hostname.toLowerCase();
     return u.protocol === 'https:' && (host === 'boreale.dev' || host.endsWith('.boreale.dev') ||
-      (host === 'github.com' && u.pathname.toLowerCase().startsWith('/jigsawfr/')));
+      (host === 'github.com' && ['/boreale-labs', '/jigsawfr'].some((p) => {
+        const path = u.pathname.toLowerCase();
+        return path.startsWith(p + '/') || (p === '/boreale-labs' && path === p);
+      })));
   }
 
   // The attributes a link to `href` takes: none on the page itself.

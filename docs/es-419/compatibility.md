@@ -11,7 +11,7 @@ Firmware, Atmosphère y lanzadores compatibles, emuMMC y sysMMC, y cómo se comp
 - **Firmware 22.0.0, 22.1.0, 22.5.0** — Atmosphère 1.11.x
 - hbmenu, sphaira y el Homebrew App Store
 
-**Debería funcionar, sin probar** — nada en PlayGuard lo impide, pero nadie lo ha reportado todavía ([se agradecen los reportes](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)). Cada firmware necesita un Atmosphère que lo inicie: el indicado o cualquiera más reciente.
+**Debería funcionar, sin probar** — nada en PlayGuard lo impide, pero nadie lo ha reportado todavía ([se agradecen los reportes](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)). Cada firmware necesita un Atmosphère que lo inicie: el indicado o cualquiera más reciente.
 
 - **Firmware 23.0.0** — Atmosphère 1.12.0. Los mismos comandos que 23.0.1 en la tabla de [switchbrew](https://switchbrew.org/wiki/Parental_Control_services) (en inglés).
 - **Firmware 21.0.0 → 21.2.0** — Atmosphère 1.10.x. Todas las funciones.
@@ -38,7 +38,7 @@ Se recomienda iniciarlo sobre un juego (title override). La aplicación indica s
 
 ### Menús HOME de reemplazo
 
-El menú HOME es el que revisa los límites de la consola antes de iniciar un juego, así que un menú HOME de reemplazo también tiene que hacerlo. [SwitchU](https://github.com/PoloNX/SwitchU) lo hace desde su versión 1.4.2: su autor lo probó con PlayGuard y respeta los límites de tiempo de juego, las restricciones al iniciar y al reanudar, el desbloqueo de un padre o madre con el PIN y el bloqueo cuando se acaba el tiempo. Otros menús de reemplazo no se han probado ([se agradecen los reportes](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)).
+El menú HOME es el que revisa los límites de la consola antes de iniciar un juego, así que un menú HOME de reemplazo también tiene que hacerlo. [SwitchU](https://github.com/PoloNX/SwitchU) lo hace desde su versión 1.4.2: su autor lo probó con PlayGuard y respeta los límites de tiempo de juego, las restricciones al iniciar y al reanudar, el desbloqueo de un padre o madre con el PIN y el bloqueo cuando se acaba el tiempo. Otros menús de reemplazo no se han probado ([se agradecen los reportes](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)).
 
 ### Nintendo Switch 2
 

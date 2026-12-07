@@ -8,7 +8,7 @@ Wie du PlayGuard installierst, aktualisierst und entfernst, und was es auf die S
 Wähle eine Möglichkeit:
 
 - **Homebrew App Store** / **App Store von sphaira** (derselbe Katalog) — Suche nach *PlayGuard* und installiere es. Neue Versionen werden automatisch übernommen, nach einer Prüfung: oft ein paar Tage nach GitHub. PlayGuard weiß, dass es von dort installiert wurde, und empfiehlt, über den Store zu aktualisieren.
-- **Manuell** — Lade `playguard.zip` aus der [neuesten Version](https://github.com/JigSawFr/PlayGuard/releases/latest) herunter und entpacke es ins **Hauptverzeichnis** der SD-Karte. Die App landet in `sd:/switch/playguard/`, ihre Dateien in `sd:/config/playguard/`.
+- **Manuell** — Lade `playguard.zip` aus der [neuesten Version](https://github.com/boreale-labs/PlayGuard/releases/latest) herunter und entpacke es ins **Hauptverzeichnis** der SD-Karte. Die App landet in `sd:/switch/playguard/`, ihre Dateien in `sd:/config/playguard/`.
 - **sphaira › GitHub** — Das Zip der Version enthält den Eintrag bereits (`/config/sphaira/github/playguard.json`): Nach einer ersten Installation aktualisierst du in sphaira über *GitHub*.
 
 Das optionale **Wiederherstellungs-Sysmodul** wird in PlayGuard installiert (*Boréale › Optionale Module* oder *Sicherheit › Ausgesperrt?*) oder von Hand aus seinem eigenen Download (`playguard-rescue.zip`): Entpacke es ebenfalls ins Hauptverzeichnis der SD-Karte und starte dann die Konsole neu. Es landet in `atmosphere/contents/4200000000505247/` und wirkt nur, wenn eine Datei `RESCUE` es verlangt — siehe [Ausgesperrt?](troubleshooting.md#ausgesperrt).

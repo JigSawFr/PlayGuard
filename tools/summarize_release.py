@@ -210,7 +210,7 @@ def main() -> int:
     req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={
         "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://github.com/JigSawFr/PlayGuard",
+        "HTTP-Referer": "https://github.com/boreale-labs/PlayGuard",
         "X-Title": "PlayGuard release notes",
     })
     try:

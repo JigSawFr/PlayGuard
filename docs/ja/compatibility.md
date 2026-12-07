@@ -11,7 +11,7 @@
 - **ファームウェア 22.0.0、22.1.0、22.5.0** — Atmosphère 1.11.x
 - hbmenu、sphaira、Homebrew App Store
 
-**動くはずだが未確認** — PlayGuard 側にこれらを妨げるものはありませんが、まだ報告がありません（[報告をお待ちしています](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)）。どのファームウェアにも、それを起動できる Atmosphère が必要です。記載のバージョンか、それより新しいものです。
+**動くはずだが未確認** — PlayGuard 側にこれらを妨げるものはありませんが、まだ報告がありません（[報告をお待ちしています](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)）。どのファームウェアにも、それを起動できる Atmosphère が必要です。記載のバージョンか、それより新しいものです。
 
 - **ファームウェア 23.0.0** — Atmosphère 1.12.0。[switchbrew](https://switchbrew.org/wiki/Parental_Control_services) の表では、23.0.1 と同じコマンドです。
 - **ファームウェア 21.0.0 → 21.2.0** — Atmosphère 1.10.x。すべての機能が使えます。
@@ -38,7 +38,7 @@ PlayGuard は Atmosphère が動いていることを確認しますが、その
 
 ### HOME メニューの置き換え
 
-ゲームを始める前に本体の制限を確かめるのは HOME メニューです。そのため、置き換えの HOME メニューも同じことをする必要があります。[SwitchU](https://github.com/PoloNX/SwitchU) はバージョン 1.4.2 から対応しています。作者が PlayGuard で試しており、プレイ時間の制限、起動と再開の制限、保護者の PIN による一時解除、時間切れのロックを守ります。ほかの置き換えメニューは試されていません（[報告をお待ちしています](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)）。
+ゲームを始める前に本体の制限を確かめるのは HOME メニューです。そのため、置き換えの HOME メニューも同じことをする必要があります。[SwitchU](https://github.com/PoloNX/SwitchU) はバージョン 1.4.2 から対応しています。作者が PlayGuard で試しており、プレイ時間の制限、起動と再開の制限、保護者の PIN による一時解除、時間切れのロックを守ります。ほかの置き換えメニューは試されていません（[報告をお待ちしています](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)）。
 
 ### Nintendo Switch 2
 

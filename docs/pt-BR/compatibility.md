@@ -11,7 +11,7 @@ Firmwares, Atmosphère e launchers compatíveis, emuMMC e sysMMC, e como o PlayG
 - **Firmware 22.0.0, 22.1.0, 22.5.0** — Atmosphère 1.11.x
 - hbmenu, sphaira e a Homebrew App Store
 
-**Deve funcionar, não testado** — nada no PlayGuard impede, mas ninguém relatou ainda ([relatos são bem-vindos](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)). Cada firmware precisa de um Atmosphère que o inicie: o indicado ou qualquer um mais recente.
+**Deve funcionar, não testado** — nada no PlayGuard impede, mas ninguém relatou ainda ([relatos são bem-vindos](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)). Cada firmware precisa de um Atmosphère que o inicie: o indicado ou qualquer um mais recente.
 
 - **Firmware 23.0.0** — Atmosphère 1.12.0. Os mesmos comandos do 23.0.1 na tabela do [switchbrew](https://switchbrew.org/wiki/Parental_Control_services).
 - **Firmware 21.0.0 → 21.2.0** — Atmosphère 1.10.x. Todos os recursos.
@@ -38,7 +38,7 @@ O PlayGuard verifica se o Atmosphère está rodando, não qual versão: o que co
 
 ### Menus HOME alternativos
 
-É o menu HOME que verifica os limites do console antes de iniciar um jogo, então um menu HOME alternativo também precisa fazer isso. O [SwitchU](https://github.com/PoloNX/SwitchU) faz desde a versão 1.4.2: o autor testou com o PlayGuard, e ele respeita os limites de tempo de jogo, as restrições ao iniciar e ao retomar, o desbloqueio por um responsável com o PIN e o bloqueio quando o tempo acaba. Outros menus alternativos não foram testados ([relatos são bem-vindos](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)).
+É o menu HOME que verifica os limites do console antes de iniciar um jogo, então um menu HOME alternativo também precisa fazer isso. O [SwitchU](https://github.com/PoloNX/SwitchU) faz desde a versão 1.4.2: o autor testou com o PlayGuard, e ele respeita os limites de tempo de jogo, as restrições ao iniciar e ao retomar, o desbloqueio por um responsável com o PIN e o bloqueio quando o tempo acaba. Outros menus alternativos não foram testados ([relatos são bem-vindos](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)).
 
 ### Nintendo Switch 2
 

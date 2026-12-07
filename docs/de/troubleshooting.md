@@ -104,7 +104,7 @@ Etwas braucht dich: Ⓨ öffnet die Liste, und Ⓐ auf einem Eintrag führt die 
 Ein Fehler zeigt den Code des Systems (etwa `0x0001088E`) mit dem, was über ihn bekannt ist: was zu tun ist bei den Codes, deren Bedeutung dokumentiert ist, sonst hilft ein Bericht.
 
 1. *Info › Hilfe & Diagnose › Diagnosebericht exportieren* speichert eine Textdatei in `sd:/config/playguard/logs/reports/`: Firmware, Atmosphère-Version, wie lange der Start und die langsamen Bildschirme gedauert haben (der Änderungsverlauf, *Alle Spiele*, die Prüfung der installierten Spiele, die Tabs, die sich selbst aktualisieren), Uhren, Speicher, Status der Anonymisierung der Seriennummer und der Spiel-Patches, was die DNS-Umleitung von Atmosphère mit den Jugendschutz- und Zeitservern von Nintendo macht (aus seiner Hosts-Datei auf der SD-Karte gelesen, kein Netzwerktest, mit dem Ende von Atmosphères eigener `atmosphere/logs/dns_mitm_startup.log`), das rohe Ergebnis jeder Abfrage des Jugendschutzes, und die Protokolle: wie der letzte Lauf endete, der verbleibende Arbeitsspeicher und Platz auf der SD-Karte, die neuesten Absturzdateien und die letzten 80 protokollierten Zeilen. **Er enthält nie die Geheimzahl oder die Seriennummer.**
-2. [Eröffne ein Issue](https://github.com/JigSawFr/PlayGuard/issues/new) (auf Englisch oder Französisch) und hänge ihn an.
+2. [Eröffne ein Issue](https://github.com/boreale-labs/PlayGuard/issues/new) (auf Englisch oder Französisch) und hänge ihn an.
 
 ### Einen Bericht online senden
 

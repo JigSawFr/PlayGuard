@@ -11,7 +11,7 @@ Unterstützte Firmware, Atmosphère und Launcher, emuMMC und sysMMC, und wie Pla
 - **Firmware 22.0.0, 22.1.0, 22.5.0** — Atmosphère 1.11.x
 - hbmenu, sphaira und der Homebrew App Store
 
-**Sollte funktionieren, ungetestet** — nichts in PlayGuard schließt diese aus, aber noch niemand hat sie gemeldet ([Berichte willkommen](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)). Jede Firmware braucht ein Atmosphère, das sie startet: das angegebene oder ein neueres.
+**Sollte funktionieren, ungetestet** — nichts in PlayGuard schließt diese aus, aber noch niemand hat sie gemeldet ([Berichte willkommen](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)). Jede Firmware braucht ein Atmosphère, das sie startet: das angegebene oder ein neueres.
 
 - **Firmware 23.0.0** — Atmosphère 1.12.0. Dieselben Befehle wie 23.0.1 in der Tabelle von [switchbrew](https://switchbrew.org/wiki/Parental_Control_services) (auf Englisch).
 - **Firmware 21.0.0 → 21.2.0** — Atmosphère 1.10.x. Alle Funktionen.
@@ -38,7 +38,7 @@ Empfohlen ist das Starten über ein Spiel (Title Override). Die App sagt, ob sie
 
 ### Ersatz-HOME-Menüs
 
-Das HOME-Menü prüft die Grenzen der Konsole, bevor ein Spiel startet, also muss ein Ersatz-HOME-Menü das ebenfalls tun. [SwitchU](https://github.com/PoloNX/SwitchU) tut es ab Version 1.4.2: Sein Autor hat es mit PlayGuard getestet, und es beachtet die Spielzeitgrenzen, die Einschränkungen beim Starten und Fortsetzen, die Freigabe durch ein Elternteil mit der PIN und die Sperre, wenn die Zeit abgelaufen ist. Andere Ersatzmenüs wurden nicht getestet ([Berichte willkommen](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)).
+Das HOME-Menü prüft die Grenzen der Konsole, bevor ein Spiel startet, also muss ein Ersatz-HOME-Menü das ebenfalls tun. [SwitchU](https://github.com/PoloNX/SwitchU) tut es ab Version 1.4.2: Sein Autor hat es mit PlayGuard getestet, und es beachtet die Spielzeitgrenzen, die Einschränkungen beim Starten und Fortsetzen, die Freigabe durch ein Elternteil mit der PIN und die Sperre, wenn die Zeit abgelaufen ist. Andere Ersatzmenüs wurden nicht getestet ([Berichte willkommen](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)).
 
 ### Nintendo Switch 2
 

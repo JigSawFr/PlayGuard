@@ -10,7 +10,7 @@ PlayGuard's website, on GitHub Pages: <https://guard.boreale.dev/>.
   is remembered). Japanese, Korean and Chinese lines break where their
   readers expect (`site.css`: between phrases, between words, no punctuation
   opening a line). One dark look, Boréale's (the night, the aurora:
-  [boreale/branding](https://github.com/JigSawFr/boreale/tree/main/branding)),
+  [boreale/branding](https://github.com/boreale-labs/boreale/tree/main/branding)),
   as [Aurore's site](https://aurore.boreale.dev/) and
   [boreale.dev](https://boreale.dev/); the web simulator keeps its own theme.
 - **The page chrome** (the skip link, the sky, the header and the footer,
@@ -178,7 +178,7 @@ pages; no framework, nothing to install but that.
   less motion is asked) and `reading.js` (the light reading before the first
   paint; the old language key's move).
 - **What Boréale's sites share** is
-  [boreale-site](https://github.com/JigSawFr/boreale-site), the submodule
+  [boreale-site](https://github.com/boreale-labs/boreale-site), the submodule
   `library/boreale-site` (`git submodule update --init`): the languages, the
   header's two menus and their texts (its `i18n/`, which `site/i18n/` does
   not repeat: the build stops if it does), the links out and their UTM

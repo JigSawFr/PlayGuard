@@ -51,7 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "library" / "bor
 import boreale_site as boreale  # noqa: E402
 from boreale_site import LANGUAGES, OG_LOCALES  # noqa: E402
 
-REPO_URL = "https://github.com/JigSawFr/PlayGuard"
+REPO_URL = "https://github.com/boreale-labs/PlayGuard"
 # The site, its entry in boreale-site's sites.json, at its address (SITE_URL,
 # guard.boreale.dev by default), for the links that must be absolute (the
 # canonical page, the other languages, the preview image, the sitemap,

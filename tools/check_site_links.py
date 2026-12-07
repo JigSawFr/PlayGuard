@@ -11,7 +11,7 @@ library/boreale-site/README.md):
   request's preview);
 - links out by the rule "liens sortants anonymes" (no referrer sent;
   rel="noreferrer" to a third party; referrerpolicy="strict-origin" to
-  *.boreale.dev and github.com/JigSawFr), utm_source=guard and a utm_medium
+  *.boreale.dev and github.com/boreale-labs and github.com/JigSawFr), utm_source=guard and a utm_medium
   on a link to another of our sites and on no other;
 - the Content-Security-Policy and what it blocks, Umami's tracker on every
   page (not a preview's, SITE_NOINDEX=1, counted by no one); a page that

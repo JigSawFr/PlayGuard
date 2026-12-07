@@ -58,7 +58,7 @@ code PIN* vaut *Avant un changement* : le lien peut modifier la console.
 ## Garder le lien quand PlayGuard est fermé
 
 L'**agent** est un petit module facultatif en arrière-plan (un sysmodule
-Atmosphère, [`sysmodule/agent`](https://github.com/JigSawFr/boreale-link/blob/main/agent/README.md)) qui tient le
+Atmosphère, [`sysmodule/agent`](https://github.com/boreale-labs/boreale-link/blob/main/agent/README.md)) qui tient le
 même lien quand PlayGuard est fermé, avec les mêmes réglages :
 
 1. PlayGuard › **Boréale › Modules facultatifs › Agent Boréale ›
@@ -153,7 +153,7 @@ modèles ou l'intégration ci-dessous.
 
 ## L'intégration PlayGuard (facultative)
 
-L'[intégration PlayGuard](https://github.com/JigSawFr/boreale-ha), un dépôt
+L'[intégration PlayGuard](https://github.com/boreale-labs/boreale-ha), un dépôt
 personnalisé de la Marketplace de Home Assistant, remplace l'appareil MQTT de la console par les mêmes
 entités et ajoute : *En ligne*, *Agent actif*, *Vu pour la dernière fois*,
 *Temps de jeu cette semaine*, *Fin de partie prévue*, *Activité*, *Homebrews*
@@ -166,7 +166,7 @@ déclencheurs et conditions dans l'éditeur d'automatisations ; Assist (le temps
 de jeu du jour, du temps en plus, plus de jeu aujourd'hui, à la voix ou par
 écrit) ; des blueprints prêts à l'emploi ; des corrections ; en 14 langues.
 Son
-[README](https://github.com/JigSawFr/boreale-ha/blob/main/README.fr.md) les
+[README](https://github.com/boreale-labs/boreale-ha/blob/main/README.fr.md) les
 détaille. Elle demande Home Assistant 2026.11 ou plus récent, qui a la
 Marketplace intégrée (*Paramètres › Marketplace*) ; HACS, qu'elle a remplacé,
 n'est plus nécessaire.

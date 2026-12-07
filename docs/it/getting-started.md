@@ -13,7 +13,7 @@ Vuoi dare prima un'occhiata? [Prova PlayGuard nel browser](https://guard.boreale
 
 ## 1. Installalo
 
-Cerca *PlayGuard* nell'Homebrew App Store o nell'App Store di sphaira e installalo. Oppure a mano: estrai `playguard.zip` dall'[ultima versione](https://github.com/JigSawFr/PlayGuard/releases/latest) nella radice della scheda SD ([installazione](install.md)).
+Cerca *PlayGuard* nell'Homebrew App Store o nell'App Store di sphaira e installalo. Oppure a mano: estrai `playguard.zip` dall'[ultima versione](https://github.com/boreale-labs/PlayGuard/releases/latest) nella radice della scheda SD ([installazione](install.md)).
 
 > [!TIP]
 > Estrai anche `playguard-rescue.zip`, il sysmodule di ripristino facoltativo. Non fa nulla finché non ti serve, ed è l'unico modo per rientrare se un limite di 0 minuti blocca tutto e il PIN è dimenticato ([Console bloccata?](troubleshooting.md#console-bloccata)).

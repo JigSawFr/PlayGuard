@@ -11,7 +11,7 @@
 - **펌웨어 22.0.0, 22.1.0, 22.5.0** — Atmosphère 1.11.x
 - hbmenu, sphaira, Homebrew App Store
 
-**작동할 것으로 보이나 테스트하지 않음** — PlayGuard에서 막는 부분은 없지만 아직 아무도 보고하지 않았습니다([보고 환영](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)). 각 펌웨어에는 그 펌웨어로 부팅할 수 있는 Atmosphère가 필요합니다. 표시된 버전이나 그보다 새로운 버전입니다.
+**작동할 것으로 보이나 테스트하지 않음** — PlayGuard에서 막는 부분은 없지만 아직 아무도 보고하지 않았습니다([보고 환영](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)). 각 펌웨어에는 그 펌웨어로 부팅할 수 있는 Atmosphère가 필요합니다. 표시된 버전이나 그보다 새로운 버전입니다.
 
 - **펌웨어 23.0.0** — Atmosphère 1.12.0. [switchbrew](https://switchbrew.org/wiki/Parental_Control_services) 표에서 23.0.1과 명령이 같습니다.
 - **펌웨어 21.0.0 → 21.2.0** — Atmosphère 1.10.x. 모든 기능.
@@ -38,7 +38,7 @@ PlayGuard는 Atmosphère가 실행 중인지만 확인하고 버전은 확인하
 
 ### 대체 HOME 메뉴
 
-게임을 시작하기 전에 본체의 제한을 확인하는 것은 HOME 메뉴입니다. 그래서 대체 HOME 메뉴도 같은 일을 해야 합니다. [SwitchU](https://github.com/PoloNX/SwitchU)는 버전 1.4.2부터 이를 지원합니다. 개발자가 PlayGuard와 함께 테스트했으며, 플레이 시간 제한, 실행 및 재개 제한, 보호자의 PIN 잠금 해제, 시간이 다 되었을 때의 잠금을 지킵니다. 다른 대체 메뉴는 테스트되지 않았습니다([제보 환영](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)).
+게임을 시작하기 전에 본체의 제한을 확인하는 것은 HOME 메뉴입니다. 그래서 대체 HOME 메뉴도 같은 일을 해야 합니다. [SwitchU](https://github.com/PoloNX/SwitchU)는 버전 1.4.2부터 이를 지원합니다. 개발자가 PlayGuard와 함께 테스트했으며, 플레이 시간 제한, 실행 및 재개 제한, 보호자의 PIN 잠금 해제, 시간이 다 되었을 때의 잠금을 지킵니다. 다른 대체 메뉴는 테스트되지 않았습니다([제보 환영](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)).
 
 ### Nintendo Switch 2
 

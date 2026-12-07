@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 
-# Aurore (JigSawFr/Aurore, main) lives in library/aurore as a git submodule:
+# Aurore (boreale-labs/Aurore, main) lives in library/aurore as a git submodule:
 # xfangfang/borealis renamed, with our fixes and some from its other forks.
 set(AURORE_LIBRARY ${CMAKE_CURRENT_SOURCE_DIR}/library/aurore/library)
 
@@ -34,7 +34,7 @@ endif ()
 # AURORE_HOT_RELOAD…; docs/environment.md in Aurore). -DAURORE_DEV_TOOLS=AUTO
 # leaves them out of a release build again.
 # Its window is SDL3's, Aurore's default on the desktop
-# (JigSawFr/Aurore#92); -DAURORE_WINDOW=GLFW builds the GLFW one.
+# (boreale-labs/Aurore#92); -DAURORE_WINDOW=GLFW builds the GLFW one.
 if (AURORE_PLATFORM STREQUAL "DESKTOP" AND NOT PLAYGUARD_WEB)
     set(AURORE_DEV_TOOLS ON CACHE STRING "")
 endif ()
@@ -132,7 +132,7 @@ endif ()
 # Sources: UI (C++) + service layer. The real service layer (source/core/*.c)
 # talks to libnx and is Switch-only; the desktop build swaps in the simulated
 # backend from source/sim/ so the UI can be run and screenshotted on a PC.
-# The kit (JigSawFr/boreale-kit, a submodule in library/boreale-kit) is built from
+# The kit (boreale-labs/boreale-kit, a submodule in library/boreale-kit) is built from
 # its sources with PlayGuard's toolchain and flags.
 set(BOREALE_KIT ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-kit/source)
 # PlayGuard's module of the shared agent (library/boreale-link/modules/playguard):
@@ -169,7 +169,7 @@ else ()
 endif ()
 
 # The remote link's transport, shared by the Boréale homebrews
-# (JigSawFr/boreale-link, a submodule in library/boreale-link).
+# (boreale-labs/boreale-link, a submodule in library/boreale-link).
 file(GLOB BOREALE_LINK_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/library/boreale-link/source/*.c)
 list(APPEND PLAYGUARD_SRC ${BOREALE_LINK_SRC})
 

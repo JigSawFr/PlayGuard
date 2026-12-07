@@ -197,7 +197,7 @@ const char* repo(Which which)
     switch (which) {
         case Which::Atmosphere: return "Atmosphere-NX/Atmosphere";
         case Which::Hekate: return "CTCaer/hekate";
-        case Which::PlayGuard: return "JigSawFr/PlayGuard";
+        case Which::PlayGuard: return "boreale-labs/PlayGuard";
         case Which::SysPatch: return "impeeza/sys-patch";
         case Which::Firmware: break;
     }

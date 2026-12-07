@@ -104,7 +104,7 @@ Er moet iets gebeuren: Ⓨ opent de lijst, en Ⓐ op een melding voert de oploss
 Een fout toont de code van het systeem (zoals `0x0001088E`) met wat erover bekend is: wat je moet doen bij de codes waarvan de betekenis bekend is, anders helpt een rapport.
 
 1. *Info › Hulp en diagnose › Een diagnoserapport exporteren* slaat een tekstbestand op in `sd:/config/playguard/logs/reports/`: firmware, Atmosphère-versie, hoe lang het opstarten duurde en hoe lang de trage schermen duurden (de wijzigingsgeschiedenis, *Alle games*, de controle van de geïnstalleerde games, de tabbladen die zichzelf vernieuwen), klokken, opslag, de status van het afschermen van het serienummer en van de gamepatches, wat de DNS-omleiding van Atmosphère doet met de servers van Nintendo voor ouderlijk toezicht en tijd (gelezen uit zijn hosts-bestand op de SD-kaart, geen netwerktest, met het einde van Atmosphères eigen `atmosphere/logs/dns_mitm_startup.log`), het ruwe resultaat van elke opvraging van het ouderlijk toezicht, en de logs: hoe de laatste sessie eindigde, het geheugen en de ruimte op de SD-kaart die nog vrij zijn, de nieuwste crashbestanden en de laatste 80 gelogde regels. **Het bevat nooit de pincode of het serienummer.**
-2. [Open een issue](https://github.com/JigSawFr/PlayGuard/issues/new) en voeg het toe.
+2. [Open een issue](https://github.com/boreale-labs/PlayGuard/issues/new) en voeg het toe.
 
 ### Een rapport online versturen
 

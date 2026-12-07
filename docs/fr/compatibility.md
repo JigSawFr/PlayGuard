@@ -11,7 +11,7 @@ Firmwares, Atmosphère et lanceurs pris en charge, emuMMC et sysMMC, et la compa
 - **Firmware 22.0.0, 22.1.0, 22.5.0** — Atmosphère 1.11.x
 - hbmenu, sphaira et le Homebrew App Store
 
-**Devrait fonctionner, non testé** — rien dans PlayGuard ne l'empêche, mais personne ne l'a encore signalé ([retours bienvenus](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)). Chaque firmware demande un Atmosphère qui le démarre : celui indiqué ou un plus récent.
+**Devrait fonctionner, non testé** — rien dans PlayGuard ne l'empêche, mais personne ne l'a encore signalé ([retours bienvenus](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)). Chaque firmware demande un Atmosphère qui le démarre : celui indiqué ou un plus récent.
 
 - **Firmware 23.0.0** — Atmosphère 1.12.0. Mêmes commandes que 23.0.1 dans la table de [switchbrew](https://switchbrew.org/wiki/Parental_Control_services).
 - **Firmware 21.0.0 → 21.2.0** — Atmosphère 1.10.x. Toutes les fonctions.
@@ -38,7 +38,7 @@ Le lancement par-dessus un jeu (title override) est recommandé. L'application i
 
 ### Menus HOME de remplacement
 
-C'est le menu HOME qui vérifie les limites de la console avant de lancer un jeu : un menu HOME de remplacement doit donc le faire aussi. [SwitchU](https://github.com/PoloNX/SwitchU) le fait depuis sa version 1.4.2 : son auteur l'a testé avec PlayGuard, et il respecte les limites de temps de jeu, les restrictions au lancement et à la reprise, le déverrouillage par un parent avec le code PIN et le verrouillage quand le temps est écoulé. Les autres menus de remplacement n'ont pas été testés ([vos retours sont bienvenus](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)).
+C'est le menu HOME qui vérifie les limites de la console avant de lancer un jeu : un menu HOME de remplacement doit donc le faire aussi. [SwitchU](https://github.com/PoloNX/SwitchU) le fait depuis sa version 1.4.2 : son auteur l'a testé avec PlayGuard, et il respecte les limites de temps de jeu, les restrictions au lancement et à la reprise, le déverrouillage par un parent avec le code PIN et le verrouillage quand le temps est écoulé. Les autres menus de remplacement n'ont pas été testés ([vos retours sont bienvenus](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)).
 
 ### Nintendo Switch 2
 
