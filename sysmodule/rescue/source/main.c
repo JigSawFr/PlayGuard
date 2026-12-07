@@ -45,6 +45,7 @@
 #include <unistd.h>
 #include <switch.h>
 
+#include "atomic_file.h"
 #include "hbl_lock.h"
 #include "pctl_ops_internal.h"
 #include "rescue.h"
@@ -228,28 +229,14 @@ static RescueRequest consume_requests(void)
     return a > b ? a : b;
 }
 
-// `n` bytes to `path` through a "<path>.tmp" sibling, as the app's own
-// files: a file cut short (power off, SD card full) is never read as a whole
-// one. PlayGuard reads the ".tmp" when the file itself is missing
-// (paths::read_file); Atmosphère, without the file, takes its defaults.
-// Owner-writable only (fopen would ask for 0666).
+// `n` bytes to `path` through core/atomic_file.h, as the app's own files
+// (paths::atomic_write): a file cut short (power off, SD card full) is never
+// read as a whole one. PlayGuard reads the ".tmp" when the file itself is
+// missing (paths::read_file); Atmosphère, without the file, takes its
+// defaults. Owner-writable only (fopen would ask for 0666).
 static bool write_whole(const char* path, const char* data, size_t n)
 {
-    char tmp[FS_MAX_PATH];
-    if (snprintf(tmp, sizeof(tmp), "%s.tmp", path) >= (int)sizeof(tmp)) return false;
-    const int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    FILE* f = fd >= 0 ? fdopen(fd, "wb") : NULL;
-    if (!f) {
-        if (fd >= 0) close(fd);
-        return false;
-    }
-    const bool written = fwrite(data, 1, n, f) == n;
-    if (fclose(f) != 0 || !written) {
-        remove(tmp);
-        return false;
-    }
-    remove(path);
-    return rename(tmp, path) == 0;
+    return atomic_file_write(path, data, n);
 }
 
 static void write_report(const RescueReport* r, const RescueProof* proof)

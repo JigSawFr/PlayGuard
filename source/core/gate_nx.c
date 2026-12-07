@@ -10,6 +10,7 @@
 #include <strings.h>
 #include <switch.h>
 
+#include "atomic_file.h"
 #include "gate.h"
 #include "gate_screen.h"
 #include "gate_text.h"
@@ -79,12 +80,8 @@ static bool hours_of(const char *file, const char *nro, GateHours *h)
 static char pause_text[GATE_PAUSE_MAX];
 static size_t pause_read(void)
 {
-    FILE *f = fopen(GATE_DIR GATE_PAUSE_NAME, "rb");
-    if (!f) return 0;
-    const size_t n = fread(pause_text, 1, sizeof(pause_text) - 1, f);
-    fclose(f);
-    pause_text[n] = '\0';
-    return n;
+    // The file, or its ".tmp" when a write stopped before its last step.
+    return atomic_file_read(GATE_DIR GATE_PAUSE_NAME, pause_text, sizeof(pause_text));
 }
 
 // The pause file after this try (owner-writable only, as the log), by
@@ -96,14 +93,9 @@ static void pause_write(size_t len, const char *nro, GateResult r, uint64_t now,
     static char next[GATE_PAUSE_MAX];
     const size_t n = gate_pause_update_steady(pause_text, len, nro, r, now, rule, steady, next, sizeof(next));
     if (n == 0 && len == 0) return;
-    const int fd = open(GATE_DIR GATE_PAUSE_NAME, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    FILE *f = fd >= 0 ? fdopen(fd, "wb") : NULL;
-    if (!f) {
-        if (fd >= 0) close(fd);
-        return;
-    }
-    fwrite(next, 1, n, f);
-    fclose(f);
+    // Whole or not at all (core/atomic_file.h): a cut in the middle must not
+    // leave a pause file read as "no pause" or as a shorter one.
+    (void)atomic_file_write(GATE_DIR GATE_PAUSE_NAME, next, n);
 }
 
 // "21:30", the local time of `posix`.
