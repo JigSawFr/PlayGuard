@@ -97,6 +97,18 @@ void stick_minutes(const std::string& header, uint16_t initial, std::function<vo
 namespace ui
 {
 
+void pop_screen(aurore::Activity* screen)
+{
+    aurore::sync([screen]() {
+        // `screen` is only compared with the live stack, never used.
+        if (!on_top(screen)) {
+            aurore::Logger::debug("pop_screen: the screen is no longer on top, nothing closed");
+            return;
+        }
+        aurore::Application::popActivity();
+    });
+}
+
 void prompt_minutes(const std::string& header, uint16_t current, std::function<void(uint16_t)> on_value)
 {
     // The stick, not the number pad.

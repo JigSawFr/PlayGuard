@@ -40,7 +40,11 @@ dev_rows::Hooks dev_hooks()
     h.set_dev_mode = [](bool on) { app::set_dev_mode(on, true); };
     h.set_read_only = [](bool on) { app::set_read_only(on); };
     // The screen is only for developer mode: back to About.
-    h.dev_mode_off = []() { aurore::sync([]() { aurore::Application::popActivity(); }); };
+    h.dev_mode_off = []() {
+        // The screen the tap was made on, not whatever is on top a frame later.
+        const auto& stack = aurore::Application::getActivitiesStack();
+        if (!stack.empty()) ui::pop_screen(stack.back());
+    };
     h.confirm_read_only_off = [](std::function<void()> allow) {
         const auto then = [allow]() {
             allow();

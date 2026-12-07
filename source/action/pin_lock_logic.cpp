@@ -10,7 +10,7 @@ int rank(const std::string& mode)
 {
     for (int i = 0; i < 3; i++)
         if (mode == MODES[i]) return i;
-    return 0;
+    return 1;   // unknown (a newer or damaged config): "changes", never less protection
 }
 
 bool holds(Clock::time_point pin_at, Clock::time_point now, bool ask_again)
@@ -22,7 +22,8 @@ bool holds(Clock::time_point pin_at, Clock::time_point now, bool ask_again)
 Check check(const std::string& mode, Clock::time_point now, Clock::time_point pin_at, bool ask_again,
             Clock::time_point refused_until)
 {
-    if (mode != "changes") return Check::Allow;
+    // Only "off" and "open" let a change through; an unknown mode asks like "changes".
+    if (mode == "off" || mode == "open") return Check::Allow;
     if (holds(pin_at, now, ask_again)) return Check::Allow;
     if (now < refused_until) return Check::Refuse;
     return Check::Ask;

@@ -26,6 +26,7 @@ class RescueActivity : public aurore::Activity
 {
   public:
     RescueActivity(RescueReport report, bool confirmed, bool old_module = false);
+    ~RescueActivity() override;   // puts the change check back, however the screen goes away
 
     CONTENT_FROM_XML_RES("activity/rescue.xml");
 

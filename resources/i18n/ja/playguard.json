@@ -633,6 +633,9 @@
         "show_pin_change_body": "暗証番号を今すぐ変更しますか？\n\nほかの人に見られた可能性があります。",
         "show_pin_change_confirm": "変更"
     },
+    "session_pause": {
+        "relock_failed": "保護者による使用制限を再度ロックできませんでした。PlayGuardが再試行します。"
+    },
     "pin_lock": {
         "title": "PlayGuardを暗証番号で保護",
         "modes": {

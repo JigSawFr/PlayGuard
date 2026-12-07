@@ -99,7 +99,11 @@ void watch_focus(std::function<void()> lock)
 void remote_bypass(bool on)
 {
     s_remote_bypass = on;
+    klog::debug("pin", "remote bypass {}", on ? "on" : "off");
 }
+
+RemoteBypass::RemoteBypass() { remote_bypass(true); }
+RemoteBypass::~RemoteBypass() { remote_bypass(false); }
 
 bool allow_change()
 {

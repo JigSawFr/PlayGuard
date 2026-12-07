@@ -123,7 +123,7 @@ void PlayTimerPerDayActivity::bind_buttons()
             return true;
         }
         ui::confirm("playguard/play_timer/perday/discard_body"_i18n, "playguard/play_timer/perday/discard_confirm"_i18n,
-                    []() { aurore::sync([]() { aurore::Application::popActivity(); }); }, nullptr, true);
+                    [this]() { ui::pop_screen(this); }, nullptr, true);
         return true;
     });
 }
@@ -267,7 +267,7 @@ void PlayTimerPerDayActivity::save()
         // Saved as it is, changed or not (a new profile starts unchanged).
         if (this->on_profile_save && this->on_profile_save(snapshot)) {
             for (int i = 0; i < 7; i++) this->live.day_min[i] = snapshot[i];
-            aurore::sync([]() { aurore::Application::popActivity(); });
+            ui::pop_screen(this);
         }
         return;
     }

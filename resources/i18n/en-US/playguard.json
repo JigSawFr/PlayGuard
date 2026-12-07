@@ -633,6 +633,9 @@
         "show_pin_change_body": "Change the PIN now?\n\nSomeone else may have seen it.",
         "show_pin_change_confirm": "Change"
     },
+    "session_pause": {
+        "relock_failed": "Parental controls could not be locked again. PlayGuard will try again."
+    },
     "pin_lock": {
         "title": "Protect PlayGuard with the PIN",
         "modes": {

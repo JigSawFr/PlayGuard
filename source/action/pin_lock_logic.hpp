@@ -26,7 +26,7 @@ constexpr auto REFUSAL_HOLDS = std::chrono::seconds(3);
 // The modes, in order of protection (config pin_lock).
 extern const char* const MODES[3];
 
-// A mode's place in MODES; an unknown one counts as "off".
+// A mode's place in MODES; an unknown one counts as "changes" (fail-closed).
 int rank(const std::string& mode);
 
 // Whether the PIN entered at `pin_at` (or NEVER) still holds at `now`.
@@ -34,7 +34,7 @@ bool holds(Clock::time_point pin_at, Clock::time_point now, bool ask_again);
 
 enum class Check
 {
-    Allow,    // not "changes", or the PIN still holds
+    Allow,    // "off" or "open", or the PIN still holds
     Refuse,   // refused less than REFUSAL_HOLDS ago
     Ask,      // ask for the PIN now
 };

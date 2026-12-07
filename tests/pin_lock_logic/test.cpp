@@ -22,8 +22,8 @@ static void test_rank()
     CHECK(pin_lock_logic::rank("off") == 0);
     CHECK(pin_lock_logic::rank("changes") == 1);
     CHECK(pin_lock_logic::rank("open") == 2);
-    CHECK(pin_lock_logic::rank("") == 0);           // unknown: off
-    CHECK(pin_lock_logic::rank("Changes") == 0);
+    CHECK(pin_lock_logic::rank("") == 1);           // unknown: "changes", fail-closed
+    CHECK(pin_lock_logic::rank("Changes") == 1);
     for (int i = 0; i < 3; i++) CHECK(pin_lock_logic::rank(pin_lock_logic::MODES[i]) == i);
 }
 
@@ -50,7 +50,9 @@ static void test_check()
     for (bool again : { false, true }) {
         CHECK(pin_lock_logic::check("off", T0, never, again, never) == Check::Allow);
         CHECK(pin_lock_logic::check("open", T0, never, again, never) == Check::Allow);
-        CHECK(pin_lock_logic::check("bogus", T0, never, again, never) == Check::Allow);
+        CHECK(pin_lock_logic::check("bogus", T0, never, again, never) == Check::Ask);   // fail-closed
+        CHECK(pin_lock_logic::check("", T0, never, again, never) == Check::Ask);
+        CHECK(pin_lock_logic::check("bogus", T0, T0, false, never) == Check::Allow);   // the PIN held
         CHECK(pin_lock_logic::check("changes", T0, never, again, never) == Check::Ask);
         // Even with a refusal held: other modes never refuse.
         CHECK(pin_lock_logic::check("off", T0, never, again, T0 + seconds(1)) == Check::Allow);
@@ -96,8 +98,8 @@ static void test_change()
     // Turning it off with no PIN left on the console: nothing to ask.
     CHECK(pin_lock_logic::change("changes", 0, false) == Change::Allowed);
     CHECK(pin_lock_logic::change("open", 0, false) == Change::Allowed);
-    // An unknown setting counts as off.
-    CHECK(pin_lock_logic::change("bogus", 0, true) == Change::Allowed);
+    // An unknown setting counts as "changes": turning it down asks for the PIN.
+    CHECK(pin_lock_logic::change("bogus", 0, true) == Change::AskPin);
     CHECK(pin_lock_logic::change("bogus", 1, true) == Change::Allowed);
 }
 

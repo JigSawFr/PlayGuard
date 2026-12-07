@@ -633,6 +633,9 @@
         "show_pin_change_body": "¿Cambiar el PIN ahora?\n\nEs posible que otra persona lo haya visto.",
         "show_pin_change_confirm": "Cambiar"
     },
+    "session_pause": {
+        "relock_failed": "No se pudo volver a bloquear el control parental. PlayGuard lo reintentará."
+    },
     "pin_lock": {
         "title": "Proteger PlayGuard con el PIN",
         "modes": {

@@ -633,6 +633,9 @@
         "show_pin_change_body": "Geheimzahl jetzt ändern?\n\nJemand anderes könnte sie gesehen haben.",
         "show_pin_change_confirm": "Ändern"
     },
+    "session_pause": {
+        "relock_failed": "Die Kindersicherung konnte nicht wieder gesperrt werden. PlayGuard versucht es erneut."
+    },
     "pin_lock": {
         "title": "PlayGuard mit der Geheimzahl schützen",
         "modes": {

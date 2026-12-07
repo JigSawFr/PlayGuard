@@ -633,6 +633,9 @@
         "show_pin_change_body": "現在變更PIN碼嗎？\n\n其他人可能已經看到了。",
         "show_pin_change_confirm": "變更"
     },
+    "session_pause": {
+        "relock_failed": "無法重新鎖定家長監護功能。PlayGuard 會再試一次。"
+    },
     "pin_lock": {
         "title": "用PIN碼保護PlayGuard",
         "modes": {

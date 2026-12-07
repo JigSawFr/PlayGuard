@@ -18,6 +18,13 @@ RescueActivity::RescueActivity(RescueReport found, bool verified, bool old_sysmo
 {
 }
 
+RescueActivity::~RescueActivity()
+{
+    // proceed() restores it too; installing again is harmless, and a screen
+    // that goes away any other way never leaves the PIN check off.
+    if (confirmed) pin_lock::install();
+}
+
 void RescueActivity::onContentAvailable()
 {
     outcome->setSingleLine(false);
@@ -26,7 +33,10 @@ void RescueActivity::onContentAvailable()
     // A confirmed recovery is the trusted context (see the header): no PIN is
     // asked before the changes made here. Otherwise the actions are hidden and
     // the usual check stays.
-    if (confirmed) core_set_change_check(nullptr);
+    if (confirmed) {
+        aurore::Logger::info("rescue: confirmed recovery, the PIN check is off until this screen closes");
+        core_set_change_check(nullptr);
+    }
 
     reset_pin->registerClickAction([this](aurore::View*) {
         if (confirmed) console_actions::set_pin("rescue", [this]() { this->refresh(); });

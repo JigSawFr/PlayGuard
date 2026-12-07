@@ -21,6 +21,13 @@ struct Inputs
 // The pause is wanted: the parent is in PlayGuard, PIN entered.
 bool wanted(const Inputs& in);
 
+// Locking again failed (a transient service error) and is still due: tried
+// again at the next check (focus back, a screen closed, the PIN entered) until
+// it works, up to MAX_RELOCK_TRIES failures in a row; after that the warning
+// stays and the next start (relock_pending) locks again.
+constexpr int MAX_RELOCK_TRIES = 8;
+bool retry_relock(bool due, int failures);
+
 // A remote order (Console › Remote access: Home Assistant) PlayGuard carries
 // out while its pause is on. The temporary unlock it asks for makes the
 // pause's unlock the parent's own (Adopt: it stays as it is once PlayGuard
