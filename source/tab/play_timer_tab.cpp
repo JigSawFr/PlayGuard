@@ -28,6 +28,7 @@
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/date.hpp"
+#include "util/klog.hpp"
 #include "util/perf.hpp"
 #include "util/profiles.hpp"
 #include "util/week_start.hpp"
@@ -84,6 +85,14 @@ std::string limit_text(uint16_t minutes)
 {
     return minutes == PT_DAY_NOLIMIT ? "—" : ui::fmt_limit(minutes);
 }
+
+// The seven limits in minutes (-1: none), Sunday first, for a journal line.
+std::string week_minutes(const uint16_t* v)
+{
+    std::string out;
+    for (int d = 0; d < 7; d++) out += (d ? " " : "") + std::to_string(v[d] == PT_DAY_NOLIMIT ? -1 : (int)v[d]);
+    return out;
+}
 }   // namespace
 
 PlayTimerTab::PlayTimerTab()
@@ -103,29 +112,38 @@ PlayTimerTab::PlayTimerTab()
 
     // The week: edited here, saved together (+ or Save), as in the per-day editor.
     week_editor->set_can_edit([this]() {
-        if (ui::refuse_read_only()) return false;
+        if (ui::refuse_read_only()) {
+            klog::info("tab", "play timer: edit refused (read-only)");
+            return false;
+        }
         if (this->pt.valid) return true;
+        klog::warn("tab", "play timer: edit refused, the console's timer could not be read");
         ui::notify("playguard/play_timer/perday/unavailable"_i18n);
         return false;
     });
     week_editor->set_on_change([this](int day, uint16_t minutes) {
+        klog::debug("tab", "play timer: day {} edited {} -> {} min (65535 = none)", day, (int)this->pending[day], (int)minutes);
         this->pending[day] = minutes;
         this->rerender();
     });
     week_editor->set_on_pick([this](int day) {
+        klog::debug("tab", "play timer: limit picker opened for day {} (now {})", day, (int)this->pending[day]);
         pt_flow::pick_limit(aurore::getStr("playguard/play_timer/perday/pick_title", ui::day_name(day)), this->pending[day],
                             [this, day](uint16_t minutes) {
+                                klog::debug("tab", "play timer: day {} picked {} -> {} min", day, (int)this->pending[day], (int)minutes);
                                 this->pending[day] = minutes;
                                 this->rerender();
                             });
     });
     week_editor->set_on_copy([this](int day, bool weekend) {
+        klog::debug("tab", "play timer: day {} copied to the {} ({} min)", day, weekend ? "weekend" : "weekdays", (int)this->pending[day]);
         for (int d = 0; d < 7; d++)
             if ((d == 0 || d == 6) == weekend) this->pending[d] = this->pending[day];
         this->rerender();
     });
     week_editor->set_on_focus([this](int day) { this->show_played_key(day); });
     week_editor->set_on_mode([this](bool editing) {
+        klog::verbose("tab", "play timer: week editor {}", editing ? "editing" : "idle");
         keys_idle->setVisibility(editing ? aurore::Visibility::GONE : aurore::Visibility::VISIBLE);
         keys_edit->setVisibility(editing ? aurore::Visibility::VISIBLE : aurore::Visibility::GONE);
     });
@@ -138,38 +156,46 @@ PlayTimerTab::PlayTimerTab()
         return true;
     }, true);
     save_button->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "play timer: Save pressed");
         this->save();
         return true;
     });
     discard_button->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "play timer: Discard pressed");
         this->discard();
         return true;
     });
 
     // The chips.
     profile_chip->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "play timer: profiles screen opened ({} saved)", profiles::count());
         aurore::Application::pushActivity(new ProfilesActivity());
         return true;
     });
     uniform_chip->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "play timer: uniform limit chip pressed");
         if (ui::refuse_read_only()) return true;
         pt_flow::choose_uniform_limit(this->pt, this->refresher());
         return true;
     });
     bed_chip->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "play timer: bedtime chip pressed");
         pt_flow::choose_bedtime(this->pt, this->refresher());
         return true;
     });
     time_up_chip->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "play timer: time-up chip pressed");
         pt_flow::choose_time_up(this->pt, this->refresher());
         return true;
     });
     // The network clock's state, next to the bedtime: the limit counts on it.
     clock_chip->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "play timer: clock screen opened (from the chip)");
         ClockTab::open_screen();
         return true;
     });
     remove_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "play timer: remove-limit pressed");
         if (!ui::refuse_read_only()) this->remove_limit();
         return true;
     });
@@ -184,6 +210,7 @@ PlayTimerTab::PlayTimerTab()
     // Extra time and no more play today are Today's: a line to it.
     ui::set_detail(today, ui::opens("playguard/tabs/dashboard"_i18n));
     today->registerClickAction([](aurore::View* view) {
+        klog::debug("tab", "play timer: went to Today");
         ui::go_to_tab(view, ui::tab::dashboard);
         return true;
     });
@@ -192,6 +219,7 @@ PlayTimerTab::PlayTimerTab()
     this->mark(clock_cell.getView(), { "clock" });
     clock_cell->setDetailText(ui::opens());
     clock_cell->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "play timer: clock screen opened (from the row)");
         ClockTab::open_screen();
         return true;
     });
@@ -203,13 +231,17 @@ PlayTimerTab::PlayTimerTab()
         if (ui::refuse_read_only()) return true;
         PtState fresh;   // read again: the tab's is up to 5 s old
         pctl_play_timer_query(&fresh);
+        klog::info("tab", "play timer: console lock {} -> {} asked (firmware supported {})", console_lock::active(), !console_lock::active(),
+                   fresh.fw_supported);
         if (!fresh.fw_supported) {
+            klog::warn("tab", "play timer: console lock refused, firmware not supported");
             ui::error("", NXM_RC_FW_UNSUPPORTED);
             return true;
         }
         PctlStatus s;
         pctl_status_fetch(&s);
         if (!(s.pin_length_ok && s.pin_length > 0)) {   // nothing gates play without a PIN
+            klog::info("tab", "play timer: console lock refused, no PIN set");
             ui::info("playguard/console_lock/needs_pin"_i18n);
             return true;
         }
@@ -218,16 +250,19 @@ PlayTimerTab::PlayTimerTab()
     });
     ui::set_detail(split, ui::opens());
     split->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "play timer: week split opened");
         if (ui::refuse_read_only()) return true;
         aurore::Application::pushActivity(PlayTimerPerDayActivity::week_split());
         return true;
     });
     week_budget->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "play timer: week budget screen opened");
         if (ui::refuse_read_only()) return true;
         aurore::Application::pushActivity(new WeekBudgetActivity());
         return true;
     });
     bedtime_reset->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "play timer: bedtime end chooser opened");
         pt_flow::choose_bedtime_end(this->pt, this->refresher());
         return true;
     });
@@ -239,6 +274,7 @@ PlayTimerTab::PlayTimerTab()
         std::vector<std::string> labels;
         for (const auto& set : config::EXTRA_SETS) labels.push_back(amounts_text(set));
         ui::pick("playguard/tools/extra_amounts"_i18n, labels, extra_set_index(config::get().extra_amounts), [this](int i) {
+            klog::info("tab", "play timer: extra amounts set {} -> {}", extra_set_index(config::get().extra_amounts), i);
             config::get().extra_amounts.assign(std::begin(config::EXTRA_SETS[i]), std::end(config::EXTRA_SETS[i]));
             ui::save_config();
             this->refresh();
@@ -246,15 +282,18 @@ PlayTimerTab::PlayTimerTab()
         return true;
     });
     extra_auto->init("playguard/tools/extra_auto"_i18n, config::get().extra_auto_restore, [](bool on) {
+        klog::info("tab", "play timer: extra time auto restore {} -> {}", config::get().extra_auto_restore, on);
         config::get().extra_auto_restore = on;
         ui::save_config();
     });
     breaks_cell->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "play timer: breaks screen opened");
         aurore::Application::pushActivity(new PlayTimerBreaksActivity());
         return true;
     });
     ui::set_detail(advanced, ui::opens());
     advanced->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "play timer: advanced screen opened");
         aurore::Application::pushActivity(new PlayTimerAdvancedActivity());
         return true;
     });
@@ -264,6 +303,7 @@ void PlayTimerTab::refresh()
 {
     // The changes not saved yet stay over a new read, as in the per-day editor.
     const bool keep = this->changes();
+    klog::verbose("tab", "play timer: refresh (unsaved changes kept {})", keep);
     perf::Timed timed("Play timer refresh");   // the diagnostic report's timings
     // The time of day, for every helper below (the state, the week chart,
     // the outside watch, the timer health), read once, as on Today.
@@ -277,6 +317,9 @@ void PlayTimerTab::refresh()
     outside_watch::observe(this->pt);
 
     const bool fw_ok    = this->pt.fw_supported;
+    if (klog::enabled(session_log::DEBUG))   // the week is only formatted when the line is written
+        klog::debug("tab", "play timer: console read (valid {}, firmware ok {}, enabled {}, limits {}, bedtime {})", this->pt.valid, fw_ok,
+                    this->pt.enabled, this->pt.valid ? week_minutes(this->pt.day_min) : std::string("n/a"), this->pt.bedtime_valid);
     const bool writable = fw_ok && !app::read_only();
 
     ui::set_visible(fw_note.getView(), !fw_ok);
@@ -334,6 +377,7 @@ void PlayTimerTab::refresh()
     // the editor shows and saves the week the parent set (rules.json's).
     const week_budget_flow::Status budget = week_budget_flow::status(this->pt);
     this->budget_on = budget.rules_on && budget.budget_min > 0;
+    klog::debug("tab", "play timer: weekly budget {} min (rules on {})", (int)budget.budget_min, budget.rules_on);
     for (int d = 0; d < 7; d++)
         this->base[d] = this->budget_on ? (budget.nominal[d] >= 1440 ? PT_DAY_NOLIMIT : budget.nominal[d]) : this->pt.day_min[d];
     ui::set_detail(week_budget, budget.budget_min > 0 ? ui::fmt_played(budget.budget_min) : "playguard/common/off"_i18n);
@@ -362,14 +406,20 @@ bool PlayTimerTab::changes() const
 void PlayTimerTab::save()
 {
     if (!this->pt.valid) {
+        klog::warn("tab", "play timer: save impossible, the console's timer could not be read");
         ui::notify("playguard/play_timer/perday/unavailable"_i18n);
         return;
     }
     if (!this->changes()) {
+        klog::debug("tab", "play timer: save with no change");
         ui::notify("playguard/play_timer/perday/no_changes"_i18n);
         return;
     }
-    if (ui::refuse_read_only()) return;
+    if (ui::refuse_read_only()) {
+        klog::info("tab", "play timer: save refused (read-only)");
+        return;
+    }
+    klog::info("tab", "play timer: week save asked [{}] -> [{}] (budget {})", week_minutes(this->base), week_minutes(this->pending), this->budget_on);
     // As the per-day editor: no question unless the timer is counting down
     // (then the one dialog explains the temporary unlock).
     std::array<uint16_t, 7> snapshot;
@@ -382,6 +432,8 @@ void PlayTimerTab::save()
     }
     pt_flow::confirm_write("", "playguard/play_timer/confirm_set"_i18n, [this, snapshot](bool did_unlock) {
         Result rc = pt_flow::write_days(snapshot.data(), "per_day");
+        if (R_FAILED(rc)) klog::error("tab", "play timer: week write failed, rc 0x{:x} (unlocked for it: {})", (unsigned)rc, did_unlock);
+        else klog::info("tab", "play timer: week written [{}] (unlocked for it: {})", week_minutes(snapshot.data()), did_unlock);
         pt_flow::finish_write(rc, did_unlock, "playguard/play_timer/written_days"_i18n,
                               "playguard/play_timer/write_err"_i18n, this->refresher());
     }, snapshot.data(), false, "playguard/cadran/week/save_title"_i18n);
@@ -390,10 +442,12 @@ void PlayTimerTab::save()
 void PlayTimerTab::discard()
 {
     if (!this->changes()) {
+        klog::debug("tab", "play timer: discard with nothing to discard");
         ui::notify("playguard/play_timer/perday/nothing_to_discard"_i18n);
         return;
     }
     ui::confirm("playguard/play_timer/perday/discard_body"_i18n, "playguard/play_timer/perday/discard_confirm"_i18n, [this]() {
+        klog::info("tab", "play timer: unsaved changes discarded [{}] -> [{}]", week_minutes(this->pending), week_minutes(this->base));
         for (int d = 0; d < 7; d++) this->pending[d] = this->base[d];
         this->rerender();
     }, nullptr, true);
@@ -419,6 +473,8 @@ void PlayTimerTab::show_played()
         }
     for (int d = 0; d < 7; d++) this->played_min[d] = minutes[d];
     this->played_ok = ok;
+    klog::verbose("tab", "play timer: played minutes per weekday {} {} {} {} {} {} {} (ok {})", minutes[0], minutes[1], minutes[2], minutes[3],
+                  minutes[4], minutes[5], minutes[6], ok);
     this->week_editor->show_played(minutes, ok);
     this->show_played_key(this->week_editor->focused_day());
     if (!play_data::fresh("", std::chrono::minutes(5)) && !play_data::busy("")) play_data::fetch(nullptr);
@@ -480,6 +536,7 @@ void PlayTimerTab::rerender()
             if (first < 0) first = d;
         }
     }
+    klog::verbose("tab", "play timer: rerender, {} unsaved day(s), profile '{}'", changed, profile);
     if (changed) {
         pending_text->setText((changed == 1 ? "playguard/play_timer/perday/unsaved_count_one"_i18n : aurore::getStr("playguard/play_timer/perday/unsaved_count", changed)) + " · " +
                               aurore::getStr("playguard/cadran/week/first_change",
@@ -547,9 +604,12 @@ void PlayTimerTab::rerender()
 
 void PlayTimerTab::remove_limit()
 {
+    klog::info("tab", "play timer: limit removal asked");
     pt_flow::confirm_write("playguard/play_timer/remove_body"_i18n, "playguard/play_timer/remove_confirm"_i18n,
                            [this](bool did_unlock) {
                                Result rc = pt_flow::clear_days("remove");
+                               if (R_FAILED(rc)) klog::error("tab", "play timer: limit removal failed, rc 0x{:x}", (unsigned)rc);
+                               else klog::info("tab", "play timer: limit removed (unlocked for it: {})", did_unlock);
                                pt_flow::finish_write(rc, did_unlock, "playguard/play_timer/removed"_i18n,
                                                      "playguard/play_timer/remove_err"_i18n,
                                                      this->refresher());

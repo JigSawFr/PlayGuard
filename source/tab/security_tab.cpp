@@ -18,6 +18,7 @@
 #include "app.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 #include "util/perf.hpp"
 
 using namespace aurore::literals;
@@ -29,11 +30,13 @@ SecurityTab::SecurityTab()
     // What the notification bell says is to do here, on its row.
     this->mark(pin.getView(), { "pin_missing", "pin_weak", "pin_lock_off" });
     // The PIN and the companion phone app each have a screen of their own.
-    pin->registerClickAction([](aurore::View*) {
+    pin->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "security: PIN screen opened (shown: {})", this->pin->detail->getFullText());
         aurore::Application::pushActivity(new PinActivity());
         return true;
     });
     companion->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "security: companion screen opened");
         aurore::Application::pushActivity(new CompanionActivity());
         return true;
     });
@@ -42,17 +45,25 @@ SecurityTab::SecurityTab()
     // itself (homebrew on the HOME menu, protected by the PIN).
     forwarders->setDetailText(ui::opens());
     forwarders->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "security: forwarders screen opened (from the Forwarders row)");
         aurore::Application::pushActivity(new ForwardersActivity());
         return true;
     });
-    hbmenu_lock->registerClickAction([](aurore::View*) {
+    hbmenu_lock->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "security: forwarders screen opened (from the homebrew menu lock, locked {})", this->hbmenu_locked);
         aurore::Application::pushActivity(new ForwardersActivity());
         return true;
     });
     unlock->registerClickAction([this](aurore::View*) {
-        if (ui::refuse_read_only()) return true;
+        if (ui::refuse_read_only()) {
+            klog::info("tab", "security: temporary unlock refused (read-only)");
+            return true;
+        }
+        klog::info("tab", "security: temporary unlock asked, confirmation shown");
         ui::confirm("playguard/security/unlock_body"_i18n, "playguard/security/unlock_confirm"_i18n, [this]() {
             Result rc = pt_flow::unlock_temporarily();
+            if (R_SUCCEEDED(rc)) klog::info("tab", "security: temporary unlock done");
+            else klog::error("tab", "security: temporary unlock failed, rc 0x{:x}", (unsigned)rc);
             if (R_SUCCEEDED(rc)) history_flow::record_event("unlock");
             else history_flow::record_failure("unlock", rc);
             ui::notify_result(rc, "playguard/security/unlocked"_i18n, "playguard/security/unlock_err"_i18n);
@@ -63,15 +74,18 @@ SecurityTab::SecurityTab()
     // After a change PlayGuard made with a temporary unlock: on at once, or offered.
     ui::guard_switch(auto_relock);
     auto_relock->init("playguard/tools/auto_relock"_i18n, config::get().auto_relock, [](bool on) {
+        klog::info("tab", "security: auto relock {} -> {}", config::get().auto_relock, on);
         config::get().auto_relock = on;
         ui::save_config();
     });
     del->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "security: delete-all asked (read-only {})", app::read_only());
         console_actions::delete_all("", this->refresher());
         return true;
     });
     rescue_about->setSingleLine(false);
-    rescue->registerClickAction([](aurore::View*) {
+    rescue->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "security: rescue module screen opened (shown: {})", this->rescue->detail->getFullText());
         aurore::Application::pushActivity(new ModuleActivity(modules::Id::Rescue));
         return true;
     });
@@ -85,6 +99,7 @@ SecurityTab::SecurityTab()
 void SecurityTab::willAppear(bool resetState)
 {
     this->hbmenu_locked = hbmenu_lock::locked();
+    klog::debug("tab", "security: homebrew menu locked {}", this->hbmenu_locked);
     // Locked out? › Optional modules installs and removes the sysmodule while
     // PlayGuard runs: its state read as the tab comes back.
     rescue->setDetailText(ui::opens(ModulesActivity::summary(modules::Id::Rescue)));
@@ -97,6 +112,8 @@ void SecurityTab::refresh()
     PctlStatus s;
     pctl_status_fetch(&s);
     ui::note_unlocked(s.temp_unlocked_ok, s.temp_unlocked);
+    klog::verbose("tab", "security: refresh (pin length {} ok {}, unlocked {} ok {}, paired {} ok {})", s.pin_length, s.pin_length_ok,
+                  s.temp_unlocked, s.temp_unlocked_ok, s.pairing_active, s.pairing_active_ok);
     const std::string na = "cadran/common/unavailable"_i18n;
 
     if (!s.pin_length_ok) ui::set_detail(pin, na);
@@ -119,6 +136,7 @@ void SecurityTab::refresh()
     // Companion app: while linked, its next sync overwrites what is set here.
     const bool paired = s.pairing_active_ok && s.pairing_active;
     const bool syncs = pairing_state::syncs(s);
+    if (paired && !syncs) klog::warn("tab", "security: companion linked but its sync is blocked (DNS)");
     std::string linked = ui::bool_text(s.pairing_active_ok, s.pairing_active, "cadran/common/yes"_i18n, "cadran/common/no"_i18n);
     if (paired && !syncs) linked += " · " + "playguard/pairing/dns_blocked"_i18n;
     ui::set_detail(companion, linked);

@@ -15,6 +15,7 @@
 #include "ui/play_ui.hpp"
 #include "kit_text.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 #include "util/paths.hpp"
 
 using namespace aurore::literals;
@@ -59,7 +60,8 @@ void pick_limit(const std::string& title, const int (&values)[N], int& field, st
         labels.push_back(text(values[i]));
         if (values[i] == field) selected = (int)i;
     }
-    ui::pick(title, labels, selected, [&values, &field, done](int i) {
+    ui::pick(title, labels, selected, [&values, &field, done, title](int i) {
+        klog::info("tab", "prefs: limit '{}' {} -> {}", title, field, values[i]);
         field = values[i];
         ui::save_config();
         log_prune_flow::run();
@@ -77,7 +79,9 @@ aurore::DetailCell* detail(aurore::Box* column, const char* id, const std::strin
     cell->setId(id);
     cell->setText(title);
     if (opens) cell->setOpens(true);
-    cell->registerClickAction([act](aurore::View*) {
+    const std::string name = id;
+    cell->registerClickAction([act, name](aurore::View*) {
+        klog::debug("tab", "prefs: tap {}", name);
         act();
         return true;
     });
@@ -89,7 +93,11 @@ aurore::BooleanCell* toggle(aurore::Box* column, const char* id, const std::stri
 {
     auto* cell = new aurore::BooleanCell();
     cell->setId(id);
-    cell->init(title, on, std::move(set));
+    const std::string name = id;
+    cell->init(title, on, [name, set = std::move(set)](bool now) {
+        klog::info("tab", "prefs: switch {} -> {}", name, now);
+        set(now);
+    });
     column->addView(cell);
     return cell;
 }
@@ -109,6 +117,7 @@ prefs_rows::Hooks prefs_hooks()
     prefs_rows::Hooks h;
     h.intro = []() { return config::get().intro; };
     h.set_intro = [](bool on) {
+        klog::info("tab", "prefs: intro {} -> {}", config::get().intro, on);
         config::get().intro = on;
         ui::save_config();
     };
@@ -117,6 +126,7 @@ prefs_rows::Hooks prefs_hooks()
     // Boréale homebrews (action/shared_look): turned on, PlayGuard's become
     // theirs at their next start.
     h.set_look_shared = [](bool on) {
+        klog::info("tab", "prefs: shared look {} -> {}", config::get().look_shared, on);
         config::get().look_shared = on;
         ui::save_prefs();
     };
@@ -149,6 +159,7 @@ PreferencesTab::PreferencesTab()
         std::vector<std::string> labels;
         for (int d = 0; d < 7; d++) labels.push_back(ui::day_name(d));
         ui::pick("playguard/prefs/week_start"_i18n, labels, ui::week_first(), [this](int d) {
+            klog::info("tab", "prefs: week start {} -> {}", config::get().week_start, d);
             config::get().week_start = d;
             ui::save_config();
             this->refresh();
@@ -164,12 +175,14 @@ PreferencesTab::PreferencesTab()
                                                  "history", "chip", "sparkle", "settings", "info" };
         static_assert(sizeof(config::START_TABS) / sizeof(config::START_TABS[0]) == 10, "an icon for each tab");
         ui::pick_grid("playguard/tools/start_tab"_i18n, labels, icons, index_of(config::START_TABS, config::get().start_tab), [this](int i) {
+            klog::info("tab", "prefs: start tab '{}' -> '{}'", config::get().start_tab, config::START_TABS[i]);
             config::get().start_tab = config::START_TABS[i];
             ui::save_config();
             this->refresh();
         });
     });
     start_child = toggle(column, "pf_start_child", "playguard/prefs/start_child"_i18n, config::get().start_child, [](bool on) {
+        klog::info("tab", "prefs: start on the child {} -> {}", config::get().start_child, on);
         config::get().start_child = on;
         ui::save_config();
     });
@@ -228,6 +241,8 @@ PreferencesTab::PreferencesTab()
 void PreferencesTab::refresh()
 {
     const auto& cfg = config::get();
+    klog::verbose("tab", "prefs: refresh (start tab {}, week start {}, log level {})", cfg.start_tab, cfg.week_start,
+                  log_prefs_flow::level_index());
     rows.refresh();
     rail->setDetailText(ui::rail_name());
     week_start->setDetailText(ui::day_name(ui::week_first()));
