@@ -69,7 +69,7 @@ std::string tally_path()
 
 // The file's tally; `*text` its text as it is (to keep what this version does
 // not know), `*newer` set when a newer version wrote it (never written over).
-gate_tally::Tally read_tally(std::string* text = nullptr, bool* newer = nullptr)
+gate_tally::Tally read_tally(std::string* text, bool* newer)
 {
     std::string raw;
     if (newer) *newer = false;
