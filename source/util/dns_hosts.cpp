@@ -6,6 +6,8 @@
 #include <format>
 #include <sstream>
 
+#include "util/klog.hpp"
+
 namespace dns_hosts
 {
 
@@ -68,8 +70,12 @@ std::string redirecting_line(const std::string& text, const std::string& host)
         std::string address, name;
         if (!(words >> address)) continue;
         while (words >> name)
-            if (matches(name, host)) return trim(line);
+            if (matches(name, host)) {
+                klog::verbose("dns", "hosts line redirects {}: pattern {} -> {}", host, name, address);
+                return trim(line);
+            }
     }
+    klog::verbose("dns", "no hosts line redirects {}", host);
     return "";
 }
 
@@ -99,7 +105,9 @@ bool mitm_disabled(const std::string& ini)
         const size_t bang = value.find('!');
         if (bang != std::string::npos) value = value.substr(bang + 1);
         off = std::strtoul(value.c_str(), nullptr, 0) == 0;   // the last line wins
+        klog::verbose("dns", "enable_dns_mitm = '{}' read: {}", value, off ? "off" : "on");
     }
+    klog::debug("dns", "system_settings.ini ({} bytes): DNS.mitm {}", ini.size(), off ? "off" : "on or not set");
     return off;
 }
 
@@ -111,11 +119,18 @@ int emummc_id(const std::string& ini)
         const size_t eq = line.find('=');
         if (eq == std::string::npos || lower(trim(line.substr(0, eq))) != "id") continue;
         const std::string value = trim(line.substr(eq + 1));
-        if (value.empty()) return -1;
+        if (value.empty()) {
+            klog::debug("dns", "emummc.ini: the id is empty");
+            return -1;
+        }
         char* end = nullptr;
         const unsigned long id = std::strtoul(value.c_str(), &end, 0);
-        return end && *end == '\0' && id <= 0xFFFF ? (int)id : -1;
+        const bool good = end && *end == '\0' && id <= 0xFFFF;
+        if (good) klog::debug("dns", "emummc.ini: id {:04x}", (unsigned)id);
+        else klog::warn("dns", "emummc.ini: the id '{}' is not a number up to 0xFFFF, ignored", value);
+        return good ? (int)id : -1;
     }
+    klog::debug("dns", "emummc.ini: no id line ({} bytes)", ini.size());
     return -1;
 }
 
@@ -130,9 +145,11 @@ std::vector<std::string> candidates(const std::string& nand, int emummc_id)
     } else if (nand == "sysmmc") {
         files.push_back("atmosphere/hosts/sysmmc.txt");
     } else {
+        klog::debug("dns", "hosts files: nand '{}' is neither emummc nor sysmmc, none to read", nand);
         return files;
     }
     files.push_back("atmosphere/hosts/default.txt");
+    klog::debug("dns", "hosts files to try on {}: {} file(s), first {}", nand, files.size(), files.front());
     return files;
 }
 
@@ -155,6 +172,7 @@ std::string hosts_file(const Seen& seen)
 
 std::string summary(const Seen& seen)
 {
+    klog::verbose("dns", "summary: mitm {}, file '{}', {} bytes read", seen.mitm_off ? "off" : "on", seen.file, seen.text.size());
     return std::string("DNS.mitm ") + (seen.mitm_off ? "off" : "on") + ", hosts file " + hosts_file(seen) +
            ": parental-control server " + verdict(seen, PCTL_HOST, false) + ", time server " +
            verdict(seen, TIME_HOST, false);
@@ -162,6 +180,7 @@ std::string summary(const Seen& seen)
 
 std::string report(const Seen& seen, bool has_startup_log, const std::string& startup_log)
 {
+    klog::debug("dns", "report: startup log {}", has_startup_log ? std::format("{} bytes", startup_log.size()) : "none");
     std::string out = "=== atmosphere dns.mitm ===\n";
     out += "read from   : the SD card's files, not a network test\n";
     out += std::string("dns.mitm    : ") + (seen.mitm_off ? "off (system_settings.ini)" : "on") + "\n";

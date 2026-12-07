@@ -12,6 +12,8 @@
 #include <aurore/cadran/util/text.hpp>
 #include <aurore/cadran/util/utf8.hpp>
 
+#include "util/klog.hpp"
+
 namespace nro
 {
 
@@ -53,7 +55,10 @@ std::string field(const uint8_t* p, size_t size)
 
 void names_from_nacp(Info& out)
 {
-    if (out.nacp.size() < NACP_SIZE) return;
+    if (out.nacp.size() < NACP_SIZE) {
+        klog::verbose("nro", "NACP of {} bytes is too short for names", out.nacp.size());
+        return;
+    }
     const uint8_t* n = out.nacp.data();
     // A 21.0.0+ compressed title block is not one an .nro carries: its
     // entries are read as they are, and come out empty if it were.
@@ -66,21 +71,32 @@ void names_from_nacp(Info& out)
         break;
     }
     out.version = field(n + 0x3060, 0x10);
+    klog::verbose("nro", "NACP read: name '{}', author '{}', version '{}'", out.name, out.author, out.version);
 }
 
 // The asset section's icon and NACP, from its `size` bytes read from its
 // start.
 bool assets(const uint8_t* section, size_t size, Info& out)
 {
-    if (size < ASSET_SIZE || std::memcmp(section, "ASET", 4) != 0) return true;   // none: still an .nro
+    if (size < ASSET_SIZE || std::memcmp(section, "ASET", 4) != 0) {
+        klog::verbose("nro", "no asset section ({} bytes after the NRO): still an .nro", size);
+        return true;   // none: still an .nro
+    }
     const uint64_t icon_off = u64_at(section + 8), icon_size = u64_at(section + 0x10);
     const uint64_t nacp_off = u64_at(section + 0x18), nacp_size = u64_at(section + 0x20);
     if (icon_size && icon_size <= ICON_MAX && icon_off <= size && icon_size <= size - icon_off)
         out.icon.assign(section + icon_off, section + icon_off + icon_size);
+    else if (icon_size)
+        klog::warn("nro", "icon of {} bytes at {} left out: above {} bytes or outside the {} byte asset section", icon_size,
+                   icon_off, ICON_MAX, size);
     if (nacp_size >= NACP_SIZE && nacp_off <= size && NACP_SIZE <= size - nacp_off) {
         out.nacp.assign(section + nacp_off, section + nacp_off + NACP_SIZE);
         names_from_nacp(out);
+    } else if (nacp_size) {
+        klog::warn("nro", "NACP of {} bytes at {} left out: too short or outside the {} byte asset section", nacp_size,
+                   nacp_off, size);
     }
+    klog::verbose("nro", "assets: icon {} bytes, NACP {} bytes", out.icon.size(), out.nacp.size());
     return true;
 }
 
@@ -89,9 +105,15 @@ bool assets(const uint8_t* section, size_t size, Info& out)
 bool parse(const std::vector<uint8_t>& data, Info& out)
 {
     out = Info();
-    if (data.size() < HEADER_END || std::memcmp(data.data() + 0x10, "NRO0", 4) != 0) return false;
+    if (data.size() < HEADER_END || std::memcmp(data.data() + 0x10, "NRO0", 4) != 0) {
+        klog::debug("nro", "{} bytes are not an NRO", data.size());
+        return false;
+    }
     const uint32_t size = u32_at(data.data() + 0x18);
-    if (size < HEADER_END || size > data.size()) return false;
+    if (size < HEADER_END || size > data.size()) {
+        klog::warn("nro", "NRO header size {} does not fit the {} bytes read", size, data.size());
+        return false;
+    }
     return assets(data.data() + size, data.size() - size, out);
 }
 
@@ -99,7 +121,10 @@ bool read(const std::string& path, Info& out)
 {
     out = Info();
     FILE* f = std::fopen(path.c_str(), "rb");
-    if (!f) return false;
+    if (!f) {
+        klog::warn("nro", "{} could not be opened", path);
+        return false;
+    }
     uint8_t header[HEADER_END];
     bool ok = std::fread(header, 1, sizeof(header), f) == sizeof(header) && std::memcmp(header + 0x10, "NRO0", 4) == 0;
     const uint32_t size = ok ? u32_at(header + 0x18) : 0;
@@ -121,6 +146,8 @@ bool read(const std::string& path, Info& out)
         }
     }
     std::fclose(f);
+    if (ok) klog::debug("nro", "{} read: '{}', icon {} bytes", path, out.name, out.icon.size());
+    else klog::warn("nro", "{} is not a readable NRO", path);
     return ok;
 }
 
@@ -182,8 +209,10 @@ bool jpeg_plain(const std::vector<uint8_t>& jpeg)
 bool icon_usable(const std::vector<uint8_t>& icon)
 {
     int w = 0, h = 0;
-    return !icon.empty() && icon.size() <= ICON_MAX && jpeg_size(icon, w, h) && w == ICON_PX && h == ICON_PX &&
-           jpeg_plain(icon);
+    const bool usable = !icon.empty() && icon.size() <= ICON_MAX && jpeg_size(icon, w, h) && w == ICON_PX && h == ICON_PX &&
+                        jpeg_plain(icon);
+    klog::verbose("nro", "icon of {} bytes ({}x{}): {}", icon.size(), w, h, usable ? "usable as it is" : "to be converted");
+    return usable;
 }
 
 std::vector<std::string> find(const std::string& root)
@@ -216,6 +245,7 @@ std::vector<std::string> find(const std::string& root)
         const std::string la = text::lower_ascii(a), lb = text::lower_ascii(b);
         return la != lb ? la < lb : a < b;
     });
+    klog::debug("nro", "{} .nro file(s) found under {}/switch", out.size(), root);
     return out;
 }
 

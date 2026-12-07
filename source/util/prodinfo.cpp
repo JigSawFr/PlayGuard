@@ -7,6 +7,7 @@
 #include <set>
 
 #include "core/sysinfo.h"
+#include "util/klog.hpp"
 #include "util/number.hpp"
 #include "util/paths.hpp"
 
@@ -42,12 +43,21 @@ bool device_id_at(const std::string& data, size_t cert, uint64_t* out)
 
 std::string serial_of(const std::string& cal0)
 {
-    if (!is_cal0(cal0)) return "";
+    if (!is_cal0(cal0)) {
+        klog::verbose("prodinfo", "not a CAL0 dump ({} bytes)", cal0.size());
+        return "";
+    }
     std::string s(cal0.data() + kSerialOffset, kSerialSize);
     s = s.substr(0, s.find('\0'));
-    if (s.empty() || s == SYSINFO_BLANK_SERIAL) return "";
+    if (s.empty() || s == SYSINFO_BLANK_SERIAL) {
+        klog::verbose("prodinfo", "CAL0 dump has a blank serial");
+        return "";
+    }
     for (char c : s)
-        if (!std::isalnum((unsigned char)c)) return "";
+        if (!std::isalnum((unsigned char)c)) {
+            klog::verbose("prodinfo", "CAL0 dump has a serial with a character that is not alphanumeric");
+            return "";
+        }
     return s;
 }
 
@@ -69,7 +79,11 @@ Found find(const std::string& root, bool device_id_valid, uint64_t device_id)
     for (const std::string& name : paths::list_files(root + "/" + rel, ".bin")) {
         if (!name.contains("PRODINFO")) continue;
         std::string data;
-        if (!paths::read_file(root + "/" + rel + "/" + name, data)) continue;
+        if (!paths::read_file(root + "/" + rel + "/" + name, data)) {
+            klog::warn("prodinfo", "{}/{} could not be read", rel, name);
+            continue;
+        }
+        klog::verbose("prodinfo", "{}/{} read ({} bytes)", rel, name, data.size());
         const std::string serial = serial_of(data);
         if (serial.empty()) continue;   // BLANK_ / INVALID_ backups
         any = true;
@@ -79,20 +93,27 @@ Found find(const std::string& root, bool device_id_valid, uint64_t device_id)
                 found.source = Source::Matched;
                 found.serial = serial;
                 found.file   = rel + "/" + name;
+                klog::debug("prodinfo", "serial matched this console's device id in {}", found.file);
                 return found;
             }
             continue;
         }
         if (serials.insert(serial).second) single_file = rel + "/" + name;
     }
-    if (!any) return found;
+    if (!any) {
+        klog::debug("prodinfo", "no PRODINFO backup with a serial in {}", rel);
+        return found;
+    }
     if (device_id_valid) {
+        klog::debug("prodinfo", "{} PRODINFO backup(s) found, none matches this console", rel);
         found.source = Source::Others;
     } else if (serials.size() == 1) {
+        klog::debug("prodinfo", "one PRODINFO serial among the backups: {}", single_file);
         found.source = Source::Single;
         found.serial = *serials.begin();
         found.file   = single_file;
     } else {
+        klog::debug("prodinfo", "{} different serials among the PRODINFO backups, none chosen", serials.size());
         found.source = Source::Ambiguous;
     }
     return found;

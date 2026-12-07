@@ -8,6 +8,7 @@
 
 #include "util/date.hpp"
 #include "util/json_util.hpp"
+#include "util/klog.hpp"
 
 namespace activity_log
 {
@@ -148,7 +149,9 @@ void fold(Document* doc)
         if (first.name.empty()) first.name = r.name;
         if (first.source.empty()) first.source = r.source;
         doc->summed++;
+        klog::verbose("activity", "rows folded: {} added up to the row of {}", r.date, first.date);
     }
+    klog::debug("activity", "rows folded: {} -> {} ({} added up)", doc->rows.size(), out.size(), doc->summed);
     doc->rows = std::move(out);
 }
 
@@ -194,6 +197,7 @@ void read_row_json(const json& j, Document* doc)
     Row  row;
     if (!j.is_object()) {
         doc->skipped[(int)why]++;
+        klog::verbose("activity", "JSON row skipped: not an object");
         return;
     }
     Raw raw;
@@ -206,7 +210,10 @@ void read_row_json(const json& j, Document* doc)
     read_time(j, "minutes", &raw.has_minutes, &raw.minutes, &raw.bad_number);
     raw.extra = unknown_keys(j, { "date", "title_id", "name", "account", "seconds", "minutes", "source" });
     if (validate(raw, &row, &why)) doc->rows.push_back(std::move(row));
-    else doc->skipped[(int)why]++;
+    else {
+        doc->skipped[(int)why]++;
+        klog::verbose("activity", "JSON row skipped: reason {} (date '{}')", (int)why, raw.date);
+    }
 }
 
 // ---- CSV -------------------------------------------------------------------
@@ -293,26 +300,46 @@ size_t Document::skipped_total() const
 Status parse_json(const std::string& text, Document* out)
 {
     clear(out);
-    if (text.size() > MAX_BYTES) return Status::TooBig;
+    if (text.size() > MAX_BYTES) {
+        klog::warn("activity", "JSON import refused: {} bytes, above {}", text.size(), MAX_BYTES);
+        return Status::TooBig;
+    }
     json j;
-    if (!json_util::parse(strip_bom(text), &j) || !j.is_object()) return Status::Unreadable;
+    if (!json_util::parse(strip_bom(text), &j) || !j.is_object()) {
+        klog::warn("activity", "JSON import refused: {} bytes are not a JSON object", text.size());
+        return Status::Unreadable;
+    }
     out->schema = (int)std::clamp<int64_t>(json_util::integer_or(j, "schema", 1), 0, 1000000);
-    if (json_util::newer_schema(j, SCHEMA)) return Status::Newer;
+    if (json_util::newer_schema(j, SCHEMA)) {
+        klog::warn("activity", "JSON import refused: schema {} is newer than {}", out->schema, SCHEMA);
+        return Status::Newer;
+    }
     const json* rows = json_util::array_at(j, "rows");
-    if (!rows) return Status::Unreadable;
-    if (rows->size() > MAX_ROWS) return Status::TooManyRows;
+    if (!rows) {
+        klog::warn("activity", "JSON import refused: no 'rows' list");
+        return Status::Unreadable;
+    }
+    if (rows->size() > MAX_ROWS) {
+        klog::warn("activity", "JSON import refused: {} rows, above {}", rows->size(), MAX_ROWS);
+        return Status::TooManyRows;
+    }
     out->source = json_util::string_at(j, "source");
     out->extra  = unknown_keys(j, { "schema", "source", "rows" });
     out->rows.reserve(rows->size());
     for (const json& r : *rows) read_row_json(r, out);
     fold(out);
+    klog::debug("activity", "JSON import read: schema {}, {} of {} rows kept, {} skipped, {} added up", out->schema,
+                out->rows.size(), rows->size(), out->skipped_total(), out->summed);
     return Status::Ok;
 }
 
 Status parse_csv(const std::string& text, Document* out)
 {
     clear(out);
-    if (text.size() > MAX_BYTES) return Status::TooBig;
+    if (text.size() > MAX_BYTES) {
+        klog::warn("activity", "CSV import refused: {} bytes, above {}", text.size(), MAX_BYTES);
+        return Status::TooBig;
+    }
     const std::string t = strip_bom(text);
     const char sep = sniff_separator(t);
     size_t pos = 0;
@@ -332,7 +359,11 @@ Status parse_csv(const std::string& text, Document* out)
     };
     const int c_date = col("date"), c_id = col("title_id"), c_name = col("name"), c_acc = col("account"),
               c_sec = col("seconds"), c_min = col("minutes"), c_src = col("source");
-    if (c_date < 0 || (c_id < 0 && c_name < 0) || (c_sec < 0 && c_min < 0)) return Status::Unreadable;
+    if (c_date < 0 || (c_id < 0 && c_name < 0) || (c_sec < 0 && c_min < 0)) {
+        klog::warn("activity", "CSV import refused: the header ({} columns) lacks a date, a game or a time column", header.size());
+        return Status::Unreadable;
+    }
+    klog::debug("activity", "CSV header: {} columns, separator '{}'", header.size(), sep);
 
     auto cell = [&](int c) { return c >= 0 && (size_t)c < f.size() ? f[(size_t)c] : std::string(); };
     // An empty cell is absent; text that is not a whole number ≥ 0 is bad.
@@ -347,6 +378,7 @@ Status parse_csv(const std::string& text, Document* out)
         if (f.empty()) continue;
         if (++records > MAX_ROWS) {
             clear(out);
+            klog::warn("activity", "CSV import refused: more than {} rows", MAX_ROWS);
             return Status::TooManyRows;
         }
         Raw raw;
@@ -360,9 +392,14 @@ Status parse_csv(const std::string& text, Document* out)
         Row  row;
         Skip why = Skip::NotARow;
         if (validate(raw, &row, &why)) out->rows.push_back(std::move(row));
-        else out->skipped[(int)why]++;
+        else {
+            out->skipped[(int)why]++;
+            klog::verbose("activity", "CSV record {} skipped: reason {} (date '{}')", records, (int)why, raw.date);
+        }
     }
     fold(out);
+    klog::debug("activity", "CSV import read: {} of {} records kept, {} skipped, {} added up", out->rows.size(), records,
+                out->skipped_total(), out->summed);
     return Status::Ok;
 }
 
@@ -371,7 +408,9 @@ Status parse(const std::string& text, Document* out)
     const std::string t = strip_bom(text);
     size_t i = 0;
     while (i < t.size() && std::isspace((unsigned char)t[i])) i++;
-    return i < t.size() && t[i] == '{' ? parse_json(text, out) : parse_csv(text, out);
+    const bool json_text = i < t.size() && t[i] == '{';
+    klog::debug("activity", "import of {} bytes read as {}", text.size(), json_text ? "JSON" : "CSV");
+    return json_text ? parse_json(text, out) : parse_csv(text, out);
 }
 
 std::string write_json(const Document& doc)
@@ -402,6 +441,7 @@ std::string write_json(const Document& doc)
         out += (i ? ",\n  " : "\n  ") + dump(j);
     }
     out += doc.rows.empty() ? "]\n}\n" : "\n ]\n}\n";
+    klog::debug("activity", "JSON written: {} rows, {} bytes", doc.rows.size(), out.size());
     return out;
 }
 
@@ -411,6 +451,7 @@ std::string write_csv(const std::vector<Row>& rows)
     for (const Row& r : rows)
         out += r.date + ',' + r.title_id + ',' + csv_field(r.name) + ',' + csv_field(r.account) + ',' +
                std::to_string(r.seconds) + '\n';
+    klog::debug("activity", "CSV written: {} rows, {} bytes", rows.size(), out.size());
     return out;
 }
 
@@ -479,6 +520,9 @@ MergeStats merge(std::vector<Row>* archive, const std::vector<Row>& incoming, co
         }
     }
     st.overlap_days = overlap.size();
+    klog::debug("activity", "merge from '{}' ({}): {} incoming into {} archived rows -> {} added, {} replaced, {} kept, {} adopted, {} overlapping days",
+                source, apply ? "applied" : "preview", incoming.size(), archive->size(), st.added, st.replaced, st.kept, st.adopted,
+                st.overlap_days);
 
     for (Row& r : *archive)   // a name-only row that now has its game's title ID
         if (r.title_id.empty() && !idx.id_for(r).empty()) {

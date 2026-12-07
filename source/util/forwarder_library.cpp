@@ -7,6 +7,8 @@
 
 #include <aurore/cadran/util/text.hpp>
 
+#include "util/klog.hpp"
+
 namespace forwarder_library
 {
 
@@ -81,7 +83,11 @@ std::string id_of(const std::string& icon)
 {
     if (!is_ref(icon)) return "";
     const std::string id = icon.substr(std::char_traits<char>::length(PREFIX));
-    return std::ranges::contains(IDS, id) ? id : "";
+    if (!std::ranges::contains(IDS, id)) {
+        klog::warn("fwicon", "library icon '{}' is not in the library, ignored", id);
+        return "";
+    }
+    return id;
 }
 
 std::string ref_of(const std::string& id)
@@ -101,7 +107,11 @@ std::string suggest(const std::string& name, const std::string& nro)
     const std::string seen = text::lower_ascii(name + " " + (slash == std::string::npos ? nro : nro.substr(slash + 1)));
     for (const auto& kind : WORDS)
         for (const char* word : kind.second)
-            if (seen.contains(word)) return kind.first;
+            if (seen.contains(word)) {
+                klog::verbose("fwicon", "icon suggested for '{}': {} (word '{}')", seen, kind.first, word);
+                return kind.first;
+            }
+    klog::verbose("fwicon", "no icon suggested for '{}'", seen);
     return "";
 }
 
