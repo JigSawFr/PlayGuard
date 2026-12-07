@@ -22,11 +22,15 @@ uint32_t seconds_of(const std::vector<DaySpent>& v, const std::string& date)
     return 0;
 }
 
-uint32_t newest_ledger_date_seen(const std::vector<DaySpent>& v, std::string* date)
+// The newest valid date of the ledger, leaving out those more than
+// LEDGER_FUTURE_DAYS after `limit` ("" or not a date: none left out).
+uint32_t newest_ledger_date_seen(const std::vector<DaySpent>& v, std::string* date, const std::string& limit = "")
 {
     uint32_t n = 0;
+    const std::string last = date::parse_valid(limit) ? date::add_days(limit, LEDGER_FUTURE_DAYS) : std::string();
     for (const DaySpent& d : v) {
         if (!date::parse_valid(d.date)) continue;
+        if (!last.empty() && d.date > last) continue;
         if (date->empty() || d.date > *date) *date = d.date;
         n++;
     }
@@ -108,7 +112,7 @@ Plan plan(const Input& in)
     // The date the rules count from: never before one the ledger has seen, so
     // a clock set back cannot give the week's budget back.
     std::string newest;
-    newest_ledger_date_seen(in.ledger, &newest);
+    newest_ledger_date_seen(in.ledger, &newest, in.today);
     std::string day = in.today;
     if (!date::parse_valid(day)) {
         if (newest.empty() || in.budget_min == 0) return p;   // no date at all

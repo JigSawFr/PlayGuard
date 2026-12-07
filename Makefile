@@ -325,6 +325,7 @@ game_check_text_CSRC   := source/core/gamecheck_rules.c
 game_check_text_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 rating_logic_SRC   := source/action/rating_logic.cpp tests/rating_logic/test.cpp
 schedule_logic_SRC   := source/action/schedule_logic.cpp $(KIT)/util/date.cpp tests/schedule_logic/test.cpp
+agent_finals_logic_SRC   := source/action/agent_finals_logic.cpp tests/agent_finals_logic/test.cpp
 pt_log_SRC   := $(KIT)/util/paths.cpp source/util/app_paths.cpp source/util/pt_log.cpp tests/pt_log/test.cpp
 # A C source a C++ suite links (clang++ refuses to build a .c as C++).
 # The desktop and web simulators' console (source/sim/*.c, sim_state.h) and

@@ -133,7 +133,7 @@ Under it, what stops play first:
 
 ### The actions
 
-- **Extra time**, its amounts in one row (+15 min, +30 min, +1 h), each one press away, then **…** for any other (a duration, another day): an amount focused moves the time up on the line (*with 15 min more*), or says on the bedtime alarm's mark that it still comes first; the first one stands out in teal once 15 min or less are left, or none.
+- **Extra time**, its amounts in one row (+15 min, +30 min, +1 h), each one press away, then **…** for any other (a duration, another day): an amount focused moves the time up on the line (*with 15 min more*), or says on the bedtime alarm's mark that it still comes first; the first one stands out in teal once 15 min or less are left, or none. Extra time from an earlier day that was never put back is put back by the next extra time or *No more play today*, in the same write, so it does not stay raised.
 - **Stop for today**, **Child view**.
 - **Today's limit…**: today's limit picked there and then, written after one confirmation.
 - **The profile in force**, by its name, once a profile is saved (*Profiles…* when none matches): Ⓐ lists them, the one in force ticked, to put another in force after one confirmation (the days that change), or *Manage the profiles…*.

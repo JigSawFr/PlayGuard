@@ -104,4 +104,12 @@ void shift_days(PlayStats& stats, int days)
     }
 }
 
+bool advance(PlayStats& stats, int days, uint64_t now)
+{
+    if (days <= 0 || !stats.windows_ok) return false;
+    shift_days(stats, days);
+    stats.now = now;
+    return true;
+}
+
 }   // namespace play_cache
