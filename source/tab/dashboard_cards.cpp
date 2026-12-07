@@ -3,8 +3,8 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #include "tab/dashboard_tab.hpp"
 
+#include <algorithm>
 #include <format>
-
 #include <aurore/cadran/ui/motion.hpp>
 #include <aurore/cadran/util/text.hpp>
 
@@ -18,7 +18,7 @@
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/date.hpp"
-
+#include "util/klog.hpp"
 using namespace aurore::literals;
 
 void DashboardTab::build_outside_card(aurore::Box* column, int at)
@@ -57,6 +57,7 @@ void DashboardTab::build_outside_card(aurore::Box* column, int at)
     text->addView(hint);
     card->addView(text);
     card->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "today: outside-changes card dismissed ({} lines shown)", this->outside_shown.empty() ? 0 : 1 + (int)std::count(this->outside_shown.begin(), this->outside_shown.end(), '\n'));
         outside_watch::dismiss();
         this->refresh();
         return true;
@@ -131,6 +132,7 @@ void DashboardTab::build_moved_card(aurore::Box* column, int at)
     text->addView(hint);
     card->addView(text);
     card->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "today: 'screens moved' card dismissed (seen {} -> {})", config::get().screens_seen, config::SCREENS_LAYOUT);
         config::get().screens_seen = config::SCREENS_LAYOUT;
         ui::save_config();
         this->refresh();
@@ -198,15 +200,18 @@ void DashboardTab::build_steps_card(aurore::Box* column, int at)
         card->addView(s.row);
     }
     steps[0].row->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "today: first step 1 pressed (set the PIN)");
         console_actions::set_pin("first_steps", this->refresher());
         return true;
     });
     steps[1].row->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "today: first step 2 pressed (set the limits, firmware ok {})", this->pt.fw_supported);
         if (!this->pt.fw_supported) ui::error("", NXM_RC_FW_UNSUPPORTED);
         else pt_flow::choose_uniform_limit(this->pt, this->refresher());
         return true;
     });
     steps[2].row->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "today: first step 3 pressed (clock inaccurate {})", this->clock_inaccurate);
         if (this->clock_inaccurate) clock_flow::guided(this->refresher());
         else ui::info("playguard/clock/guided_fine"_i18n);
         return true;
@@ -222,6 +227,7 @@ void DashboardTab::show_steps_card(bool has_pin)
     const bool limits = this->pt.valid && pt_configured(this->pt.block);
     const bool shown = !app::read_only() && this->status.pin_length_ok && this->pt.fw_supported && this->pt.valid &&
                        (!has_pin || !limits);
+    klog::verbose("tab", "today: first steps card shown {} (pin {}, limits {}, read-only {})", shown, has_pin, limits, app::read_only());
     if (!shown) {
         // All done (or no longer the parent's to do): the card bows out,
         // then goes; nothing more to show in it meanwhile.
@@ -253,6 +259,7 @@ void DashboardTab::show_steps_card(bool has_pin)
         count += done[i];
         // A step just done (seen to do before): its check pops in.
         if (done[i] && this->steps_read && !this->steps_done[i]) s.done->pop();
+        if (done[i] != this->steps_done[i]) klog::info("tab", "today: first step {} is now {}", i + 1, done[i] ? "done" : "to do");
         this->steps_done[i] = done[i];
         ui::set_visible(s.done, done[i]);
         ui::set_visible(s.todo, !done[i]);
@@ -269,6 +276,7 @@ void DashboardTab::show_outside_card(const std::vector<std::string>& lines)
     const bool shown = !lines.empty();
     const std::string text = text::join(lines, "\n");
     if (text != this->outside_shown) {
+        klog::debug("tab", "today: outside-changes card now shows {} line(s)", lines.size());
         this->outside_shown = text;
         while (!this->outside_lines->getChildren().empty())
             this->outside_lines->removeView(this->outside_lines->getChildren().back());
@@ -316,6 +324,7 @@ void DashboardTab::show_low(bool unlocked)
     if (low && !this->low_lit && !this->amount_chips.empty() && chips->getVisibility() == aurore::Visibility::VISIBLE &&
         this->amount_chips[0]->getVisibility() == aurore::Visibility::VISIBLE)
         motion::breathe(this->amount_chips[0], 0.5f, 800);
+    if (low != this->low_lit) klog::debug("tab", "today: little time left {} -> {}", this->low_lit, low);
     this->low_lit = low;
     for (size_t i = 0; i < this->amount_chips.size(); i++) {
         aurore::Box* chip = this->amount_chips[i];
@@ -337,6 +346,8 @@ void DashboardTab::show_cards(bool unlocked, bool has_pin)
     // Bedtime. Off, the card says so in large rather than an alarm time that
     // does not ring, and A sets it.
     const bool bed_off = timer.bedtime_valid && !timer.bedtime_enabled;
+    klog::verbose("tab", "today: cards (bedtime valid {} enabled {}, level {} ok {}, clock inaccurate {}, unlocked {}, pin {})", timer.bedtime_valid,
+                  timer.bedtime_enabled, s.safety_level, s.safety_level_ok, this->clock_inaccurate, unlocked, has_pin);
     ui::set_visible(bed_key.getView(), bed_off && !app::read_only());
     bed_value->setThemeColor("textColor", bed_off ? "cadran/text2" : "cadran/text");
     if (bed_off) {

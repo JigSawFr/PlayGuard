@@ -23,6 +23,7 @@
 #include "tab/clock_tab.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 #include "util/perf.hpp"
 
 using namespace aurore::literals;
@@ -87,6 +88,7 @@ DashboardTab::DashboardTab()
     today_text->addView(this->timeline, 3);
     this->list.apply({ { "dash_extra_pending", "refresh" }, { "dash_alarm", "bell" } });
     extra_pending->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "today: extra time restore offered (pressed)");
         pt_flow::offer_extra_time_restore(this->refresher(), true);
         return true;
     });
@@ -94,6 +96,7 @@ DashboardTab::DashboardTab()
     ui::set_detail(alarm, "playguard/dashboard/alarm_off"_i18n);
     alarm->detail->setThemeColor("textColor", "cadran/amber");
     alarm->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "today: alarm turn-on asked (it is off)");
         pt_flow::turn_alarm_on("overview", this->refresher());
         return true;
     });
@@ -101,7 +104,10 @@ DashboardTab::DashboardTab()
     this->enable_auto_refresh(5000);
     // Only while shown: replaced by another tab and waiting to be freed, its
     // pill would cover the new tab's.
-    this->listener = play_data::listen([this]() { if (this->shown()) this->refresh(); });
+    this->listener = play_data::listen([this]() {
+        klog::verbose("tab", "today: new play data (tab shown {})", this->shown());
+        if (this->shown()) this->refresh();
+    });
     this->build_pills();
 
     // The buttons' icons, before their label.
@@ -124,6 +130,7 @@ DashboardTab::DashboardTab()
     setup->setAlignItems(aurore::AlignItems::CENTER);
     // No limit yet: the Play timer, on its week, where the days are set.
     setup->registerClickAction([](aurore::View* view) {
+        klog::debug("tab", "today: set up the week pressed (main screen {})", ui::main_screen() != nullptr);
         if (ui::main_screen()) ui::open_tab(ui::tab::play_timer, "cpt_week");
         else ui::go_to_tab(view, ui::tab::play_timer);
         return true;
@@ -139,6 +146,7 @@ DashboardTab::DashboardTab()
     if (auto* text = dynamic_cast<aurore::Label*>(profile->getView("aurore/button/label"))) text->setSingleLine(true);
     // The saved profiles, the one in force checked: one press to change week.
     profile->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "today: profile picker pressed");
         if (ui::refuse_read_only()) return true;
         profile_flow::pick(this->refresher());
         return true;
@@ -183,10 +191,12 @@ DashboardTab::DashboardTab()
     }
 
     relock->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "today: relock pressed (temporary unlock ends)");
         console_actions::relock("", this->refresher());
         return true;
     });
     limit->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "today: today's limit pressed");
         this->choose_today_limit();
         return true;
     });
@@ -202,12 +212,14 @@ DashboardTab::DashboardTab()
         aurore::Box* amount = kit::chip("+" + ui::fmt_limit((uint16_t)minutes));
         amount->setMarginRight(10);
         amount->registerClickAction([this, minutes](aurore::View*) {
+            klog::info("tab", "today: extra time +{} min asked", minutes);
             if (ui::refuse_read_only()) return true;
             pt_flow::add_extra_minutes(this->pt, (uint16_t)minutes, this->refresher());
             return true;
         });
         // Focused, the next stop's line says when play would end with it.
         amount->getFocusEvent()->subscribe([this, minutes](aurore::View*) {
+            klog::verbose("tab", "today: extra time +{} min previewed", minutes);
             this->preview_extra = minutes;
             this->show_next(this->unlocked_now);
         });
@@ -221,6 +233,7 @@ DashboardTab::DashboardTab()
     {
         aurore::Box* other = kit::chip("\u2026");
         other->registerClickAction([this](aurore::View*) {
+            klog::info("tab", "today: other extra time asked");
             if (ui::refuse_read_only()) return true;
             pt_flow::add_extra_time(this->pt, this->refresher());
             return true;
@@ -228,25 +241,30 @@ DashboardTab::DashboardTab()
         chips->addView(other);
     }
     stop->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "today: no more play today asked");
         if (ui::refuse_read_only()) return true;
         pt_flow::stop_today(this->pt, this->refresher());
         return true;
     });
     child->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "today: child screen opened");
         aurore::Application::pushActivity(new CadranChildActivity());
         return true;
     });
     // The cards: where each is set.
     bed_card->registerClickAction([](aurore::View* view) {
+        klog::debug("tab", "today: bedtime card, went to Play timer");
         ui::go_to_tab(view, ui::tab::play_timer);
         return true;
     });
     pc_card->registerClickAction([](aurore::View* view) {
+        klog::debug("tab", "today: parental controls card, went to Security");
         ui::go_to_tab(view, ui::tab::security);
         return true;
     });
     // Inaccurate and writable: the guided measure-and-set path; else the clock's screen.
     clock_card->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "today: clock card pressed (inaccurate {}, read-only {})", this->clock_inaccurate, app::read_only());
         if (this->clock_inaccurate && !app::read_only()) clock_flow::guided(this->refresher());
         else ClockTab::open_screen();
         return true;
@@ -256,6 +274,7 @@ DashboardTab::DashboardTab()
 void DashboardTab::refresh()
 {
     perf::Timed timed("Overview refresh");   // the diagnostic report's timings
+    klog::verbose("tab", "today: refresh");
     // The time of day, for every helper below (today's limit, the outside
     // watch, the timer health, the bell), read once.
     ui::SameTime same;
@@ -281,7 +300,9 @@ void DashboardTab::refresh()
     session_pause::shown_as_locked(&s, &this->pt);
     const bool unlocked = s.temp_unlocked_ok && s.temp_unlocked;
     const bool has_pin  = s.pin_length_ok && s.pin_length > 0;
-
+    klog::debug("tab", "today: console read (restriction on {} ok {}, unlocked {}, pin {}, timer valid {} enabled {}, applet {})",
+                s.restriction_enabled, s.restriction_enabled_ok, unlocked, has_pin, timer.valid, timer.enabled, si.applet_mode);
+    if (R_FAILED(network_rc)) klog::warn("tab", "today: network clock accuracy unreadable, rc 0x{:x}", (unsigned)network_rc);
     TodayLog log;
     {
         perf::Timed t("Overview: today's log");
@@ -313,8 +334,9 @@ void DashboardTab::refresh()
     this->unlocked_now = unlocked;
 
     const int today = ui::today_weekday();
+    if (stalled) klog::warn("tab", "today: the timer seems stalled (not counting)");
+    if (!outside_notes.empty()) klog::info("tab", "today: {} change(s) seen outside PlayGuard", outside_notes.size());
     this->show_headline(today, unlocked, log);
-
     // Visibility last, so a vanished focused view hands the focus to a neighbour.
     const bool pending = pt_flow::restore_pending(timer);
     if (pending) extra_pending->setText(pt_flow::restore_label());

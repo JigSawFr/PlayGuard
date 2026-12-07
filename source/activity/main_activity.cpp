@@ -42,6 +42,7 @@
 #include "util/perf.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "view/title_state.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -148,6 +149,7 @@ void MainActivity::open_child_if_asked()
 
 void MainActivity::onContentAvailable()
 {
+    klog::debug("main", "MainActivity: opened");
     // For the desktop smoke test: the start screens (lock, rescue) lead here.
     aurore::Logger::info("main screen opened");
     this->update_title();
@@ -436,6 +438,7 @@ void MainActivity::update_title()
 // it meanwhile (Today's refresh, every 5 s and on new play data).
 void MainActivity::onResume()
 {
+    klog::verbose("main", "MainActivity: resumed");
     ui::keep_focus(this);
     // The parent came in from the child screen: the start-up checks, now.
     if (this->steps_waiting && ui::on_top(this)) {

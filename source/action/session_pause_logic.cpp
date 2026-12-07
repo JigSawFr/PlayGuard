@@ -12,6 +12,11 @@ bool wanted(const Inputs& in)
     return in.pin_holds && in.in_focus && in.holds == 0;
 }
 
+bool retry_relock(bool due, int failures)
+{
+    return due && failures < MAX_RELOCK_TRIES;
+}
+
 Remote on_remote(bool paused, bool unlock_order, bool relock_order)
 {
     if (!paused) return Remote::Keep;

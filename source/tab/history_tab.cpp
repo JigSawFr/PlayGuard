@@ -12,6 +12,7 @@
 #include "app.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 #include "util/app_paths.hpp"
 #include "util/paths.hpp"
 #include "util/perf.hpp"
@@ -33,18 +34,25 @@ HistoryTab::HistoryTab()
     this->mark(backup_save.getView(), { "backup" });
     backup_note->setSingleLine(false);
     changes->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "history: changes list opened ({} entries)", history_flow::count());
         aurore::Application::pushActivity(new HistoryActivity());
         return true;
     });
     // Saving a backup only writes to the SD card: also offered in read-only mode.
     backup_note->setText(aurore::getStr("playguard/tools/backup_note", paths::backups_dir()));
     backup_save->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "history: backup save asked ({} kept, keep setting {})", backup_flow::names().size(),
+                   config::get().backup_keep);
         backup_flow::save_now();
         this->refresh();
         return true;
     });
     backup_restore->registerClickAction([this](aurore::View*) {
-        if (ui::refuse_read_only()) return true;
+        if (ui::refuse_read_only()) {
+            klog::info("tab", "history: restore refused (read-only)");
+            return true;
+        }
+        klog::info("tab", "history: restore asked ({} backups)", backup_flow::names().size());
         backup_flow::choose_and_restore(this->refresher());
         return true;
     });
@@ -56,6 +64,7 @@ HistoryTab::HistoryTab()
             if (config::BACKUP_KEEP[i] == config::get().backup_keep) selected = (int)i;
         }
         ui::pick("playguard/tools/backup_keep"_i18n, labels, selected, [this](int i) {
+            klog::info("tab", "history: backups kept {} -> {}", config::get().backup_keep, config::BACKUP_KEEP[i]);
             config::get().backup_keep = config::BACKUP_KEEP[i];
             ui::save_config();
             this->refresh();
@@ -72,6 +81,7 @@ void HistoryTab::refresh()
 {
     perf::Timed timed("History refresh");   // the diagnostic report's timings
     const size_t n = history_flow::count();
+    klog::verbose("tab", "history: refresh ({} changes)", n);
     ui::set_detail(changes, std::to_string(n));
 
     // The newest backup's day, with a warning once one is due (none yet, or
@@ -81,6 +91,8 @@ void HistoryTab::refresh()
     ui::set_detail(last_backup, backups.empty() ? "playguard/backup/tile_none"_i18n
                                                 : notice_logic::backup_date(backups.front()));
     ui::tile_tone(last_backup, due);
+    klog::debug("tab", "history: {} backups, newest {}, backup due {}", backups.size(),
+                backups.empty() ? std::string("none") : backups.front(), due);
 
     backup_keep->setDetailText(keep_text(config::get().backup_keep));
     backup_restore->setDetailText(backups.empty() ? "" : aurore::getStr("playguard/tools/backup_count", (int)backups.size()));

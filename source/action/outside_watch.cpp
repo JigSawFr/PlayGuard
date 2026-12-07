@@ -86,8 +86,9 @@ void observe(const PtState& pt)
     }
     u64 steady = 0, user = 0;
     uint8_t id[16];
-    if (R_SUCCEEDED(time_steady_now(&steady, id))) {
-        time_local_now(&user, nullptr);
+    // Both readings or none: a failed user-clock read is no clock at 0, which
+    // would pass for the clock having been set back to 1970.
+    if (R_SUCCEEDED(time_steady_now(&steady, id)) && time_local_now(&user, nullptr) && user != 0) {
         ob.clock_known = true;
         ob.offset_s = (int64_t)user - (int64_t)steady;
         ob.steady_id = hex(id, sizeof(id));
@@ -97,6 +98,7 @@ void observe(const PtState& pt)
         for (int i = 0; i < 7; i++) ob.limits[i] = pt.day_min[i];
     }
 
+    if (!ob.clock_known) klog::debug("watch", "clock not read this time: not compared");
     const ocl::Findings f = ocl::check(s_rec, ob);
     klog::verbose("watch", "observed: spent {} s, clock {}, limits {}", ob.spent_known ? (long long)ob.spent_s : -1LL, ob.clock_known, ob.limits_known);
     if (f.save) save();

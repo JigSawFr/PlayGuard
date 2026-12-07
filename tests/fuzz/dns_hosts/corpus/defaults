@@ -1,0 +1,3 @@
+A# Nintendo telemetry
+127.0.0.1 receive-%.dg.srv.nintendo.net
+127.0.0.1 *conntest.nintendowifi.net

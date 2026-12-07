@@ -633,6 +633,9 @@
         "show_pin_change_body": "Change the PIN now?\n\nSomeone else may have seen it.",
         "show_pin_change_confirm": "Change"
     },
+    "session_pause": {
+        "relock_failed": "Parental controls could not be locked again. PlayGuard will try again."
+    },
     "pin_lock": {
         "title": "Protect PlayGuard with the PIN",
         "modes": {
@@ -803,6 +806,11 @@
                 "short": "SD card unreadable",
                 "cause": "The game is on the SD card, which the console cannot read right now.",
                 "fix": "Turn the console off, take the SD card out and put it back, then check it for errors on a computer. Nothing to remove: the files are still on the card."
+            },
+            "unknown": {
+                "short": "Check incomplete",
+                "cause": "The console refused a question PlayGuard asked about this game, so its state is unknown. This does not mean anything is missing.",
+                "fix": "Check again in a moment. Nothing is removed on this basis: the game stays as it is."
             },
             "no_base": {
                 "short": "Game missing (\"!\")",

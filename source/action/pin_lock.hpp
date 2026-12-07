@@ -45,6 +45,17 @@ class Tightening
     Tightening& operator=(const Tightening&) = delete;
 };
 
+// remote_bypass(true) for the life of the object, whatever happens in
+// between (an exception, an early return): the bypass never stays on.
+class RemoteBypass
+{
+  public:
+    RemoteBypass();
+    ~RemoteBypass();
+    RemoteBypass(const RemoteBypass&) = delete;
+    RemoteBypass& operator=(const RemoteBypass&) = delete;
+};
+
 // At start-up, once: runs `lock` (on the UI thread) when PlayGuard comes back
 // into focus and "open" wants the lock screen again (pin_lock_logic::lock_again).
 void watch_focus(std::function<void()> lock);

@@ -205,16 +205,6 @@ static unsigned char *read_all(const char *path, size_t max, size_t *n)
     return data;
 }
 
-static uint32_t u32_at(const unsigned char *p)
-{
-    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
-}
-
-static uint64_t u64_at(const unsigned char *p)
-{
-    return (uint64_t)u32_at(p) | (uint64_t)u32_at(p + 4) << 32;
-}
-
 // The .nro's icon and the name its NACP gives (its first one); its file
 // name else.
 static void read_nro(const char *nro, Screen *sc)
@@ -225,24 +215,30 @@ static void read_nro(const char *nro, Screen *sc)
     if (dot && strcasecmp(dot, ".nro") == 0) *dot = '\0';
     FILE *f = fopen(nro, "rb");
     if (!f) return;
-    unsigned char head[0x80], aset[0x38];
-    if (fread(head, 1, sizeof(head), f) == sizeof(head) && memcmp(head + 0x10, "NRO0", 4) == 0 &&
-        fseek(f, (long)u32_at(head + 0x18), SEEK_SET) == 0 && fread(aset, 1, sizeof(aset), f) == sizeof(aset) &&
-        memcmp(aset, "ASET", 4) == 0) {
-        const long base_at = (long)u32_at(head + 0x18);
-        const uint64_t icon_at = u64_at(aset + 8), icon_n = u64_at(aset + 0x10);
-        const uint64_t nacp_at = u64_at(aset + 0x18), nacp_n = u64_at(aset + 0x20);
-        if (icon_n > 0 && icon_n <= 0x40000 && fseek(f, base_at + (long)icon_at, SEEK_SET) == 0) {
-            sc->icon = (unsigned char *)malloc((size_t)icon_n);
-            if (sc->icon && fread(sc->icon, 1, (size_t)icon_n, f) == icon_n) sc->icon_size = (size_t)icon_n;
+    // Read before the PIN is asked, from a file anyone may have put there: where
+    // things are is decided by gate_nro_* (bounded by the file's size), not here.
+    unsigned char head[GATE_NRO_HEAD] = { 0 }, aset[GATE_NRO_ASET] = { 0 };
+    uint64_t file_size = 0;
+    if (fseek(f, 0, SEEK_END) == 0) {
+        const long end = ftell(f);
+        if (end > 0) file_size = (uint64_t)end;
+    }
+    uint64_t aset_at = 0;
+    GateNroAssets at = { 0, 0, 0, 0 };
+    if (file_size > 0 && fseek(f, 0, SEEK_SET) == 0 && fread(head, 1, sizeof(head), f) == sizeof(head) &&
+        (aset_at = gate_nro_base(head, sizeof(head), file_size)) != 0 && fseek(f, (long)aset_at, SEEK_SET) == 0 &&
+        fread(aset, 1, sizeof(aset), f) == sizeof(aset) && gate_nro_assets(aset_at, aset, sizeof(aset), file_size, &at)) {
+        if (at.icon_n > 0 && fseek(f, (long)at.icon_at, SEEK_SET) == 0) {
+            sc->icon = (unsigned char *)malloc((size_t)at.icon_n);
+            if (sc->icon && fread(sc->icon, 1, (size_t)at.icon_n, f) == at.icon_n) sc->icon_size = (size_t)at.icon_n;
             else {
                 free(sc->icon);
                 sc->icon = NULL;
             }
         }
         // The NACP's 16 names, 0x300 bytes apart: the first one written.
-        static unsigned char nacp[0x3000];
-        if (nacp_n >= sizeof(nacp) && fseek(f, base_at + (long)nacp_at, SEEK_SET) == 0 &&
+        static unsigned char nacp[GATE_NRO_NACP];
+        if (at.nacp_n > 0 && fseek(f, (long)at.nacp_at, SEEK_SET) == 0 &&
             fread(nacp, 1, sizeof(nacp), f) == sizeof(nacp))
             for (int i = 0; i < 16; i++) {
                 const char *n = (const char *)nacp + i * 0x300;

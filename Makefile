@@ -197,6 +197,8 @@ rescue_page_SRC   := source/util/rescue_page.cpp extern/qrcodegen/qrcodegen.cpp 
 rescue_page_FLAGS := $(TEST_CXXFLAGS) -Isource -isystem extern/qrcodegen
 gate_SRC   := source/core/gate.c tests/gate/test.c
 gate_FLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+core_log_SRC   := tests/core_log/test.c
+core_log_FLAGS := -std=gnu11 -Isource/core
 hbl_lock_SRC   := source/core/hbl_lock.c tests/hbl_lock/test.c
 hbl_lock_FLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 forwarder_pack_SRC   := source/core/forwarder_pack.c tests/forwarder_pack/test.c
@@ -252,11 +254,31 @@ agent_latest_SRC   := $(KIT)/util/paths.cpp source/util/agent_latest.cpp tests/a
 agent_latest_CSRC  := library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
 agent_latest_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 dns_hosts_SRC   := source/util/dns_hosts.cpp tests/dns_hosts/test.cpp
+ntp_lookup_SRC   := source/util/ntp_client.cpp source/util/lingering.cpp $(KIT)/sim/sim_net.cpp $(KIT)/sim/sim_env.cpp $(KIT)/util/paths.cpp tests/ntp_lookup/test.cpp
+ntp_lookup_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(KIT)/core -pthread
+ntp_lookup_CSRC  := library/boreale-link/source/bl_ntp.c library/boreale-link/source/bl_trace.c
+ntp_lookup_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
+doc_buffer_SRC   := tests/doc_buffer/test.cpp
+refresh_gate_SRC   := tests/refresh_gate/test.cpp
+file_limit_SRC   := $(KIT)/util/paths.cpp source/util/file_limit.cpp tests/file_limit/test.cpp
 app_build_SRC   := source/util/app_build.cpp tests/app_build/test.cpp
 sys_notes_SRC   := $(KIT)/util/date.cpp $(C)/util/safe_text.cpp $(C)/util/markdown.cpp $(KIT)/util/update.cpp source/util/sys_updates.cpp source/util/sys_notes.cpp tests/sys_notes/test.cpp
 sys_notes_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 sys_notes_CSRC  := $(CALENDAR_C) $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
 sys_notes_CFLAGS := $(CALENDAR_CFLAGS) -Ilibrary/boreale-link/source
+rules_store_SRC   := $(KIT)/util/paths.cpp source/util/rules_file.cpp source/util/rules_store.cpp tests/rules_store/test.cpp
+nintendo_dns_SRC   := $(KIT)/util/paths.cpp source/util/dns_hosts.cpp source/action/nintendo_dns.cpp tests/nintendo_dns/test.cpp
+nintendo_dns_FLAGS := -Itests/nintendo_dns/stub $(TEST_CXXFLAGS)
+ntp_client_SRC   := source/util/ntp_client.cpp source/util/lingering.cpp $(KIT)/sim/sim_net.cpp $(KIT)/sim/sim_env.cpp $(KIT)/util/paths.cpp tests/ntp_client/test.cpp
+ntp_client_CSRC  := library/boreale-link/source/bl_ntp.c library/boreale-link/source/bl_trace.c library/boreale-link/source/bl_net.c
+sys_notes_net_SRC   := $(KIT)/util/date.cpp $(C)/util/safe_text.cpp $(C)/util/markdown.cpp $(KIT)/util/update.cpp source/util/sys_updates.cpp source/util/sys_notes.cpp source/util/sys_notes_net.cpp tests/sys_notes_net/test.cpp
+sys_notes_net_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT) -Itests/sysinfo -D__SWITCH__
+sys_notes_net_CSRC  := $(CALENDAR_C) $(PG)/core/console_info_pure.c library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
+sys_notes_net_CFLAGS := $(CALENDAR_CFLAGS) -Ilibrary/boreale-link/source -Itests/sysinfo
+sys_notes_sim_SRC   := $(KIT)/util/date.cpp $(C)/util/safe_text.cpp $(C)/util/markdown.cpp $(KIT)/util/update.cpp source/util/sys_updates.cpp source/util/sys_notes.cpp source/util/sys_notes_net.cpp $(KIT)/sim/sim_net.cpp $(KIT)/sim/sim_env.cpp $(KIT)/util/paths.cpp tests/sys_notes_net/test.cpp
+sys_notes_sim_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+sys_notes_sim_CSRC  := $(sys_notes_net_CSRC)
+sys_notes_sim_CFLAGS := $(sys_notes_net_CFLAGS)
 offline_clock_logic_SRC   := source/action/offline_clock_logic.cpp tests/offline_clock_logic/test.cpp
 clock_logic_SRC   := source/action/clock_logic.cpp tests/clock_logic/test.cpp
 icon_logic_SRC   := source/action/icon_logic.cpp tests/icon_logic/test.cpp
@@ -325,6 +347,7 @@ game_check_text_CSRC   := source/core/gamecheck_rules.c
 game_check_text_CFLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 rating_logic_SRC   := source/action/rating_logic.cpp tests/rating_logic/test.cpp
 schedule_logic_SRC   := source/action/schedule_logic.cpp $(KIT)/util/date.cpp tests/schedule_logic/test.cpp
+agent_finals_logic_SRC   := source/action/agent_finals_logic.cpp tests/agent_finals_logic/test.cpp
 pt_log_SRC   := $(KIT)/util/paths.cpp source/util/app_paths.cpp source/util/pt_log.cpp tests/pt_log/test.cpp
 # A C source a C++ suite links (clang++ refuses to build a .c as C++).
 # The desktop and web simulators' console (source/sim/*.c, sim_state.h) and
@@ -434,6 +457,7 @@ zip_read_FUZZ      := $(KIT)/util/zip_read.cpp tests/fuzz/zip_read/fuzz.cpp
 zip_read_FUZZ_LIBS := -lz
 changelog_FUZZ     := $(KIT)/util/date.cpp $(KIT)/util/changelog.cpp $(KIT)/util/update.cpp tests/fuzz/changelog/fuzz.cpp
 changelog_FUZZ_CSRC := $(CALENDAR_C)
+gate_nro_FUZZ      := source/core/gate.c tests/fuzz/gate_nro/fuzz.c
 rescue_FUZZ        := $(filter-out tests/%,$(rescue_SRC)) tests/fuzz/rescue/fuzz.c
 config_FUZZ        := $(filter-out tests/%,$(config_SRC)) tests/fuzz/config/fuzz.cpp
 config_FUZZ_CSRC   := $(CALENDAR_C)
@@ -442,6 +466,11 @@ activity_log_FUZZ_CSRC := $(CALENDAR_C)
 game_cache_FUZZ    := $(filter-out tests/%,$(game_cache_SRC)) tests/fuzz/game_cache/fuzz.cpp
 game_cache_FUZZ_CSRC := source/core/gamecheck_rules.c
 play_cache_FUZZ    := $(filter-out tests/%,$(play_cache_SRC)) tests/fuzz/play_cache/fuzz.cpp
+rules_file_FUZZ    := $(filter-out tests/%,$(rules_file_SRC)) tests/fuzz/rules_file/fuzz.cpp
+dns_hosts_FUZZ     := $(filter-out tests/%,$(dns_hosts_SRC)) tests/fuzz/dns_hosts/fuzz.cpp
+sys_notes_FUZZ     := $(filter-out tests/%,$(sys_notes_SRC)) tests/fuzz/sys_notes/fuzz.cpp
+sys_notes_FUZZ_CSRC := tests/fuzz/sys_notes/csrc.c
+sys_notes_FUZZ_FLAGS := -Ilibrary/boreale-link/source -I$(KIT) -I$(PG) -Isource/core -I$(PG)/core -I$(KIT)/core
 FUZZERS := $(sort $(patsubst %_FUZZ,%,$(filter %_FUZZ,$(.VARIABLES))))
 FUZZ_PROGRAMS := $(addprefix $(FUZZOUT)/,$(FUZZERS))
 FUZZ_RUNS := $(addsuffix .run,$(FUZZ_PROGRAMS))

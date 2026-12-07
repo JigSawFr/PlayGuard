@@ -133,6 +133,16 @@ Restore restore_action(const ExtraRecord& rec, const std::string& today, const P
     return Restore::Offer;
 }
 
+StaleExtra stale_extra(const ExtraRecord& rec, const std::string& today, const PtState& pt)
+{
+    StaleExtra out;
+    if (restore_action(rec, today, pt, false) != Restore::Offer) return out;
+    out.fold = true;
+    out.weekday = rec.weekday;
+    out.base = rec.base;
+    return out;
+}
+
 Restore bonus_action(const BonusRecord& rec, const std::string& today, const PtState& pt, bool read_only)
 {
     if (rec.weekday < 0 || rec.weekday > 6) return Restore::None;

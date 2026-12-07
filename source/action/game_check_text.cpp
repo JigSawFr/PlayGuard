@@ -37,6 +37,7 @@ const char* issue_key(GameIssue issue)
         case GC_LAUNCH_VERSION:      return "launch_version";
         case GC_LAUNCH_REFUSED:      return "launch";
         case GC_NO_CONTROL:          return "no_control";
+        case GC_UNKNOWN:             return "unknown";
         default:                     return "";
     }
 }
@@ -48,7 +49,7 @@ std::string issue_text_key(GameIssue issue, const char* part)
 
 bool warn_only(GameIssue issue)
 {
-    return issue == GC_STORAGE_UNAVAILABLE || issue == GC_FIRMWARE_TOO_OLD || issue == GC_KEY_TOO_NEW ||
+    return issue == GC_STORAGE_UNAVAILABLE || issue == GC_UNKNOWN || issue == GC_FIRMWARE_TOO_OLD || issue == GC_KEY_TOO_NEW ||
            issue == GC_LAUNCH_VERSION;
 }
 

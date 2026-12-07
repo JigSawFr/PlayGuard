@@ -2,6 +2,9 @@
 // in it:
 //   fs::write(path, content)  its folders made, 0644 (not fopen's 0666), the
 //                             suite stopped when it cannot be written;
+//   fs::write_unreadable(path) a file the app cannot read (mode 000), false when
+//                             this user reads it anyway (root): the suite then
+//                             skips what needs a file that is there but unreadable;
 //   fs::exists(path)          anything there (a file or a folder);
 //   fs::read(path)            as the app reads it (paths::read_file: the path,
 //                             or its ".tmp" when the path is missing), "" when
@@ -28,6 +31,17 @@ inline bool exists(const std::string& path)
 {
     struct stat st;
     return stat(path.c_str(), &st) == 0;
+}
+
+inline bool write_unreadable(const std::string& path, const std::string& content = "x")
+{
+    chmod(path.c_str(), 0644);
+    FILE* f = std::fopen(path.c_str(), "wb");
+    REQUIRE(f != nullptr);
+    std::fwrite(content.data(), 1, content.size(), f);
+    std::fclose(f);
+    REQUIRE(chmod(path.c_str(), 0) == 0);
+    return access(path.c_str(), R_OK) != 0;
 }
 
 // mkdir -p, without paths::ensure_dir (a suite may not link paths.cpp).

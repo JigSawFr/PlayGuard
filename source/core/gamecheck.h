@@ -80,6 +80,7 @@ typedef struct {
     bool storage_unavailable;        // a content on a storage that could not be opened (SD card)
     bool meta_missing;               // a listed content the storage does not know
     bool files_missing;              // a file of the game or its update missing from its storage
+    bool check_failed;               // a console call failed (not "absent"): what it asked is unknown, nothing is removed for it
     u32  base_required_hos;          // MAKEHOSVERSION the game asks for, 0 when unknown
     u32  patch_required_hos;         // the same for its update
     u8   key_generation;             // the highest of the game's and its update's files, 0 when unknown
@@ -124,6 +125,7 @@ typedef enum {
     GC_LAUNCH_VERSION,       // the console refuses it: it wants a newer version than the one installed
     GC_LAUNCH_REFUSED,       // the console refuses to start it for another reason
     GC_NO_CONTROL,           // everything there but the name and icon: an icon that keeps loading
+    GC_UNKNOWN,              // a console call failed while checking it: nothing found, nothing known
     GC_ISSUE_COUNT
 } GameIssue;
 

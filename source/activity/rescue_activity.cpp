@@ -10,6 +10,7 @@
 #include "app.hpp"
 #include "ui/play_ui.hpp"
 #include "util/pctl_ops_c.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -18,25 +19,39 @@ RescueActivity::RescueActivity(RescueReport found, bool verified, bool old_sysmo
 {
 }
 
+RescueActivity::~RescueActivity()
+{
+    // proceed() restores it too; installing again is harmless, and a screen
+    // that goes away any other way never leaves the PIN check off.
+    if (confirmed) pin_lock::install();
+}
+
 void RescueActivity::onContentAvailable()
 {
+    klog::debug("rescue", "RescueActivity: opened");
     outcome->setSingleLine(false);
     note->setSingleLine(false);
 
     // A confirmed recovery is the trusted context (see the header): no PIN is
     // asked before the changes made here. Otherwise the actions are hidden and
     // the usual check stays.
-    if (confirmed) core_set_change_check(nullptr);
+    if (confirmed) {
+        aurore::Logger::info("rescue: confirmed recovery, the PIN check is off until this screen closes");
+        core_set_change_check(nullptr);
+    }
 
     reset_pin->registerClickAction([this](aurore::View*) {
+        klog::debug("rescue", "tap: reset_pin");
         if (confirmed) console_actions::set_pin("rescue", [this]() { this->refresh(); });
         return true;
     });
     del->registerClickAction([this](aurore::View*) {
+        klog::debug("rescue", "tap: del");
         if (confirmed) console_actions::delete_all("rescue", [this]() { this->refresh(); });
         return true;
     });
     cont->registerClickAction([this](aurore::View*) {
+        klog::debug("rescue", "tap: cont");
         this->proceed();
         return true;
     });
@@ -51,12 +66,14 @@ void RescueActivity::onContentAvailable()
 
 void RescueActivity::willAppear(bool resetState)
 {
+    klog::verbose("rescue", "RescueActivity: appearing");
     aurore::Activity::willAppear(resetState);
     this->refresh();
 }
 
 void RescueActivity::refresh()
 {
+    klog::verbose("rescue", "RescueActivity: refresh");
     // A report the console does not confirm says nothing true about it: say
     // so instead of what the file claims (a failure or a refusal changed
     // nothing, so its own words stand).
@@ -127,6 +144,7 @@ void RescueActivity::proceed()
     // parent reset the PIN, "ask to open" would apply next launch; not now.
     // An unconfirmed report skips nothing: the lock screen comes first, as on
     // any start.
+    klog::info("rescue", "continue to the app (report confirmed {}, lock at start {})", confirmed, pin_lock::at_start());
     pin_lock::install();
     if (!confirmed && pin_lock::at_start())
         ui::replace_screen(new LockActivity());

@@ -5,12 +5,15 @@
 #include "activity/main_activity.hpp"
 #include "activity/rescue_activity.hpp"
 #include "ui/play_ui.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
 void LockActivity::onContentAvailable()
 {
+    klog::debug("lock", "LockActivity: opened");
     enter->registerClickAction([this](aurore::View*) {
+        klog::debug("lock", "tap: enter");
         this->try_unlock();
         return true;
     });
@@ -25,13 +28,22 @@ void LockActivity::onContentAvailable()
 void LockActivity::try_unlock()
 {
     if (!pin_lock::ask()) {
+        klog::info("lock", "unlock refused (PIN not accepted)");
         ui::refuse(pin_lock::refusal_text());
         return;
     }
+    klog::info("lock", "unlocked: {}", over ? "back to the covered screens" : "main screen");
     // Back to the screens it covered, or the main screen in place of this
     // one (nothing to come back to).
-    if (over) aurore::Application::popActivity(aurore::TransitionAnimation::NONE);
-    else ui::replace_screen(new MainActivity());
+    if (over) {
+        // Only this screen: if another one went over it meanwhile, the pop
+        // would take that one and leave the console unlocked for nothing.
+        if (!ui::on_top(this)) {
+            aurore::Logger::warning("pin_lock: the lock screen is not on top, left in place");
+            return;
+        }
+        aurore::Application::popActivity(aurore::TransitionAnimation::NONE);
+    } else ui::replace_screen(new MainActivity());
 }
 
 void LockActivity::lock_again()

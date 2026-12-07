@@ -257,9 +257,11 @@ void run(const Order& o, SyncPolicy policy, bool remote_timer_writes, std::funct
     if (policy == SyncPolicy_Auto || !asks(o.intent.kind)) {
         // The broker authenticated the sender: Security's "ask for the PIN
         // before a change" is for someone at the console.
-        pin_lock::remote_bypass(true);
-        const SyncOutcome out = execute(o, remote_timer_writes);
-        pin_lock::remote_bypass(false);
+        SyncOutcome out;
+        {
+            pin_lock::RemoteBypass bypass;   // off again whatever execute() does
+            out = execute(o, remote_timer_writes);
+        }
         done(out);
         return;
     }

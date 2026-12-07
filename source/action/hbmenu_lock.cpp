@@ -71,6 +71,13 @@ std::string read_config()
     return text;
 }
 
+// There, but not readable: never taken for a config with no lock in it.
+bool config_unreadable()
+{
+    std::string text;
+    return paths::exists_or_pending(config_path()) && !paths::read_file(config_path(), text);
+}
+
 std::string joined(const std::vector<std::string>& names)
 {
     std::string out;
@@ -197,6 +204,11 @@ void apply_lock(std::function<void(bool)> finish)
     // The PIN whatever PlayGuard's own lock says, then the change check
     // (read-only mode).
     if (!pin_lock::confirm() || R_FAILED(core_change_allowed())) return finish(false);
+    if (config_unreadable()) {
+        aurore::Logger::error("hbmenu lock: {} could not be read, nothing written", HBL_LOCK_CONFIG_PATH);
+        ui::error("playguard/hbmenu/lock_err"_i18n, "playguard/activity/import_unreadable"_i18n);
+        return finish(false);
+    }
     const std::string before = read_config();
     std::string after, error;
     if (!apply(before, HblLock_Lock, after)) {
@@ -350,6 +362,11 @@ void unlock(std::function<void(bool)> done)
     };
     if (ui::refuse_read_only()) return finish(false);
     if (!pin_lock::confirm() || R_FAILED(core_change_allowed())) return finish(false);
+    if (config_unreadable()) {
+        aurore::Logger::error("hbmenu lock: {} could not be read, nothing written", HBL_LOCK_CONFIG_PATH);
+        ui::error("playguard/hbmenu/unlock_err"_i18n, "playguard/activity/import_unreadable"_i18n);
+        return finish(false);
+    }
     std::string after, error;
     if (!apply(read_config(), HblLock_Unlock, after)) {
         ui::error("playguard/hbmenu/unlock_err"_i18n, "playguard/hbmenu/too_large"_i18n);
@@ -413,7 +430,14 @@ void at_start(std::function<void()> open)
     else
         notices::set("gate_climb", notices::Level::Info, "playguard/forwarders/climb_title"_i18n, climb,
                      "playguard/forwarders/week_cell"_i18n, []() { forwarder_flow::show_week(); });
+    // The config could not be read (a card error): neither locked nor lifted
+    // is known, the lock's proof is kept and nothing is told.
+    if (config_unreadable()) {
+        aurore::Logger::warning("hbmenu lock: {} could not be read, the lock is left as it is", HBL_LOCK_CONFIG_PATH);
+        return;
+    }
     const bool is_locked = locked();
+    aurore::Logger::verbose("hbmenu lock: config read, locked={}", is_locked);
     // PlayGuard held the lock and the file no longer says so: taken away
     // outside PlayGuard (a computer, a file manager). Told, recorded once;
     // never put back by itself (deleting the file is the way back from a

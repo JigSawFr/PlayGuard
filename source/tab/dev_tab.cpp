@@ -26,6 +26,7 @@
 #include "util/config.hpp"
 #include "util/diagnostics.hpp"
 #include "util/frame_stats.hpp"
+#include "util/klog.hpp"
 #include "util/pt_log.hpp"
 #include "util/paths.hpp"
 
@@ -37,16 +38,28 @@ namespace
 dev_rows::Hooks dev_hooks()
 {
     dev_rows::Hooks h;
-    h.set_dev_mode = [](bool on) { app::set_dev_mode(on, true); };
-    h.set_read_only = [](bool on) { app::set_read_only(on); };
+    h.set_dev_mode = [](bool on) {
+        klog::info("tab", "dev: developer mode {} -> {}", app::dev_mode(), on);
+        app::set_dev_mode(on, true);
+    };
+    h.set_read_only = [](bool on) {
+        klog::info("tab", "dev: read-only mode {} -> {}", app::read_only(), on);
+        app::set_read_only(on);
+    };
     // The screen is only for developer mode: back to About.
-    h.dev_mode_off = []() { aurore::sync([]() { aurore::Application::popActivity(); }); };
+    h.dev_mode_off = []() {
+        // The screen the tap was made on, not whatever is on top a frame later.
+        const auto& stack = aurore::Application::getActivitiesStack();
+        if (!stack.empty()) ui::pop_screen(stack.back());
+    };
     h.confirm_read_only_off = [](std::function<void()> allow) {
         const auto then = [allow]() {
+            klog::info("tab", "dev: read-only mode turned off after confirmation");
             allow();
             pt_flow::relock_if_interrupted();   // kept while read-only
         };
         // Untested firmware: same warning as "Continue at my own risk".
+        klog::debug("tab", "dev: leaving read-only asked (untested firmware {})", fw_gate::needed());
         if (fw_gate::needed())
             ui::confirm_danger(aurore::getStr("playguard/fw_gate/risk_body", fw_gate::firmware()),
                                "playguard/fw_gate/risk_confirm"_i18n, then);
@@ -75,6 +88,7 @@ DevTab::DevTab()
     ui::inline_box(build_box);
     rows.bind_build_reading(build_id);   // the kit's Build line, in PlayGuard's tile list
     dev_pt_log->init("playguard/dev/pt_log"_i18n, config::get().pt_log, [](bool on) {
+        klog::info("tab", "dev: parental-control log {} -> {}", config::get().pt_log, on);
         config::get().pt_log = on;
         ui::save_config();
         pt_log_flow::apply();
@@ -82,25 +96,31 @@ DevTab::DevTab()
     });
     // What PlayGuard checks on this console by itself, for docs/hardware-test.md.
     dev_self_test->registerClickAction([](aurore::View*) {
+        klog::info("tab", "dev: self test started");
         self_test::open();
         return true;
     });
     dev_pt_block->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "dev: block comparison opened");
         pt_block_flow::open();
         return true;
     });
     dev_gate->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "dev: firmware gate screen opened");
         aurore::Application::pushActivity(new FirmwareGateActivity());
         return true;
     });
     dev_forget->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "dev: forget firmware choice asked, confirmation shown");
         ui::confirm("playguard/dev/forget_body"_i18n, "playguard/dev/forget_confirm"_i18n, []() {
+            klog::info("tab", "dev: firmware choice forgotten");
             fw_gate::forget();
             ui::notify("playguard/dev/forgotten"_i18n);
         }, nullptr, true);
         return true;
     });
     dev_migrations->registerClickAction([](aurore::View*) {
+        klog::info("tab", "dev: migrations replayed");
         migration_flow::replay();
         return true;
     });
@@ -127,6 +147,8 @@ void DevTab::refresh()
     // How PlayGuard was opened and where it keeps its files.
     SysInfo si;
     sysinfo_get(&si);
+    klog::verbose("tab", "dev: refresh (applet {}, forwarder {}, ams valid {}, pt log {})", si.applet_mode, si.forwarder, si.ams_valid,
+                  cfg.pt_log);
     launch->setDetailText(si.applet_mode ? "playguard/tools/mode_applet"_i18n
                         : si.forwarder ? "playguard/tools/mode_forwarder"_i18n
                                        : "playguard/tools/mode_app"_i18n);
@@ -141,6 +163,7 @@ void DevTab::refresh()
     PctlStatus st;
     pctl_status_fetch(&st);
     const bool phone_syncs = pairing_state::syncs(st);
+    klog::debug("tab", "dev: block comparison shown {}, firmware gate shown {}", phone_syncs, fw_gate::needed());
     ui::set_visible_all({ { dev_pt_block.getView(), phone_syncs },
                           { dev_gate.getView(), fw_gate::needed() } });
 }

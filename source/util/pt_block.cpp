@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/pt_block.hpp"
+#include "util/klog.hpp"
 
 #include <aurore/extern/nlohmann/json.hpp>
 #include <format>
@@ -120,17 +121,20 @@ bool save_reference(const Reference& ref, std::string* error)
     j["saved_at"] = ref.saved_at;
     j["firmware"] = ref.firmware;
     j["block"]    = to_hex(ref.block);
-    const bool ok = paths::atomic_write(reference_path(), j.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n",
-                                        error);
-    if (ok) klog::info("pt_block", "reference saved (firmware {})", ref.firmware);
-    else klog::error("pt_block", "reference not saved");
-    return ok;
+    const bool written = paths::atomic_write(reference_path(), j.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n",
+                                             error);
+    if (written) klog::info("pt", "play-timer reference block saved (firmware {})", ref.firmware);
+    else klog::error("pt", "play-timer reference block not written{}", error ? ": " + *error : std::string());
+    return written;
 }
 
 bool load_reference(Reference* out)
 {
     std::string text;
-    if (!paths::read_file(reference_path(), text)) return false;
+    if (!paths::read_file(reference_path(), text)) {
+        klog::debug("pt", "no play-timer reference block saved");
+        return false;
+    }
     return json_util::parse_with(text, [out](const nlohmann::json& j) {
         if (!j.is_object() || json_util::string_at(j, "format") != "playguard-play-timer-block") return false;
         // A newer version's reference reads as absent (the file stays as it is).

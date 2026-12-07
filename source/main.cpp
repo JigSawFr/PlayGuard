@@ -35,6 +35,7 @@
 #include "action/aurore_hooks_flow.hpp"
 #include "action/frame_stats_flow.hpp"
 #include "action/screen_name_logic.hpp"
+#include "util/lingering.hpp"
 #include "util/perf.hpp"
 #include "action/fw_gate.hpp"
 #include "action/log_logic.hpp"
@@ -75,6 +76,7 @@
 #include "ui/festive_overlay.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/core_log_bridge.hpp"
 #include "util/crash_dump.h"
 #include "util/crash_report.hpp"
 #include "util/data_cleanup.hpp"
@@ -134,21 +136,43 @@ std::string backtrace_here()
 // instead.
 [[noreturn]] void on_terminate()
 {
-    std::string what = "no exception (std::terminate called directly)";
-    if (std::exception_ptr e = std::current_exception()) {
+    // Nothing here may throw: a second std::terminate inside the handler would
+    // skip the report. Building the texts allocates (bad_alloc after an
+    // out-of-memory), so each step is guarded and falls back to a literal.
+    static bool in_handler = false;
+    const bool nested = in_handler;   // a crash while reporting: the bare minimum
+    in_handler = true;
+    const char* name = nullptr;
+    if (!nested) {
         try {
-            std::rethrow_exception(e);
-        } catch (const std::exception& x) {
-            what = std::string(typeid(x).name()) + ": " + x.what();
+            std::string what = "no exception (std::terminate called directly)";
+            if (std::exception_ptr e = std::current_exception()) {
+                try {
+                    std::rethrow_exception(e);
+                } catch (const std::exception& x) {
+                    what = std::string(typeid(x).name()) + ": " + x.what();
+                } catch (...) {
+                    what = "an exception not derived from std::exception";
+                }
+            }
+            const std::string summary = "uncaught " + what;
+            const std::string trace = backtrace_here();
+            name = crash_report::write(std::time(nullptr), summary.c_str(), trace.empty() ? nullptr : trace.c_str());
+            std::fprintf(stderr, "%s\n", summary.c_str());
         } catch (...) {
-            what = "an exception not derived from std::exception";
+            // Out of memory while describing the exception: report without it.
+            try {
+                name = crash_report::write(std::time(nullptr), "uncaught exception (no memory to describe it)", nullptr);
+            } catch (...) {
+            }
         }
+    } else {
+        std::fputs("PlayGuard: a second failure while reporting a crash\n", stderr);
     }
-    const std::string summary = "uncaught " + what;
-    const std::string trace = backtrace_here();
-    const char* name = crash_report::write(std::time(nullptr), summary.c_str(), trace.empty() ? nullptr : trace.c_str());
-    session_log::end_crash(name);
-    std::fprintf(stderr, "%s\n", summary.c_str());
+    try {
+        session_log::end_crash(name);
+    } catch (...) {
+    }
     platform_crash();
     std::abort();
 }
@@ -437,6 +461,9 @@ void shut_down()
     // The SD-card writes still queued (ui::write_later) are done first.
     http::abort_all();
     ui::finish_background(std::chrono::seconds(3));
+    // Threads that outlived their owner's wait (a connection, an address
+    // lookup): joined if they ended meanwhile, the rest left to the process.
+    lingering::drain(std::chrono::milliseconds(500));
     pt_log_flow::stop();
     frame_stats_flow::stop();
     app::shutdown();
@@ -572,6 +599,7 @@ int main(int argc, char* argv[])
     if (gate_nx_run()) return EXIT_SUCCESS;
 #endif
     keep_log_lines();
+    core_log_bridge::install();
     std::set_terminate(on_terminate);
     app::set_self_path(argc > 0 ? argv[0] : nullptr);
     app::set_open_route(argc, argv);

@@ -633,6 +633,9 @@
         "show_pin_change_body": "Pincode nu wijzigen?\n\nIemand anders kan hem hebben gezien.",
         "show_pin_change_confirm": "Wijzigen"
     },
+    "session_pause": {
+        "relock_failed": "De ouderlijk toezicht kon niet opnieuw worden vergrendeld. PlayGuard probeert het opnieuw."
+    },
     "pin_lock": {
         "title": "PlayGuard beveiligen met de pincode",
         "modes": {
@@ -803,6 +806,11 @@
                 "short": "SD-kaart onleesbaar",
                 "cause": "De game staat op de SD-kaart, die de console nu niet kan lezen.",
                 "fix": "Zet de console uit, haal de SD-kaart eruit en plaats hem terug, en controleer hem daarna op een computer. Niets te verwijderen: de bestanden staan nog op de kaart."
+            },
+            "unknown": {
+                "short": "Controle onvolledig",
+                "cause": "De console weigerde een vraag van PlayGuard over deze game, dus de status is onbekend. Dat betekent niet dat er iets ontbreekt.",
+                "fix": "Controleer over even opnieuw. Hierop wordt niets verwijderd: de game blijft zoals hij is."
             },
             "no_base": {
                 "short": "Game ontbreekt (\"!\")",

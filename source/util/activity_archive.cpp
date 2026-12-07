@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/activity_archive.hpp"
+#include "util/klog.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -41,6 +42,7 @@ int year_of(const std::string& name)
 void note(Outcome& out, const std::string& why)
 {
     out.refused++;
+    klog::warn("archive", "activity archive: {}", why);
     if (out.error.empty()) out.error = why;
 }
 }   // namespace
@@ -99,6 +101,10 @@ Outcome record(const std::string& dir, const std::vector<activity_log::Row>& row
         activity_log::Document doc;
         std::string text;
         const bool there = paths::read_file(path, text);
+        if (!there && paths::exists_or_pending(path)) {
+            note(out, "not read, left as it is: " + path);   // there, but not readable: never taken for none
+            continue;
+        }
         if (there) {
             const activity_log::Status st = activity_log::parse_json(text, &doc);
             if (st == activity_log::Status::Newer) {
@@ -114,12 +120,16 @@ Outcome record(const std::string& dir, const std::vector<activity_log::Row>& row
                     note(out, "unreadable and not put aside: " + path);
                     continue;
                 }
+                klog::warn("archive", "unreadable {} put aside as .bad, a new year file starts", path);
                 doc = activity_log::Document();
             }
         }
         if (doc.source.empty()) doc.source = "PlayGuard";
         const activity_log::MergeStats st = activity_log::merge(&doc.rows, incoming, source);
-        if (there && st.added == 0 && st.replaced == 0) continue;
+        if (there && st.added == 0 && st.replaced == 0) {
+            klog::verbose("archive", "{}: nothing new to add ({} rows offered)", path, incoming.size());
+            continue;
+        }
         std::string body = activity_log::write_json(doc);
         if (body.size() > activity_log::MAX_BYTES || doc.rows.size() > activity_log::MAX_ROWS) {
             note(out, "the year is full: " + path);
@@ -130,10 +140,12 @@ Outcome record(const std::string& dir, const std::vector<activity_log::Row>& row
             note(out, "not written: " + path + " " + error);
             continue;
         }
+        klog::info("archive", "{} written: {} rows added, {} replaced (source {})", path, st.added, st.replaced, source);
         out.added += st.added;
         out.replaced += st.replaced;
         out.files++;
     }
+    if (out.dropped) klog::debug("archive", "{} rows dropped: dates outside 0001-9999", out.dropped);
     return out;
 }
 
@@ -150,6 +162,7 @@ Outcome load_all(const std::string& dir, std::vector<activity_log::Row>* rows)
             note(out, "not read: " + name);
             continue;
         }
+        klog::verbose("archive", "{} read: {} rows", name, doc.rows.size());
         for (activity_log::Row& r : doc.rows) rows->push_back(std::move(r));
         out.files++;
     }
@@ -224,6 +237,7 @@ Outcome remove_batch(const std::string& dir, const std::string& source, size_t* 
             note(out, "not written: " + path + " " + error);
             continue;
         }
+        klog::info("archive", "{}: {} rows of source {} removed", path, before - doc.rows.size(), source);
         if (removed) *removed += before - doc.rows.size();
         out.files++;
     }

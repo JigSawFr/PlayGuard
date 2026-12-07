@@ -9,6 +9,7 @@
 #include <unistd.h>
 
 #include "util/app_paths.hpp"
+#include "util/klog.hpp"
 #include "util/paths.hpp"
 
 namespace pt_log
@@ -158,7 +159,14 @@ std::string not_counted(Spent* last, uint64_t posix, const PtSample& s)
     std::string out;
     if (last->known && posix >= last->posix && spent_s >= last->spent_s) {
         const int64_t gap = (int64_t)(posix - last->posix) - (int64_t)(spent_s - last->spent_s);
-        if (gap >= NOT_COUNTED_MIN_S) out = std::format("play not counted for {} s", gap);
+        if (gap >= NOT_COUNTED_MIN_S) {
+            out = std::format("play not counted for {} s", gap);
+            klog::info("pt", "play not counted for {} s (clock +{} s, time spent +{} s)", gap, posix - last->posix, spent_s - last->spent_s);
+        } else {
+            klog::verbose("pt", "play counted: gap {} s below {} s", gap, NOT_COUNTED_MIN_S);
+        }
+    } else if (last->known) {
+        klog::debug("pt", "play gap not measured: the clock or the time spent went back");
     }
     *last = { true, posix, spent_s };
     return out;
@@ -167,6 +175,7 @@ std::string not_counted(Spent* last, uint64_t posix, const PtSample& s)
 std::string tail(const std::string& text, size_t max_bytes)
 {
     if (text.size() <= max_bytes) return text;
+    klog::debug("pt", "log tail: {} bytes cut to the last {}", text.size(), max_bytes);
     const std::string head = header();
     const size_t room = max_bytes > head.size() ? max_bytes - head.size() : 0;
     size_t from = text.size() - room;
@@ -181,28 +190,39 @@ bool append(const std::string& line, std::string* error)
     const std::string p = path();
     if (!paths::ensure_dir(paths::play_timer_dir())) {
         if (error) *error = std::string("cannot create the logs folder: ") + std::strerror(errno);
+        klog::error("pt", "log not written: the logs folder cannot be created ({})", std::strerror(errno));
         return false;
     }
     // The size is read from the open file, not from the path beforehand.
     FILE* f = open_append(p);
     long size = -1;
     if (f && must_roll(f, &size)) {
+        klog::info("pt", "log.csv put aside as log.old.csv ({} bytes: over {} or another header)", size, MAX_BYTES);
         std::fclose(f);
         std::remove(old_path().c_str());
         // Should the rename fail, start the file again rather than let it
         // grow past its limit at every tick.
-        if (std::rename(p.c_str(), old_path().c_str()) != 0) std::remove(p.c_str());
+        if (std::rename(p.c_str(), old_path().c_str()) != 0) {
+            klog::warn("pt", "log.csv could not be put aside ({}), started again", std::strerror(errno));
+            std::remove(p.c_str());
+        }
         f = open_append(p);
         if (f) must_roll(f, &size);
     }
     if (!f) {
         if (error) *error = std::string("cannot open ") + p + ": " + std::strerror(errno);
+        klog::error("pt", "log not written: {} cannot be opened ({})", p, std::strerror(errno));
         return false;
     }
     const std::string text = size <= 0 ? header() + line : line;
     const bool ok = std::fwrite(text.data(), 1, text.size(), f) == text.size();
     const bool closed = std::fclose(f) == 0;
-    if (!(ok && closed) && error) *error = std::string("cannot write ") + p + ": " + std::strerror(errno);
+    if (!(ok && closed)) {
+        if (error) *error = std::string("cannot write ") + p + ": " + std::strerror(errno);
+        klog::error("pt", "log not written: {} cannot be written ({})", p, std::strerror(errno));
+    } else {
+        klog::verbose("pt", "log row written: {} bytes ({} before)", text.size(), size);
+    }
     return ok && closed;
 }
 

@@ -17,6 +17,7 @@
 #include "action/title_names.hpp"
 #include "bl_net.h"
 #include "bl_tls.h"
+#include "util/lingering.hpp"
 #include "util/paths.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "util/sync_files.hpp"
@@ -304,8 +305,11 @@ void stop()
         if (ended) {
             s.thread.join();
         } else {
-            aurore::Logger::warning("sync: the game icons' thread did not end in time; left running");
-            (void)new std::thread(std::move(s.thread));
+            aurore::Logger::warning("sync: the game icons' thread did not end in time; kept to be joined later");
+            lingering::keep(std::move(s.thread), [job]() {
+                std::lock_guard<std::mutex> g(job->m);
+                return job->finished;
+            }, "game icons thread");
         }
     }
     s.job.reset();

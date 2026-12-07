@@ -7,11 +7,13 @@
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
 #include "util/diagnostics.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
 void PlayTimerAdvancedActivity::onContentAvailable()
 {
+    klog::debug("play_timer_advanced", "PlayTimerAdvancedActivity: opened");
     note->setSingleLine(false);
 
     // Only PlayGuard's own setting: also changed in read-only mode.
@@ -29,14 +31,17 @@ void PlayTimerAdvancedActivity::onContentAvailable()
         pt_flow::set_alarm(on, "", [this]() { this->refresh(); });
     });
     pause->registerClickAction([this](aurore::View*) {
+        klog::debug("play_timer_advanced", "tap: pause");
         pt_flow::set_countdown(false, [this]() { this->refresh(); });
         return true;
     });
     resume->registerClickAction([this](aurore::View*) {
+        klog::debug("play_timer_advanced", "tap: resume");
         pt_flow::set_countdown(true, [this]() { this->refresh(); });
         return true;
     });
     diag->registerClickAction([](aurore::View*) {
+        klog::debug("play_timer_advanced", "tap: diag");
         std::string err;
         const std::string path = diagnostic::save(diagnostic::current_report(), &err);
         if (path.empty()) ui::error(kit_text::str("toast/diag_err"), err);
@@ -48,6 +53,7 @@ void PlayTimerAdvancedActivity::onContentAvailable()
 
 void PlayTimerAdvancedActivity::refresh()
 {
+    klog::verbose("play_timer_advanced", "PlayTimerAdvancedActivity: refresh");
     pctl_play_timer_query(&this->pt);
     const bool shown    = config::get().advanced;
     const bool writable = this->pt.fw_supported && !app::read_only();

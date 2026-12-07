@@ -43,7 +43,7 @@ ACTION_SCREENS = {
     "source/action/fw_gate.cpp": {"activity/firmware_gate_activity.hpp"},       # the firmware screen
     "source/action/game_notice.cpp": {"activity/game_check_activity.hpp"},      # the installed games check
     "source/action/ha_update_flow.cpp": {"activity/ha_update_activity.hpp"},    # the integration's What's new
-    "source/action/notices.cpp": {"activity/onboarding_activity.hpp",           # what the bell's entries open:
+    "source/action/notices_sources.cpp": {"activity/onboarding_activity.hpp",           # what the bell's entries open:
                                   "tab/clock_tab.hpp"},                         # First steps, the network clock
     "source/action/profile_flow.cpp": {"activity/profiles_activity.hpp"},       # the profiles' screen
     "source/action/sys_notes_flow.cpp": {"activity/sys_notes_activity.hpp"},    # the release notes' screen

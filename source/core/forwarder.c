@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "core_log.h"
 #include "forwarder_pack.h"
 #include "core/nacp.h"
 #include "core/sysinfo.h"
@@ -16,6 +17,9 @@
 #define RECORD_CHUNK 64
 #define LOADER_MAIN  "romfs:/forwarder/main"
 #define LOADER_NPDM  "romfs:/forwarder/main.npdm"
+
+#define LOGM "forwarder"
+#define LLU(v) ((unsigned long long)(v))
 
 // ns ApplicationRecord's LastEvent for an entry with its contents present,
 // as gamecheck.c pushes it.
@@ -56,9 +60,11 @@ Result forwarder_list(ForwarderRecord *out, u32 max, u32 *count)
         const Result list_rc = nsListApplicationRecord(records, RECORD_CHUNK, offset, &got);
         if (R_FAILED(list_rc)) {
             if (offset == 0) rc = list_rc;
+            CORE_LOG_W(LOGM, "list: records at offset %d unreadable (rc 0x%x)", (int)offset, (unsigned)list_rc);
             break;
         }
         if (got <= 0) break;
+        CORE_LOG_V(LOGM, "list: %d records at offset %d", (int)got, (int)offset);
         for (s32 i = 0; i < got && *count < max; i++) {
             if (!forwarder_is_one(records[i].application_id)) continue;
             ForwarderRecord *f = &out[(*count)++];
@@ -70,6 +76,9 @@ Result forwarder_list(ForwarderRecord *out, u32 max, u32 *count)
                 const NacpLanguageEntry *e = &cd->nacp.lang[title_index < 16 ? title_index : 0];
                 nacp_copy_utf8(f->author, sizeof(f->author), e->author[0] ? e->author : cd->nacp.lang[0].author);
                 nacp_copy_utf8(f->version, sizeof(f->version), cd->nacp.display_version);
+                CORE_LOG_V(LOGM, "list: %016llx \"%s\" %s", LLU(f->id), f->name, f->version);
+            } else {
+                CORE_LOG_D(LOGM, "list: %016llx has no readable control data, kept without a name", LLU(f->id));
             }
         }
         offset += got;
@@ -77,6 +86,8 @@ Result forwarder_list(ForwarderRecord *out, u32 max, u32 *count)
     }
     free(cd);
     nsExit();
+    if (R_FAILED(rc)) CORE_LOG_E(LOGM, "list failed (rc 0x%x)", (unsigned)rc);
+    else CORE_LOG_D(LOGM, "list: %u forwarders found", (unsigned)*count);
     return rc;
 }
 
@@ -111,6 +122,7 @@ static Result header_key(u8 key[0x20])
     if (R_SUCCEEDED(rc)) rc = splCryptoGenerateAesKey(kek, HEADER_KEY_SOURCE, key);
     if (R_SUCCEEDED(rc)) rc = splCryptoGenerateAesKey(kek, HEADER_KEY_SOURCE + 0x10, key + 0x10);
     splCryptoExit();
+    if (R_FAILED(rc)) CORE_LOG_E(LOGM, "NCA header key not made (rc 0x%x)", (unsigned)rc);
     return rc;
 }
 
@@ -164,7 +176,12 @@ static Result push_record(u64 id, const RecordMeta *meta)
         .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
         .buffers = { { meta, sizeof(*meta) } },
     );
-    if (R_SUCCEEDED(rc)) serviceDispatchIn(am, 404, id);
+    if (R_SUCCEEDED(rc)) {
+        const Result inv = serviceDispatchIn(am, 404, id);
+        CORE_LOG_V(LOGM, "install: record pushed, control cache %s (rc 0x%x)", R_SUCCEEDED(inv) ? "invalidated" : "kept", (unsigned)inv);
+    } else {
+        CORE_LOG_E(LOGM, "install: record not pushed (rc 0x%x)", (unsigned)rc);
+    }
     if (hosversionAtLeast(3, 0, 0)) serviceClose(&srv);
     return rc;
 }
@@ -177,6 +194,7 @@ static Result write_contents(const FwdPackage *p)
     if (R_FAILED(rc)) return rc;
     for (int i = 0; i < 3 && R_SUCCEEDED(rc); i++) {
         const FwdContent *c = &p->contents[i];
+        CORE_LOG_V(LOGM, "install: writing content %d (%llu bytes)", i, LLU(c->nca.size));
         NcmContentId content_id;
         NcmPlaceHolderId placeholder;
         memcpy(&content_id, c->hash, sizeof(content_id));
@@ -189,7 +207,10 @@ static Result write_contents(const FwdPackage *p)
             ncmContentStorageDelete(&cs, &content_id);   // the same content left by an earlier install
             rc = ncmContentStorageRegister(&cs, &content_id, &placeholder);
         }
-        if (R_FAILED(rc)) ncmContentStorageDeletePlaceHolder(&cs, &placeholder);
+        if (R_FAILED(rc)) {
+            CORE_LOG_E(LOGM, "install: content %d not written (rc 0x%x)", i, (unsigned)rc);
+            ncmContentStorageDeletePlaceHolder(&cs, &placeholder);
+        }
     }
     ncmContentStorageClose(&cs);
     if (R_FAILED(rc)) return rc;
@@ -202,7 +223,33 @@ static Result write_contents(const FwdPackage *p)
     rc = ncmContentMetaDatabaseSet(&db, &key, p->meta_value, p->meta_value_size);
     if (R_SUCCEEDED(rc)) rc = ncmContentMetaDatabaseCommit(&db);
     ncmContentMetaDatabaseClose(&db);
+    if (R_FAILED(rc)) CORE_LOG_E(LOGM, "install: database entry not written (rc 0x%x)", (unsigned)rc);
     return rc;
+}
+
+// What write_contents left of a package that did not go through: its files
+// and its database entry (contents with no entry in the HOME menu are lost
+// space). Best effort, each step on its own: the failure being reported is
+// the install's, not this one's.
+static void discard_contents(const FwdPackage *p)
+{
+    CORE_LOG_W(LOGM, "install: removing what the failed install left");
+    NcmContentStorage cs;
+    if (R_SUCCEEDED(ncmOpenContentStorage(&cs, NcmStorageId_SdCard))) {
+        for (int i = 0; i < 3; i++) {
+            NcmContentId content_id;
+            memcpy(&content_id, p->contents[i].hash, sizeof(content_id));
+            ncmContentStorageDelete(&cs, &content_id);
+        }
+        ncmContentStorageClose(&cs);
+    }
+    NcmContentMetaDatabase db;
+    if (R_SUCCEEDED(ncmOpenContentMetaDatabase(&db, NcmStorageId_SdCard))) {
+        NcmContentMetaKey key;
+        memcpy(&key, p->meta_key, sizeof(key));
+        if (R_SUCCEEDED(ncmContentMetaDatabaseRemove(&db, &key))) ncmContentMetaDatabaseCommit(&db);
+        ncmContentMetaDatabaseClose(&db);
+    }
 }
 
 Result forwarder_install(const ForwarderSpec *spec, u64 *id)
@@ -211,12 +258,18 @@ Result forwarder_install(const ForwarderSpec *spec, u64 *id)
     if (!spec->nro_path || !spec->argv || !spec->icon || !spec->icon_size) return NXM_RC_INVALID_ARGUMENT;
     *id = forwarder_id(spec->nro_path, spec->argv);
     const Result gate = core_change_allowed();
-    if (R_FAILED(gate)) return gate;
+    if (R_FAILED(gate)) {
+        CORE_LOG_W(LOGM, "install of %016llx refused: changes are not allowed now (rc 0x%x)", LLU(*id), (unsigned)gate);
+        return gate;
+    }
+    CORE_LOG_I(LOGM, "install %016llx started (icon %u bytes, options 0x%x)", LLU(*id), (unsigned)spec->icon_size,
+               (unsigned)spec->options);
 
     size_t main_size = 0, npdm_size = 0;
     void *main = read_file(LOADER_MAIN, &main_size);
     void *npdm = read_file(LOADER_NPDM, &npdm_size);
     u8 key[0x20];
+    if (!main || !npdm) CORE_LOG_E(LOGM, "install: the loader is missing from the app (main %s, npdm %s)", main ? "ok" : "absent", npdm ? "ok" : "absent");
     Result rc = main && npdm ? header_key(key) : NXM_RC_INVALID_ARGUMENT;
     FwdPackage p;
     memset(&p, 0, sizeof(p));
@@ -232,6 +285,8 @@ Result forwarder_install(const ForwarderSpec *spec, u64 *id)
         const FwdError e = forwarder_pack(&in, &p);
         if (e == FWD_NO_MEMORY) rc = MAKERESULT(Module_Libnx, LibnxError_OutOfMemory);
         else if (e != FWD_OK) rc = NXM_RC_INVALID_ARGUMENT;
+        if (e != FWD_OK) CORE_LOG_E(LOGM, "install: package not built (error %d)", (int)e);
+        else CORE_LOG_D(LOGM, "install: package built (force debug %d)", (int)in.force_debug);
     }
     memset(key, 0, sizeof(key));
     free(main);
@@ -242,10 +297,14 @@ Result forwarder_install(const ForwarderSpec *spec, u64 *id)
         // A forwarder of the same .nro (made here or by another tool) goes
         // first, as sphaira replaces one: nothing of it stays behind. None
         // there is the usual case, not an error.
-        nsDeleteApplicationCompletely(*id);
+        const Result old_rc = nsDeleteApplicationCompletely(*id);
+        CORE_LOG_D(LOGM, "install: earlier forwarder of the same program %s (rc 0x%x)", R_SUCCEEDED(old_rc) ? "removed" : "none", (unsigned)old_rc);
         rc = ncmInitialize();
         if (R_SUCCEEDED(rc)) {
             rc = write_contents(&p);
+            // Halfway: the files already written have no entry to be found
+            // by (and the database entry may be there without them).
+            if (R_FAILED(rc)) discard_contents(&p);
             ncmExit();
         }
         if (R_SUCCEEDED(rc)) {
@@ -255,11 +314,16 @@ Result forwarder_install(const ForwarderSpec *spec, u64 *id)
             meta.storage_id = NcmStorageId_SdCard;
             rc = push_record(*id, &meta);
             // Its contents without an entry would be lost space: removed.
-            if (R_FAILED(rc)) nsDeleteApplicationCompletely(*id);
+            if (R_FAILED(rc)) {
+                CORE_LOG_E(LOGM, "install: HOME menu entry not added (rc 0x%x), contents removed", (unsigned)rc);
+                nsDeleteApplicationCompletely(*id);
+            }
         }
         nsExit();
     }
     forwarder_package_free(&p);
+    if (R_SUCCEEDED(rc)) CORE_LOG_I(LOGM, "install %016llx done", LLU(*id));
+    else CORE_LOG_E(LOGM, "install %016llx failed (rc 0x%x)", LLU(*id), (unsigned)rc);
     return rc;
 }
 
@@ -267,10 +331,18 @@ Result forwarder_remove(u64 id)
 {
     if (!forwarder_is_one(id)) return NXM_RC_INVALID_ARGUMENT;
     const Result gate = core_change_allowed();
-    if (R_FAILED(gate)) return gate;
+    if (R_FAILED(gate)) {
+        CORE_LOG_W(LOGM, "remove of %016llx refused: changes are not allowed now (rc 0x%x)", LLU(id), (unsigned)gate);
+        return gate;
+    }
     Result rc = nsInitialize();
-    if (R_FAILED(rc)) return rc;
+    if (R_FAILED(rc)) {
+        CORE_LOG_E(LOGM, "remove: ns not available (rc 0x%x)", (unsigned)rc);
+        return rc;
+    }
     rc = nsDeleteApplicationCompletely(id);
     nsExit();
+    if (R_FAILED(rc)) CORE_LOG_E(LOGM, "remove %016llx failed (rc 0x%x)", LLU(id), (unsigned)rc);
+    else CORE_LOG_I(LOGM, "remove %016llx done", LLU(id));
     return rc;
 }

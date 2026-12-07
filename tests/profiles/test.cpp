@@ -84,6 +84,20 @@ static void test_files()
     all = profiles::list();
     CHECK(all.size() == 1 && all[0].days[0] == 60);
 
+    // A key this version does not know is kept by the save of its profile.
+    {
+        std::string text;
+        const std::string file = paths::profiles_dir() + "/Ecole.json";
+        CHECK(paths::read_file(file, text));
+        text.insert(text.rfind('}'), ", \"later\": 7");
+        CHECK(paths::atomic_write(file, text));
+        all = profiles::list();
+        all[0].days[1] = 30;
+        CHECK(profiles::save(all[0], &err));
+        CHECK(paths::read_file(file, text) && text.find("\"later\": 7") != std::string::npos);
+        CHECK(profiles::list()[0].days[1] == 30);
+    }
+
     // Rename: the new file is written, the old one goes.
     all[0].name = "Semaine d'école";
     CHECK(profiles::save(all[0], &err));

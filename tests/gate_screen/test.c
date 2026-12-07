@@ -12,6 +12,7 @@
 
 #include "gate_screen.h"
 #include "gate_text.h"
+#include "pg_stb.h"
 #include "../../source/sim/sim_homebrew_icons.h"
 
 #define W GATE_SCREEN_W
@@ -259,8 +260,39 @@ static void test_text(void)
     CHECK(gate_text_font(11) == GateFont_ChineseTraditional && gate_text_font(16) == GateFont_ChineseTraditional);
 }
 
+// A JPEG header (SOI, then a baseline SOF0 for `w` x `h`, one component): all the
+// size check reads, nothing of it can be decoded.
+static size_t jpeg_head(unsigned char *b, int w, int h)
+{
+    const unsigned char sof[] = { 0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x0B, 0x08, (unsigned char)(h >> 8), (unsigned char)h,
+                                  (unsigned char)(w >> 8), (unsigned char)w, 0x01, 0x01, 0x11, 0x00, 0xFF, 0xD9 };
+    memcpy(b, sof, sizeof sof);
+    return sizeof sof;
+}
+
+static void test_jpeg_size(void)
+{
+    unsigned char b[32];
+    size_t n = jpeg_head(b, 256, 256);
+    CHECK(pg_jpeg_size_ok(b, n));
+    n = jpeg_head(b, 1024, 976);
+    CHECK(pg_jpeg_size_ok(b, n));
+    n = jpeg_head(b, 1024, 1024);   // 1 048 576 pixels: past the million
+    CHECK(!pg_jpeg_size_ok(b, n));
+    n = jpeg_head(b, 4096, 4096);   // 64 MB decoded: never
+    CHECK(!pg_jpeg_size_ok(b, n));
+    int w = 7, h = 7;
+    CHECK(pg_jpeg_rgba(b, n, &w, &h) == NULL);
+    n = jpeg_head(b, 65535, 65535);
+    CHECK(!pg_jpeg_size_ok(b, n) && pg_jpeg_rgba(b, n, &w, &h) == NULL);
+    n = jpeg_head(b, 0, 10);
+    CHECK(!pg_jpeg_size_ok(b, n));
+    CHECK(!pg_jpeg_size_ok(NULL, 0) && !pg_jpeg_size_ok(b, 0) && !pg_jpeg_size_ok(b, 3));
+}
+
 int main(void)
 {
+    test_jpeg_size();
     FILE *f = fopen("resources/font/sora_bold_latin.ttf", "rb");
     if (!CHECK(f)) return CHECK_DONE("");
     fseek(f, 0, SEEK_END);

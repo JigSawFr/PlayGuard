@@ -26,6 +26,7 @@
 #include "util/paths.hpp"
 #include "util/perf.hpp"
 #include "view/game_cell.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 using forwarders_logic::Row;
@@ -118,11 +119,13 @@ aurore::Box* legend(const std::vector<std::string>& used)
 
 void ForwardersActivity::onContentAvailable()
 {
+    klog::debug("forwarders", "ForwardersActivity: opened");
     note->setSingleLine(false);
     warning->setSingleLine(false);
     cadran::kit::empty_around(empty, "home");
     game_note->setSingleLine(false);
     self_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("forwarders", "tap: self_cell");
         if (const Row* own = forwarders_logic::self_row(this->list_rows)) {
             if (own->state != State::NotInstalled) {
                 this->actions(*own);
@@ -135,6 +138,7 @@ void ForwardersActivity::onContentAvailable()
     });
     other->setDetailText(ui::opens());
     other->registerClickAction([this](aurore::View*) {
+        klog::debug("forwarders", "tap: other");
         if (ui::refuse_read_only()) return true;
         this->pick_homebrew();
         return true;
@@ -142,6 +146,7 @@ void ForwardersActivity::onContentAvailable()
     ui::show_writable(other, !app::read_only());
     lock_note->setSingleLine(false);
     lock_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("forwarders", "tap: lock_cell");
         std::weak_ptr<bool> weak = this->alive;
         // The setup may make forwarders: the list again, the focus kept here.
         const auto after = [this, weak](bool) {
@@ -155,22 +160,26 @@ void ForwardersActivity::onContentAvailable()
     });
     reinstall->setDetailText(ui::opens());
     reinstall->registerClickAction([this](aurore::View*) {
+        klog::debug("forwarders", "tap: reinstall");
         if (ui::refuse_read_only()) return true;
         forwarder_flow::reinstall_all(this->then_rebuild());
         return true;
     });
     protect_all->registerClickAction([this](aurore::View*) {
+        klog::debug("forwarders", "tap: protect_all");
         if (ui::refuse_read_only()) return true;
         forwarder_flow::protect_all(this->then_rebuild());
         return true;
     });
     pause_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("forwarders", "tap: pause_cell");
         if (ui::refuse_read_only()) return true;
         this->pick_pause();
         return true;
     });
     ui::show_writable(pause_cell, !app::read_only());
     wait_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("forwarders", "tap: wait_cell");
         if (ui::refuse_read_only()) return true;
         this->pick_wait();
         return true;
@@ -178,11 +187,13 @@ void ForwardersActivity::onContentAvailable()
     ui::show_writable(wait_cell, !app::read_only());
     week_cell->setDetailText(ui::opens());
     week_cell->registerClickAction([](aurore::View*) {
+        klog::debug("forwarders", "tap: week_cell");
         forwarder_flow::show_week();
         return true;
     });
     lock_check->setDetailText(ui::opens());
     lock_check->registerClickAction([this](aurore::View*) {
+        klog::debug("forwarders", "tap: lock_check");
         hbmenu_lock::show_check(this->then_rebuild());
         return true;
     });
@@ -349,6 +360,7 @@ void ForwardersActivity::show_lock()
         card->setHighlightCornerRadius(22);
         card->setPadding(22, 26, 22, 26);
         card->registerClickAction([this](aurore::View*) {
+            klog::debug("forwarders", "tap: card");
             this->fixes();
             return true;
         });
@@ -479,6 +491,7 @@ void ForwardersActivity::build(uint64_t focus_id, aurore::View* keep)
                     cell->set_badge("unlock", "cadran/amber");
                 const Row copy = r;
                 cell->registerClickAction([this, copy](aurore::View*) {
+                    klog::debug("forwarders", "tap: cell");
                     this->actions(copy);
                     return true;
                 });

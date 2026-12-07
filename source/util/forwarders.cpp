@@ -7,6 +7,7 @@
 #include <aurore/cadran/util/utf8.hpp>
 
 #include "util/json_util.hpp"
+#include "util/klog.hpp"
 #include "util/paths.hpp"
 
 namespace forwarders
@@ -32,8 +33,16 @@ bool read_doc(nlohmann::json* doc, bool* newer)
 {
     *newer = false;
     std::string text;
-    if (!paths::read_file(file_path(), text) || !json_util::parse(text, doc) || !doc->is_object()) return false;
+    if (!paths::read_file(file_path(), text)) {
+        klog::verbose("forwarders", "forwarders.json not readable (missing: read as none)");
+        return false;
+    }
+    if (!json_util::parse(text, doc) || !doc->is_object()) {
+        klog::warn("forwarders", "forwarders.json is damaged ({} bytes), read as none", text.size());
+        return false;
+    }
     *newer = json_util::newer_schema(*doc, SCHEMA);
+    if (*newer) klog::warn("forwarders", "forwarders.json was written by a newer PlayGuard (schema above {}), read as none, never written", SCHEMA);
     return !*newer;
 }
 
@@ -79,8 +88,19 @@ bool write_all(const std::vector<Made>& all, std::string* error)
     bool newer = false;
     if (!read_doc(&doc, &newer)) {
         if (newer) {
+            klog::error("forwarders", "write refused: the file belongs to a newer PlayGuard");
             if (error) *error = "written by a newer PlayGuard, left as it is";
             return false;
+        }
+        // Damaged or unreadable: put aside as forwarders.json.bad before the
+        // new list replaces it, never written over (the list read as none).
+        if (paths::exists_or_pending(file_path())) {
+            if (!paths::put_aside(file_path())) {
+                klog::error("forwarders", "damaged forwarders.json could not be put aside, left as it is");
+                if (error) *error = "forwarders.json is damaged and could not be put aside, left as it is";
+                return false;
+            }
+            klog::warn("forwarders", "damaged forwarders.json put aside as .bad before the new list is written");
         }
         doc = nlohmann::json::object();
     }
@@ -98,12 +118,21 @@ bool write_all(const std::vector<Made>& all, std::string* error)
             e = std::move(merged);
             break;
         }
+    // Entries it could not read (no valid id, no .nro): not its to drop.
+    for (const nlohmann::json& o : old) {
+        uint64_t id = 0;
+        const bool readable = o.is_object() && parse_id(json_util::string_at(o, "id"), &id) &&
+                              !json_util::string_at(o, "nro").empty();
+        if (!readable) list.push_back(o);
+    }
     doc["schema"] = SCHEMA;
     doc["forwarders"] = std::move(list);
     if (!paths::ensure_dir(paths::nand_dir())) {
+        klog::error("forwarders", "write failed: {} cannot be created", paths::nand_dir());
         if (error) *error = "cannot create " + paths::nand_dir();
         return false;
     }
+    klog::debug("forwarders", "writing {} forwarders ({} entries kept unread)", all.size(), doc["forwarders"].size() - all.size());
     // Names come from outside (a .nro, the keyboard): replaced, never thrown on.
     return paths::atomic_write(file_path(), doc.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n",
                                error);

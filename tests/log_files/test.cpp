@@ -220,6 +220,17 @@ static void test_migrate_logs()
     CHECK(there("logs/uploads/notes.txt") && lf::list(g_root + "/logs/uploads", lf::UPLOAD).size() == 4);
     CHECK(data_move::logs(g_root + "/logs") == 0);
 
+    // The same file again (a run that stopped before removing it): no copy.
+    write("logs/uploads/upload_20261009_100000.txt", "2026-10-09 10:00  https://bpa.st/CCCC  (remove: https://bpa.st/remove/DDDD)\n");
+    CHECK(data_move::logs(g_root + "/logs") == 1);
+    CHECK(!there("logs/uploads/upload_20261009_100000.txt") && !there("logs/uploads/upload_20261009_100000_1.url"));
+    CHECK(lf::list(g_root + "/logs/uploads", lf::UPLOAD).size() == 4);
+    // A uploads.txt of two lines whose first is already a shortcut: only the second is new.
+    write("logs/uploads.txt", "2026-10-09 10:00  https://bpa.st/CCCC  (remove: https://bpa.st/remove/DDDD)\n2026-10-12 08:00  https://bpa.st/FFFF\n");
+    CHECK(data_move::logs(g_root + "/logs") == 1 && !there("logs/uploads.txt"));
+    CHECK(lf::list(g_root + "/logs/uploads", lf::UPLOAD).size() == 5);
+    CHECK(data_move::logs(g_root + "/logs") == 0);
+
     // A crash.txt without a date: its name says so, and a second one does not replace it.
     write("logs/crash.txt", "garbage");
     CHECK(data_move::logs(g_root + "/logs") == 1 && read("logs/crashes/crash_19700101_000000.txt") == "garbage");

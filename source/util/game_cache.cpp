@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/game_cache.hpp"
+#include "util/klog.hpp"
 
 #include "util/klog.hpp"
 
@@ -13,7 +14,7 @@ namespace game_cache
 namespace
 {
 constexpr char MAGIC[4] = { 'P', 'G', 'G', 'C' };
-constexpr uint32_t VERSION = 3;   // 2: what the integrity check found; 3: name language and program keys
+constexpr uint32_t VERSION = 4;   // 2: what the integrity check found; 3: name language and program keys; 4: a failed check
 constexpr uint32_t MAX_GAMES = GAMECHECK_MAX;
 
 struct Header
@@ -67,11 +68,16 @@ std::string encode(const Cache& cache)
 bool decode(const std::string& bytes, Cache* out)
 {
     Header h;
-    if (bytes.size() < sizeof h) return false;
+    if (bytes.size() < sizeof h) {
+        klog::debug("games", "games cache: {} bytes, too short for a header, not used", bytes.size());
+        return false;
+    }
     bytes.copy(reinterpret_cast<char*>(&h), sizeof h, 0);
     if (std::memcmp(h.magic, MAGIC, sizeof MAGIC) != 0 || h.version != VERSION || h.game_size != sizeof(GameFacts) ||
-        h.count > MAX_GAMES || bytes.size() != sizeof h + (size_t)h.count * sizeof(GameFacts))
+        h.count > MAX_GAMES || bytes.size() != sizeof h + (size_t)h.count * sizeof(GameFacts)) {
+        klog::debug("games", "games cache: not this version's layout (version {}, {} games, {} bytes), not used", h.version, h.count, bytes.size());
         return false;
+    }
     Cache c;
     c.checked_at = h.checked_at;
     c.hos        = h.hos;
@@ -86,11 +92,11 @@ bool decode(const std::string& bytes, Cache* out)
         // An outcome this version does not know is "not checked".
         if (g.verified > GC_VERIFIED_CORRUPT) g.verified = GC_VERIFIED_NONE;
         for (bool* b : { &g.control_ok, &g.has_base, &g.has_patch, &g.card_only, &g.storage_unavailable,
-                         &g.meta_missing, &g.files_missing, &g.needs_ticket, &g.ticket_missing, &g.view_ok,
+                         &g.meta_missing, &g.files_missing, &g.check_failed, &g.needs_ticket, &g.ticket_missing, &g.view_ok,
                          &g.launch_checked })
             fix_bool(*b);
     }
-    klog::verbose("game_cache", "decoded {} game(s)", c.games.size());
+    klog::verbose("games", "games cache: {} games decoded", c.games.size());
     *out = std::move(c);
     return true;
 }
@@ -109,12 +115,14 @@ std::vector<GameRecord> to_check(Cache* cache, const std::vector<GameRecord>& re
     std::vector<GameRecord> check;
     for (const GameRecord& r : records) {
         auto it = known.find(r.app_id);
-        const bool changed = it == known.end() || it->second.record_updated != r.updated || it->second.record_event != r.event;
+        const bool changed = it == known.end() || it->second.check_failed || it->second.record_updated != r.updated || it->second.record_event != r.event;
         if (all || changed) check.push_back(r);
         // Kept meanwhile, so the list does not empty while it is checked.
         if (it != known.end()) kept.push_back(it->second);
     }
     cache->games = std::move(kept);
+    klog::debug("games", "games cache: {} of {} games to check ({}), {} kept meanwhile", check.size(), records.size(),
+                all ? "cache expired or another firmware" : "changed or failed last time", cache->games.size());
     return check;
 }
 
@@ -165,8 +173,10 @@ bool set_verified(Cache* cache, uint64_t app_id, uint8_t result, int64_t at, Res
         g.verified_version = installed_version(g);
         g.verified_at      = at > 0 ? (u64)at : 0;
         g.verified_code    = result == GC_VERIFIED_CORRUPT ? code : 0;
+        klog::info("games", "integrity result kept for {:016x}: {}", app_id, result == GC_VERIFIED_CORRUPT ? "corrupt" : "intact");
         return true;
     }
+    klog::debug("games", "integrity result for {:016x} not kept: the game is not in the cache", app_id);
     return false;
 }
 

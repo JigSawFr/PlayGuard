@@ -13,6 +13,11 @@
 namespace forwarder_icon
 {
 
+// Whether a picture of `w` x `h` pixels may be decoded: both sides in 1..4096
+// and at most 8 million pixels (32 MB decoded), so a hostile or huge image
+// cannot take the memory of the console.
+bool dimensions_ok(int w, int h);
+
 // `image` as the HOME menu can draw it: as it is when it already is a 256 x
 // 256 JPEG (util/nro.hpp: icon_usable), else made one. Empty when it cannot
 // be decoded.

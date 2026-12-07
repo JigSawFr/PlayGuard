@@ -378,6 +378,28 @@ static void test_registry()
     all = forwarders::list();
     CHECK(all.size() == 2);
     if (all.size() == 2) CHECK(all[0].argv == "sdmc:/b.nro" && all[0].name == "B b" && !all[1].pin);
+
+    // Saving over what could not be read: the entries it could not read are
+    // kept, as the file had them.
+    CHECK(forwarders::save(a));
+    std::string text;
+    CHECK(paths::read_file(file, text));
+    CHECK(text.contains("\"zz\"") && text.contains("sdmc:/dup.nro") == false);
+    CHECK(text.contains("sdmc:/a.nro"));
+
+    // A damaged file is put aside as .bad before a save writes the list, never
+    // written over.
+    fs::write(file, "{ not json");
+    CHECK(forwarders::save(a));
+    CHECK(forwarders::list().size() == 1);
+    CHECK(paths::read_file(file + ".bad", text) && text == "{ not json");
+    // Unreadable (a card error): not read as none and written over, put aside too.
+    std::remove((file + ".bad").c_str());
+    if (fs::write_unreadable(file, "{\"forwarders\": []}")) {
+        CHECK(forwarders::save(b));
+        chmod((file + ".bad").c_str(), 0644);
+        CHECK(paths::read_file(file + ".bad", text) && text == "{\"forwarders\": []}");
+    }
 }
 
 static void test_text()
@@ -922,8 +944,31 @@ static void test_library()
         CHECK(std::count(ids.begin(), ids.end(), lib::suggest(name, "")) == 1);
 }
 
+// The decoded size is capped by area, not only by side: 4096 x 4096 (64 MB
+// of RGBA, twice that with the copy) is refused, a screenshot is not.
+static void test_icon_cap()
+{
+    CHECK(forwarder_icon::dimensions_ok(1280, 720));
+    CHECK(forwarder_icon::dimensions_ok(4000, 2000));
+    CHECK(forwarder_icon::dimensions_ok(1, 1));
+    CHECK(!forwarder_icon::dimensions_ok(4096, 4096));
+    CHECK(!forwarder_icon::dimensions_ok(4096, 2049));
+    CHECK(!forwarder_icon::dimensions_ok(4097, 1));
+    CHECK(!forwarder_icon::dimensions_ok(0, 100));
+    CHECK(!forwarder_icon::dimensions_ok(-5, 100));
+    CHECK(!forwarder_icon::dimensions_ok(100000, 100000));   // the product must not overflow int
+    // A PNG header that claims 4096 x 4096 is refused before any decoding.
+    std::vector<uint8_t> png = { 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 'I', 'H', 'D', 'R',
+                                 0, 0, 0x10, 0, 0, 0, 0x10, 0, 8, 6, 0, 0, 0, 0, 0, 0, 0 };
+    CHECK(forwarder_icon::normalize(png).empty());
+    CHECK(forwarder_icon::square_of(png, 50, 256).empty());
+    int w = 1, h = 1;
+    CHECK(forwarder_icon::rgba_of(png, w, h).empty() && w == 0 && h == 0);
+}
+
 int main()
 {
+    test_icon_cap();
     test_icon();
     test_library();
     test_jpeg();

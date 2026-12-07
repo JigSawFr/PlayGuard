@@ -79,9 +79,11 @@ void trim(Tally& t, const std::string& today)
 {
     const std::string first = date::add_days(today, -(KEEP_DAYS - 1));
     // "YYYY-MM-DD" sorts as the days do.
+    const size_t before = t.size();
     std::erase_if(t, [&](const auto& day) {
         return !date::parse_valid(day.first) || first.empty() || day.first < first || day.first > today;
     });
+    if (t.size() != before) klog::debug("gate", "gate tally: {} days dropped (keeping {} days up to {})", before - t.size(), KEEP_DAYS, today);
 }
 
 std::vector<Week> week(const Tally& t, const std::string& today)

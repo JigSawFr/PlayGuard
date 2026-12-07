@@ -5,6 +5,7 @@
 // by the agent's own parser, no line break smuggled into a value), and the
 // profiles and names files.
 #include "check.h"
+#include "fs.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -278,6 +279,10 @@ void test_agent_events()
     CHECK(utimes(agent_state.c_str(), old_times) == 0);
     CHECK(!sync_files::agent_records_newer());
     CHECK(utimes(nro.c_str(), old_times) == 0);
+    // The same time (FAT keeps 2 s): a tie is not "newer", PlayGuard's own file stands.
+    CHECK(!sync_files::agent_records_newer());
+    struct timeval later[2] = { { 1000000002, 0 }, { 1000000002, 0 } };
+    CHECK(utimes(agent_state.c_str(), later) == 0);
     CHECK(sync_files::agent_records_newer());
 
     // Taken once: renamed, read, removed; the lines it could not read kept
@@ -287,12 +292,20 @@ void test_agent_events()
     std::remove(aside.c_str());
     CHECK(paths::atomic_write(sync_files::system_dir() + "/agent_events.log", text));
     CHECK(sync_files::take_agent_events().size() == 3);
-    CHECK(sync_files::take_agent_events().empty());
     struct stat st;
     CHECK(stat((sync_files::system_dir() + "/agent_events.log").c_str(), &st) != 0);
+    // At least once: until finish_agent_events() the taken file stays, and a
+    // stop before the history wrote the events gives them again.
+    CHECK(stat((sync_files::system_dir() + "/agent_events.log.read").c_str(), &st) == 0);
+    CHECK(sync_files::take_agent_events().size() == 3);
+    sync_files::finish_agent_events();
     CHECK(stat((sync_files::system_dir() + "/agent_events.log.read").c_str(), &st) != 0);
+    CHECK(sync_files::take_agent_events().empty());
+    sync_files::finish_agent_events();   // nothing taken: nothing done
     std::string kept;
     CHECK(paths::read_file(aside, kept) && kept.find("garbage\n") != std::string::npos);
+    // Taken twice (the first never finished): the refused lines are kept once.
+    CHECK(kept.find("garbage\n") == kept.rfind("garbage\n"));
     CHECK(paths::atomic_write(sync_files::system_dir() + "/agent_events.log", "more garbage\n"));
     CHECK(sync_files::take_agent_events().empty());
     CHECK(paths::read_file(aside, kept) && kept.find("garbage\n") != std::string::npos && kept.ends_with("more garbage\n"));
@@ -372,6 +385,41 @@ static void test_link()
     CHECK(paths::read_file(sync_files::link_file(), text) && text == newer);
     std::remove(sync_files::link_file().c_str());
     std::remove(sync_files::conf_file().c_str());
+}
+
+// A file that is there but cannot be read is not a missing one: no save
+// writes the defaults over it.
+static void test_unreadable()
+{
+    const std::string link = sync_files::link_file(), conf = sync_files::conf_file(), agent = sync_files::agent_file();
+    for (const std::string& f : { link, conf, agent }) {
+        chmod(f.c_str(), 0644);
+        std::remove(f.c_str());
+    }
+    std::string err;
+    if (fs::write_unreadable(link)) {
+        SyncConf c = sync_files::load();
+        CHECK(!sync_files::save(c, &err) && err.find("link.conf") != std::string::npos);
+        CHECK(!fs::exists(conf));   // sync.conf not written either
+        chmod(link.c_str(), 0644);
+        std::remove(link.c_str());
+        CHECK(fs::write_unreadable(conf));
+        err.clear();
+        CHECK(!sync_files::save(c, &err) && err.find("sync.conf") != std::string::npos);
+        CHECK(!fs::exists(link));
+        chmod(conf.c_str(), 0644);
+        std::remove(conf.c_str());
+        CHECK(fs::write_unreadable(agent));
+        err.clear();
+        sync_files::AgentSettings a = sync_files::load_agent();
+        CHECK(!sync_files::save_agent(a, &err) && err.find("agent.conf") != std::string::npos);
+        bool changed = true;
+        err.clear();
+        CHECK(!sync_files::save_agent_log("debug", 64, 2, &changed, &err) && err.find("agent.conf") != std::string::npos);
+        CHECK(!changed);
+        chmod(agent.c_str(), 0644);
+        std::remove(agent.c_str());
+    }
 }
 
 // agent.conf, the agent's own settings: both checks on without a file, a save
@@ -496,6 +544,7 @@ int main()
 
     test_conf();
     test_link();
+    test_unreadable();
     test_agent();
     test_app();
     test_records();

@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/backup.hpp"
+#include "util/klog.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -166,8 +167,16 @@ bool from_json(const std::string& text, Snapshot& out)
         }
         return true;
     });
-    if (!read || s.empty()) return false;
+    if (!read) {
+        klog::warn("backup", "a backup file is not valid JSON, not read");
+        return false;
+    }
+    if (s.empty()) {
+        klog::warn("backup", "a backup file holds nothing PlayGuard knows (no rule, no table, no forwarder), not read");
+        return false;
+    }
     out = s;
+    klog::debug("backup", "backup read");
     return true;
 }
 
@@ -190,8 +199,14 @@ std::string save(const Snapshot& s, std::string* error)
         path += ".json";
         std::string existing;
         if (paths::read_file(path, existing)) continue;
-        return paths::atomic_write(path, text, error) ? path : "";
+        if (!paths::atomic_write(path, text, error)) {
+            klog::error("backup", "backup {} not written{}", path, error ? ": " + *error : std::string());
+            return "";
+        }
+        klog::info("backup", "backup written: {} ({} bytes)", path, text.size());
+        return path;
     }
+    klog::error("backup", "no free file name for a backup of {} (100 tries)", stamp);
     if (error) *error = "No free file name";
     return "";
 }
@@ -206,7 +221,12 @@ std::vector<std::string> list()
 bool load(const std::string& name, Snapshot& out)
 {
     std::string text;
-    return paths::read_file(paths::backups_dir() + "/" + name, text) && from_json(text, out);
+    if (!paths::read_file(paths::backups_dir() + "/" + name, text)) {
+        klog::warn("backup", "backup {} cannot be read", name);
+        return false;
+    }
+    klog::debug("backup", "loading backup {} ({} bytes)", name, text.size());
+    return from_json(text, out);
 }
 
 void RestoreTally::add(bool known, bool equal, bool restored)
@@ -235,8 +255,14 @@ size_t prune(size_t keep, const std::string& keep_path)
             kept++;
             continue;
         }
-        if (std::remove(path.c_str()) == 0) removed++;
+        if (std::remove(path.c_str()) == 0) {
+            removed++;
+            klog::debug("backup", "old backup removed: {}", n);
+        } else {
+            klog::warn("backup", "old backup {} could not be removed", n);
+        }
     }
+    if (removed) klog::info("backup", "{} old backups removed (keeping {})", removed, keep);
     return removed;
 }
 

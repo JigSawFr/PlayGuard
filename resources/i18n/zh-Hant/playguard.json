@@ -633,6 +633,9 @@
         "show_pin_change_body": "現在變更PIN碼嗎？\n\n其他人可能已經看到了。",
         "show_pin_change_confirm": "變更"
     },
+    "session_pause": {
+        "relock_failed": "無法重新鎖定家長監護功能。PlayGuard 會再試一次。"
+    },
     "pin_lock": {
         "title": "用PIN碼保護PlayGuard",
         "modes": {
@@ -803,6 +806,11 @@
                 "short": "SD卡無法讀取",
                 "cause": "遊戲位於SD卡上，但主機目前無法讀取該卡。",
                 "fix": "關閉主機，取出並重新插入SD卡，然後在電腦上檢查錯誤。無需刪除：檔案仍在卡上。"
+            },
+            "unknown": {
+                "short": "檢查未完成",
+                "cause": "主機拒絕了 PlayGuard 對這款遊戲的一次詢問，因此其狀態未知。這並不表示缺少了什麼。",
+                "fix": "稍後再檢查一次。不會據此刪除任何內容，遊戲維持原樣。"
             },
             "no_base": {
                 "short": "缺少遊戲本體（「!」）",

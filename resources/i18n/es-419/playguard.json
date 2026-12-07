@@ -633,6 +633,9 @@
         "show_pin_change_body": "¿Cambiar el PIN ahora?\n\nEs posible que otra persona lo haya visto.",
         "show_pin_change_confirm": "Cambiar"
     },
+    "session_pause": {
+        "relock_failed": "No se pudo volver a bloquear el control parental. PlayGuard lo reintentará."
+    },
     "pin_lock": {
         "title": "Proteger PlayGuard con el PIN",
         "modes": {
@@ -803,6 +806,11 @@
                 "short": "Tarjeta SD ilegible",
                 "cause": "El juego está en la tarjeta SD, que la consola no puede leer ahora mismo.",
                 "fix": "Apaga la consola, saca la tarjeta SD y vuelve a insertarla, y luego compruébala en una computadora. Nada que eliminar: los archivos siguen en la tarjeta."
+            },
+            "unknown": {
+                "short": "Comprobación incompleta",
+                "cause": "La consola rechazó una pregunta de PlayGuard sobre este juego, así que se desconoce su estado. No significa que falte algo.",
+                "fix": "Vuelva a comprobar en un momento. No se elimina nada por este motivo: el juego se queda como está."
             },
             "no_base": {
                 "short": "Falta el juego («!»)",

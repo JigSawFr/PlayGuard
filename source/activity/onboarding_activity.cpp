@@ -14,6 +14,7 @@
 #include "util/config.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "view/funding.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -27,6 +28,7 @@ bool OnboardingActivity::wanted_at_start()
 
 void OnboardingActivity::onContentAvailable()
 {
+    klog::debug("onboarding", "OnboardingActivity: opened");
     headline->setSingleLine(false);
     note->setSingleLine(false);
     // Not a step: the other system's controls are out of reach from here.
@@ -41,12 +43,14 @@ void OnboardingActivity::onContentAvailable()
         ui::save_config();
     });
     unlink->registerClickAction([this](aurore::View*) {
+        klog::debug("onboarding", "tap: unlink");
         console_actions::unlink("first_steps", [this]() { this->refresh(); });
         return true;
     });
     alarm->setDetailText("playguard/dashboard/alarm_off"_i18n);   // the title says why
     alarm->detail->setThemeColor("textColor", "cadran/amber");
     alarm->registerClickAction([this](aurore::View*) {
+        klog::debug("onboarding", "tap: alarm");
         pt_flow::turn_alarm_on("first_steps", [this]() { this->refresh(); });
         return true;
     });
@@ -54,15 +58,18 @@ void OnboardingActivity::onContentAvailable()
     // The PIN tab's own choice: the PIN is the console's, this keeps a child out
     // of PlayGuard itself.
     protect->registerClickAction([this](aurore::View*) {
+        klog::debug("onboarding", "tap: protect");
         pin_lock::choose([this]() { this->refresh(); });
         return true;
     });
 
     pin->registerClickAction([this](aurore::View*) {
+        klog::debug("onboarding", "tap: pin");
         console_actions::set_pin("first_steps", [this]() { this->refresh(); });
         return true;
     });
     limit->registerClickAction([this](aurore::View*) {
+        klog::debug("onboarding", "tap: limit");
         PtState pt;
         pctl_play_timer_query(&pt);
         if (!pt.fw_supported) {
@@ -73,17 +80,20 @@ void OnboardingActivity::onContentAvailable()
         return true;
     });
     clock->registerClickAction([this](aurore::View*) {
+        klog::debug("onboarding", "tap: clock");
         if (this->clock_inaccurate) clock_flow::guided([this]() { this->refresh(); });
         else ui::info("playguard/clock/guided_fine"_i18n);
         return true;
     });
     close->registerClickAction([](aurore::View*) {
+        klog::debug("onboarding", "tap: close");
         aurore::Application::popActivity();
         return true;
     });
     // Not a step: below Close, for whoever wants it.
     support->setDetailText("GitHub Sponsors · Ko-fi");
     support->registerClickAction([](aurore::View*) {
+        klog::debug("onboarding", "tap: support");
         funding::open_dialog();
         return true;
     });
@@ -92,12 +102,14 @@ void OnboardingActivity::onContentAvailable()
 
 void OnboardingActivity::willAppear(bool resetState)
 {
+    klog::verbose("onboarding", "OnboardingActivity: appearing");
     aurore::Activity::willAppear(resetState);
     this->refresh();
 }
 
 void OnboardingActivity::refresh()
 {
+    klog::verbose("onboarding", "OnboardingActivity: refresh");
     PctlStatus s;
     pctl_status_fetch(&s);
     PtState pt;

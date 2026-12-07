@@ -41,6 +41,10 @@ constexpr int AHEAD_STEP_MIN = 15;
 // The ledger keeps this many dates, the newest ones.
 constexpr size_t LEDGER_KEEP = 14;
 constexpr int LEDGER_SCHEMA = 1;
+// A ledger date this many days after today is a clock that was wrong (a
+// battery that died, a date typed with a wrong year), not a day that was played:
+// plan() does not count from it, or the week stays in that future.
+constexpr int LEDGER_FUTURE_DAYS = 7;
 
 // What was played on one local date ("YYYY-MM-DD"), in seconds.
 struct DaySpent
