@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/sync_files.hpp"
+#include "util/klog.hpp"
 
 #include <aurore/extern/nlohmann/json.hpp>
 #include <algorithm>
@@ -33,7 +34,11 @@ void write(const std::string& dir, const char* name, std::string text)
     auto job = [dir, file, text]() {
         // Written again at the next change; a refusal is said meanwhile.
         std::string why = "cannot make its folder";
-        if (paths::ensure_dir(dir) && paths::atomic_write(file, text, &why)) return;
+        if (paths::ensure_dir(dir) && paths::atomic_write(file, text, &why)) {
+            klog::verbose("link", "{} written ({} bytes)", file, text.size());
+            return;
+        }
+        klog::error("link", "{} not written: {}", file, why);
         if (s_failed) s_failed(file, why);
     };
     if (s_writer) s_writer(file, job);
@@ -86,6 +91,7 @@ bool register_app(const std::string& version, const std::string& nro, std::strin
     std::string before;
     const std::string file = app_file();
     if (unreadable::file(file)) {
+        klog::warn("link", "settings not saved: {}", "the registry entry could not be read, left as it is");
         if (error) *error = "the registry entry could not be read, left as it is";
         return false;
     }
@@ -101,13 +107,17 @@ bool register_app(const std::string& version, const std::string& nro, std::strin
     std::string text(2048, '\0');
     const size_t n = bl_app_write(&a, &text[0], text.size());
     if (n == 0) {
+        klog::warn("link", "settings not saved: {}", "the registry entry does not fit");
         if (error) *error = "the registry entry does not fit";
         return false;
     }
     text.resize(n);
     if (text == before) return true;   // the SD card is not written at each start
     paths::ensure_dir(file.substr(0, file.rfind('/')));
-    return paths::atomic_write(file, text, error);
+    const bool written = paths::atomic_write(file, text, error);
+    if (written) klog::info("link", "{} written ({} bytes)", file, text.size());
+    else klog::error("link", "{} not written{}", file, error ? ": " + *error : std::string());
+    return written;
 }
 
 std::string dir()
@@ -133,6 +143,7 @@ namespace
 bool refuse_unreadable(const std::string& path, const char* name, std::string* error)
 {
     if (!unreadable::file(path)) return false;
+    klog::warn("link", "settings not saved: {}", std::string(name) + " could not be read, left as it is");
     if (error) *error = std::string(name) + " could not be read, left as it is";
     return true;
 }
@@ -157,6 +168,7 @@ bool save_link(const SyncConf& c, std::string* error)
     bool found = false;
     BlLinkConf l = read_link(found);
     if (!bl_link_conf_may_write(&l)) {
+        klog::warn("link", "settings not saved: {}", "link.conf left as it is: written by a newer version");
         if (error) *error = "link.conf left as it is: written by a newer version";
         return false;
     }
@@ -164,31 +176,40 @@ bool save_link(const SyncConf& c, std::string* error)
     std::string text(4096, '\0');
     const size_t n = bl_link_conf_write(&l, &text[0], text.size());
     if (n == 0) {
+        klog::warn("link", "settings not saved: {}", "the settings do not fit");
         if (error) *error = "the settings do not fit";
         return false;
     }
     text.resize(n);
     const std::string file = link_file();
     paths::ensure_dir(file.substr(0, file.rfind('/')));
-    return paths::atomic_write(file, text, error);
+    const bool written = paths::atomic_write(file, text, error);
+    if (written) klog::info("link", "{} written ({} bytes)", file, text.size());
+    else klog::error("link", "{} not written{}", file, error ? ": " + *error : std::string());
+    return written;
 }
 // sync.conf, PlayGuard's own keys.
 bool save_conf(const SyncConf& c, std::string* error)
 {
     if (refuse_unreadable(conf_file(), "sync.conf", error)) return false;
     if (const char* why = sync_conf_unwritable(&c)) {
+        klog::warn("link", "settings not saved: {}", std::string("sync.conf left as it is: ") + why);
         if (error) *error = std::string("sync.conf left as it is: ") + why;
         return false;
     }
     std::string text(8192, '\0');
     const size_t n = sync_conf_write(&c, &text[0], text.size());
     if (n == 0) {
+        klog::warn("link", "settings not saved: {}", "the settings do not fit");
         if (error) *error = "the settings do not fit";
         return false;
     }
     text.resize(n);
     paths::ensure_dir(paths::data_dir());
-    return paths::atomic_write(conf_file(), text, error);
+    const bool written = paths::atomic_write(conf_file(), text, error);
+    if (written) klog::info("link", "{} written ({} bytes)", conf_file(), text.size());
+    else klog::error("link", "{} not written{}", conf_file(), error ? ": " + *error : std::string());
+    return written;
 }
 
 // The broker's keys a sync.conf from before link.conf (schema 1 or 2) still
@@ -250,25 +271,31 @@ bool save_agent(const AgentSettings& s, std::string* error)
     std::string text;
     if (paths::read_file(agent_file(), text)) bl_agent_conf_parse(&a, text.data(), text.size());
     if (!bl_agent_conf_may_write(&a)) {
+        klog::warn("link", "settings not saved: {}", "agent.conf left as it is: written by a newer version");
         if (error) *error = "agent.conf left as it is: written by a newer version";
         return false;
     }
     bl_agent_conf_set_check_versions(&a, s.check_versions);
     bl_agent_conf_set_check_clock(&a, s.check_clock);
     if (!bl_agent_conf_set_ntp_server(&a, s.ntp_server.c_str())) {
+        klog::warn("link", "settings not saved: {}", "not a valid server name");
         if (error) *error = "not a valid server name";
         return false;
     }
     text.assign(1024, '\0');
     const size_t n = bl_agent_conf_write(&a, &text[0], text.size());
     if (n == 0) {
+        klog::warn("link", "settings not saved: {}", "the settings do not fit");
         if (error) *error = "the settings do not fit";
         return false;
     }
     text.resize(n);
     const std::string file = agent_file();
     paths::ensure_dir(file.substr(0, file.rfind('/')));
-    return paths::atomic_write(file, text, error);
+    const bool written = paths::atomic_write(file, text, error);
+    if (written) klog::info("link", "{} written ({} bytes)", file, text.size());
+    else klog::error("link", "{} not written{}", file, error ? ": " + *error : std::string());
+    return written;
 }
 
 bool save_agent_log(const std::string& level, int max_kb, int keep_files, bool* changed, std::string* error)
@@ -280,6 +307,7 @@ bool save_agent_log(const std::string& level, int max_kb, int keep_files, bool* 
     std::string text;
     if (paths::read_file(agent_file(), text)) bl_agent_conf_parse(&a, text.data(), text.size());
     if (!bl_agent_conf_may_write(&a)) {
+        klog::warn("link", "settings not saved: {}", "agent.conf left as it is: written by a newer version");
         if (error) *error = "agent.conf left as it is: written by a newer version";
         return false;
     }
@@ -293,13 +321,18 @@ bool save_agent_log(const std::string& level, int max_kb, int keep_files, bool* 
     text.assign(1024, '\0');
     const size_t n = bl_agent_conf_write(&a, &text[0], text.size());
     if (n == 0) {
+        klog::warn("link", "settings not saved: {}", "the settings do not fit");
         if (error) *error = "the settings do not fit";
         return false;
     }
     text.resize(n);
     const std::string file = agent_file();
     paths::ensure_dir(file.substr(0, file.rfind('/')));
-    if (!paths::atomic_write(file, text, error)) return false;
+    if (!paths::atomic_write(file, text, error)) {
+        klog::error("link", "{} not written{}", file, error ? ": " + *error : std::string());
+        return false;
+    }
+    klog::info("link", "{} written ({} bytes)", file, text.size());
     if (changed) *changed = true;
     return true;
 }
@@ -313,24 +346,31 @@ bool save_agent_ntp(const std::string& host, bool* changed, std::string* error)
     std::string text;
     if (paths::read_file(agent_file(), text)) bl_agent_conf_parse(&a, text.data(), text.size());
     if (!bl_agent_conf_may_write(&a)) {
+        klog::warn("link", "settings not saved: {}", "agent.conf left as it is: written by a newer version");
         if (error) *error = "agent.conf left as it is: written by a newer version";
         return false;
     }
     if (host == a.ntp_server) return true;
     if (!bl_agent_conf_set_ntp_server(&a, host.c_str())) {
+        klog::warn("link", "settings not saved: {}", "not a valid server name");
         if (error) *error = "not a valid server name";
         return false;
     }
     text.assign(1024, '\0');
     const size_t n = bl_agent_conf_write(&a, &text[0], text.size());
     if (n == 0) {
+        klog::warn("link", "settings not saved: {}", "the settings do not fit");
         if (error) *error = "the settings do not fit";
         return false;
     }
     text.resize(n);
     const std::string file = agent_file();
     paths::ensure_dir(file.substr(0, file.rfind('/')));
-    if (!paths::atomic_write(file, text, error)) return false;
+    if (!paths::atomic_write(file, text, error)) {
+        klog::error("link", "{} not written{}", file, error ? ": " + *error : std::string());
+        return false;
+    }
+    klog::info("link", "{} written ({} bytes)", file, text.size());
     if (changed) *changed = true;
     return true;
 }

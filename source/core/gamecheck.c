@@ -6,9 +6,13 @@
 #include <string.h>
 
 #include "core/nacp.h"
+#include "core_log.h"
 #include "core/write_guard.h"
 
 #include <time.h>
+
+#define LOGM "games"
+#define LLU(v) ((unsigned long long)(v))
 
 #define RECORD_CHUNK  64
 #define META_CHUNK    16
@@ -312,6 +316,7 @@ static void check_game(GameFacts *g, NsApplicationControlData *cd, Scan *sc)
         memcpy(g->rating_age, p->rating_age, sizeof(g->rating_age));
         g->control_ok   = true;
         g->title_index = p->title_index;
+        CORE_LOG_V(LOGM, "check %016llx: name and version kept from the last check", LLU(g->app_id));
     } else if (cd && nacp_read_control(g->app_id, cd, true, &size) &&
                nacp_name(&cd->nacp, sizeof(cd->nacp), sc->title_index, g->name, sizeof(g->name))) {
         g->control_ok  = true;
@@ -349,6 +354,11 @@ static void check_game(GameFacts *g, NsApplicationControlData *cd, Scan *sc)
     if (sc->avm && R_FAILED(g->launch_rc) && R_SUCCEEDED(avmGetLaunchRequiredVersion(g->app_id, &g->launch_required)))
         g->launch_checked = true;
     s_timing.state_ns += now_ns() - t;
+    CORE_LOG_V(LOGM, "check %016llx: control %s, %d contents (%s), launch rc 0x%x%s", LLU(g->app_id),
+               g->control_ok ? "read" : "unreadable", (int)g->content_count, p ? "reused when possible" : "read",
+               (unsigned)g->launch_rc, g->check_failed ? ", check failed" : "");
+    if (!g->control_ok) CORE_LOG_D(LOGM, "check %016llx: control data unreadable, no name", LLU(g->app_id));
+    if (g->check_failed) CORE_LOG_W(LOGM, "check %016llx: some files could not be read, verdict unknown", LLU(g->app_id));
 }
 
 // How the HOME menu sees the games (3.0.0+), VIEW_CHUNK at a time: one
@@ -420,8 +430,14 @@ u32 gamecheck_check_reusing(const GameRecord *records, u32 count, const GameFact
 {
     memset(out, 0, (size_t)count * sizeof(*out));
     memset(&s_timing, 0, sizeof(s_timing));
-    if (!count || R_FAILED(nsInitialize())) return 0;
+    if (!count) return 0;
+    const Result ns_rc = nsInitialize();
+    if (R_FAILED(ns_rc)) {
+        CORE_LOG_E(LOGM, "check of %u games not started: ns not available (rc 0x%x)", (unsigned)count, (unsigned)ns_rc);
+        return 0;
+    }
     const u64 started = now_ns();
+    CORE_LOG_D(LOGM, "check of %u games started (%s)", (unsigned)count, prior ? "with the last check as a base" : "from scratch");
 
     Scan sc;
     memset(&sc, 0, sizeof(sc));
@@ -434,6 +450,9 @@ u32 gamecheck_check_reusing(const GameRecord *records, u32 count, const GameFact
     sc.storages[1].id = NcmStorageId_SdCard;
     sc.storage_count = ncm ? 2 : 0;
     nacp_console_language(&sc.title_index);
+    CORE_LOG_D(LOGM, "check: tickets %s, avm %s, ncm %s, title language %u", sc.tickets ? "read" : "unreadable",
+               sc.avm ? "on" : "off", ncm ? "on (files checked)" : "off (ns only, files not checked)", (unsigned)sc.title_index);
+    if (!ncm) CORE_LOG_W(LOGM, "check: ncm not available, the games' files are not checked");
     NsApplicationControlData *cd = (NsApplicationControlData *)malloc(sizeof(NsApplicationControlData));
     read_views(records, count, out);
     s_timing.setup_ns = now_ns() - started;
@@ -458,6 +477,11 @@ u32 gamecheck_check_reusing(const GameRecord *records, u32 count, const GameFact
     nsExit();
     s_timing.games = done;
     s_timing.total_ns = now_ns() - started;
+    CORE_LOG_I(LOGM, "check: %u of %u games checked in %llu ms%s", (unsigned)done, (unsigned)count,
+               LLU(s_timing.total_ns / 1000000ULL), done < count ? " (stopped early)" : "");
+    CORE_LOG_D(LOGM, "check timing: setup %llu ms, control %llu ms, contents %llu ms, state %llu ms",
+               LLU(s_timing.setup_ns / 1000000ULL), LLU(s_timing.control_ns / 1000000ULL),
+               LLU(s_timing.contents_ns / 1000000ULL), LLU(s_timing.state_ns / 1000000ULL));
     return done;
 }
 
@@ -544,15 +568,24 @@ Result gamecheck_occupied(u64 app_id, u64 *bytes)
     rc = nsCalculateApplicationOccupiedSize(app_id, &size);
     if (R_SUCCEEDED(rc)) *bytes = gamecheck_occupied_sum((const u8 *)&size);
     nsExit();
+    if (R_FAILED(rc)) CORE_LOG_W(LOGM, "occupied size of %016llx unreadable (rc 0x%x)", LLU(app_id), (unsigned)rc);
+    else CORE_LOG_D(LOGM, "occupied size of %016llx: %llu bytes", LLU(app_id), LLU(*bytes));
     return rc;
 }
 
 Result gamecheck_remove(u64 app_id)
 {
     const Result gate = core_change_allowed();
-    if (R_FAILED(gate)) return gate;
+    if (R_FAILED(gate)) {
+        CORE_LOG_W(LOGM, "remove of %016llx refused: changes are not allowed now (rc 0x%x)", LLU(app_id), (unsigned)gate);
+        return gate;
+    }
     Result rc = nsInitialize();
-    if (R_FAILED(rc)) return rc;
+    if (R_FAILED(rc)) {
+        CORE_LOG_E(LOGM, "remove: ns not available (rc 0x%x)", (unsigned)rc);
+        return rc;
+    }
+    CORE_LOG_I(LOGM, "remove of %016llx started", LLU(app_id));
     rc = nsDeleteApplicationCompletely(app_id);
     // An entry with nothing installed behind it (the dotted frame) may not
     // go that way: then the entry alone, as Goldleaf does. Never while
@@ -561,13 +594,18 @@ Result gamecheck_remove(u64 app_id)
         NsApplicationContentMetaStatus status;
         s32 installed = 0;
         Service srv, *am = NULL;
+        CORE_LOG_D(LOGM, "remove: complete deletion refused (rc 0x%x), trying the entry alone", (unsigned)rc);
         if (R_SUCCEEDED(nsListApplicationContentMetaStatus(app_id, 0, &status, 1, &installed)) && installed == 0 &&
             R_SUCCEEDED(app_manager(&srv, &am))) {
             if (R_SUCCEEDED(record_delete(am, app_id))) rc = 0;
             app_manager_close(&srv);
+        } else {
+            CORE_LOG_D(LOGM, "remove: the entry alone is not an option (%d contents installed)", (int)installed);
         }
     }
     nsExit();
+    if (R_FAILED(rc)) CORE_LOG_E(LOGM, "remove of %016llx failed (rc 0x%x)", LLU(app_id), (unsigned)rc);
+    else CORE_LOG_I(LOGM, "remove of %016llx done", LLU(app_id));
     return rc;
 }
 
@@ -605,12 +643,19 @@ static Result ncm_delete(const RecordMeta *m)
 Result gamecheck_remove_content(u64 app_id, const GameContent *content)
 {
     if (!content || (content->type != GC_META_PATCH && content->type != GC_META_ADDON) ||
-        (content->storage != GC_STORAGE_NAND && content->storage != GC_STORAGE_SD))
+        (content->storage != GC_STORAGE_NAND && content->storage != GC_STORAGE_SD)) {
+        CORE_LOG_W(LOGM, "remove of a content refused: not an update or add-on content on the NAND or the SD card");
         return NXM_RC_INVALID_ARGUMENT;
+    }
     const Result gate = core_change_allowed();
-    if (R_FAILED(gate)) return gate;
+    if (R_FAILED(gate)) {
+        CORE_LOG_W(LOGM, "remove of a content of %016llx refused: changes are not allowed now (rc 0x%x)", LLU(app_id), (unsigned)gate);
+        return gate;
+    }
     Result rc = nsInitialize();
     if (R_FAILED(rc)) return rc;
+    CORE_LOG_I(LOGM, "remove of content %016llx (type %d, storage %d) of %016llx started", LLU(content->id), (int)content->type,
+               (int)content->storage, LLU(app_id));
     rc = ncmInitialize();
     if (R_FAILED(rc)) {
         nsExit();
@@ -632,13 +677,19 @@ Result gamecheck_remove_content(u64 app_id, const GameContent *content)
     // A full list may be cut short: the entry is rebuilt from it, and the
     // contents it left out would be gone from the HOME menu. Nothing is
     // touched before this is known.
-    if (R_SUCCEEDED(rc) && count >= RECORD_METAS) rc = NXM_RC_STATE_UNKNOWN;
+    if (R_SUCCEEDED(rc) && count >= RECORD_METAS) {
+        CORE_LOG_W(LOGM, "remove of a content: the entry lists %d contents or more, state unknown, nothing touched", (int)count);
+        rc = NXM_RC_STATE_UNKNOWN;
+    }
     if (count > RECORD_METAS) count = RECORD_METAS;
     for (s32 i = 0; R_SUCCEEDED(rc) && i < count; i++)
         if (metas[i].key.id == content->id && metas[i].key.version == content->version &&
             metas[i].key.type == content->type && metas[i].storage_id == content->storage)
             found = i;
-    if (R_SUCCEEDED(rc) && found < 0) rc = NXM_RC_STATE_UNKNOWN;
+    if (R_SUCCEEDED(rc) && found < 0) {
+        CORE_LOG_W(LOGM, "remove of a content: not in the entry of %016llx any more (%d contents), nothing touched", LLU(app_id), (int)count);
+        rc = NXM_RC_STATE_UNKNOWN;
+    }
 
     // Its files and its key, then the entry without it.
     if (R_SUCCEEDED(rc)) rc = ncm_delete(&metas[found]);
@@ -653,6 +704,7 @@ Result gamecheck_remove_content(u64 app_id, const GameContent *content)
             for (int attempt = 0; attempt < RECORD_PUSH_TRIES; attempt++) {
                 rc = record_push(am, app_id, metas, count);
                 if (R_SUCCEEDED(rc)) break;
+                CORE_LOG_W(LOGM, "entry of %016llx not put back (attempt %d of %d, rc 0x%x)", LLU(app_id), attempt + 1, RECORD_PUSH_TRIES, (unsigned)rc);
             }
         }
     }
@@ -674,6 +726,10 @@ Result gamecheck_remove_content(u64 app_id, const GameContent *content)
     app_manager_close(&srv);
     ncmExit();
     nsExit();
+    if (R_FAILED(rc)) CORE_LOG_E(LOGM, "remove of content %016llx (type %d, storage %d) of %016llx failed (rc 0x%x)", LLU(content->id),
+                                 (int)content->type, (int)content->storage, LLU(app_id), (unsigned)rc);
+    else CORE_LOG_I(LOGM, "content %016llx (type %d, storage %d) of %016llx removed", LLU(content->id), (int)content->type,
+                    (int)content->storage, LLU(app_id));
     return rc;
 }
 
@@ -681,13 +737,21 @@ Result gamecheck_reset_launch_version(u64 app_id, u32 version)
 {
     if (!hosversionAtLeast(6, 0, 0)) return NXM_RC_FW_UNSUPPORTED;
     const Result gate = core_change_allowed();
-    if (R_FAILED(gate)) return gate;
+    if (R_FAILED(gate)) {
+        CORE_LOG_W(LOGM, "launch version reset of %016llx refused: changes are not allowed now (rc 0x%x)", LLU(app_id), (unsigned)gate);
+        return gate;
+    }
     Result rc = avmInitialize();
-    if (R_FAILED(rc)) return rc;
+    if (R_FAILED(rc)) {
+        CORE_LOG_E(LOGM, "launch version reset: avm not available (rc 0x%x)", (unsigned)rc);
+        return rc;
+    }
     rc = avmPushLaunchVersion(app_id, version);
     u32 now = 0;
     if (R_SUCCEEDED(rc) && R_SUCCEEDED(avmGetLaunchRequiredVersion(app_id, &now)) && now > version) rc = NXM_RC_NOT_APPLIED;
     avmExit();
+    if (R_FAILED(rc)) CORE_LOG_E(LOGM, "launch version of %016llx not reset to %u (rc 0x%x)", LLU(app_id), (unsigned)version, (unsigned)rc);
+    else CORE_LOG_I(LOGM, "launch version of %016llx reset to %u", LLU(app_id), (unsigned)version);
     return rc;
 }
 
@@ -706,6 +770,8 @@ Result gamecheck_verify(u64 app_id, bool (*progress)(void *ctx, u64 current, u64
     NsProgressAsyncResult async;
     bool buffer_busy = false;   // the console may still write to it: not freed
     rc = nsRequestVerifyApplication(&async, app_id, 0x7, buffer, VERIFY_BUFFER);   // 0x7: what qlaunch passes
+    CORE_LOG_I(LOGM, "integrity check of %016llx %s", LLU(app_id), R_SUCCEEDED(rc) ? "started" : "not started");
+    if (R_FAILED(rc)) CORE_LOG_E(LOGM, "integrity check of %016llx refused by the console (rc 0x%x)", LLU(app_id), (unsigned)rc);
     if (R_SUCCEEDED(rc)) {
         // Until it is done, the progress four times a second.
         bool cancelled = false;
@@ -730,6 +796,7 @@ Result gamecheck_verify(u64 app_id, bool (*progress)(void *ctx, u64 current, u64
                    (waited_ms += 250) < VERIFY_CANCEL_WAIT_MS)
                 ;
             if (waited_ms >= VERIFY_CANCEL_WAIT_MS) buffer_busy = true;
+            CORE_LOG_W(LOGM, "integrity check of %016llx cancelled%s", LLU(app_id), buffer_busy ? ", the console still holds its buffer (kept)" : "");
         } else {
             // What was found comes as the check's result itself (2016-0601,
             // seen on a console) or as its detail (an fs result).
@@ -739,6 +806,9 @@ Result gamecheck_verify(u64 app_id, bool (*progress)(void *ctx, u64 current, u64
                 *corrupt = true;
                 *found = R_FAILED(detail) ? detail : rc;
                 rc = 0;
+                CORE_LOG_W(LOGM, "integrity check of %016llx: corruption found (rc 0x%x)", LLU(app_id), (unsigned)*found);
+            } else {
+                CORE_LOG_I(LOGM, "integrity check of %016llx ended (rc 0x%x, detail 0x%x)", LLU(app_id), (unsigned)rc, (unsigned)detail);
             }
         }
         nsProgressAsyncResultClose(&async);

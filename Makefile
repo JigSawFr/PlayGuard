@@ -197,6 +197,8 @@ rescue_page_SRC   := source/util/rescue_page.cpp extern/qrcodegen/qrcodegen.cpp 
 rescue_page_FLAGS := $(TEST_CXXFLAGS) -Isource -isystem extern/qrcodegen
 gate_SRC   := source/core/gate.c tests/gate/test.c
 gate_FLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
+core_log_SRC   := tests/core_log/test.c
+core_log_FLAGS := -std=gnu11 -Isource/core
 hbl_lock_SRC   := source/core/hbl_lock.c tests/hbl_lock/test.c
 hbl_lock_FLAGS := -std=gnu11 -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
 forwarder_pack_SRC   := source/core/forwarder_pack.c tests/forwarder_pack/test.c

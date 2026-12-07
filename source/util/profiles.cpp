@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr, (C) 2026 Taylor.  GPLv3-or-later (see LICENSE).
 #include "util/profiles.hpp"
+#include "util/klog.hpp"
 
 #include <aurore/extern/nlohmann/json.hpp>
 #include <cstdio>
@@ -112,8 +113,12 @@ std::vector<Profile> list()
     std::vector<Profile> out;
     for (const auto& file : paths::list_files(paths::profiles_dir(), ".json")) {
         std::string text;
-        if (!paths::read_file(paths::profiles_dir() + "/" + file, text)) continue;
+        if (!paths::read_file(paths::profiles_dir() + "/" + file, text)) {
+            klog::warn("profiles", "profile file {} cannot be read, ignored", file);
+            continue;
+        }
         // An unreadable profile file is ignored.
+        const size_t before = out.size();
         json_util::parse_with(text, [&out, &file](const nlohmann::json& j) {
             if (!j.is_object()) return false;
             Profile p;
@@ -136,7 +141,10 @@ std::vector<Profile> list()
             if (ok && !p.name.empty()) out.push_back(p);
             return ok;
         });
+        if (out.size() == before) klog::warn("profiles", "profile file {} is damaged or incomplete, ignored", file);
+        else klog::verbose("profiles", "profile {} read", file);
     }
+    klog::debug("profiles", "{} profiles listed", out.size());
     return out;
 }
 
@@ -145,6 +153,7 @@ bool save(const Profile& p, std::string* error)
     const std::string name = sanitize_name(p.name);
     std::string stem = file_stem(name);
     if (name.empty() || stem.empty()) {
+        klog::warn("profiles", "profile not saved: empty name");
         if (error) *error = "Empty name";
         return false;
     }
@@ -169,16 +178,26 @@ bool save(const Profile& p, std::string* error)
         else j["days"].push_back(d);
     }
     g_cache_valid = false;
-    if (!paths::atomic_write(path_of(stem), j.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n", error))
+    if (!paths::atomic_write(path_of(stem), j.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n", error)) {
+        klog::error("profiles", "profile {} not written{}", stem, error ? ": " + *error : std::string());
         return false;
-    if (!p.file.empty() && !same_file) std::remove(path_of(p.file).c_str());   // renamed
+    }
+    if (!p.file.empty() && !same_file) {
+        std::remove(path_of(p.file).c_str());   // renamed
+        klog::info("profiles", "profile renamed: {} -> {}", p.file, stem);
+    } else {
+        klog::info("profiles", "profile saved: {}", stem);
+    }
     return true;
 }
 
 bool remove(const std::string& file)
 {
     g_cache_valid = false;
-    return !file.empty() && !file.contains('/') && std::remove(path_of(file).c_str()) == 0;
+    const bool ok = !file.empty() && !file.contains('/') && std::remove(path_of(file).c_str()) == 0;
+    if (ok) klog::info("profiles", "profile removed: {}", file);
+    else klog::warn("profiles", "profile {} not removed", file);
+    return ok;
 }
 
 bool find_same_file(const std::string& name, const std::string& except_file, Profile* out)
