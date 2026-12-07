@@ -34,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: |
             .github/release-notes
             resources/img/emoji
@@ -55,6 +56,8 @@ jobs:
           # GitHub takes either as the JWT's issuer); "app-id" is deprecated.
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          # Only to edit the release's discussion (tools/release_page.sh).
+          permission-discussions: write
       - name: Release page
         env:
           GH_TOKEN: ${{ github.token }}

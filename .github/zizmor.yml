@@ -1,0 +1,24 @@
+# Read by tools/lint_workflows.sh (workflows-lint.yml). Each ignore says why.
+rules:
+  dangerous-triggers:
+    ignore:
+      # Publishes web.yml's `site` artifact: checks out nothing and runs nothing
+      # of a pull request; each job tests the run's event, branch and repository.
+      - pages.yml
+  github-app:
+    ignore:
+      # The release token keeps the app's whole installation grant: release-please
+      # needs contents, pull requests, issues (the PR's label) and the tag ruleset
+      # bypass, and a permission-* list that misses one stops a release. To narrow
+      # at a release, with the first run watched.
+      - release-please.yml
+  adhoc-packages:
+    ignore:
+      # The simulator's browser test installs Playwright at the version pinned in
+      # the job (PLAYWRIGHT_VERSION), without a package.json to lock it.
+      - web.yml
+  self-repository:
+    ignore:
+      # `uses: ./.github/workflows/build.yml` is the release's asset build; the
+      # `$/` form is not worth a change on the release path.
+      - release-please.yml

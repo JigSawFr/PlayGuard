@@ -1,0 +1,52 @@
+name: workflows-lint
+
+# zizmor audits the workflows themselves: a checkout that keeps the token in
+# .git/config, a `${{ }}` that can inject into a script, a job with more
+# permissions than it needs, an action not pinned to a commit. Runs only when
+# a workflow (or the lint) changes, and weekly: the online audits know new
+# advisories about the actions pinned here. tools/lint_workflows.sh runs the
+# same thing by hand.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/**
+      - .github/zizmor.yml
+      - tools/lint_workflows.sh
+      - tools/zizmor-requirements.txt
+  push:
+    branches: [ main ]
+    paths:
+      - .github/workflows/**
+      - .github/zizmor.yml
+      - tools/lint_workflows.sh
+      - tools/zizmor-requirements.txt
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflows-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            tools/lint_workflows.sh
+            tools/zizmor-requirements.txt
+          sparse-checkout-cone-mode: false
+      - name: zizmor
+        env:
+          # The online audits (advisories, impostor commits) read the public
+          # API: the job's own read-only token is enough.
+          GH_TOKEN: ${{ github.token }}
+        run: tools/lint_workflows.sh

@@ -29,6 +29,9 @@ jobs:
       # app is on the tag ruleset's bypass list (GITHUB_TOKEN cannot create
       # the vX.Y.Z tag), and its pushes to the release PR trigger the other
       # workflows, so the required checks report on it.
+      # This token keeps the app's whole installation grant on purpose
+      # (.github/zizmor.yml): listing what release-please needs by permission-*
+      # inputs risks a missing one stopping a release.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         with:
