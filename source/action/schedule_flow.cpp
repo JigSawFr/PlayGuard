@@ -17,6 +17,7 @@
 #include "app.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 #include "util/number.hpp"
 #include "util/profiles.hpp"
 
@@ -95,7 +96,11 @@ void apply(std::function<void()> after)
         return;
     }
     auto& c = config::get();
-    c.schedule_prev.assign(live.day_min, live.day_min + 7);
+    // Kept from a first attempt (a write that failed halfway, a restart): what
+    // is read now may already be the profile's, not the limits to put back.
+    const std::vector<int> before = c.schedule_prev;
+    c.schedule_prev = schedule_logic::prev_to_keep(c.schedule_prev, live.day_min, p.days);
+    klog::debug("schedule", "limits to put back {}", c.schedule_prev == before ? "kept from the first attempt" : "saved from the console");
     // Already the profile's limits: in force with nothing to write.
     if (std::equal(p.days.begin(), p.days.end(), live.day_min)) {
         c.schedule_applied = true;

@@ -183,6 +183,17 @@ static void test_sources_and_clock()
     in.ledger = { { "2026-12-02", 3 * 3600 } };
     p = plan(in);
     CHECK(p.clock_back && p.week_start == "2026-11-30" && p.played_week_s == 3 * 3600);
+    // A date far in the future (a clock that was wrong once) does not hold
+    // the week there: today counts from today.
+    in = base("2026-12-02");
+    in.ledger = { { "2026-12-01", 600 }, { "2099-01-01", 7200 } };
+    p = plan(in);
+    CHECK(!p.clock_back && p.week_start == "2026-11-30" && p.played_before_s == 600);
+    // Not more than a week ahead: still a clock set back, kept.
+    in = base("2026-12-02");
+    in.ledger = { { "2026-12-09", 600 } };
+    p = plan(in);
+    CHECK(p.clock_back && p.week_start == "2026-12-07");
     // No date at all but a ledger: counted from its newest date.
     in = base("");
     in.ledger = { { "2026-12-01", 600 } };

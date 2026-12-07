@@ -1,6 +1,8 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "action/sync_flow.hpp"
 
+#include "action/agent_finals_logic.hpp"
+
 #include <algorithm>
 #include <atomic>
 #include <format>
@@ -388,6 +390,7 @@ int s_agent_fg = -1;            // what the agent was last told (-1: nothing yet
 Clock::time_point s_agent_state_at{}, s_last_probe{}, s_integration_read{};
 bool s_hold = false;            // an update of the agent runs
 std::string s_agent_activity;
+constexpr size_t AGENT_FINALS_KEEP = 40;
 std::deque<std::pair<std::string, std::string>> s_agent_finals;   // date, document: waiting for room
 
 void wake(Shared& sh)
@@ -435,10 +438,23 @@ bool agent_ok(Result rc, const char* what)
 void agent_flush_finals()
 {
     while (s_agent && !s_agent_finals.empty()) {
-        const Result rc = agent_client::push_final(s_agent_finals.front().first, s_agent_finals.front().second);
-        if (rc == AGENT_RC_FULL) return;
-        if (!agent_ok(rc, "final") && !s_agent) return;   // gone (the list went with it)
-        s_agent_finals.pop_front();                       // sent, or refused (too large): dropped
+        const std::string date = s_agent_finals.front().first;
+        const Result rc = agent_client::push_final(date, s_agent_finals.front().second);
+        if (rc == AGENT_RC_FULL) {
+            klog::verbose("ipc", "final {}: the agent has no room yet", date);
+            return;
+        }
+        const bool ok = agent_ok(rc, "final");
+        if (!s_agent) return;   // gone (the list went with it)
+        const agent_finals_logic::Next next = agent_finals_logic::after_push(rc);
+        if (next == agent_finals_logic::Next::Wait) {
+            // A call that failed: the finished day is kept, tried again at the next tick.
+            klog::debug("ipc", "final {} not sent (0x{:08X}): kept for the next try", date, (unsigned)rc);
+            return;
+        }
+        if (!ok) aurore::Logger::warning("sync: final {} refused by the agent (0x{:08X}): dropped", date, (unsigned)rc);
+        else klog::debug("ipc", "final {} sent to the agent", date);
+        s_agent_finals.pop_front();   // sent, or refused for good (too large): dropped
     }
 }
 
@@ -451,6 +467,11 @@ void post_publish(const std::string& sub, const std::string& payload, bool retai
         else if (sub == "games") agent_ok(agent_client::push(AgentCmd_PushGames, payload), "games");
         else if (sub.starts_with("activity/")) {
             s_agent_finals.push_back({ sub.substr(9), payload });
+            // A day kept after a failed call waits for the next tick: not for ever.
+            while (s_agent_finals.size() > AGENT_FINALS_KEEP) {
+                aurore::Logger::warning("sync: final {} dropped, {} days waiting for the agent", s_agent_finals.front().first, s_agent_finals.size());
+                s_agent_finals.pop_front();
+            }
             agent_flush_finals();
         }
         // A report: the agent writes and publishes its own.

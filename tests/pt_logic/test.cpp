@@ -652,6 +652,31 @@ static void test_extra_today()
     CHECK(!pt_logic::alarm_off(pt));
 }
 
+static void test_stale_extra()
+{
+    pt_logic::ExtraRecord rec;
+    rec.weekday = 3;
+    rec.date    = "2026-10-07";
+    rec.base    = 120;
+    rec.value   = 150;
+    PtState pt = counting();
+    pt.day_min[3] = 150;
+    // The day is over and its limit still raised: put back with the next write.
+    pt_logic::StaleExtra s = pt_logic::stale_extra(rec, "2026-10-08", pt);
+    CHECK(s.fold && s.weekday == 3 && s.base == 120);
+    // The same day: that is today's own record, nothing stale.
+    CHECK(!pt_logic::stale_extra(rec, "2026-10-07", pt).fold);
+    // The limit changed since, or nothing recorded, or the console not read: nothing to put back.
+    pt.day_min[3] = 180;
+    CHECK(!pt_logic::stale_extra(rec, "2026-10-08", pt).fold);
+    pt.day_min[3] = 150;
+    rec.weekday = -1;
+    CHECK(!pt_logic::stale_extra(rec, "2026-10-08", pt).fold);
+    rec.weekday = 3;
+    pt.valid = false;
+    CHECK(!pt_logic::stale_extra(rec, "2026-10-08", pt).fold);
+}
+
 static void test_next_stop()
 {
     using pt_logic::NextStop;
@@ -751,6 +776,7 @@ static void test_held_step()
 
 int main()
 {
+    test_stale_extra();
     test_gate();
     test_played();
     test_suspend_warning();

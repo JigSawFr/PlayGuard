@@ -29,6 +29,7 @@
 #include "core/sim_env.h"
 #include "tab/clock_tab.hpp"
 #include "ui/play_ui.hpp"
+#include "util/klog.hpp"
 #include "util/activity_summary.hpp"
 #include "util/backup.hpp"
 #include "util/config.hpp"
@@ -605,9 +606,12 @@ void note_pin_strength(const PctlStatus& s)
     static int checked_len = -1;
     if (!s.pin_length_ok) return;
     if ((int)s.pin_length == checked_len) return;
-    checked_len = (int)s.pin_length;
     bool weak = false;
     const bool known = s.pin_length > 0 && R_SUCCEEDED(pctl_pin_weak(&weak));
+    // Marked checked only once the console has answered: a failed read is tried
+    // again at the next scan, not taken for a PIN that is fine.
+    if (s.pin_length == 0 || known) checked_len = (int)s.pin_length;
+    else klog::debug("notices", "PIN strength not read: tried again at the next scan");
     // A PIN harder to guess, or none: fixed, told again if a weak one comes back.
     // Ignored, it stays ignored for a PIN of the same length (`print`, never the PIN).
     toggle_or_resolve(known || s.pin_length == 0, known && weak, "pin_weak", Level::Action, "playguard/notices/pin_weak"_i18n,

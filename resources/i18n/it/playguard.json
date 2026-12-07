@@ -807,6 +807,11 @@
                 "cause": "Il gioco è sulla scheda SD, che la console al momento non riesce a leggere.",
                 "fix": "Spegni la console, estrai e reinserisci la scheda SD, poi controllala su un computer. Niente da rimuovere: i file sono ancora sulla scheda."
             },
+            "unknown": {
+                "short": "Controllo incompleto",
+                "cause": "La console ha rifiutato una domanda di PlayGuard su questo gioco, quindi il suo stato è sconosciuto. Non significa che manchi qualcosa.",
+                "fix": "Ricontrolla fra un momento. Non viene rimosso nulla in base a questo: il gioco resta com'è."
+            },
             "no_base": {
                 "short": "Gioco mancante («!»)",
                 "cause": "È installato solo un aggiornamento o un contenuto aggiuntivo di questo gioco, non il gioco stesso.",

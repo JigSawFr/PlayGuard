@@ -807,6 +807,11 @@
                 "cause": "The game is on the SD card, which the console cannot read right now.",
                 "fix": "Turn the console off, take the SD card out and put it back, then check it for errors on a computer. Nothing to remove: the files are still on the card."
             },
+            "unknown": {
+                "short": "Check incomplete",
+                "cause": "The console refused a question PlayGuard asked about this game, so its state is unknown. This does not mean anything is missing.",
+                "fix": "Check again in a moment. Nothing is removed on this basis: the game stays as it is."
+            },
             "no_base": {
                 "short": "Game missing (\"!\")",
                 "cause": "Only an update or an add-on of this game is installed, not the game itself.",

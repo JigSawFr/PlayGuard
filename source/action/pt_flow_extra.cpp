@@ -126,7 +126,7 @@ static void add_extra(int wd, const std::string& date, uint16_t base, uint16_t e
     const std::string body = aurore::getStr("playguard/dashboard/extra_body_auto", ui::fmt_limit(extra),
                                           ui::day_name_in_text(wd), ui::fmt_limit(base), ui::fmt_limit(value),
                                           ui::fmt_limit(original));
-    confirm_write(body, "playguard/dashboard/extra_confirm"_i18n, [refresh, wd, date, base, value, original](bool did_unlock) {
+    confirm_write(body, "playguard/dashboard/extra_confirm"_i18n, [refresh, wd, date, base, extra, value, original](bool did_unlock) {
         PtState now;
         pctl_play_timer_query(&now);
         if (!now.valid || now.day_min[wd] != base) {   // changed meanwhile: write nothing
@@ -135,9 +135,22 @@ static void add_extra(int wd, const std::string& date, uint16_t base, uint16_t e
         }
         uint16_t days[7];
         for (int i = 0; i < 7; i++) days[i] = now.day_min[i];
-        days[wd] = value;
         const pt_logic::ExtraRecord prev = extra_record();
-        if (!save_extra_record(wd, date, original, value)) {
+        // An earlier day's extra time still in force goes back with this write:
+        // the record is about to be replaced by today's.
+        uint16_t write_value = value, write_original = original;
+        const pt_logic::StaleExtra stale = pt_logic::stale_extra(prev, date, now);
+        if (stale.fold) {
+            aurore::Logger::info("play timer: extra time of {} put back with today's ({} min on weekday {})", prev.date, (int)stale.base, stale.weekday);
+            days[stale.weekday] = stale.base;
+            if (stale.weekday == wd) {   // the same weekday, a week or more later: counts from the limit put back
+                const pt_logic::ExtraPlan fresh = pt_logic::plan_extra(stale.base, extra, false, 0);
+                write_value = fresh.value;
+                write_original = fresh.original;
+            }
+        }
+        days[wd] = write_value;
+        if (!save_extra_record(wd, date, write_original, write_value)) {
             finish_write(NXM_RC_NOT_SAVED, did_unlock, "", "playguard/play_timer/write_err"_i18n, refresh);
             return;
         }
@@ -314,9 +327,17 @@ static void stop_at(const PtState& pt, int wd, const std::string& date, uint16_t
         }
         uint16_t days[7];
         for (int i = 0; i < 7; i++) days[i] = now.day_min[i];
-        days[wd] = value;
         const pt_logic::ExtraRecord prev = extra_record();
-        if (!save_extra_record(wd, date, original, value)) {
+        // As for extra time: an earlier day's limit still raised goes back with this write.
+        uint16_t write_original = original;
+        const pt_logic::StaleExtra stale = pt_logic::stale_extra(prev, date, now);
+        if (stale.fold) {
+            aurore::Logger::info("play timer: extra time of {} put back with today's stop ({} min on weekday {})", prev.date, (int)stale.base, stale.weekday);
+            days[stale.weekday] = stale.base;
+            if (stale.weekday == wd) write_original = stale.base;
+        }
+        days[wd] = value;
+        if (!save_extra_record(wd, date, write_original, value)) {
             finish_write(NXM_RC_NOT_SAVED, did_unlock, "", "playguard/play_timer/write_err"_i18n, refresh);
             return;
         }

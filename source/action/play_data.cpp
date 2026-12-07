@@ -87,6 +87,7 @@ Entry& entry(const Key& key)
     u64 now = 0;
     time_local_now(&now, nullptr);
     if (now) play_cache::shift_days(*data, days_between(data->now, now));
+    klog::debug("play", "cache of {} read from the SD card, {} games", key.empty() ? "every account" : "one account", (size_t)data->count);
     e.stats   = data;
     e.read_at = std::chrono::steady_clock::time_point::min();
     return e;
@@ -165,7 +166,24 @@ Key key_of(const PlayAccount* account)
 
 std::shared_ptr<const PlayStats> latest(const Key& key)
 {
-    return entry(key).stats;
+    Entry& e = entry(key);
+    // A read kept past midnight: its "today" is yesterday. Moved to today
+    // here, in the one place every screen and the sync read it from (a copy:
+    // whoever holds the older read keeps it).
+    if (e.stats && e.stats->windows_ok) {
+        u64 now = 0;
+        if (time_local_now(&now, nullptr) && now) {
+            const int days = days_between(e.stats->now, now);
+            if (days > 0) {
+                auto moved = std::make_shared<PlayStats>(*e.stats);
+                if (play_cache::advance(*moved, days, now)) {
+                    klog::debug("play", "midnight passed: the read moved {} day(s) to today", days);
+                    e.stats = moved;
+                }
+            }
+        }
+    }
+    return e.stats;
 }
 
 std::shared_ptr<const activity_history::History> history(const Key& key)
@@ -303,16 +321,21 @@ std::string game_name(const GameStat& g)
 
 const std::vector<PlayAccount>& accounts()
 {
+    // Kept only once the console has answered: a failed read is asked again
+    // by the next call, not frozen as "no account" until the app restarts.
     static bool read = false;
     static std::vector<PlayAccount> list;
-    if (!read) {
-        read = true;
-        PlayAccount buf[PLAYSTATS_MAX_ACCOUNTS];
-        Result rc = 0;
-        const size_t n = playstats_accounts(buf, PLAYSTATS_MAX_ACCOUNTS, &rc);
-        list.assign(buf, buf + n);
-        if (R_FAILED(rc)) aurore::Logger::info("play_data: accounts not listed (0x{:08X})", (unsigned)rc);
+    if (read) return list;
+    PlayAccount buf[PLAYSTATS_MAX_ACCOUNTS];
+    Result rc = 0;
+    const size_t n = playstats_accounts(buf, PLAYSTATS_MAX_ACCOUNTS, &rc);
+    if (R_FAILED(rc)) {
+        aurore::Logger::error("play_data: accounts not listed (0x{:08X}), will be asked again", (unsigned)rc);
+        return list;
     }
+    list.assign(buf, buf + n);
+    read = true;
+    aurore::Logger::debug("play_data: {} account(s) listed", n);
     return list;
 }
 

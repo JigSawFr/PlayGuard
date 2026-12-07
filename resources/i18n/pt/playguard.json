@@ -807,6 +807,11 @@
                 "cause": "O jogo está no cartão SD, que a consola não consegue ler neste momento.",
                 "fix": "Desligue a consola, retire e volte a inserir o cartão SD, e depois verifique-o num computador. Nada a remover: os ficheiros continuam no cartão."
             },
+            "unknown": {
+                "short": "Verificação incompleta",
+                "cause": "A consola recusou uma pergunta do PlayGuard sobre este jogo, por isso o seu estado é desconhecido. Isto não significa que falte alguma coisa.",
+                "fix": "Verifique novamente daqui a pouco. Nada é removido com base nisto: o jogo fica como está."
+            },
             "no_base": {
                 "short": "Falta o jogo («!»)",
                 "cause": "Só está instalada uma atualização ou um conteúdo adicional deste jogo, não o jogo em si.",

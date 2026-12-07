@@ -11,7 +11,7 @@ namespace game_cache
 namespace
 {
 constexpr char MAGIC[4] = { 'P', 'G', 'G', 'C' };
-constexpr uint32_t VERSION = 3;   // 2: what the integrity check found; 3: name language and program keys
+constexpr uint32_t VERSION = 4;   // 2: what the integrity check found; 3: name language and program keys; 4: a failed check
 constexpr uint32_t MAX_GAMES = GAMECHECK_MAX;
 
 struct Header
@@ -82,7 +82,7 @@ bool decode(const std::string& bytes, Cache* out)
         if (g.content_count > GAMECHECK_MAX_CONTENTS) g.content_count = GAMECHECK_MAX_CONTENTS;
         if (g.rights_count > GAMECHECK_MAX_RIGHTS) g.rights_count = GAMECHECK_MAX_RIGHTS;
         for (bool* b : { &g.control_ok, &g.has_base, &g.has_patch, &g.card_only, &g.storage_unavailable,
-                         &g.meta_missing, &g.files_missing, &g.needs_ticket, &g.ticket_missing, &g.view_ok,
+                         &g.meta_missing, &g.files_missing, &g.check_failed, &g.needs_ticket, &g.ticket_missing, &g.view_ok,
                          &g.launch_checked })
             fix_bool(*b);
     }
@@ -104,7 +104,7 @@ std::vector<GameRecord> to_check(Cache* cache, const std::vector<GameRecord>& re
     std::vector<GameRecord> check;
     for (const GameRecord& r : records) {
         auto it = known.find(r.app_id);
-        const bool changed = it == known.end() || it->second.record_updated != r.updated || it->second.record_event != r.event;
+        const bool changed = it == known.end() || it->second.check_failed || it->second.record_updated != r.updated || it->second.record_event != r.event;
         if (all || changed) check.push_back(r);
         // Kept meanwhile, so the list does not empty while it is checked.
         if (it != known.end()) kept.push_back(it->second);

@@ -53,6 +53,8 @@ static bool launch_version_stale(const GameFacts *g)
 
 GameIssue gamecheck_classify(const GameFacts *g, u32 current_hos)
 {
+    // The list of contents itself failed: "nothing installed" is not known.
+    if (g->check_failed && (g->meta_count == 0 || !g->has_base)) return GC_UNKNOWN;
     if (g->meta_count == 0) return GC_ARCHIVED;
     if (g->card_only) return GC_OK;   // the card is not inserted, or reads fine
     if (g->storage_unavailable) return GC_STORAGE_UNAVAILABLE;
@@ -69,12 +71,16 @@ GameIssue gamecheck_classify(const GameFacts *g, u32 current_hos)
     if (launch_version_stale(g)) return GC_LAUNCH_VERSION;
     if (R_FAILED(g->launch_rc)) return GC_LAUNCH_REFUSED;
     if (!g->control_ok) return GC_NO_CONTROL;
+    // Last: a problem found is shown over a check that could not finish.
+    if (g->check_failed) return GC_UNKNOWN;
     return GC_OK;
 }
 
 u32 gamecheck_actions(const GameFacts *g, GameIssue issue)
 {
     if (issue == GC_OK || issue == GC_STORAGE_UNAVAILABLE || issue >= GC_ISSUE_COUNT) return 0;
+    // Nothing is known of it: a check again, never a removal.
+    if (issue == GC_UNKNOWN) return g->has_base ? GA_VERIFY : 0;
     u32 actions = GA_REMOVE;
     if (g->has_base) {   // without the game, removing it all is the cleaning
         for (u32 i = 0; i < g->content_count; i++) {
@@ -132,13 +138,13 @@ GameCategory gamecheck_category(const GameFacts *g, GameIssue issue, u32 current
     const u32 fix = gamecheck_recommended(g, issue, current_hos);
     if (fix & GA_VERIFY) return GC_CAT_VERIFY;
     if (fix & (GA_RESET_LAUNCH | GA_REMOVE_UPDATE)) return GC_CAT_FIX;
-    if (issue == GC_STORAGE_UNAVAILABLE || issue == GC_KEY_TOO_NEW || issue == GC_FIRMWARE_TOO_OLD) return GC_CAT_SYSTEM;
+    if (issue == GC_STORAGE_UNAVAILABLE || issue == GC_UNKNOWN || issue == GC_KEY_TOO_NEW || issue == GC_FIRMWARE_TOO_OLD) return GC_CAT_SYSTEM;
     return GC_CAT_REINSTALL;
 }
 
 bool gamecheck_prior_usable(const GameFacts *prior, const GameRecord *record)
 {
-    return prior && record && prior->app_id && prior->app_id == record->app_id &&
+    return prior && record && prior->app_id && !prior->check_failed && prior->app_id == record->app_id &&
            prior->record_updated == record->updated && prior->record_event == record->event;
 }
 

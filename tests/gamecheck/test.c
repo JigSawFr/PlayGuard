@@ -17,7 +17,7 @@
 // ------------------------------------------------------------ the console
 
 #define MAX_GAMES   700
-#define MAX_METAS   24
+#define MAX_METAS   72
 #define MAX_TICKETS 16
 
 typedef struct {
@@ -61,10 +61,13 @@ static struct {
     u32 hos;
     Result ns_init_rc, list_rc, ncm_init_rc, es_rc, avm_init_rc, view_rc, delete_rc, verify_rc;
     bool sd_unopenable, avm_ignores_push, delete_leaves_record;
+    int push_fails;           // the next pushes of an entry that fail
+    Result meta_has_rc, info_rc, storage_has_rc, rights_rc, meta_list_rc;   // a call that fails: not an absence
     FsRightsId tickets[MAX_TICKETS];
     int ticket_count;
     int ns_open, ncm_open, db_open, cs_open, avm_open, es_open, am_open, async_open;
     int control_cache_reads, control_storage_reads;
+    int push_attempts;
     int ns_inits, commits, pushes, record_deletes, avm_pushes, rights_reads, view_calls, avm_reads, list_reads, required_reads;
     u64 deleted;
     RecordMetaWire pushed[MAX_METAS];
@@ -254,6 +257,7 @@ Result nsListApplicationContentMetaStatus(u64 id, s32 index, NsApplicationConten
 {
     REQUIRE(C.ns_open == 1);
     C.list_reads++;
+    if (C.meta_list_rc) return C.meta_list_rc;
     const FakeGame *g = find(id);
     if (!g) return 0x2345;
     s32 n = 0, seen = 0;
@@ -418,6 +422,11 @@ Result mock_dispatch(Service *srv, u32 command, void *out, size_t out_size, cons
         memcpy(&id, bytes + 8, sizeof(id));
         FakeGame *g = find(id);
         REQUIRE(g && !g->record);   // deleted first
+        if (C.push_fails > 0) {
+            C.push_fails--;
+            C.push_attempts++;
+            return 0x7A1;
+        }
         g->record = true;
         C.pushes++;
         C.pushed_count = (int)(p.buffers[0].size / sizeof(RecordMetaWire));
@@ -487,6 +496,7 @@ void ncmContentStorageClose(NcmContentStorage *cs)
 Result ncmContentMetaDatabaseHas(NcmContentMetaDatabase *db, bool *out, const NcmContentMetaKey *key)
 {
     REQUIRE(db->open);
+    if (C.meta_has_rc) return C.meta_has_rc;
     const FakeMeta *m = meta_of(db->storage, key);
     *out = m && m->registered;
     return 0;
@@ -506,6 +516,7 @@ Result ncmContentMetaDatabaseListContentInfo(NcmContentMetaDatabase *db, s32 *wr
                                              const NcmContentMetaKey *key, s32 start)
 {
     REQUIRE(db->open);
+    if (C.info_rc) return C.info_rc;
     FakeMeta *m = meta_of(db->storage, key);
     if (!m || !m->registered) return 0x5678;
     s32 n = 0;
@@ -521,6 +532,7 @@ Result ncmContentMetaDatabaseListContentInfo(NcmContentMetaDatabase *db, s32 *wr
 Result ncmContentStorageHas(NcmContentStorage *cs, bool *out, const NcmContentId *id)
 {
     REQUIRE(cs->open);
+    if (C.storage_has_rc) return C.storage_has_rc;
     int file;
     const FakeMeta *m = meta_of_content(id, &file);
     *out = file < m->files_present && file >= m->files_deleted;
@@ -531,6 +543,7 @@ Result ncmContentStorageGetRightsIdFromContentId(NcmContentStorage *cs, NcmRight
                                                  FsContentAttributes attr)
 {
     REQUIRE(cs->open && attr == FsContentAttributes_All);
+    if (C.rights_rc) return C.rights_rc;
     int file;
     const FakeMeta *m = meta_of_content(id, &file);
     REQUIRE(file == 0);   // only the program's file is opened
@@ -1088,6 +1101,61 @@ static void test_sd_card_unreadable(void)
     CHECK(issue_of(0x0100000000020000ULL) == GC_OK);
 }
 
+// A call the console fails is not an absence: nothing missing is reported for
+// it, the game is "unknown" and removing it is never recommended.
+static void test_failed_calls_are_not_absences(void)
+{
+    struct { Result *rc; } cases[] = { { &C.meta_has_rc }, { &C.info_rc }, { &C.storage_has_rc }, { &C.rights_rc } };
+    for (size_t k = 0; k < sizeof cases / sizeof cases[0]; k++) {
+        reset();
+        FakeGame *g = add_game(0x0100000000010000ULL, "Fine");
+        add_meta(g, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
+        *cases[k].rc = 0x9A0 + (Result)k;
+        scan();
+        const GameFacts *f = facts(0x0100000000010000ULL);
+        CHECK(f->check_failed);
+        CHECK(!f->meta_missing && !f->files_missing);
+        CHECK(issue_of(0x0100000000010000ULL) == GC_UNKNOWN);
+        CHECK((gamecheck_actions(f, GC_UNKNOWN) & GA_REMOVE) == 0);
+        CHECK(gamecheck_recommended(f, GC_UNKNOWN, CURRENT) == 0);
+        CHECK(gamecheck_category(f, GC_UNKNOWN, CURRENT) == GC_CAT_SYSTEM);
+        // The failure over, the next scan is clean (nothing kept from it).
+        *cases[k].rc = 0;
+        scan();
+        CHECK(!facts(0x0100000000010000ULL)->check_failed && issue_of(0x0100000000010000ULL) == GC_OK);
+    }
+    // The contents of the game cannot be listed.
+    reset();
+    FakeGame *g = add_game(0x0100000000010000ULL, "Fine");
+    add_meta(g, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
+    C.meta_list_rc = 0x9B0;
+    scan();
+    CHECK(facts(0x0100000000010000ULL)->check_failed);
+    CHECK(issue_of(0x0100000000010000ULL) == GC_UNKNOWN);
+    CHECK(gamecheck_recommended(facts(0x0100000000010000ULL), GC_UNKNOWN, CURRENT) == 0);
+    // A real problem found stays what is shown: unknown comes last.
+    reset();
+    g = add_game(0x0100000000010000ULL, "Broken");
+    FakeMeta *m = add_meta(g, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
+    m->files_present = 0;
+    C.rights_rc = 0x9A0;
+    scan();
+    CHECK(issue_of(0x0100000000010000ULL) == GC_FILES_MISSING);
+    // A check that failed is never carried over by the cache as an answer.
+    reset();
+    g = add_game(0x0100000000010000ULL, "Fine");
+    add_meta(g, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
+    C.meta_has_rc = 0x9A0;
+    scan();
+    GameFacts first[1], again[1];
+    first[0] = *facts(0x0100000000010000ULL);
+    C.meta_has_rc = 0;
+    C.list_reads = 0;
+    CHECK(gamecheck_check_reusing(R_records, R.count, first, again, NULL, NULL) == 1);
+    CHECK(!again[0].check_failed);
+    all_closed();
+}
+
 static void test_without_services(void)
 {
     // No ncm: only what ns says, nothing reported missing for want of it.
@@ -1385,6 +1453,41 @@ static void test_remove_content(void)
     CHECK(C.record_deletes == 1 && C.pushes == 0 && !g->record);
     all_closed();
 
+    // An entry holding as many contents as the list can show may hold more:
+    // refused before anything is deleted.
+    reset();
+    g = add_game(0x0100000000030000ULL, "Many add-ons");
+    add_meta(g, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
+    patch = add_meta(g, NcmContentMetaType_Patch, NcmStorageId_SdCard, 0x10000);
+    for (int i = 0; i < 62; i++) add_meta(g, NcmContentMetaType_AddOnContent, NcmStorageId_SdCard, 0x10000);
+    c = content_of(patch);
+    CHECK(gamecheck_remove_content(g->id, &c) == NXM_RC_STATE_UNKNOWN);
+    CHECK(patch->files_deleted == 0 && patch->installed && C.record_deletes == 0 && C.commits == 0 && g->record);
+    all_closed();
+    // One fewer fits: removed, and every other content is put back.
+    g->meta_count--;
+    CHECK(gamecheck_remove_content(g->id, &c) == 0);
+    CHECK(C.pushes == 1 && C.pushed_count == 62 && g->record);
+    all_closed();
+
+    // The entry could not be put back at once: tried again, then reported.
+    reset();
+    g = add_game(0x0100000000010000ULL, "A");
+    add_meta(g, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
+    patch = add_meta(g, NcmContentMetaType_Patch, NcmStorageId_SdCard, 0x10000);
+    c = content_of(patch);
+    C.push_fails = 2;
+    CHECK(gamecheck_remove_content(g->id, &c) == 0 && C.push_attempts == 2 && C.pushes == 1 && g->record);
+    all_closed();
+    reset();
+    g = add_game(0x0100000000010000ULL, "A");
+    add_meta(g, NcmContentMetaType_Application, NcmStorageId_SdCard, 0);
+    patch = add_meta(g, NcmContentMetaType_Patch, NcmStorageId_SdCard, 0x10000);
+    c = content_of(patch);
+    C.push_fails = 100;
+    CHECK(gamecheck_remove_content(g->id, &c) == 0x7A1 && C.push_attempts == 4 && C.pushes == 0);
+    all_closed();
+
     // Not in the entry: nothing deleted.
     reset();
     g = add_game(0x0100000000010000ULL, "A");
@@ -1475,6 +1578,7 @@ static void test_verify(void)
     s_cancel_after = 2;
     CHECK(gamecheck_verify(g->id, on_progress, &s_progress_calls, &corrupt, &found) == NXM_RC_CANCELLED && !corrupt);
     CHECK(s_progress_calls == 2 && C.verify_cancels == 1);
+    CHECK(C.verify_waits == 4);   // the cancelled job is waited for to its end before its buffer goes
     all_closed();
     s_cancel_after = 0;
 
@@ -1537,6 +1641,7 @@ int main(void)
     test_reuse();
     test_names();
     test_sd_card_unreadable();
+    test_failed_calls_are_not_absences();
     test_without_services();
     test_list_failures();
     test_categories();

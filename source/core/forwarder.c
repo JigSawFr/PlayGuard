@@ -205,6 +205,30 @@ static Result write_contents(const FwdPackage *p)
     return rc;
 }
 
+// What write_contents left of a package that did not go through: its files
+// and its database entry (contents with no entry in the HOME menu are lost
+// space). Best effort, each step on its own: the failure being reported is
+// the install's, not this one's.
+static void discard_contents(const FwdPackage *p)
+{
+    NcmContentStorage cs;
+    if (R_SUCCEEDED(ncmOpenContentStorage(&cs, NcmStorageId_SdCard))) {
+        for (int i = 0; i < 3; i++) {
+            NcmContentId content_id;
+            memcpy(&content_id, p->contents[i].hash, sizeof(content_id));
+            ncmContentStorageDelete(&cs, &content_id);
+        }
+        ncmContentStorageClose(&cs);
+    }
+    NcmContentMetaDatabase db;
+    if (R_SUCCEEDED(ncmOpenContentMetaDatabase(&db, NcmStorageId_SdCard))) {
+        NcmContentMetaKey key;
+        memcpy(&key, p->meta_key, sizeof(key));
+        if (R_SUCCEEDED(ncmContentMetaDatabaseRemove(&db, &key))) ncmContentMetaDatabaseCommit(&db);
+        ncmContentMetaDatabaseClose(&db);
+    }
+}
+
 Result forwarder_install(const ForwarderSpec *spec, u64 *id)
 {
     *id = 0;
@@ -246,6 +270,9 @@ Result forwarder_install(const ForwarderSpec *spec, u64 *id)
         rc = ncmInitialize();
         if (R_SUCCEEDED(rc)) {
             rc = write_contents(&p);
+            // Halfway: the files already written have no entry to be found
+            // by (and the database entry may be there without them).
+            if (R_FAILED(rc)) discard_contents(&p);
             ncmExit();
         }
         if (R_SUCCEEDED(rc)) {
