@@ -29,6 +29,7 @@
 #include "ui/play_ui.hpp"
 #include "util/diagnostics.hpp"
 #include "util/forwarders.hpp"
+#include "util/klog.hpp"
 #include "util/paths.hpp"
 #include "util/rescue_page.hpp"
 #include "util/pctl_ops_c.hpp"
@@ -80,9 +81,15 @@ std::string hint_for(const std::string& dir)
         close(fd);
         unlink(probe.c_str());
     }
+    klog::debug("hbmenu", "write hint for {}: {} KiB free, probe file {}", dir, (unsigned long long)(room >> 10),
+                err ? std::string("failed (errno ") + std::to_string(err) + ")" : "written");
     switch (forwarders_logic::write_hint(err, room)) {
-        case forwarders_logic::WriteHint::Full: return "playguard/hbmenu/hint_full"_i18n;
-        case forwarders_logic::WriteHint::ReadOnly: return "playguard/hbmenu/hint_read_only"_i18n;
+        case forwarders_logic::WriteHint::Full:
+            klog::warn("hbmenu", "{}: the SD card is full", dir);
+            return "playguard/hbmenu/hint_full"_i18n;
+        case forwarders_logic::WriteHint::ReadOnly:
+            klog::warn("hbmenu", "{}: the SD card is read-only", dir);
+            return "playguard/hbmenu/hint_read_only"_i18n;
         default: return "";
     }
 }
@@ -98,9 +105,14 @@ forwarders_logic::LockCheck check(bool take_log)
 {
     if (take_log) tell_refusals(forwarder_flow::take_log());
     u32 pin_length = 0;
-    const bool pin = R_SUCCEEDED(pctl_lock_state(&pin_length, nullptr)) && pin_length > 0;
-    return forwarders_logic::lock_check(forwarder_flow::rows(), pin,
-                                        forwarders_logic::patches_state(ui::patch_report()));
+    const Result pin_rc = pctl_lock_state(&pin_length, nullptr);
+    const bool pin = R_SUCCEEDED(pin_rc) && pin_length > 0;
+    if (R_FAILED(pin_rc)) klog::warn("hbmenu", "PIN state unreadable: rc 0x{:X}", (unsigned)pin_rc);
+    const forwarders_logic::LockCheck c = forwarders_logic::lock_check(forwarder_flow::rows(), pin,
+                                                                       forwarders_logic::patches_state(ui::patch_report()));
+    klog::debug("hbmenu", "lock check: pin {}, patches {}, self {}, {} menu(s) ({} verified), {} open door(s), {} SD writer(s)",
+                c.pin, c.patches, c.self, c.menus.size(), c.verified.size(), c.open_doors.size(), c.sd_writers.size());
+    return c;
 }
 
 // The checks as a dialog's lines (the lock's confirmation, the check).
@@ -124,7 +136,10 @@ std::vector<ui::CheckLine> check_lines(const forwarders_logic::LockCheck& c, boo
     if (c.open_doors.empty()) out.push_back({ Check::Ok, "playguard/hbmenu/line_no_doors"_i18n });
     else out.push_back({ Check::Warn, aurore::getStr("playguard/hbmenu/open_doors", joined(c.open_doors)) });
     if (!c.sd_writers.empty()) out.push_back({ Check::Warn, aurore::getStr("playguard/hbmenu/sd_writers", joined(c.sd_writers)) });
-    if (ulaunch_present()) out.push_back({ Check::Warn, "playguard/hbmenu/ulaunch"_i18n });
+    if (ulaunch_present()) {
+        klog::debug("hbmenu", "uLaunch found: the lock does not reach it");
+        out.push_back({ Check::Warn, "playguard/hbmenu/ulaunch"_i18n });
+    }
     const std::string other = other_system();
     if (!other.empty()) out.push_back({ Check::Warn, other });
     return out;
@@ -179,6 +194,9 @@ State read_state(bool take_log)
     st.module_version = rescue::installed_version();
     st.gate = paths::file_exists(in_data(GATE_NRO_NAME)) ? "present" : "none";
     st.c = check(take_log);
+    klog::verbose("hbmenu", "state read: config {}, lock block {}, locked on {}, atmosphere {}, patches {}, module {} {}, gate {}",
+                  st.file ? "present" : "none", st.lock_block, st.locked_on.empty() ? "unknown" : st.locked_on,
+                  st.ams.empty() ? "unknown" : st.ams, st.patches, st.module, st.module_version, st.gate);
     return st;
 }
 
@@ -216,7 +234,10 @@ std::string module_text(const State& st)
 void show_check(std::function<void(bool)> done)
 {
     using ui::Check;
+    klog::debug("hbmenu", "check dialog opened");
     const State st = read_state(true);
+    if (!st.lock_block) klog::info("hbmenu", "check: the homebrew menu is not locked");
+    if (st.module == "outdated") klog::warn("hbmenu", "check: the rescue module is outdated ({})", st.module_version);
     const std::string unknown = "playguard/forwarders/unknown"_i18n;
     std::vector<ui::CheckLine> lines;
     // Not locked: said first, before what Atmosphère reads.
@@ -264,12 +285,14 @@ Summary summary()
     out.locked = locked();
     out.check = check();
     out.module = rescue::installed();
+    klog::verbose("hbmenu", "summary: locked {}, module {}", out.locked, out.module);
     return out;
 }
 
 std::string report()
 {
     // What is on the card as it is: the report may be built off the UI thread.
+    klog::debug("hbmenu", "report built");
     const State st = read_state(false);
     return std::format(
         "=== homebrew menu ===\n"

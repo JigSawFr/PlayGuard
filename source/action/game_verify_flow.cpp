@@ -7,6 +7,7 @@
 #include <aurore/cadran/ui/cadran_kit.hpp>
 
 #include "ui/play_ui.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -51,6 +52,7 @@ bool on_verify_progress(void* ctx, u64 current, u64 total)
 {
     auto* state = (std::shared_ptr<State>*)ctx;
     const std::shared_ptr<State> s = *state;
+    klog::verbose("verify", "progress {} of {} bytes", (unsigned long long)current, (unsigned long long)total);
     aurore::sync([s, current, total]() {
         if (s->open) show_progress(s.get(), current, total);
     });
@@ -62,9 +64,11 @@ std::shared_ptr<State> make_dialog(const std::vector<u64>& ids)
 {
     auto state = std::make_shared<State>();
     state->body = cadran::progress_body("playguard/games/verify_title"_i18n, "", "playguard/games/verify_note"_i18n);
+    klog::debug("verify", "dialog for {} game(s)", ids.size());
     if (ids.size() > 1) state->strip = cover_strip_above(state->body, ids);
     state->dialog = new aurore::Dialog(state->body.box);
     auto cancel = [state]() {
+        klog::info("verify", "cancelled by the user");
         state->cancel = true;
         state->open = false;   // the dialog closes itself
     };
@@ -74,6 +78,7 @@ std::shared_ptr<State> make_dialog(const std::vector<u64>& ids)
 
 void show_game(State* s, const std::vector<unsigned char>& icon, const std::string& name, size_t at, size_t total)
 {
+    klog::debug("verify", "game {} of {}: \"{}\"", at + 1, total, name);
     if (s->strip) {
         s->strip->set_done((u32)at);
         cover_strip_read(s->strip);
@@ -91,7 +96,13 @@ void show_game(State* s, const std::vector<unsigned char>& icon, const std::stri
 Result verify(const std::shared_ptr<State>& state, u64 app_id, bool* corrupt, Result* found)
 {
     auto ctx = state;
-    return gamecheck_verify(app_id, on_verify_progress, &ctx, corrupt, found);
+    klog::info("verify", "verifying {:016X}", (unsigned long long)app_id);
+    const Result rc = gamecheck_verify(app_id, on_verify_progress, &ctx, corrupt, found);
+    if (R_FAILED(rc)) klog::error("verify", "{:016X} not verified: rc 0x{:X}", (unsigned long long)app_id, (unsigned)rc);
+    else if (state->cancel.load()) klog::info("verify", "{:016X} stopped before the end", (unsigned long long)app_id);
+    else if (corrupt && *corrupt) klog::warn("verify", "{:016X} is damaged (first error 0x{:X})", (unsigned long long)app_id, found ? (unsigned)*found : 0u);
+    else klog::info("verify", "{:016X} is intact", (unsigned long long)app_id);
+    return rc;
 }
 
 void close(const std::shared_ptr<State>& state, std::function<void()> then)
