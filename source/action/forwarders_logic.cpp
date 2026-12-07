@@ -396,6 +396,62 @@ int icon_x_step(int x, int step)
     return std::clamp(step < 0 ? (x <= 0 ? 0 : quarter * 25) : quarter * 25, 0, 100);
 }
 
+namespace
+{
+
+bool has_ext(const std::string& name, const char* ext)
+{
+    const std::string e = ext;
+    return name.size() > e.size() && text::lower_ascii(name.substr(name.size() - e.size())) == e;
+}
+
+bool picture_name(const std::string& name)
+{
+    return has_ext(name, ".jpg") || has_ext(name, ".jpeg") || has_ext(name, ".png");
+}
+
+}   // namespace
+
+IconFiles usable_icon_files(const std::vector<IconFile>& files)
+{
+    IconFiles out;
+    std::vector<std::string> names;
+    for (const IconFile& f : files) {
+        if (f.name.empty() || f.name[0] == '.') continue;
+        if (!picture_name(f.name)) {
+            out.wrong_kind++;
+        } else if (f.size == 0) {
+            out.empty++;
+        } else if (f.size > ICON_FILE_MAX_BYTES) {
+            out.too_big++;
+        } else {
+            names.push_back(f.name);
+        }
+    }
+    std::sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) {
+        const std::string la = text::lower_ascii(a), lb = text::lower_ascii(b);
+        return la != lb ? la < lb : a < b;
+    });
+    if (names.size() > ICON_FILES_MAX) {
+        out.beyond = (int)(names.size() - ICON_FILES_MAX);
+        names.resize(ICON_FILES_MAX);
+    }
+    out.usable = std::move(names);
+    return out;
+}
+
+std::string icon_file_title(const std::string& path)
+{
+    const size_t slash = path.find_last_of('/');
+    std::string name = slash == std::string::npos ? path : path.substr(slash + 1);
+    for (const char* ext : { ".jpeg", ".jpg", ".png" })
+        if (has_ext(name, ext)) {
+            name.resize(name.size() - std::string(ext).size());
+            break;
+        }
+    return name;
+}
+
 WriteHint write_hint(int err, uint64_t free_bytes)
 {
     if (err == ENOSPC || free_bytes < 64 * 1024) return WriteHint::Full;

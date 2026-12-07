@@ -262,7 +262,7 @@
  "fwd_title": "Je homebrews, achter de pincode",
  "fwd_lead": "Een forwarder is een pictogram in het HOME-menu dat een homebrew (.nro) start als een spel. PlayGuard maakt ze, telt hun tijd en kan elk achter de pincode van de console zetten.",
  "fwd_what_h": "Wat het is",
- "fwd_what_p": "Een homebrew krijgt in het HOME-menu een eigen pictogram en naam, uit zijn .nro of uit het album, en start met één druk als een spel. De speeltijdtimer telt zijn tijd en hij staat in Activiteit.",
+ "fwd_what_p": "Een homebrew krijgt in het HOME-menu een eigen pictogram en naam, uit zijn .nro, uit het album of uit een afbeelding op de SD-kaart, en start met één druk als een spel. De speeltijdtimer telt zijn tijd en hij staat in Activiteit.",
  "fwd_why_h": "Waarom handig",
  "fwd_why_p": "Het homebrewmenu is een achterdeur: van daaruit start alles zonder pincode. Vergrendel het en een homebrew start alleen nog via zijn eigen pictogram, waar jij bepaalt wie het wanneer mag openen.",
  "fwd_how_h": "Hoe het werkt",

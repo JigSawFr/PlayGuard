@@ -675,6 +675,23 @@ static void test_guard()
     CHECK(icon_x_step(50, 1) == 75 && icon_x_step(75, 1) == 100 && icon_x_step(100, 1) == 100);
     CHECK(icon_x_step(30, -1) == 25 && icon_x_step(30, 1) == 50 && icon_x_step(-20, 1) == 25 && icon_x_step(300, -1) == 75);
 
+    // The icons folder: JPEG and PNG in any case, by name; the rest counted.
+    {
+        const IconFiles f = usable_icon_files({ { "zeta.png", 100 }, { "Alpha.JPG", 2000 }, { "beta.jpeg", 1 }, { "notes.txt", 10 },
+                                                { "pic.webp", 10 }, { "anim.gif", 10 }, { "big.png", ICON_FILE_MAX_BYTES + 1 },
+                                                { "empty.jpg", 0 }, { "._Alpha.JPG", 4096 }, { ".DS_Store", 6148 },
+                                                { "edge.png", ICON_FILE_MAX_BYTES }, { "png", 10 }, { ".png", 10 } });
+        CHECK(f.usable == std::vector<std::string>({ "Alpha.JPG", "beta.jpeg", "edge.png", "zeta.png" }));
+        CHECK(f.wrong_kind == 4 && f.too_big == 1 && f.empty == 1 && f.beyond == 0 && f.skipped() == 6);
+        std::vector<IconFile> many;
+        for (int i = 0; i < (int)ICON_FILES_MAX + 5; i++) many.push_back({ "icon" + std::to_string(100 + i) + ".png", 10 });
+        const IconFiles g = usable_icon_files(many);
+        CHECK(g.usable.size() == ICON_FILES_MAX && g.beyond == 5 && g.usable.front() == "icon100.png");
+        CHECK(usable_icon_files({}).usable.empty() && usable_icon_files({}).skipped() == 0);
+        CHECK(icon_file_title("sdmc:/config/playguard/icons/Holiday.PNG") == "Holiday");
+        CHECK(icon_file_title("a.b.jpeg") == "a.b" && icon_file_title("/x/noext") == "noext" && icon_file_title("/x/p.jpg.png") == "p.jpg");
+    }
+
     // Why a write failed.
     CHECK(write_hint(ENOSPC, 1u << 30) == WriteHint::Full);
     CHECK(write_hint(0, 1000) == WriteHint::Full);

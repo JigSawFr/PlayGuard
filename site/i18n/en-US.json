@@ -262,7 +262,7 @@
  "fwd_title": "Your homebrews, behind the PIN",
  "fwd_lead": "A forwarder is an icon on the HOME menu that starts a homebrew (.nro) like a game. PlayGuard makes them, counts their time, and can put each one behind the console’s PIN.",
  "fwd_what_h": "What it is",
- "fwd_what_p": "A homebrew gets an icon and a name of its own on the HOME menu, taken from its .nro or from the album, and starts in one press like a game. The play timer counts its time, and it shows in Activity.",
+ "fwd_what_p": "A homebrew gets an icon and a name of its own on the HOME menu, taken from its .nro, from the album or from a picture on the SD card, and starts in one press like a game. The play timer counts its time, and it shows in Activity.",
  "fwd_why_h": "Why it helps",
  "fwd_why_p": "The homebrew menu is a back door: from there anything starts without the PIN. Lock it, and a homebrew starts only from its own icon, where you decide who can open it and when.",
  "fwd_how_h": "How it works",

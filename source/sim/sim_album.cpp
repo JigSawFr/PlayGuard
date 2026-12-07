@@ -120,6 +120,27 @@ std::vector<unsigned char> picture(const Shot& s)
     return forwarder_icon::with_thumbnail(big, thumb);
 }
 
+// A made-up picture of `w` x `h` for the SD card's icons folder: a sky
+// gradient from `top` to `bottom`, a disc of `disc` and a dark ridge, drawn
+// off-centre so the square an icon keeps along it can be seen to move.
+std::vector<unsigned char> scenery(int w, int h, const unsigned char* top, const unsigned char* bottom, const unsigned char* disc)
+{
+    std::vector<unsigned char> rgb((size_t)w * h * 3);
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            unsigned char* px = &rgb[((size_t)y * w + x) * 3];
+            for (int c = 0; c < 3; c++) px[c] = (unsigned char)(top[c] + (bottom[c] - top[c]) * y / (h - 1));
+            const int dx = x - w * 7 / 10, dy = y - h * 3 / 10, r = h / 6;
+            if (dx * dx + dy * dy < r * r)
+                for (int c = 0; c < 3; c++) px[c] = disc[c];
+            const int ridge = h * 3 / 4 - (int)(h / 8 * (1.0 + __builtin_sin(x * 6.2831853 / w * 1.5)) / 2);
+            if (y > ridge)
+                for (int c = 0; c < 3; c++) px[c] = (unsigned char)(0x14 + c * 4);
+        }
+    }
+    return rgb;
+}
+
 }   // namespace
 
 namespace sim_homebrew
@@ -145,6 +166,7 @@ namespace sim_homebrew
 
 void seed_album(const std::string& sd_root)
 {
+    seed_icons(sd_root);
     // Once: an album there already keeps its days.
     if (!paths::list_dirs(sd_root + "/Nintendo/Album").empty()) return;
     for (const Shot& s : SHOTS) {
@@ -155,6 +177,25 @@ void seed_album(const std::string& sd_root)
         // The simulator's sample pictures: one that cannot be written is left out.
         if (!b.empty()) (void)paths::atomic_write(dir + "/" + n, std::string(b.begin(), b.end()));
     }
+}
+
+void seed_icons(const std::string& sd_root)
+{
+    // Once (lake.png there: left as it is). Two pictures
+    // (one JPEG, one PNG, neither square), and two files the sheet leaves out
+    // and says so (a kind it does not read, a document).
+    const std::string dir = sd_root + "/config/playguard/icons";
+    if (paths::file_exists(dir + "/lake.png") || !paths::ensure_dir(dir)) return;
+    static const unsigned char dawn_top[3] = { 0x2B, 0x3A, 0x6B }, dawn_bottom[3] = { 0xF2, 0x9B, 0x5C }, sun[3] = { 0xFF, 0xE8, 0xA0 };
+    static const unsigned char lake_top[3] = { 0x0E, 0x5A, 0x73 }, lake_bottom[3] = { 0x7F, 0xD6, 0xC2 }, moon[3] = { 0xF4, 0xF7, 0xFA };
+    const std::vector<unsigned char> dawn = jpeg(scenery(1200, 800, dawn_top, dawn_bottom, sun), 1200, 800);
+    std::vector<unsigned char> lake;
+    const std::vector<unsigned char> rgb = scenery(900, 600, lake_top, lake_bottom, moon);
+    if (!stbi_write_png_to_func(append, &lake, 900, 600, 3, rgb.data(), 900 * 3)) lake.clear();
+    if (!dawn.empty()) (void)paths::atomic_write(dir + "/Dawn over the hills.jpg", std::string(dawn.begin(), dawn.end()));
+    if (!lake.empty()) (void)paths::atomic_write(dir + "/lake.png", std::string(lake.begin(), lake.end()));
+    (void)paths::atomic_write(dir + "/banner.webp", "RIFF....WEBPVP8 ");
+    (void)paths::atomic_write(dir + "/notes.txt", "icons to try\n");
 }
 
 }   // namespace sim_homebrew

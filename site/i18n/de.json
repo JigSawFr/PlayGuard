@@ -262,7 +262,7 @@
  "fwd_title": "Ihre Homebrews, hinter der Geheimzahl",
  "fwd_lead": "Ein Forwarder ist ein Symbol im HOME-Menü, das ein Homebrew (.nro) wie ein Spiel startet. PlayGuard erstellt sie, zählt ihre Zeit und kann jedes hinter die Geheimzahl der Konsole stellen.",
  "fwd_what_h": "Was es ist",
- "fwd_what_p": "Ein Homebrew bekommt im HOME-Menü ein eigenes Symbol und einen eigenen Namen, aus seiner .nro oder aus dem Album, und startet mit einem Tastendruck wie ein Spiel. Der Spielzeit-Timer zählt seine Zeit, und es erscheint in der Aktivität.",
+ "fwd_what_p": "Ein Homebrew bekommt im HOME-Menü ein eigenes Symbol und einen eigenen Namen, aus seiner .nro, aus dem Album oder aus einem Bild der SD-Karte, und startet mit einem Tastendruck wie ein Spiel. Der Spielzeit-Timer zählt seine Zeit, und es erscheint in der Aktivität.",
  "fwd_why_h": "Wozu das gut ist",
  "fwd_why_p": "Das Homebrew-Menü ist eine Hintertür: Von dort startet alles ohne Geheimzahl. Sperren Sie es, und ein Homebrew startet nur noch über sein eigenes Symbol, bei dem Sie festlegen, wer es wann öffnen darf.",
  "fwd_how_h": "So funktioniert es",

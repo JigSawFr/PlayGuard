@@ -262,7 +262,7 @@
  "fwd_title": "Os seus homebrews, protegidos pelo PIN",
  "fwd_lead": "Um forwarder é um ícone do menu HOME que inicia um homebrew (.nro) como um jogo. O PlayGuard cria-os, conta o seu tempo e pode proteger cada um com o PIN da consola.",
  "fwd_what_h": "O que é",
- "fwd_what_p": "Um homebrew recebe no menu HOME o seu próprio ícone e nome, tirados do .nro ou do álbum, e arranca com um toque como um jogo. O temporizador conta o seu tempo e aparece em Atividade.",
+ "fwd_what_p": "Um homebrew recebe no menu HOME o seu próprio ícone e nome, tirados do .nro, do álbum ou de uma imagem do cartão SD, e arranca com um toque como um jogo. O temporizador conta o seu tempo e aparece em Atividade.",
  "fwd_why_h": "Para que serve",
  "fwd_why_p": "O menu de homebrews é uma porta dos fundos: a partir dele tudo arranca sem PIN. Bloqueie-o e um homebrew só arranca pelo seu próprio ícone, onde decide quem o pode abrir e quando.",
  "fwd_how_h": "Como funciona",

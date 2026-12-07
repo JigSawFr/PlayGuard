@@ -107,7 +107,7 @@ which PlayGuard the outdated rescue module came with.
 The "homebrew" scenario starts with Console › Forwarders in use
 (PLAYGUARD_SIM_FORWARDERS) and sphaira paused by its gate: the pause lifted,
 hours sphaira never opens, the pause's rule, Star Atlas's icon from the
-album and from PlayGuard's library, the rescue sheet's page to print; the gate's files, forwarders.json
+album, from PlayGuard's library and from a picture of the SD card's icons folder, the rescue sheet's page to print; the gate's files, forwarders.json
 and the change history must follow.
 
 The "loading" scenario stops the start-up on the loading screen
@@ -2533,6 +2533,30 @@ if HOMEBREW:
     made = [e for e in json.load(open(made_file)).get("forwarders", []) if e.get("name") == "Star Atlas"]
     if [e.get("icon") for e in made] != [None]:
         fail("Star Atlas's own icon was not put back after PlayGuard's: " + repr(made))
+    key("Return")              # Star Atlas's sheet again
+    go_to("Change the icon")
+    key("Return")
+    time.sleep(2)
+    key("x", 2)                # the keyboard's X: to the album, then to the SD card's pictures
+    time.sleep(2)              # the pictures read and drawn
+    shot("04_icon_files")      # the third part: the two pictures of config/playguard/icons, two files left out said; the "after" cropped from the middle
+    key("e")                   # its square a quarter to the right
+    time.sleep(1)
+    key("Return")              # "Dawn over the hills", the first by name
+    time.sleep(3)
+    made = [e for e in json.load(open(made_file)).get("forwarders", []) if e.get("name") == "Star Atlas"]
+    if [(e.get("icon"), e.get("icon_x")) for e in made] != [("sdmc:/config/playguard/icons/Dawn over the hills.jpg", 75)]:
+        fail("Star Atlas's icon from the SD card's pictures was not kept: " + repr(made))
+    key("Return")              # Star Atlas's sheet again
+    go_to("Change the icon")
+    key("Return")
+    time.sleep(2)
+    shot("04_icon_files_in_use")   # the picture in use checked, in focus, its square where it was left
+    key("y")                   # its .nro's own again, for the rest
+    time.sleep(3)
+    made = [e for e in json.load(open(made_file)).get("forwarders", []) if e.get("name") == "Star Atlas"]
+    if [e.get("icon") for e in made] != [None]:
+        fail("Star Atlas's own icon was not put back after the SD card's picture: " + repr(made))
     key("Down", 10)            # Save Keeper, PlayGuard's line, Another homebrew, Install them all again, Lock, Protect every forwarder, Pause after refused PINs, Opening screen, Tries this week, Check
     key("Return")
     key("Left")                # Rescue sheet

@@ -173,6 +173,21 @@ void put_back_all(const std::vector<forwarders::Made>& made, std::function<void(
 
 // The album's screenshots, the newest first (30 at most), as "sdmc:/…".
 std::vector<std::string> album_shots();
+// The pictures of the icons folder (sd:/config/playguard/icons: a JPEG or PNG
+// dropped there from a PC or by FTP), by name, as "sdmc:/…"; what was left out
+// (another kind, too big, empty) counted in `left_out`. The folder is made
+// when missing, so it is there to drop into. A listing and a `stat` each:
+// off the UI thread when it can be.
+struct IconFilesFound
+{
+    std::vector<std::string> paths;
+    forwarders_logic::IconFiles counted;
+};
+IconFilesFound icon_files();
+// The folder as the person reads it ("config/playguard/icons"), for the
+// sheet's empty state.
+std::string icon_files_folder();
+
 // One of them as its file holds it; empty when it cannot be read. And the
 // icon `row`'s .nro carries, as its forwarder is made with it (a stand-in
 // when it has none); empty when the .nro cannot be read. Plain file reads:
