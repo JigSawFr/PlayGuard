@@ -113,6 +113,17 @@ enum class Restore
 };
 Restore restore_action(const ExtraRecord& rec, const std::string& today, const PtState& pt, bool read_only);
 
+// An extra time (or stop) of an earlier day whose limit is still raised, found
+// when a new one is about to overwrite the record: that day's limit goes back
+// in the same write, or it would stay raised for good.
+struct StaleExtra
+{
+    bool     fold = false;
+    int      weekday = -1;
+    uint16_t base = 0;   // the limit to put back on `weekday`
+};
+StaleExtra stale_extra(const ExtraRecord& rec, const std::string& today, const PtState& pt);
+
 // Extra time planned for a later day (config bonus_*): that weekday's limit
 // is raised now, for `date` only, and put back once that day is over.
 struct BonusRecord

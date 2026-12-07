@@ -87,6 +87,7 @@ Entry& entry(const Key& key)
     u64 now = 0;
     time_local_now(&now, nullptr);
     if (now) play_cache::shift_days(*data, days_between(data->now, now));
+    klog::debug("play", "cache of {} read from the SD card, {} games", key.empty() ? "every account" : "one account", (size_t)data->count);
     e.stats   = data;
     e.read_at = std::chrono::steady_clock::time_point::min();
     return e;
@@ -165,7 +166,24 @@ Key key_of(const PlayAccount* account)
 
 std::shared_ptr<const PlayStats> latest(const Key& key)
 {
-    return entry(key).stats;
+    Entry& e = entry(key);
+    // A read kept past midnight: its "today" is yesterday. Moved to today
+    // here, in the one place every screen and the sync read it from (a copy:
+    // whoever holds the older read keeps it).
+    if (e.stats && e.stats->windows_ok) {
+        u64 now = 0;
+        if (time_local_now(&now, nullptr) && now) {
+            const int days = days_between(e.stats->now, now);
+            if (days > 0) {
+                auto moved = std::make_shared<PlayStats>(*e.stats);
+                if (play_cache::advance(*moved, days, now)) {
+                    klog::debug("play", "midnight passed: the read moved {} day(s) to today", days);
+                    e.stats = moved;
+                }
+            }
+        }
+    }
+    return e.stats;
 }
 
 std::shared_ptr<const activity_history::History> history(const Key& key)

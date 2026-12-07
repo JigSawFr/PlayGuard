@@ -78,5 +78,17 @@ int main()
     // The clock went back: the windows are not shown.
     play_cache::shift_days(*back, -1);
     CHECK(!back->windows_ok);
+    // Midnight passed while the read was in memory: advance() moves the
+    // windows once and dates the read now, a second call finds nothing to do.
+    CHECK(play_cache::decode(bytes, *back));
+    back->now = 1000;
+    CHECK(play_cache::advance(*back, 1, 90000));
+    CHECK(back->now == 90000 && back->games[0].day_s[0] == 0 && back->games[0].day_s[1] == 100);
+    CHECK(back->games[0].today_s == 0);
+    // The same day, a clock gone back, windows already unusable: untouched.
+    CHECK(!play_cache::advance(*back, 0, 95000) && back->now == 90000);
+    CHECK(!play_cache::advance(*back, -1, 95000) && back->windows_ok);
+    back->windows_ok = false;
+    CHECK(!play_cache::advance(*back, 1, 95000) && back->now == 90000);
     return CHECK_DONE("play_cache assertions passed");
 }

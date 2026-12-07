@@ -23,4 +23,9 @@ bool decode(const std::string& bytes, PlayStats& out);
 // makes the windows unusable until the next read.
 void shift_days(PlayStats& stats, int days);
 
+// The same, for a read kept in memory while midnight passed: shifts `days`
+// (as shift_days) and, when the windows were moved, dates the read `now` so
+// that the next call shifts nothing more. Returns whether it changed anything.
+bool advance(PlayStats& stats, int days, uint64_t now);
+
 }   // namespace play_cache
