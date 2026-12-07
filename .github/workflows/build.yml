@@ -87,6 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.tag || github.ref }}
           sparse-checkout: |
             CMakeLists.txt
@@ -174,7 +175,7 @@ jobs:
           host=true desktop=true switch=true
           docs='^(docs|site|branding|images|web)/|^(README(\.fr)?|ROADMAP|CONTRIBUTING|CODE_OF_CONDUCT|SECURITY)\.md$|^LICENSE$'
           docs="$docs"'|^\.github/(ISSUE_TEMPLATE|DISCUSSION_TEMPLATE)/|^\.github/(CODEOWNERS|FUNDING\.yml|SUPPORT\.md|labels\.json|dependabot\.yml|pull_request_template\.md)$'
-          docs="$docs"'|^\.github/workflows/(web|pages|codeql|clang-tidy|labels|pr-title|release-page|release-please|toolchain-watch)\.yml$|^\.clang-tidy$'
+          docs="$docs"'|^\.github/workflows/(web|pages|codeql|clang-tidy|labels|pr-title|release-page|release-please|toolchain-watch|workflows-lint)\.yml$|^\.clang-tidy$'
           docs="$docs"'|^tools/(build_site|check_site_links|web_[a-z_]+)\.py$|^tools/(site_screenshots|site_social|render_tour|render_branding)\.mjs$'
           smoke='^tests/(visual|cut_text)/|^tools/(desktop_smoke|cut_text_check|visual_check|visual_refs)\.py$'
           # needed <skip> [<but>]: true when a file is neither documentation
@@ -225,6 +226,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           submodules: true   # the check also reads the core files that live in boreale-link
       - name: library/aurore is a release of Aurore
         run: python3 tools/check_sources.py .
@@ -237,6 +239,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           submodules: true   # nlohmann/json (bundled with Aurore) for the backup and export tests
       # A compiler error or warning becomes an annotation on the file's line
       # (.github/problem-matchers/gcc.json). Not for extern/ nor library/: Aurore's own
@@ -307,6 +310,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           submodules: true
       - name: Compiler messages as annotations
         run: echo "::add-matcher::.github/problem-matchers/gcc.json"
@@ -392,6 +396,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.tag || github.ref }}
           submodules: true
       # Aurore builds SDL3 from its submodule (the desktop's window), GLFW
@@ -546,6 +551,7 @@ jobs:
       # draws the footer's clock with (tools/visual_check.py), not its SDL3.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.tag || github.ref }}
           submodules: true
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -724,6 +730,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.tag || github.ref }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -806,6 +813,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.tag || github.ref }}
           submodules: true
       - name: ccache
@@ -1084,6 +1092,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ inputs.tag }}
       - name: Tag matches the app version
         env:
@@ -1157,6 +1166,7 @@ jobs:
       # one). A missing summary never fails the release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           path: current
           sparse-checkout: |
             .github/release-notes
@@ -1179,6 +1189,8 @@ jobs:
           # GitHub takes either as the JWT's issuer); "app-id" is deprecated.
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID || vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          # Only to edit the release's discussion (tools/release_page.sh).
+          permission-discussions: write
       - name: Release page
         working-directory: current
         env:

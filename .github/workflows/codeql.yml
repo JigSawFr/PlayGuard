@@ -32,6 +32,8 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # build-mode none: C/C++ is extracted from the sources, without devkitPro. A traced
       # build would need the devkitPro container for the Switch code paths; source
       # extraction sees both the Switch and the simulated (source/sim/) paths instead.
