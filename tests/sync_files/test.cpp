@@ -5,6 +5,7 @@
 // by the agent's own parser, no line break smuggled into a value), and the
 // profiles and names files.
 #include "check.h"
+#include "fs.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -374,6 +375,41 @@ static void test_link()
     std::remove(sync_files::conf_file().c_str());
 }
 
+// A file that is there but cannot be read is not a missing one: no save
+// writes the defaults over it.
+static void test_unreadable()
+{
+    const std::string link = sync_files::link_file(), conf = sync_files::conf_file(), agent = sync_files::agent_file();
+    for (const std::string& f : { link, conf, agent }) {
+        chmod(f.c_str(), 0644);
+        std::remove(f.c_str());
+    }
+    std::string err;
+    if (fs::write_unreadable(link)) {
+        SyncConf c = sync_files::load();
+        CHECK(!sync_files::save(c, &err) && err.find("link.conf") != std::string::npos);
+        CHECK(!fs::exists(conf));   // sync.conf not written either
+        chmod(link.c_str(), 0644);
+        std::remove(link.c_str());
+        CHECK(fs::write_unreadable(conf));
+        err.clear();
+        CHECK(!sync_files::save(c, &err) && err.find("sync.conf") != std::string::npos);
+        CHECK(!fs::exists(link));
+        chmod(conf.c_str(), 0644);
+        std::remove(conf.c_str());
+        CHECK(fs::write_unreadable(agent));
+        err.clear();
+        sync_files::AgentSettings a = sync_files::load_agent();
+        CHECK(!sync_files::save_agent(a, &err) && err.find("agent.conf") != std::string::npos);
+        bool changed = true;
+        err.clear();
+        CHECK(!sync_files::save_agent_log("debug", 64, 2, &changed, &err) && err.find("agent.conf") != std::string::npos);
+        CHECK(!changed);
+        chmod(agent.c_str(), 0644);
+        std::remove(agent.c_str());
+    }
+}
+
 // agent.conf, the agent's own settings: both checks on without a file, a save
 // keeps what it does not know, a newer version's file is read but never written.
 static void test_agent()
@@ -496,6 +532,7 @@ int main()
 
     test_conf();
     test_link();
+    test_unreadable();
     test_agent();
     test_app();
     test_records();

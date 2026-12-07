@@ -5,11 +5,13 @@
 // kept), the whole archive read back and the Journal par jour export round
 // trip (CSV and JSON read back by activity_log).
 #include "check.h"
+#include "fs.hpp"
 #include "temp_dir.hpp"
 
 #include <cstring>
 #include <memory>
 #include <string>
+#include <sys/stat.h>
 #include <vector>
 
 #include "util/activity_archive.hpp"
@@ -181,6 +183,16 @@ static void test_refused_files()
     out = activity_archive::record(dir, { row("2025-05-01", "0100aaaabbbbcccc", "", 10) });
     CHECK(out.refused == 0 && out.added == 1 && out.files == 1);
     CHECK(paths::file_exists(activity_archive::file_for(dir, 2025) + ".bad"));
+
+    // There but not readable: never taken for none.
+    const std::string locked = activity_archive::file_for(dir, 2024);
+    if (fs::write_unreadable(locked)) {
+        out = activity_archive::record(dir, { row("2024-05-01", "0100aaaabbbbcccc", "", 10) });
+        CHECK(out.files == 0 && out.added == 0 && !out.error.empty());
+        CHECK(fs::exists(locked) && !fs::exists(locked + ".bad"));
+    }
+    chmod(locked.c_str(), 0644);
+    std::remove(locked.c_str());
 
     // Files that are not a year are left alone.
     CHECK(paths::atomic_write(dir + "/notes.json", "{}"));

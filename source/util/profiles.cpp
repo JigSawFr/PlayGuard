@@ -153,7 +153,15 @@ bool save(const Profile& p, std::string* error)
     const bool same_file = !p.file.empty() && text::lower_ascii(p.file) == text::lower_ascii(stem);
     if (same_file) stem = p.file;
 
-    nlohmann::json j;
+    nlohmann::json j = nlohmann::json::object();
+    // What the file holds that this version does not know (another key, a
+    // newer version's) stays as it was.
+    if (std::string old; paths::read_file(path_of(stem), old) && json_util::parse(old, &j) && j.is_object()) {
+        j.erase("name");
+        j.erase("days");
+    } else {
+        j = nlohmann::json::object();
+    }
     j["name"] = name;
     j["days"] = nlohmann::json::array();
     for (auto d : p.days) {

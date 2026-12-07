@@ -82,6 +82,12 @@ bool write_all(const std::vector<Made>& all, std::string* error)
             if (error) *error = "written by a newer PlayGuard, left as it is";
             return false;
         }
+        // Damaged or unreadable: put aside as forwarders.json.bad before the
+        // new list replaces it, never written over (the list read as none).
+        if (paths::exists_or_pending(file_path()) && !paths::put_aside(file_path())) {
+            if (error) *error = "forwarders.json is damaged and could not be put aside, left as it is";
+            return false;
+        }
         doc = nlohmann::json::object();
     }
     nlohmann::json old = nlohmann::json::array();
@@ -98,6 +104,13 @@ bool write_all(const std::vector<Made>& all, std::string* error)
             e = std::move(merged);
             break;
         }
+    // Entries it could not read (no valid id, no .nro): not its to drop.
+    for (const nlohmann::json& o : old) {
+        uint64_t id = 0;
+        const bool readable = o.is_object() && parse_id(json_util::string_at(o, "id"), &id) &&
+                              !json_util::string_at(o, "nro").empty();
+        if (!readable) list.push_back(o);
+    }
     doc["schema"] = SCHEMA;
     doc["forwarders"] = std::move(list);
     if (!paths::ensure_dir(paths::nand_dir())) {
