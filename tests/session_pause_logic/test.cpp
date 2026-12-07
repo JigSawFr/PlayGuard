@@ -19,6 +19,12 @@ static Inputs parent_in()
 
 int main()
 {
+    // A failed relock is tried again, up to a limit; nothing due: nothing to try.
+    CHECK(session_pause_logic::retry_relock(true, 0));
+    CHECK(session_pause_logic::retry_relock(true, session_pause_logic::MAX_RELOCK_TRIES - 1));
+    CHECK(!session_pause_logic::retry_relock(true, session_pause_logic::MAX_RELOCK_TRIES));
+    CHECK(!session_pause_logic::retry_relock(false, 0));
+
     // The parent in PlayGuard, PIN entered: paused.
     CHECK(wanted(parent_in()));
 

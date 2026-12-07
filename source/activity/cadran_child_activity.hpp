@@ -15,6 +15,8 @@
 #include <aurore/cadran/view/cadran_digits.hpp>
 #include <aurore/cadran/view/cadran_icon.hpp>
 
+#include <aurore/cadran/ui/guarded.hpp>
+
 #include "action/session_pause.hpp"
 #include "util/pctl_ops_c.hpp"
 #include "view/pt_ring.hpp"
@@ -29,6 +31,7 @@ class CadranChildActivity : public aurore::Activity
   private:
     aurore::RepeatingTimer timer;
     session_pause::Hold hold;   // the child's: play counts as usual while it is up
+    ui::Alive alive = ui::make_alive();   // callbacks that outlive the screen (the extra-time dialogs) check it
     bool was_counting = false;   // the last refresh saw the timer counting (the time up after it: one breath)
 
     void refresh();

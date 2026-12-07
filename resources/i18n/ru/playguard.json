@@ -633,6 +633,9 @@
         "show_pin_change_body": "Изменить PIN-код сейчас?\n\nЕго мог увидеть кто-то ещё.",
         "show_pin_change_confirm": "Изменить"
     },
+    "session_pause": {
+        "relock_failed": "Не удалось снова включить родительский контроль. PlayGuard повторит попытку."
+    },
     "pin_lock": {
         "title": "Защитить PlayGuard PIN-кодом",
         "modes": {

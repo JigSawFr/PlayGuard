@@ -15,6 +15,8 @@
 #include "util/perf.hpp"
 #include "util/klog.hpp"
 
+using namespace aurore::literals;
+
 namespace session_pause
 {
 
@@ -24,6 +26,8 @@ bool s_active = false;     // parental controls unlocked by the pause, now
 bool s_failed = false;     // the last unlock failed: not tried again until the PIN is entered again
 bool s_stopped = false;    // the parent locked them by hand: not until the PIN is entered again
 bool s_quitting = false;
+bool s_relock_due = false; // the last relock failed: the console may still be unlocked, tried again
+int s_relock_failures = 0;
 bool s_focused = true;     // as the last focus event said (app::in_focus reads it now, as the console does)
 int s_holds = 0;
 
@@ -69,23 +73,40 @@ void pause()
     shown(true);
 }
 
-void resume()
+// Locks parental controls again; on a failure it stays due and is tried again
+// (retry_relock), instead of leaving the console unlocked until the next start.
+void relock()
 {
-    s_active = false;
-    ui::note_paused(false);
     const Result rc = pctl_relock();
     if (R_FAILED(rc)) {
         // Still recorded (relock_pending): the next start locks again.
-        aurore::Logger::error("session pause: locking again failed ({:#x})", (unsigned)rc);
+        s_relock_failures++;
+        const bool first = !s_relock_due;
+        s_relock_due = true;
+        aurore::Logger::error("session pause: locking again failed ({:#x}), attempt {}", (unsigned)rc, s_relock_failures);
+        if (first && !s_quitting) ui::notify("playguard/session_pause/relock_failed"_i18n);
         return;
     }
+    if (s_relock_due) aurore::Logger::warning("session pause: locked again after {} failed attempt(s)", s_relock_failures);
+    s_relock_due = false;
+    s_relock_failures = 0;
     aurore::Logger::info("session pause: parental controls back on");
     pt_flow::set_relock_pending(false);
     if (!s_quitting) shown(false);
 }
 
+void resume()
+{
+    s_active = false;
+    ui::note_paused(false);
+    relock();
+}
+
 void apply()
 {
+    // Before anything else: a console left unlocked by a failed relock is not
+    // "an unlock PlayGuard did not make" and must not be paused over.
+    if (session_pause_logic::retry_relock(s_relock_due, s_relock_failures)) relock();
     const bool want = wanted();
     klog::debug("pause", "apply: wanted {}, active {}, holds {}", want, s_active, s_holds);
     if (want && !s_active) pause();
@@ -153,6 +174,7 @@ void end()
 {
     s_quitting = true;
     if (s_active) resume();
+    else if (s_relock_due) relock();   // a failed relock is still owed: one last try
 }
 
 Hold::Hold()

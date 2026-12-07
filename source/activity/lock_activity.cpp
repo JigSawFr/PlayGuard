@@ -30,8 +30,15 @@ void LockActivity::try_unlock()
     }
     // Back to the screens it covered, or the main screen in place of this
     // one (nothing to come back to).
-    if (over) aurore::Application::popActivity(aurore::TransitionAnimation::NONE);
-    else ui::replace_screen(new MainActivity());
+    if (over) {
+        // Only this screen: if another one went over it meanwhile, the pop
+        // would take that one and leave the console unlocked for nothing.
+        if (!ui::on_top(this)) {
+            aurore::Logger::warning("pin_lock: the lock screen is not on top, left in place");
+            return;
+        }
+        aurore::Application::popActivity(aurore::TransitionAnimation::NONE);
+    } else ui::replace_screen(new MainActivity());
 }
 
 void LockActivity::lock_again()

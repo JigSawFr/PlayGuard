@@ -633,6 +633,9 @@
         "show_pin_change_body": "Pincode nu wijzigen?\n\nIemand anders kan hem hebben gezien.",
         "show_pin_change_confirm": "Wijzigen"
     },
+    "session_pause": {
+        "relock_failed": "De ouderlijk toezicht kon niet opnieuw worden vergrendeld. PlayGuard probeert het opnieuw."
+    },
     "pin_lock": {
         "title": "PlayGuard beveiligen met de pincode",
         "modes": {

@@ -33,6 +33,11 @@ inline void tile_tone(aurore::DetailCell* cell, bool warn)
 // closed (OK or B). Used by PIN › Show the PIN.
 bool show_pin_dialog(std::function<void()> on_close = nullptr);
 
+// Closes `screen`, one frame later, only if it is still the top of the stack.
+// A bare popActivity() would close whatever is on top by then: the lock
+// screen the focus return pushed in between, which would go without the PIN.
+void pop_screen(aurore::Activity* screen);
+
 // A duration set with the stick (15 min a step, 5 with L and R, up to
 // 24:00; "no limit" starts at 1 h). The callback only on confirm.
 void prompt_minutes(const std::string& header, uint16_t current, std::function<void(uint16_t)> on_value);

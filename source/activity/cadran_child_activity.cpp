@@ -104,7 +104,7 @@ void CadranChildActivity::onContentAvailable()
             ui::refuse(pin_lock::refusal_text());
             return true;
         }
-        pt_flow::add_extra_time(pt, [this]() { this->refresh(); });
+        pt_flow::add_extra_time(pt, ui::guarded(this->alive, [this]() { this->refresh(); }));
         return true;
     };
     this->getContentView()->registerAction("playguard/cadran/child/extra"_i18n, aurore::BUTTON_Y, extra, true);
