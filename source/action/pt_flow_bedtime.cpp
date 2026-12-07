@@ -12,6 +12,7 @@
 #include "action/pt_logic.hpp"
 #include "ui/play_ui.hpp"
 #include "util/date.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -49,14 +50,21 @@ Result write_bedtime(const PtBedtime bed[7], const std::string& source)
 {
     PtState before;
     pctl_play_timer_query(&before);
+    klog::debug("bedtime", "write from \"{}\": {} (state {})", source, before.valid ? bedtime_text(before) : "?", before.valid ? "read" : "unreadable");
     const Result rc = pctl_play_timer_set_bedtime(bed, ui::today_weekday());
     if (R_SUCCEEDED(rc) && before.valid) {
         PtState after = before;
         for (int n = 0; n < 7; n++) after.bed[n] = bed[n];
         const std::string from = bedtime_text(before), to = bedtime_text(after);
-        if (from != to) history_flow::record_event("bedtime", source, from + " → " + to);
+        if (from != to) {
+            klog::info("bedtime", "changed: {} -> {}", from, to);
+            history_flow::record_event("bedtime", source, from + " → " + to);
+        } else {
+            klog::debug("bedtime", "written, unchanged: {}", to);
+        }
     }
     if (R_FAILED(rc)) {
+        klog::error("bedtime", "not written: rc 0x{:X}", (unsigned)rc);
         PtState asked = before;
         for (int n = 0; n < 7; n++) asked.bed[n] = bed[n];
         history_flow::record_failure("bedtime", rc, {}, {}, source,
@@ -68,12 +76,17 @@ Result write_bedtime(const PtBedtime bed[7], const std::string& source)
 // The bedtime can be changed from this state; says why not otherwise.
 static bool bedtime_editable(const PtState& pt)
 {
-    if (ui::refuse_read_only()) return false;
+    if (ui::refuse_read_only()) {
+        klog::debug("bedtime", "not editable: read-only");
+        return false;
+    }
     if (!pt.fw_supported) {
+        klog::debug("bedtime", "not editable: firmware not supported");
         ui::refuse(NXM_RC_FW_UNSUPPORTED);
         return false;
     }
     if (!pt_logic::bedtime_layout_ok(pt, ui::today_weekday())) {
+        klog::warn("bedtime", "not editable: the bedtime layout is not the known one");
         ui::info("playguard/play_timer/bedtime_unknown"_i18n);
         return false;
     }
@@ -82,7 +95,9 @@ static bool bedtime_editable(const PtState& pt)
 
 static void apply_bedtime(const std::array<PtBedtime, 7>& bed, const std::string& body, std::function<void()> refresh)
 {
+    klog::verbose("bedtime", "confirmation asked");
     confirm_write(body, "playguard/play_timer/confirm_set"_i18n, [bed, refresh](bool did_unlock) {
+        klog::debug("bedtime", "confirmed{}", did_unlock ? " (unlocked for it)" : "");
         Result rc = write_bedtime(bed.data(), "");
         finish_write(rc, did_unlock, "playguard/play_timer/bedtime_written"_i18n,
                      "playguard/play_timer/bedtime_err"_i18n, refresh);
@@ -133,6 +148,7 @@ static void choose_bedtime_days(const PtState& pt, uint8_t days, const std::stri
     const auto apply = [copy, days, name, refresh](int t) {
         std::array<PtBedtime, 7> bed;
         pt_logic::bedtime_days(copy, days, t >= 0, (uint8_t)(t >= 0 ? t / 60 : 0), (uint8_t)(t >= 0 ? t % 60 : 0), bed.data());
+        klog::debug("bedtime", "\"{}\": {}", name, t < 0 ? "off" : date::hh_mm(t / 60, t % 60));
         int first = 0;
         while (!(days & (1u << first))) first++;
         const std::string body = t < 0 ? aurore::getStr("playguard/play_timer/bedtime_days_confirm_off", name)
@@ -159,6 +175,7 @@ static void choose_bedtime_by_day(const PtState& pt, std::function<void()> refre
     const PtState copy = pt;
     ui::pick("playguard/play_timer/bedtime_by_day_title"_i18n, labels, 0, [copy, sets, refresh](int index) {
         const DaySet& set = sets[(size_t)index];
+        klog::debug("bedtime", "by day: \"{}\" chosen", set.name);
         choose_bedtime_days(copy, set.days, set.name, refresh);
     }, false, details);
 }
@@ -168,6 +185,7 @@ void choose_bedtime(const PtState& pt, std::function<void()> refresh)
     if (!bedtime_editable(pt)) return;
     const PtState copy = pt;
     const auto apply = [copy, refresh](int t) {
+        klog::debug("bedtime", "every day: {}", t < 0 ? "off" : date::hh_mm(t / 60, t % 60));
         std::array<PtBedtime, 7> bed;
         pt_logic::bedtime_every_day(copy, t >= 0, (uint8_t)(t >= 0 ? t / 60 : 0), (uint8_t)(t >= 0 ? t % 60 : 0), bed.data());
         const std::string body = t < 0 ? "playguard/play_timer/bedtime_confirm_off"_i18n
@@ -187,6 +205,7 @@ void choose_bedtime_end(const PtState& pt, std::function<void()> refresh)
     if (!bedtime_editable(pt)) return;
     std::array<PtBedtime, 7> probe;
     if (!pt_logic::bedtime_end_every_day(pt, 6, 0, probe.data())) {
+        klog::debug("bedtime", "end time: no alarm set, nothing to move");
         ui::info("playguard/play_timer/bedtime_end_needs_alarm"_i18n);
         return;
     }
@@ -195,6 +214,7 @@ void choose_bedtime_end(const PtState& pt, std::function<void()> refresh)
     const int initial = times[(size_t)pt_logic::bedtime_end_selected(pt, times)];
     const PtState copy = pt;
     cadran::prompt_time("playguard/play_timer/bedtime_end_title"_i18n, times, initial, {}, {}, [copy, refresh](int t) {
+        klog::debug("bedtime", "end time: {}", date::hh_mm(t / 60, t % 60));
         std::array<PtBedtime, 7> bed;
         pt_logic::bedtime_end_every_day(copy, (uint8_t)(t / 60), (uint8_t)(t % 60), bed.data());
         apply_bedtime(bed, aurore::getStr("playguard/play_timer/bedtime_end_confirm", date::hh_mm(t / 60, t % 60)), refresh);

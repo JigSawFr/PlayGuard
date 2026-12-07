@@ -175,8 +175,13 @@ struct AgentEvent
 // one per line, when given.
 std::vector<AgentEvent> parse_agent_events(const std::string& text, std::string* rejected = nullptr);
 // Takes the file (renamed first, so a line the agent appends meanwhile waits
-// for the next time), parses it, and removes it once the lines it could not
-// read are kept aside in agent_events.log.rejected.
+// for the next time) and parses it; the lines it could not read are kept aside
+// in agent_events.log.rejected. The taken file stays until finish_agent_events():
+// the history writes the events later, and one taken again after a stop in
+// between is better than one lost (at least once).
 std::vector<AgentEvent> take_agent_events();
+// Removes the file taken by the last take_agent_events(), once its events are
+// written or queued ahead of this call. Nothing taken: nothing done.
+void finish_agent_events();
 
 }   // namespace sync_files

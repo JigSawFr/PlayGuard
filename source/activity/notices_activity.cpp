@@ -18,6 +18,7 @@
 #include "util/launcher.hpp"
 #include "util/paths.hpp"
 #include "util/perf.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -66,6 +67,7 @@ void NoticesActivity::open()
 
 void NoticesActivity::onContentAvailable()
 {
+    klog::debug("notices", "NoticesActivity: opened");
     // Every entry for information put away at once.
     this->getContentView()->registerAction("playguard/notices/read_all"_i18n, aurore::BUTTON_Y, [](aurore::View*) {
         notices::dismiss_all();
@@ -91,6 +93,7 @@ void NoticesActivity::onContentAvailable()
 
 void NoticesActivity::onResume()
 {
+    klog::verbose("notices", "NoticesActivity: resumed");
     if (!this->stale) return;
     this->stale = false;
     // Next frame: Aurore first gives the focus back to the cell that
@@ -109,6 +112,7 @@ aurore::DetailCell* NoticesActivity::console_line(const std::vector<notices::Ent
     if (todos) more->title->setThemeColor("textColor", "cadran/amber");
     more->setDetailText(ui::opens("playguard/notices/console_show"_i18n));
     more->registerClickAction([this](aurore::View*) {
+        klog::debug("notices", "tap: more");
         // Next frame: the rebuild deletes this cell.
         this->console_open = true;
         aurore::sync(ui::guarded(this->alive, [this]() { if (!this->closing) this->rebuild(); }));
@@ -133,6 +137,7 @@ aurore::DetailCell* NoticesActivity::entry_cell(const notices::Entry& e, bool to
     const std::string id = e.item.id;
     const auto action = e.action;
     cell->registerClickAction([this, id, todo, has_action, action](aurore::View*) {
+        klog::debug("notices", "tap: cell");
         if (!has_action) {
             if (!todo) notices::dismiss(id);
             return true;
@@ -178,6 +183,7 @@ aurore::DetailCell* NoticesActivity::ignored_cell(const notices::Entry& e)
     cell->setDetailText("playguard/notices/reactivate"_i18n);
     const std::string id = e.item.id;
     cell->registerClickAction([id](aurore::View*) {
+        klog::debug("notices", "tap: cell");
         notices::reactivate(id);
         return true;
     });
@@ -195,6 +201,7 @@ aurore::DetailCell* NoticesActivity::other_cell(const shared_bell_logic::Other& 
     cell->setDetailText(aurore::getStr("playguard/notices/open_in", o.name) + "  ›");
     const std::string name = o.name, nro = o.nro, route = n.route, id = o.module + "/" + n.id;
     cell->registerClickAction([this, name, nro, route, id](aurore::View*) {
+        klog::debug("notices", "tap: cell");
         if (launcher::can_launch() && launcher::launch_nro(nro, route)) {
             aurore::Logger::info("notices: {} opens {} at '{}'", id, nro, route);
             this->closing = true;

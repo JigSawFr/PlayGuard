@@ -781,3 +781,49 @@ size_t gate_pause_edit(const char *text, size_t len, const GatePauseRule *rule, 
     each_line(text, len, copy_line, &c);
     return finish(&o);
 }
+
+// ---------------------------------------------------------------- the .nro
+
+static uint32_t nro_u32(const unsigned char *p)
+{
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+static uint64_t nro_u64(const unsigned char *p)
+{
+    return (uint64_t)nro_u32(p) | (uint64_t)nro_u32(p + 4) << 32;
+}
+
+// [at, at + n) wholly inside [lo, size), without the sum overflowing.
+static bool nro_inside(uint64_t lo, uint64_t at, uint64_t n, uint64_t size)
+{
+    return at <= size && n <= size - at && at >= lo;
+}
+
+uint64_t gate_nro_base(const unsigned char *head, size_t head_n, uint64_t file_size)
+{
+    if (!head || head_n < GATE_NRO_HEAD || memcmp(head + 0x10, "NRO0", 4) != 0) return 0;
+    const uint64_t base = nro_u32(head + 0x18);
+    if (base < GATE_NRO_HEAD || !nro_inside(0, base, GATE_NRO_ASET, file_size)) return 0;
+    return base;
+}
+
+bool gate_nro_assets(uint64_t base, const unsigned char *aset, size_t aset_n, uint64_t file_size, GateNroAssets *out)
+{
+    if (!out) return false;
+    memset(out, 0, sizeof(*out));
+    if (!aset || aset_n < GATE_NRO_ASET || memcmp(aset, "ASET", 4) != 0 || base == 0 || base > file_size) return false;
+    // The offsets are from the asset section; the sum cannot wrap past `file_size`.
+    const uint64_t icon_at = nro_u64(aset + 8), icon_n = nro_u64(aset + 0x10);
+    const uint64_t nacp_at = nro_u64(aset + 0x18), nacp_n = nro_u64(aset + 0x20);
+    const uint64_t room = file_size - base;
+    if (icon_n > 0 && icon_n <= GATE_NRO_ICON_MAX && nro_inside(0, icon_at, icon_n, room)) {
+        out->icon_at = base + icon_at;
+        out->icon_n = icon_n;
+    }
+    if (nacp_n >= GATE_NRO_NACP && nro_inside(0, nacp_at, GATE_NRO_NACP, room)) {
+        out->nacp_at = base + nacp_at;
+        out->nacp_n = nacp_n;
+    }
+    return true;
+}

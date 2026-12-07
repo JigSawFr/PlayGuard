@@ -20,8 +20,11 @@ namespace
 
 constexpr int PX      = nro::ICON_PX;
 constexpr int QUALITY = 90;
-// What stb_image is let decode: an icon far larger than this is no icon.
-constexpr int MAX_SIDE = 4096;
+// What stb_image is let decode: an icon far larger than this is no icon. The
+// decoded RGBA (4 bytes a pixel) and its copies are what costs memory, so the
+// area is capped, not only the sides: 8 Mpx is 32 MB decoded.
+constexpr int MAX_SIDE   = 4096;
+constexpr long long MAX_PIXELS = 8LL * 1000 * 1000;
 
 void append(void* ctx, void* data, int size)
 {
@@ -103,6 +106,11 @@ std::vector<uint8_t> jpeg_from_rgba(const uint8_t* rgba, int w, int h)
     return jpeg_of(rgb);
 }
 
+bool dimensions_ok(int w, int h)
+{
+    return w > 0 && h > 0 && w <= MAX_SIDE && h <= MAX_SIDE && (long long)w * h <= MAX_PIXELS;
+}
+
 std::vector<uint8_t> normalize(const std::vector<uint8_t>& image)
 {
     if (nro::icon_usable(image)) {
@@ -114,8 +122,8 @@ std::vector<uint8_t> normalize(const std::vector<uint8_t>& image)
         return {};
     }
     int w = 0, h = 0, comp = 0;
-    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || w > MAX_SIDE || h > MAX_SIDE) {
-        klog::warn("fwicon", "icon not normalized: not an image, or a side above {} px ({}x{})", MAX_SIDE, w, h);
+    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || !dimensions_ok(w, h)) {
+        klog::warn("fwicon", "icon not normalized: not an image, or too large ({}x{}, up to {} px a side)", w, h, MAX_SIDE);
         return {};
     }
     uint8_t* rgba = stbi_load_from_memory(image.data(), (int)image.size(), &w, &h, &comp, 4);
@@ -162,8 +170,8 @@ std::vector<uint8_t> square_of(const std::vector<uint8_t>& image, int x, int px)
         return {};
     }
     int w = 0, h = 0, comp = 0;
-    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || w > MAX_SIDE || h > MAX_SIDE) {
-        klog::warn("fwicon", "no square: not an image, or a side above {} px ({}x{})", MAX_SIDE, w, h);
+    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || !dimensions_ok(w, h)) {
+        klog::warn("fwicon", "no square: not an image, or too large ({}x{}, up to {} px a side)", w, h, MAX_SIDE);
         return {};
     }
     uint8_t* rgba = stbi_load_from_memory(image.data(), (int)image.size(), &w, &h, &comp, 4);
@@ -184,8 +192,8 @@ std::vector<uint8_t> rgba_of(const std::vector<uint8_t>& image, int& w, int& h)
         return {};
     }
     int comp = 0;
-    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || w > MAX_SIDE || h > MAX_SIDE) {
-        klog::warn("fwicon", "no pixels: not an image, or a side above {} px ({}x{})", MAX_SIDE, w, h);
+    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || !dimensions_ok(w, h)) {
+        klog::warn("fwicon", "no pixels: not an image, or too large ({}x{}, up to {} px a side)", w, h, MAX_SIDE);
         w = h = 0;
         return {};
     }

@@ -13,6 +13,7 @@
 #include "util/paths.hpp"
 #include "util/perf.hpp"
 #include "util/table_export.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -45,20 +46,24 @@ aurore::Box* new_slot()
 
 void HistoryActivity::onContentAvailable()
 {
+    klog::debug("history", "HistoryActivity: opened");
     note->setSingleLine(false);
     empty->setSingleLine(false);
     note->setText(aurore::getStr("playguard/history/note", (int)history::MAX_ENTRIES, paths::history_file()));
     filter_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("history", "tap: filter_cell");
         this->choose_filter();
         return true;
     });
     export_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("history", "tap: export_cell");
         this->export_shown();
         return true;
     });
     // The forwarders' gate: its week, once it has tried something.
     week_cell->setDetailText(ui::opens());
     week_cell->registerClickAction([](aurore::View*) {
+        klog::debug("history", "tap: week_cell");
         forwarder_flow::show_week();
         return true;
     });
@@ -74,6 +79,7 @@ void HistoryActivity::choose_filter()
     std::vector<std::string> labels;
     for (int f = 0; f < std::to_underlying(Filter::Count); f++) labels.push_back(history_flow::filter_label((Filter)f));
     ui::pick("playguard/history/show"_i18n, labels, std::to_underlying(this->filter), [this](int index) {
+        klog::debug("history", "filter {} -> {}", std::to_underlying(this->filter), index);
         this->filter = (Filter)index;
         this->rebuild();
     });
@@ -81,6 +87,7 @@ void HistoryActivity::choose_filter()
 
 void HistoryActivity::export_shown()
 {
+    klog::info("history", "export of the {} shown events asked", this->shown.size());
     if (this->shown.empty()) {
         ui::notify("playguard/history/none_shown"_i18n);
         return;
@@ -139,6 +146,7 @@ void HistoryActivity::rebuild()
             // A change the console refused stands out.
             cell->detail->setThemeColor("textColor", e.result.empty() ? "cadran/text2" : "cadran/amber");
             cell->registerClickAction([this, e](aurore::View*) {
+                klog::debug("history", "tap: cell");
                 history_flow::open(e, [this]() { this->rebuild(); });
                 return true;
             });

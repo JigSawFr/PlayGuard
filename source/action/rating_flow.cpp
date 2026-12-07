@@ -10,6 +10,7 @@
 #include "action/play_data.hpp"
 #include "action/rating_logic.hpp"
 #include "ui/play_ui.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -21,7 +22,13 @@ int level_age(const PctlStatus& st, uint32_t level)
     if (level == PctlSafetyLevel_None) return 0;
     if (level == PctlSafetyLevel_Custom) return st.settings_ok ? st.settings.rating_age : -1;
     PctlCustomSettings s = {};
-    return R_SUCCEEDED(pctl_get_level_settings(level, &s)) ? s.rating_age : -1;
+    const Result rc = pctl_get_level_settings(level, &s);
+    if (R_FAILED(rc)) {
+        klog::warn("rating", "age of safety level {} unreadable: rc 0x{:X}", level, (unsigned)rc);
+        return -1;
+    }
+    klog::verbose("rating", "safety level {}: age {}", level, (int)s.rating_age);
+    return s.rating_age;
 }
 
 std::string game_rating(const PctlStatus& st, const GameFacts& g)
@@ -37,17 +44,26 @@ const GameFacts* facts_of(uint64_t app_id)
     // for the pointer handed out.
     static std::shared_ptr<const game_cache::Cache> held;
     held = game_scan::latest();
-    if (!held) return nullptr;
+    if (!held) {
+        klog::verbose("rating", "facts of {:016X}: no check yet", app_id);
+        return nullptr;
+    }
     for (const GameFacts& g : held->games)
         if (g.app_id == app_id) return &g;
+    klog::debug("rating", "facts of {:016X}: not among the {} game(s) checked", app_id, held->games.size());
     return nullptr;
 }
 
 bool count_blocked(const PctlStatus& st, int age, size_t* blocked, size_t* games)
 {
     const auto cache = game_scan::latest();
-    if (!cache || !st.rating_org_ok || age < 0) return false;
+    if (!cache || !st.rating_org_ok || age < 0) {
+        klog::verbose("rating", "count blocked: not possible (check {}, organisation {}, age {})", cache ? "done" : "missing",
+                      st.rating_org_ok ? "known" : "unknown", age);
+        return false;
+    }
     const rating_logic::Blocked b = rating_logic::blocked_games(cache->games, st.rating_org, (uint8_t)age);
+    klog::debug("rating", "age {}: {} of {} game(s) blocked", age, b.games.size(), cache->games.size());
     *blocked = b.games.size();
     *games = cache->games.size();
     return true;
@@ -56,8 +72,13 @@ bool count_blocked(const PctlStatus& st, int age, size_t* blocked, size_t* games
 void show_blocked(const PctlStatus& st, int age)
 {
     const auto cache = game_scan::latest();
-    if (!cache || !st.rating_org_ok || age < 0) return;
+    if (!cache || !st.rating_org_ok || age < 0) {
+        klog::debug("rating", "blocked games list: not possible (check {}, organisation {}, age {})", cache ? "done" : "missing",
+                    st.rating_org_ok ? "known" : "unknown", age);
+        return;
+    }
     const rating_logic::Blocked b = rating_logic::blocked_games(cache->games, st.rating_org, (uint8_t)age);
+    klog::debug("rating", "blocked games list at age {}: {} game(s)", age, b.games.size());
     const std::string org = pctl_rating_org_name(st.rating_org);
     if (b.games.empty()) {
         ui::info(age ? aurore::getStr("playguard/restrictions/blocked_none", org, age)

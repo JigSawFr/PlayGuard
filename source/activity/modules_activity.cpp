@@ -17,6 +17,7 @@
 #include "ui/play_ui.hpp"
 #include "util/paths.hpp"
 #include "util/pctl_ops_c.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -75,17 +76,20 @@ ModuleActivity::ModuleActivity(modules::Id which) : id(which)
 
 void ModuleActivity::onResume()
 {
+    klog::verbose("modules", "ModuleActivity: resumed");
     this->refresh();
     ui::keep_focus(this);   // after a dialog whose opener went (ui.hpp)
 }
 
 void ModuleActivity::onContentAvailable()
 {
+    klog::debug("modules", "ModuleActivity: opened");
     const modules::Id which = this->id;
     about->setSingleLine(false);
     about->setText(aurore::getStr(key(modules::get(which), "about")));
 
     status->registerClickAction([which](aurore::View*) {
+        klog::debug("modules", "tap: status");
         const modules::Module& mod = modules::get(which);
         const modules::State s = modules::state(paths::sd_root(), mod);
         const modules::Bundle b = modules::bundled(bundled_modules::dir(), mod);
@@ -101,6 +105,7 @@ void ModuleActivity::onContentAvailable()
         return true;
     });
     action->registerClickAction([this](aurore::View*) {
+        klog::debug("modules", "tap: action");
         this->install();
         return true;
     });
@@ -115,6 +120,7 @@ void ModuleActivity::onContentAvailable()
         this->refresh();
     });
     remove->registerClickAction([this](aurore::View*) {
+        klog::debug("modules", "tap: remove");
         this->uninstall();
         return true;
     });
@@ -139,13 +145,19 @@ void ModuleActivity::install()
     const std::function<void()> refresh_tab = ui::guarded(this->alive, [this]() { this->refresh(); });
     ui::confirm(body, update ? "playguard/modules/update"_i18n : "playguard/modules/install"_i18n, [mid, b, update, refresh_tab]() {
         const modules::Module& target = modules::get(mid);
-        if (!allowed()) return;
+        if (!allowed()) {
+            klog::debug("modules", "{} install refused by the PIN gate", target.name);
+            return;
+        }
+        klog::info("modules", "{} {} (bundled {})", update ? "update of" : "install of", target.name, b.version);
         // The recovery module only acts at boot: nothing to stop or start.
         const std::string sd = paths::sd_root();
         const auto done = modules::install(sd, target, b, false);
         if (!done) {
+            klog::error("modules", "{} not installed: {}", target.name, done.error());
             ui::error("playguard/modules/error"_i18n + " — " + done.error());
         } else {
+            klog::info("modules", "{} {}", target.name, update ? "updated" : "installed");
             if (!done->warning.empty()) {
                 aurore::Logger::warning("modules: {} installed, {}", target.name, done->warning);
                 ui::notify("playguard/modules/meta_err"_i18n, ui::Toast::Refused);
@@ -172,7 +184,9 @@ void ModuleActivity::uninstall()
     ui::confirm_danger(aurore::getStr(key(m, "remove_body")), "playguard/modules/remove"_i18n, [mid, refresh_tab]() {
         const modules::Module& target = modules::get(mid);
         if (!allowed()) return;
+        klog::info("modules", "removal of {}", target.name);
         if (const auto done = modules::uninstall(paths::sd_root(), target); !done) {
+            klog::error("modules", "{} not removed: {}", target.name, done.error());
             ui::error("playguard/modules/error"_i18n + " — " + done.error());
         } else {
             record(target, "removed");
@@ -185,6 +199,7 @@ void ModuleActivity::uninstall()
 
 void ModuleActivity::refresh()
 {
+    klog::verbose("modules", "ModuleActivity: refresh");
     const modules::Module& m = modules::get(id);
     const modules::State s = modules::state(paths::sd_root(), m);
     const modules::Bundle b = modules::bundled(bundled_modules::dir(), m);

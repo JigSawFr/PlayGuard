@@ -229,6 +229,29 @@ size_t gate_minutes_text(uint64_t minutes, const char *min_fmt, const char *hm_f
 // module, then its description). Length, 0 when it does not fit.
 size_t gate_error_code(uint32_t rc, char *buf, size_t size);
 
+// ---- the homebrew's .nro, read by the gate before the PIN is asked (icon and
+// name on its screen). Pure: the gate reads the bytes, these decide where in the
+// file they are, so a hostile .nro (offsets near 2^64, sizes past its end) cannot
+// make it seek or read out of it.
+#define GATE_NRO_HEAD    0x80      // the first bytes: "NRO0" at 0x10, the asset section's offset at 0x18
+#define GATE_NRO_ASET    0x38      // "ASET", then the icon's and the NACP's offset and size
+#define GATE_NRO_ICON_MAX 0x40000
+#define GATE_NRO_NACP    0x3000    // the 16 names, 0x300 bytes apart
+
+typedef struct {
+    uint64_t icon_at, icon_n;   // the icon in the file (absolute offset); icon_n 0: none or refused
+    uint64_t nacp_at, nacp_n;   // the NACP's names (GATE_NRO_NACP bytes); nacp_n 0: none or refused
+} GateNroAssets;
+
+// Where the asset section starts, from the file's first `head_n` bytes
+// (GATE_NRO_HEAD at least) and its size; 0 when it is no .nro or the section
+// does not fit in the file.
+uint64_t gate_nro_base(const unsigned char *head, size_t head_n, uint64_t file_size);
+// The icon and the names in the asset section `aset` (GATE_NRO_ASET bytes read
+// at `base`), each kept only if wholly inside the file: false when it is not an
+// asset section.
+bool gate_nro_assets(uint64_t base, const unsigned char *aset, size_t aset_n, uint64_t file_size, GateNroAssets *out);
+
 #ifdef __cplusplus
 }
 #endif

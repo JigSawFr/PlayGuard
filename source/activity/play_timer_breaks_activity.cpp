@@ -10,6 +10,7 @@
 #include "ui/play_ui.hpp"
 #include "util/modules.hpp"
 #include "util/paths.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -34,13 +35,16 @@ int index_of(const std::vector<int>& values, int value)
 
 void PlayTimerBreaksActivity::onContentAvailable()
 {
+    klog::debug("play_timer_breaks", "PlayTimerBreaksActivity: opened");
     note->setSingleLine(false);
     state->setSingleLine(false);
     interval->registerClickAction([this](aurore::View*) {
+        klog::debug("play_timer_breaks", "tap: interval");
         if (!ui::refuse_read_only()) this->pick_interval();
         return true;
     });
     pause->registerClickAction([this](aurore::View*) {
+        klog::debug("play_timer_breaks", "tap: pause");
         if (!ui::refuse_read_only()) this->pick_pause();
         return true;
     });
@@ -49,6 +53,7 @@ void PlayTimerBreaksActivity::onContentAvailable()
 
 void PlayTimerBreaksActivity::refresh()
 {
+    klog::verbose("play_timer_breaks", "PlayTimerBreaksActivity: refresh");
     pctl_play_timer_query(&this->pt);
     // Read from the file each time: the agent may have rewritten it since.
     const break_logic::Settings s = breaks_flow::load();
@@ -82,10 +87,15 @@ void PlayTimerBreaksActivity::apply(break_logic::OrderResult (*change)(break_log
     pctl_play_timer_query(&this->pt);
     break_logic::Settings s = breaks_flow::load();
     if (change(s, minutes) != break_logic::OrderResult::Applied) {
+        klog::warn("breaks", "value {} min refused (out of range)", minutes);
         ui::notify("playguard/breaks/range"_i18n);
         return;
     }
-    switch (breaks_flow::set(s, this->pt)) {
+    const auto result = breaks_flow::set(s, this->pt);
+    if (result == breaks_flow::Result::Written)
+        klog::info("breaks", "breaks set: every {} min, pause {} min, enabled {}", s.interval_min, s.pause_min, s.enabled);
+    else klog::error("breaks", "breaks not written: result {}", (int)result);
+    switch (result) {
         case breaks_flow::Result::Written: break;
         case breaks_flow::Result::NoWeek: ui::error("playguard/breaks/no_week"_i18n); break;
         case breaks_flow::Result::Newer: ui::error("playguard/breaks/newer"_i18n); break;

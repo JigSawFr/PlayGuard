@@ -5,11 +5,13 @@
 
 #include "app.hpp"
 #include "ui/play_ui.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
 void InitErrorActivity::onContentAvailable()
 {
+    klog::debug("init_error", "InitErrorActivity: opened");
     // No Help & diagnostics here to send a report from.
     this->error_code->setText(ui::rc_text(app::pctl_init_result(), false));
 

@@ -5,11 +5,13 @@
 #include "app.hpp"
 #include "view/ha_links.hpp"
 #include "view/release_notes.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
 void HaUpdateActivity::onContentAvailable()
 {
+    klog::debug("ha_update", "HaUpdateActivity: opened");
     if (auto* applet = dynamic_cast<aurore::AppletFrame*>(this->getContentView()))
         applet->setTitle("playguard/title"_i18n);
     const std::string installed = ha_update_flow::installed();
