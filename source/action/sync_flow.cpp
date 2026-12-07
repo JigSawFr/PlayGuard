@@ -28,6 +28,7 @@
 #include "action/ha_update_flow.hpp"
 #include "action/play_data.hpp"
 #include "action/session_pause.hpp"
+#include "action/sync_docs.hpp"
 #include "action/sync_icons.hpp"
 #include "action/title_names.hpp"
 #include "action/sync_orders.hpp"
@@ -483,248 +484,6 @@ void post_publish(const std::string& sub, const std::string& payload, bool retai
     wake(*s_shared);
 }
 
-std::string date_text(int year, unsigned month, unsigned day)
-{
-    return std::format("{:04d}-{:02d}-{:02d}", year, month, day);
-}
-
-// The local date `back` days before today ("" when the clock cannot say).
-std::string date_before(const LocalTime& today, int back)
-{
-    if (!today.year) return "";
-    const s64 days = calendar_days_from_civil(today.year, today.month, today.day) - back;
-    int y;
-    unsigned m, d;
-    calendar_civil_from_days(days, &y, &m, &d);
-    return date_text(y, m, d);
-}
-
-// The state document, without its time stamp, to tell a change.
-std::string without_ts(const std::string& doc)
-{
-    const size_t at = doc.find("\"ts\":");
-    if (at == std::string::npos) return doc;
-    size_t end = at + 5;
-    while (end < doc.size() && doc[end] >= '0' && doc[end] <= '9') end++;
-    return doc.substr(0, at) + doc.substr(end);
-}
-
-// Every account's data, when each was read by this run not long ago (the
-// Activity tab's account filter reads them); else none: a partial split
-// would be wrong.
-std::vector<std::pair<PlayAccount, std::shared_ptr<const PlayStats>>> accounts_fresh()
-{
-    std::vector<std::pair<PlayAccount, std::shared_ptr<const PlayStats>>> out;
-    const auto& list = play_data::accounts();
-    if (list.empty()) return out;
-    for (const auto& a : list) {
-        const play_data::Key key = play_data::key_of(&a);
-        if (!play_data::fresh(key, std::chrono::duration_cast<std::chrono::seconds>(ACCOUNTS_FRESH))) return {};
-        out.push_back({ a, play_data::latest(key) });
-    }
-    return out;
-}
-
-// Today's activity (k = 0) or a finished day's (k = 1..6).
-// Only games go to the broker by their ID or name (sync/sync_titles.h): a
-// homebrew's time is told as one total, homebrew_s / homebrew_min.
-bool is_game(uint64_t id)
-{
-    return title_names::kind(id) == SyncTitle_Game;
-}
-
-std::string activity_doc(const PlayStats& stats, int k, const std::string& date, uint64_t ts)
-{
-    std::vector<SyncAppTime> apps;
-    uint32_t homebrew_s = 0;
-    for (uint32_t i = 0; i < stats.count; i++) {
-        const uint32_t s = k == 0 ? stats.games[i].today_s : stats.games[i].day_s[k];
-        if (!s) continue;
-        if (is_game(stats.games[i].app_id)) apps.push_back({ stats.games[i].app_id, s });
-        else homebrew_s += s;
-    }
-    std::vector<SyncAccountTime> accounts;
-    const auto fresh = accounts_fresh();
-    for (const auto& a : fresh) {
-        SyncAccountTime t{};
-        t.uid[0] = a.first.uid[0];
-        t.uid[1] = a.first.uid[1];
-        for (uint32_t i = 0; a.second && i < a.second->count; i++)
-            t.seconds += k == 0 ? a.second->games[i].today_s : a.second->games[i].day_s[k];
-        accounts.push_back(t);
-    }
-    SyncActivity act{};
-    act.source = "app";
-    act.ts = ts;
-    act.local_date = date.c_str();
-    act.final = k > 0;
-    act.apps = apps.data();
-    act.n_apps = apps.size();
-    act.homebrew_s = homebrew_s;
-    act.accounts = fresh.empty() ? nullptr : accounts.data();
-    act.n_accounts = accounts.size();
-    // While PlayGuard is in front, no game is being played.
-    act.now_playing = 0;
-    return doc_buffer::build_sized("activity doc", 16384 + apps.size() * 64, DOC_LIMIT,
-                                   [&](char* out, size_t cap) { return sync_activity_build(&act, out, cap); });
-}
-
-std::string names_doc(const PlayStats& stats, uint64_t ts)
-{
-    // The games' names only: a homebrew's nor the console's own programs' go out.
-    std::vector<SyncAppName> apps;
-    for (uint32_t i = 0; i < stats.count; i++)
-        if (stats.games[i].name[0] && is_game(stats.games[i].app_id))
-            apps.push_back({ stats.games[i].app_id, stats.games[i].name });
-    std::vector<SyncAccountName> accounts;
-    for (const auto& a : play_data::accounts()) accounts.push_back({ { a.uid[0], a.uid[1] }, a.nickname });
-    return doc_buffer::build_sized("names doc", 8192 + apps.size() * 300, DOC_LIMIT, [&](char* out, size_t cap) {
-        return sync_names_build(ts, apps.data(), apps.size(), accounts.data(), accounts.size(), out, cap);
-    });
-}
-
-std::string week_doc(const PlayStats& stats, const LocalTime& today, uint64_t ts)
-{
-    nlohmann::json j;
-    j["schema"] = SYNC_SCHEMA;
-    j["ts"] = ts;
-    nlohmann::json days = nlohmann::json::array();
-    for (int k = 6; k >= 0; k--) days.push_back(date_before(today, k));
-    j["days"] = days;
-    nlohmann::json games = nlohmann::json::array();
-    uint32_t homebrew_s[7] = { 0 };   // the homebrews' days, as one total
-    for (uint32_t i = 0; i < stats.count; i++) {
-        const GameStat& g = stats.games[i];
-        if (!g.week_s) continue;
-        if (!is_game(g.app_id)) {
-            for (int k = 0; k < 7; k++) homebrew_s[k] += g.day_s[k];
-            continue;
-        }
-        nlohmann::json min = nlohmann::json::array();
-        for (int k = 6; k >= 0; k--) min.push_back(g.day_s[k] / 60);
-        nlohmann::json game = { { "app_id", title_id::text(g.app_id) }, { "min", min } };
-        game["total_min"] = g.totals_ok ? nlohmann::json(g.total_s / 60) : nlohmann::json(nullptr);
-        game["launches"] = g.totals_ok ? nlohmann::json(g.launches) : nlohmann::json(nullptr);
-        games.push_back(game);
-    }
-    j["games"] = games;
-    nlohmann::json homebrew = nlohmann::json::array();
-    for (int k = 6; k >= 0; k--) homebrew.push_back(homebrew_s[k] / 60);
-    j["homebrew_min"] = homebrew;
-    nlohmann::json accounts = nlohmann::json::array();
-    for (const auto& a : accounts_fresh()) {
-        nlohmann::json min = nlohmann::json::array();
-        for (int k = 6; k >= 0; k--) {
-            uint32_t s = 0;
-            for (uint32_t i = 0; a.second && i < a.second->count; i++) s += a.second->games[i].day_s[k];
-            min.push_back(s / 60);
-        }
-        accounts.push_back({ { "uid", title_id::text(a.first.uid[0]) + title_id::text(a.first.uid[1]) }, { "min", min } });
-    }
-    j["accounts"] = accounts;
-    return j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
-}
-
-// The games document: the installed games (the last check of them, Console ›
-// Check the installed games) and the played ones, most played first; the
-// homebrews as counts only: the .nro files of the SD card, the forwarders
-// installed (PlayGuard's own among them) and their play time.
-std::string games_doc(const PlayStats& stats, uint64_t ts)
-{
-    game_cache::Cache cache;
-    const bool listed = game_scan::load(&cache);   // after a save of it still queued
-    std::map<uint64_t, SyncGame> by_id;
-    auto game_of = [&by_id](uint64_t id) -> SyncGame& {
-        auto it = by_id.find(id);
-        if (it != by_id.end()) return it->second;
-        SyncGame g{};
-        g.app_id = id;
-        g.total_min = g.launches = -1;
-        return by_id.emplace(id, g).first->second;
-    };
-    int installed = 0, forwarders = 0;
-    for (const GameFacts& f : cache.games) {
-        if (!is_game(f.app_id)) {
-            const SyncTitleKind k = title_names::kind(f.app_id);
-            forwarders += k == SyncTitle_Homebrew || k == SyncTitle_PlayGuard;
-            continue;
-        }
-        installed++;
-        SyncGame& g = game_of(f.app_id);
-        g.installed = true;
-        if (f.name[0]) g.name = f.name;
-        if (f.display_version[0]) g.version = f.display_version;
-    }
-    int64_t total_s = 0, homebrew_s = 0;
-    for (uint32_t i = 0; i < stats.count; i++) {
-        const GameStat& s = stats.games[i];
-        if (!is_game(s.app_id)) {
-            if (s.totals_ok) {
-                total_s += (int64_t)s.total_s;
-                homebrew_s += (int64_t)s.total_s;
-            }
-            continue;
-        }
-        SyncGame& g = game_of(s.app_id);
-        if (!g.name && s.name[0]) g.name = s.name;
-        if (!s.totals_ok) continue;
-        g.total_min = (int64_t)(s.total_s / 60);
-        g.launches = s.launches;
-        g.first_played = s.first_played;
-        g.last_played = s.last_played;
-        total_s += (int64_t)s.total_s;
-    }
-    std::vector<SyncGame> games;
-    for (const auto& e : by_id) games.push_back(e.second);
-    std::stable_sort(games.begin(), games.end(),
-                     [](const SyncGame& a, const SyncGame& b) { return a.total_min > b.total_min; });
-    SyncGames doc{};
-    doc.ts = ts;
-    doc.installed = listed ? installed : -1;
-    doc.forwarders = listed ? forwarders : -1;
-    doc.homebrews = (int)nro::find(paths::sd_root()).size();
-    doc.homebrew_min = R_SUCCEEDED(stats.stats_rc) ? homebrew_s / 60 : -1;
-    doc.accounts = play_data::accounts().empty() ? -1 : (int)play_data::accounts().size();
-    doc.total_min = R_SUCCEEDED(stats.stats_rc) ? total_s / 60 : -1;
-    doc.games = games.data();
-    doc.n_games = games.size();
-    return doc_buffer::build_sized("games doc", GAMES_MAX, GAMES_MAX,
-                                   [&](char* out, size_t cap) { return sync_games_build(&doc, out, cap, nullptr); });
-}
-
-// The system document: the console read now, the space left every 5
-// minutes (hekate as PlayGuard read it this run), the serial number only
-// with publish_serial: the one Console › Serial number shows (ui::real_serial,
-// Atmosphère's PRODINFO backup of this console when blanked), which the
-// agent publishes too (sync_files::set_serial, nro_state.txt). `device`: the
-// console as it read it, for the discovery.
-std::string system_doc(const SysInfo& si, uint64_t ts, SyncDevice* device)
-{
-    static ConsoleSpace sd{ -1, -1 }, nand{ -1, -1 };
-    static std::string hekate;
-    static Clock::time_point space_at{};
-    static std::string handed;   // what nro_state.txt says
-    const auto now = Clock::now();
-    if (space_at == Clock::time_point{} || now - space_at >= SPACE_EVERY) {
-        space_at = now;
-        console_space_read(&sd, &nand);
-        hekate = sys_update_flow::installed_hekate();
-    }
-    const std::string serial = s_conf.publish_serial ? ui::real_serial(si).serial : "";
-    if (serial != handed) {
-        handed = serial;
-        sync_files::set_serial(serial);
-        sync_files::export_nro_state();
-    }
-    ConsoleLive live;
-    console_live_read(&live);
-    sync_device_of(&si, &live, device);
-    const std::string version = app::version();
-    SyncSystem s{ ts, &si, &live, &sd, &nand, hekate.c_str(), version.c_str(), nullptr,
-                  serial.empty() ? nullptr : serial.c_str(), &s_conf, nullptr, nullptr, nullptr };
-    return doc_buffer::build_sized("system doc", 4096, DOC_LIMIT, [&](char* out, size_t cap) { return sync_system_build(&s, out, cap); });
-}
-
 // After each read of the play log (this run's, for every account): today's
 // activity, the names, the week, the games, the finished days.
 void on_play_data()
@@ -735,9 +494,9 @@ void on_play_data()
     u64 posix = 0;
     LocalTime today{};
     if (!time_local_now(&posix, &today)) return;
-    const std::string date = date_text(today.year, today.month, today.day);
+    const std::string date = sync_docs::date_text(today.year, today.month, today.day);
 
-    const std::string activity = activity_doc(*stats, 0, date, posix);
+    const std::string activity = sync_docs::activity_doc(*stats, 0, date, posix);
     if (s_agent) {
         if (activity != s_agent_activity && agent_ok(agent_client::push(AgentCmd_PushActivity, activity), "activity"))
             s_agent_activity = activity;
@@ -751,8 +510,8 @@ void on_play_data()
     // Play time and the games go out only while they are published
     // (sync.conf's publish_activity, publish_games).
     const bool activity_on = s_conf.publish_activity, games_on = s_conf.publish_games;
-    const std::string names = names_doc(*stats, posix);
-    if (without_ts(names) != without_ts(s_names_sent)) {
+    const std::string names = sync_docs::names_doc(*stats, posix);
+    if (sync_docs::without_ts(names) != sync_docs::without_ts(s_names_sent)) {
         s_names_sent = names;
         if (activity_on) post_publish("names", names, true);
     }
@@ -769,13 +528,13 @@ void on_play_data()
         s_names_written = names_text;
         sync_files::write_names(list);
     }
-    const std::string week = week_doc(*stats, today, posix);
-    if (activity_on && without_ts(week) != without_ts(s_week_sent)) {
+    const std::string week = sync_docs::week_doc(*stats, today, posix);
+    if (activity_on && sync_docs::without_ts(week) != sync_docs::without_ts(s_week_sent)) {
         s_week_sent = week;
         post_publish("week", week, true);
     }
-    const std::string games = games_on ? games_doc(*stats, posix) : "";
-    if (!games.empty() && without_ts(games) != without_ts(s_games_sent)) {
+    const std::string games = games_on ? sync_docs::games_doc(*stats, posix) : "";
+    if (!games.empty() && sync_docs::without_ts(games) != sync_docs::without_ts(s_games_sent)) {
         s_games_sent = games;
         post_publish("games", games, true);
     }
@@ -788,15 +547,15 @@ void on_play_data()
     }
     sync_icons::set_played(played);
     for (int k = 1; k <= 6 && activity_on; k++) {
-        const std::string day = date_before(today, k);
+        const std::string day = sync_docs::date_before(today, k);
         if (day.empty() || s_finals_sent.count(day)) continue;
         s_finals_sent.insert(day);
-        post_publish("activity/" + day, activity_doc(*stats, k, day, posix), true);
+        post_publish("activity/" + day, sync_docs::activity_doc(*stats, k, day, posix), true);
     }
     if (!s_old_cleared) {
         // The broker keeps the last 14 finished days.
         s_old_cleared = true;
-        for (int k = 15; k <= 30; k++) post_publish("activity/" + date_before(today, k), "", true);
+        for (int k = 15; k <= 30; k++) post_publish("activity/" + sync_docs::date_before(today, k), "", true);
     }
 }
 
@@ -819,7 +578,7 @@ void build_state()
     u64 posix = 0;
     LocalTime today{};
     const bool dated = time_local_now(&posix, &today);
-    const std::string date = dated ? date_text(today.year, today.month, today.day) : "";
+    const std::string date = dated ? sync_docs::date_text(today.year, today.month, today.day) : "";
     const SyncRecords rec = sync_files::records_from(config::get());
     const std::string version = app::version();
 
@@ -900,7 +659,7 @@ void build_state()
     const size_t n = sync_state_build(&s, &doc[0], doc.size());
     if (!n) return;
     doc.resize(n);
-    const std::string body = without_ts(doc);
+    const std::string body = sync_docs::without_ts(doc);
     if (s_agent) {
         // The agent publishes what it gets at once: a change, or the poll's
         // fresh time stamp.
@@ -920,7 +679,7 @@ void build_state()
         return;
     }
     SyncDevice device;
-    const std::string system = system_doc(si, posix, &device);
+    const std::string system = sync_docs::system_doc(si, posix, s_conf, &device);
     std::lock_guard<std::mutex> lk(s_shared->m);
     s_shared->state = doc;
     s_shared->system = system;
@@ -1386,7 +1145,7 @@ void reload()
     u64 posix = 0;
     LocalTime today{};
     if (was.publish_activity && !s_conf.publish_activity && running() && time_local_now(&posix, &today))
-        for (int k = 1; k <= 14; k++) post_publish("activity/" + date_before(today, k), "", true);
+        for (int k = 1; k <= 14; k++) post_publish("activity/" + sync_docs::date_before(today, k), "", true);
 }
 
 void sync_now()
