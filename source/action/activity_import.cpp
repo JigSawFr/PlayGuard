@@ -13,6 +13,7 @@
 #include "action/play_data.hpp"
 #include "ui/play_ui.hpp"
 #include "util/activity_archive.hpp"
+#include "util/file_limit.hpp"
 #include "util/paths.hpp"
 
 using namespace aurore::literals;
@@ -149,7 +150,14 @@ void import_file(const std::string& name)
 {
     open_read(name, activity_archive::batch_source(name, today()), [name](Read& r) {
         std::string text;
-        if (!paths::read_file(folder() + "/" + name, text)) {
+        // The size first: a file far over the format's limit is refused as it
+        // is (as "too big"), not read whole into memory.
+        const file_limit::Read got = file_limit::read_whole(folder() + "/" + name, activity_log::MAX_BYTES, text);
+        if (got == file_limit::Read::TooBig) {
+            r.status = activity_log::Status::TooBig;
+            return;
+        }
+        if (got != file_limit::Read::Ok) {
             r.unreadable = true;
             return;
         }

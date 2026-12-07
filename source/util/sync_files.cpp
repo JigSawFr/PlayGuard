@@ -4,6 +4,7 @@
 #include <aurore/extern/nlohmann/json.hpp>
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <charconv>
 #include <cstdio>
 #include <cstdlib>
@@ -14,6 +15,7 @@
 #include "bl_log.h"
 #include "sync/sync_discovery.h"
 #include "util/json_util.hpp"
+#include "util/klog.hpp"
 #include "util/paths.hpp"
 #include "util/unreadable.hpp"
 #include "util/title_id.hpp"
@@ -597,7 +599,13 @@ bool agent_records_newer()
     struct stat agent, nro;
     if (stat((system_dir() + "/agent_state.txt").c_str(), &agent) != 0) return false;
     if (stat((system_dir() + "/nro_state.txt").c_str(), &nro) != 0) return true;
-    return agent.st_mtime >= nro.st_mtime;
+    // Strictly newer: the SD card's (FAT) times are 2 s apart at best, so two
+    // saves close together read as equal, and a tie goes to PlayGuard's own
+    // file (the agent reads it at its next reload) rather than to a silent
+    // overwrite of what was just saved here.
+    const bool newer = agent.st_mtime > nro.st_mtime;
+    if (agent.st_mtime == nro.st_mtime) klog::debug("sync", "agent_state.txt and nro_state.txt have the same time: PlayGuard's is kept");
+    return newer;
 }
 
 std::vector<AgentEvent> parse_agent_events(const std::string& text, std::string* rejected)
@@ -652,15 +660,23 @@ std::string take_agent_icons()
     return text;
 }
 
+namespace {
+// Set when the taken file holds nothing but what is in the history's queue now:
+// finish_agent_events() may remove it.
+bool g_events_taken = false;
+}   // namespace
+
 std::vector<AgentEvent> take_agent_events()
 {
     const std::string file = system_dir() + "/agent_events.log", taken = file + ".read";
     struct stat st;
+    g_events_taken = false;
     // A file left by a run that stopped before removing it comes first.
     if (stat(taken.c_str(), &st) != 0 && std::rename(file.c_str(), taken.c_str()) != 0) return {};
     std::string text, rejected;
     paths::read_file(taken, text);
     std::vector<AgentEvent> out = parse_agent_events(text, &rejected);
+    klog::debug("sync", "agent events: {} line(s) read, {} refused", out.size(), rejected.empty() ? 0 : split(rejected, '\n').size() - 1);
     // The lines this version cannot read are kept for a later one, in
     // agent_events.log.rejected; when that fails, the taken file keeps them
     // (and only them: the others are in the history now).
@@ -668,13 +684,28 @@ std::vector<AgentEvent> take_agent_events()
         const std::string aside = file + ".rejected";
         std::string kept;
         paths::read_file(aside, kept);
-        if (!paths::atomic_write(aside, kept + rejected)) {
+        // The same lines again (the taken file given back after a stop): kept once.
+        const bool again = kept.find(rejected) != std::string::npos;
+        if (!again && !paths::atomic_write(aside, kept + rejected)) {
+            klog::warn("sync", "agent events: the refused lines could not be kept aside");
             if (!paths::atomic_write(taken, rejected)) return {};   // nothing lost: all of it again next time
             return out;
         }
     }
-    std::remove(taken.c_str());
+    // Not removed yet: the history writes the events later (a queue), and a
+    // stop before that would lose them. The caller removes it once they are
+    // queued behind them (finish_agent_events): at least once.
+    g_events_taken = true;
     return out;
+}
+
+void finish_agent_events()
+{
+    if (!g_events_taken) return;
+    g_events_taken = false;
+    const std::string taken = system_dir() + "/agent_events.log.read";
+    if (std::remove(taken.c_str()) != 0 && errno != ENOENT) klog::warn("sync", "agent events: {} not removed", taken);
+    else klog::verbose("sync", "agent events: taken file removed");
 }
 
 }   // namespace sync_files

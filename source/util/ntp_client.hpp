@@ -6,6 +6,8 @@
 #include <chrono>
 #include <string>
 
+struct addrinfo;
+
 namespace ntp {
 // What went wrong, for the user (the English `error` is for the logs).
 enum class Error { None, BadHost, Lookup, Network, Timeout, BadReply };
@@ -21,7 +23,14 @@ struct Reply {
 // Reads a time sample over connected UDP port 123. Socket services must already
 // be initialized by the application. This function does not change system time.
 // Tries at most `max_addresses` resolved addresses, waiting `timeout_ms` each,
-// and gives up within 0.1 s once `stop` (if any) returns true; the address
-// lookup itself cannot be cut short.
+// and gives up within 0.1 s once `stop` (if any) returns true. The address
+// lookup (getaddrinfo, which cannot be cut short) runs on a thread of its own
+// that is waited for at most `timeout_ms` and 0.1 s slices; one still blocked
+// after that is handed to util/lingering, joined once it ends.
 Reply fetch(const std::string& host, int timeout_ms = 2500, unsigned max_addresses = 2, bool (*stop)() = nullptr);
+
+// For the tests: the function that resolves a host (getaddrinfo's shape: 0 and
+// a list freed by freeaddrinfo, or an EAI_ error); nullptr puts getaddrinfo back.
+using Resolver = int (*)(const char* host, struct ::addrinfo** out);
+void set_resolver(Resolver resolver);
 }

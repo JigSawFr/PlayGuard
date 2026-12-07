@@ -944,8 +944,31 @@ static void test_library()
         CHECK(std::count(ids.begin(), ids.end(), lib::suggest(name, "")) == 1);
 }
 
+// The decoded size is capped by area, not only by side: 4096 x 4096 (64 MB
+// of RGBA, twice that with the copy) is refused, a screenshot is not.
+static void test_icon_cap()
+{
+    CHECK(forwarder_icon::dimensions_ok(1280, 720));
+    CHECK(forwarder_icon::dimensions_ok(4000, 2000));
+    CHECK(forwarder_icon::dimensions_ok(1, 1));
+    CHECK(!forwarder_icon::dimensions_ok(4096, 4096));
+    CHECK(!forwarder_icon::dimensions_ok(4096, 2049));
+    CHECK(!forwarder_icon::dimensions_ok(4097, 1));
+    CHECK(!forwarder_icon::dimensions_ok(0, 100));
+    CHECK(!forwarder_icon::dimensions_ok(-5, 100));
+    CHECK(!forwarder_icon::dimensions_ok(100000, 100000));   // the product must not overflow int
+    // A PNG header that claims 4096 x 4096 is refused before any decoding.
+    std::vector<uint8_t> png = { 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 'I', 'H', 'D', 'R',
+                                 0, 0, 0x10, 0, 0, 0, 0x10, 0, 8, 6, 0, 0, 0, 0, 0, 0, 0 };
+    CHECK(forwarder_icon::normalize(png).empty());
+    CHECK(forwarder_icon::square_of(png, 50, 256).empty());
+    int w = 1, h = 1;
+    CHECK(forwarder_icon::rgba_of(png, w, h).empty() && w == 0 && h == 0);
+}
+
 int main()
 {
+    test_icon_cap();
     test_icon();
     test_library();
     test_jpeg();

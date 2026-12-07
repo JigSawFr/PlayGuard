@@ -252,6 +252,13 @@ agent_latest_SRC   := $(KIT)/util/paths.cpp source/util/agent_latest.cpp tests/a
 agent_latest_CSRC  := library/boreale-link/source/bl_latest.c library/boreale-link/source/bl_kv.c
 agent_latest_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
 dns_hosts_SRC   := source/util/dns_hosts.cpp tests/dns_hosts/test.cpp
+ntp_client_SRC   := source/util/ntp_client.cpp source/util/lingering.cpp $(KIT)/sim/sim_net.cpp $(KIT)/sim/sim_env.cpp $(KIT)/util/paths.cpp tests/ntp_client/test.cpp
+ntp_client_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(KIT)/core -pthread
+ntp_client_CSRC  := library/boreale-link/source/bl_ntp.c library/boreale-link/source/bl_trace.c
+ntp_client_CFLAGS := -std=gnu11 -Ilibrary/boreale-link/source
+doc_buffer_SRC   := tests/doc_buffer/test.cpp
+refresh_gate_SRC   := tests/refresh_gate/test.cpp
+file_limit_SRC   := $(KIT)/util/paths.cpp source/util/file_limit.cpp tests/file_limit/test.cpp
 app_build_SRC   := source/util/app_build.cpp tests/app_build/test.cpp
 sys_notes_SRC   := $(KIT)/util/date.cpp $(C)/util/safe_text.cpp $(C)/util/markdown.cpp $(KIT)/util/update.cpp source/util/sys_updates.cpp source/util/sys_notes.cpp tests/sys_notes/test.cpp
 sys_notes_FLAGS := $(TEST_CXXFLAGS) -Isource/core -I$(PG)/core -I$(KIT)/core -I$(KIT)
@@ -434,6 +441,7 @@ zip_read_FUZZ      := $(KIT)/util/zip_read.cpp tests/fuzz/zip_read/fuzz.cpp
 zip_read_FUZZ_LIBS := -lz
 changelog_FUZZ     := $(KIT)/util/date.cpp $(KIT)/util/changelog.cpp $(KIT)/util/update.cpp tests/fuzz/changelog/fuzz.cpp
 changelog_FUZZ_CSRC := $(CALENDAR_C)
+gate_nro_FUZZ      := source/core/gate.c tests/fuzz/gate_nro/fuzz.c
 rescue_FUZZ        := $(filter-out tests/%,$(rescue_SRC)) tests/fuzz/rescue/fuzz.c
 config_FUZZ        := $(filter-out tests/%,$(config_SRC)) tests/fuzz/config/fuzz.cpp
 config_FUZZ_CSRC   := $(CALENDAR_C)

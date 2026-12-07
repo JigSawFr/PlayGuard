@@ -28,7 +28,12 @@ int  pg_font_has(const PgFont *f, int cp);
 // Its coverage bitmap (free it with pg_free), its size and offset from the pen.
 unsigned char *pg_font_glyph(const PgFont *f, int cp, float shift_x, int *w, int *h, int *x0, int *y0);
 
-// A JPEG as RGBA (free it with pg_free); NULL when it cannot be read.
+// Whether `data` is a JPEG of a size worth decoding: each side 1..1024 and at
+// most 1 million pixels (a homebrew's icon is 256 x 256; the gate decodes it
+// before the PIN, from a file anyone may have written). Reads its header only.
+int pg_jpeg_size_ok(const unsigned char *data, size_t size);
+// A JPEG as RGBA (free it with pg_free); NULL when it cannot be read or is
+// larger than pg_jpeg_size_ok allows.
 unsigned char *pg_jpeg_rgba(const unsigned char *data, size_t size, int *w, int *h);
 
 void pg_free(void *p);

@@ -42,6 +42,8 @@
 #include "ui/play_ui.hpp"
 #include "bl_relay_nx.h"
 #include "util/agent_client.hpp"
+#include "util/doc_buffer.hpp"
+#include "util/lingering.hpp"
 #include "util/config.hpp"
 #include "util/diagnostics.hpp"
 #include "util/game_cache.hpp"
@@ -64,6 +66,8 @@ constexpr size_t REPORT_MAX = 128 * 1024;
 constexpr auto FETCH_EVERY = std::chrono::minutes(5);
 constexpr auto ACCOUNTS_FRESH = std::chrono::minutes(15);
 constexpr auto EXIT_WAIT = std::chrono::seconds(4);
+// The largest document a builder is let grow to (a console with hundreds of games).
+constexpr size_t DOC_LIMIT = 1024 * 1024;
 constexpr int AGENT_POLL_MS = 100;
 // The agent's link turns about every second; a connection's timeouts can
 // hold one turn some twenty seconds. A minute without one: it is stuck.
@@ -123,6 +127,8 @@ struct Shared
 
 size_t copy_out(const std::string& doc, char* out, size_t cap)
 {
+    if (doc.size() >= cap && !doc.empty())
+        aurore::Logger::warning("sync: a document of {} bytes does not fit the link's buffer of {}: not sent", doc.size(), cap);
     if (doc.empty() || doc.size() >= cap) return 0;
     std::memcpy(out, doc.data(), doc.size());
     return doc.size();
@@ -538,10 +544,8 @@ std::string activity_doc(const PlayStats& stats, int k, const std::string& date,
     act.n_accounts = accounts.size();
     // While PlayGuard is in front, no game is being played.
     act.now_playing = 0;
-    std::string out(16384 + apps.size() * 64, '\0');
-    const size_t n = sync_activity_build(&act, &out[0], out.size());
-    out.resize(n);
-    return out;
+    return doc_buffer::build_sized("activity doc", 16384 + apps.size() * 64, DOC_LIMIT,
+                                   [&](char* out, size_t cap) { return sync_activity_build(&act, out, cap); });
 }
 
 std::string names_doc(const PlayStats& stats, uint64_t ts)
@@ -553,10 +557,9 @@ std::string names_doc(const PlayStats& stats, uint64_t ts)
             apps.push_back({ stats.games[i].app_id, stats.games[i].name });
     std::vector<SyncAccountName> accounts;
     for (const auto& a : play_data::accounts()) accounts.push_back({ { a.uid[0], a.uid[1] }, a.nickname });
-    std::string out(8192 + apps.size() * 300, '\0');
-    const size_t n = sync_names_build(ts, apps.data(), apps.size(), accounts.data(), accounts.size(), &out[0], out.size());
-    out.resize(n);
-    return out;
+    return doc_buffer::build_sized("names doc", 8192 + apps.size() * 300, DOC_LIMIT, [&](char* out, size_t cap) {
+        return sync_names_build(ts, apps.data(), apps.size(), accounts.data(), accounts.size(), out, cap);
+    });
 }
 
 std::string week_doc(const PlayStats& stats, const LocalTime& today, uint64_t ts)
@@ -664,10 +667,8 @@ std::string games_doc(const PlayStats& stats, uint64_t ts)
     doc.total_min = R_SUCCEEDED(stats.stats_rc) ? total_s / 60 : -1;
     doc.games = games.data();
     doc.n_games = games.size();
-    std::string out(GAMES_MAX, '\0');
-    const size_t n = sync_games_build(&doc, &out[0], out.size(), nullptr);
-    out.resize(n);
-    return out;
+    return doc_buffer::build_sized("games doc", GAMES_MAX, GAMES_MAX,
+                                   [&](char* out, size_t cap) { return sync_games_build(&doc, out, cap, nullptr); });
 }
 
 // The system document: the console read now, the space left every 5
@@ -700,10 +701,7 @@ std::string system_doc(const SysInfo& si, uint64_t ts, SyncDevice* device)
     const std::string version = app::version();
     SyncSystem s{ ts, &si, &live, &sd, &nand, hekate.c_str(), version.c_str(), nullptr,
                   serial.empty() ? nullptr : serial.c_str(), &s_conf, nullptr, nullptr, nullptr };
-    std::string out(4096, '\0');
-    const size_t n = sync_system_build(&s, &out[0], out.size());
-    out.resize(n);
-    return out;
+    return doc_buffer::build_sized("system doc", 4096, DOC_LIMIT, [&](char* out, size_t cap) { return sync_system_build(&s, out, cap); });
 }
 
 // After each read of the play log (this run's, for every account): today's
@@ -1166,11 +1164,10 @@ void launch()
 }
 
 // Stops the worker: "offline" and DISCONNECT, waited for a few seconds,
-// then joined. One still in a connection after that is left running: never
-// detached (on the console detach() throws and ends PlayGuard) nor left
-// joinable in s_worker (its destruction would), but moved to a thread
-// object that is never destroyed; it ends on its own (the shared state is
-// its own) or with the process.
+// then joined. One still in a connection after that is never detached (on the
+// console detach() throws and ends PlayGuard) nor left joinable in s_worker
+// (its destruction would): it goes to util/lingering, joined once it has ended
+// (the shared state is its own), or left to the process at exit.
 void halt()
 {
     if (!s_shared) return;
@@ -1186,8 +1183,11 @@ void halt()
         if (ended) {
             s_worker.join();
         } else {
-            aurore::Logger::warning("sync: the remote link's worker did not end in time; left running");
-            (void)new std::thread(std::move(s_worker));
+            aurore::Logger::warning("sync: the remote link's worker did not end in time; kept to be joined later");
+            lingering::keep(std::move(s_worker), [sh]() {
+                std::lock_guard<std::mutex> g(sh->m);
+                return sh->finished;
+            }, "remote link worker");
         }
     }
     // Orders not carried out stay retained on the broker: the next session
@@ -1243,6 +1243,9 @@ void agent_adopt()
                                (int)t.minute);
         sync_orders::import(ev, when);
     }
+    // The taken file goes once the history's queue has written the events (the
+    // same queue, after them): a stop before that takes them again next time.
+    ui::append_later("agent events", "history", []() { sync_files::finish_agent_events(); });
     if (!events.empty()) aurore::Logger::info("sync: {} change(s) of the agent in the history", events.size());
 }
 

@@ -488,8 +488,74 @@ static void test_look(void)
     CHECK(gate_language_of("system", 6) == -1 && gate_language_of("fr", 1) == -1 && gate_language_of(NULL, 0) == -1);
 }
 
+// The .nro's asset section: offsets from a file anyone may have written, read
+// before the PIN is asked, are kept only inside the file.
+static void put32(unsigned char *p, uint32_t v)
+{
+    for (int i = 0; i < 4; i++) p[i] = (unsigned char)(v >> (8 * i));
+}
+
+static void put64(unsigned char *p, uint64_t v)
+{
+    for (int i = 0; i < 8; i++) p[i] = (unsigned char)(v >> (8 * i));
+}
+
+static void test_nro(void)
+{
+    unsigned char head[GATE_NRO_HEAD] = { 0 }, aset[GATE_NRO_ASET] = { 0 };
+    memcpy(head + 0x10, "NRO0", 4);
+    put32(head + 0x18, 0x1000);
+    memcpy(aset, "ASET", 4);
+    GateNroAssets a;
+
+    // A well-formed file: the section at 0x1000, the icon and the names after it.
+    put64(aset + 8, 0x38);
+    put64(aset + 0x10, 0x100);
+    put64(aset + 0x18, 0x138);
+    put64(aset + 0x20, GATE_NRO_NACP);
+    const uint64_t size = 0x1000 + 0x138 + GATE_NRO_NACP;
+    CHECK(gate_nro_base(head, sizeof(head), size) == 0x1000);
+    CHECK(gate_nro_assets(0x1000, aset, sizeof(aset), size, &a));
+    CHECK(a.icon_at == 0x1038 && a.icon_n == 0x100 && a.nacp_at == 0x1138 && a.nacp_n == GATE_NRO_NACP);
+    // One byte short: the names are dropped, the icon kept.
+    CHECK(gate_nro_assets(0x1000, aset, sizeof(aset), size - 1, &a) && a.icon_n == 0x100 && a.nacp_n == 0);
+    // Shorter still: the icon too.
+    CHECK(gate_nro_assets(0x1000, aset, sizeof(aset), 0x1038 + 0xFF, &a) && a.icon_n == 0 && a.nacp_n == 0);
+
+    // Offsets near 2^64 or past the end must not wrap into the file.
+    put64(aset + 8, UINT64_MAX - 0x10);
+    put64(aset + 0x18, UINT64_MAX - 0x2000);
+    CHECK(gate_nro_assets(0x1000, aset, sizeof(aset), size, &a) && a.icon_n == 0 && a.nacp_n == 0);
+    put64(aset + 8, 0);
+    put64(aset + 0x10, UINT64_MAX);   // a size beyond the icon's limit
+    CHECK(gate_nro_assets(0x1000, aset, sizeof(aset), size, &a) && a.icon_n == 0);
+    put64(aset + 0x10, GATE_NRO_ICON_MAX + 1);
+    CHECK(gate_nro_assets(0x1000, aset, sizeof(aset), UINT64_MAX / 2, &a) && a.icon_n == 0);
+    put64(aset + 0x10, GATE_NRO_ICON_MAX);
+    CHECK(gate_nro_assets(0x1000, aset, sizeof(aset), UINT64_MAX / 2, &a) && a.icon_n == GATE_NRO_ICON_MAX);
+
+    // Not an .nro, a section outside the file, bad arguments.
+    CHECK(gate_nro_base(NULL, 0, size) == 0 && gate_nro_base(head, GATE_NRO_HEAD - 1, size) == 0);
+    CHECK(gate_nro_base(head, sizeof(head), 0x1000) == 0);            // the section would start at the end
+    CHECK(gate_nro_base(head, sizeof(head), 0x1000 + GATE_NRO_ASET - 1) == 0);
+    CHECK(gate_nro_base(head, sizeof(head), 0x1000 + GATE_NRO_ASET) == 0x1000);
+    put32(head + 0x18, 0x10);   // inside the header
+    CHECK(gate_nro_base(head, sizeof(head), size) == 0);
+    put32(head + 0x18, 0xFFFFFFFFu);
+    CHECK(gate_nro_base(head, sizeof(head), size) == 0);
+    head[0x10] = 'X';
+    put32(head + 0x18, 0x1000);
+    CHECK(gate_nro_base(head, sizeof(head), size) == 0);
+    aset[0] = 'X';
+    CHECK(!gate_nro_assets(0x1000, aset, sizeof(aset), size, &a) && a.icon_n == 0 && a.nacp_n == 0);
+    aset[0] = 'A';
+    CHECK(!gate_nro_assets(0x1000, aset, sizeof(aset) - 1, size, &a));
+    CHECK(!gate_nro_assets(0, aset, sizeof(aset), size, &a) && !gate_nro_assets(0x1000, aset, sizeof(aset), size, NULL));
+}
+
 int main(void)
 {
+    test_nro();
     test_look();
     test_wait();
     test_until();

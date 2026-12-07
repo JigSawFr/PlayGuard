@@ -63,10 +63,18 @@ unsigned char *pg_font_glyph(const PgFont *f, int cp, float shift_x, int *w, int
                                             h, x0, y0);
 }
 
+int pg_jpeg_size_ok(const unsigned char *data, size_t size)
+{
+    int w = 0, h = 0, n = 0;
+    if (!data || size == 0 || size > 0x7FFFFFFF) return 0;
+    if (!stbi_info_from_memory(data, (int)size, &w, &h, &n)) return 0;
+    return w >= 1 && h >= 1 && w <= 1024 && h <= 1024 && (long long)w * h <= 1000000;
+}
+
 unsigned char *pg_jpeg_rgba(const unsigned char *data, size_t size, int *w, int *h)
 {
     int n = 0;
-    if (!data || size == 0 || size > 0x7FFFFFFF) return NULL;
+    if (!pg_jpeg_size_ok(data, size)) return NULL;
     return stbi_load_from_memory(data, (int)size, w, h, &n, 4);
 }
 
