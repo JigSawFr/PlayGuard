@@ -111,7 +111,7 @@ class Sheet : public aurore::Box
   public:
     Sheet(const forwarders_logic::Row& forwarder, std::vector<std::string> shots, forwarder_flow::IconFilesFound files,
           std::function<void(const std::string&, int)> on_done)
-        : aurore::Box(aurore::Axis::COLUMN), row(forwarder), done(std::move(on_done)), found(std::move(files))
+        : aurore::Box(aurore::Axis::COLUMN), row(forwarder), done(std::move(on_done)), dropped(std::move(files))
     {
         // Its .nro's own first, then PlayGuard's library (the one its name
         // suggests first), then the screenshots; the one in use focused.
@@ -142,7 +142,7 @@ class Sheet : public aurore::Box
         }
         // Then the pictures of the SD card's icons folder.
         this->files_from = this->choices.size();
-        for (const std::string& path : this->found.paths) {
+        for (const std::string& path : this->dropped.paths) {
             Choice c;
             c.shot = path;
             c.file = true;
@@ -245,7 +245,7 @@ class Sheet : public aurore::Box
     std::function<void(const std::string&, int)> done;
     std::vector<Choice> choices;
     size_t focus = 0, in_use = 0;
-    forwarder_flow::IconFilesFound found;   // the icons folder's pictures, and what was left out
+    forwarder_flow::IconFilesFound dropped;   // the icons folder's pictures, and what was left out
     size_t album_from = 1;        // the first screenshot's place (after the library)
     size_t files_from = 1;        // the first picture's place (after the album)
     std::string suggested;        // the library icon its name suggests ("" none)
@@ -324,8 +324,8 @@ class Sheet : public aurore::Box
         part("playguard/forwarders/icon_files"_i18n, this->files_from, this->choices.size());
         if (this->files_from == this->choices.size())
             note(aurore::getStr("playguard/forwarders/icon_files_none", forwarder_flow::icon_files_folder()));
-        if (this->found.counted.skipped() > 0)
-            note(aurore::getStr("playguard/forwarders/icon_files_skipped", this->found.counted.skipped(),
+        if (this->dropped.counted.skipped() > 0)
+            note(aurore::getStr("playguard/forwarders/icon_files_skipped", this->dropped.counted.skipped(),
                                 (int)(forwarders_logic::ICON_FILE_MAX_BYTES >> 20)));
         // Up and down: the same column of the line above or below, else its
         // last cell.
