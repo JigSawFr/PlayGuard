@@ -1,0 +1,3 @@
+A# 90DNS-like
+127.0.0.1 *nintendo.com
+127.0.0.1 api-%.pctl.srv.nintendo.net *nintendo.jp
