@@ -217,17 +217,17 @@ static void read_nro(const char *nro, Screen *sc)
     if (!f) return;
     // Read before the PIN is asked, from a file anyone may have put there: where
     // things are is decided by gate_nro_* (bounded by the file's size), not here.
-    unsigned char head[GATE_NRO_HEAD], aset[GATE_NRO_ASET];
+    unsigned char head[GATE_NRO_HEAD] = { 0 }, aset[GATE_NRO_ASET] = { 0 };
     uint64_t file_size = 0;
     if (fseek(f, 0, SEEK_END) == 0) {
         const long end = ftell(f);
         if (end > 0) file_size = (uint64_t)end;
     }
-    uint64_t base = 0;
-    GateNroAssets at;
+    uint64_t aset_at = 0;
+    GateNroAssets at = { 0, 0, 0, 0 };
     if (file_size > 0 && fseek(f, 0, SEEK_SET) == 0 && fread(head, 1, sizeof(head), f) == sizeof(head) &&
-        (base = gate_nro_base(head, sizeof(head), file_size)) != 0 && fseek(f, (long)base, SEEK_SET) == 0 &&
-        fread(aset, 1, sizeof(aset), f) == sizeof(aset) && gate_nro_assets(base, aset, sizeof(aset), file_size, &at)) {
+        (aset_at = gate_nro_base(head, sizeof(head), file_size)) != 0 && fseek(f, (long)aset_at, SEEK_SET) == 0 &&
+        fread(aset, 1, sizeof(aset), f) == sizeof(aset) && gate_nro_assets(aset_at, aset, sizeof(aset), file_size, &at)) {
         if (at.icon_n > 0 && fseek(f, (long)at.icon_at, SEEK_SET) == 0) {
             sc->icon = (unsigned char *)malloc((size_t)at.icon_n);
             if (sc->icon && fread(sc->icon, 1, (size_t)at.icon_n, f) == at.icon_n) sc->icon_size = (size_t)at.icon_n;
