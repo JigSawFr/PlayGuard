@@ -804,6 +804,11 @@
                 "cause": "Das Spiel liegt auf der SD-Karte, die die Konsole gerade nicht lesen kann.",
                 "fix": "Schalten Sie die Konsole aus, nehmen Sie die SD-Karte heraus und setzen Sie sie wieder ein, und prüfen Sie sie dann an einem Computer auf Fehler. Nichts zu entfernen: Die Dateien sind noch auf der Karte."
             },
+            "unknown": {
+                "short": "Prüfung unvollständig",
+                "cause": "Die Konsole hat eine Frage von PlayGuard zu diesem Spiel abgelehnt, sein Zustand ist daher unbekannt. Das heißt nicht, dass etwas fehlt.",
+                "fix": "Prüfen Sie in einem Moment erneut. Auf dieser Grundlage wird nichts entfernt: Das Spiel bleibt unverändert."
+            },
             "no_base": {
                 "short": "Spiel fehlt („!“)",
                 "cause": "Nur ein Update oder ein Zusatzinhalt dieses Spiels ist installiert, nicht das Spiel selbst.",

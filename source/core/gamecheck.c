@@ -13,6 +13,8 @@
 #define RECORD_CHUNK  64
 #define META_CHUNK    16
 #define CONTENT_CHUNK 16
+#define VERIFY_CANCEL_WAIT_MS 10000   // how long a cancelled check is waited for before its buffer is given up
+#define RECORD_PUSH_TRIES 4   // attempts to put an entry back after its contents were deleted
 #define RECORD_METAS  64      // contents in one HOME menu entry, at most
 #define VERIFY_BUFFER 0x100000   // what qlaunch gives the integrity check
 
@@ -149,7 +151,13 @@ static void check_meta(GameFacts *g, const NsApplicationContentMetaStatus *m, Sc
     key.type         = m->meta_type;
     key.install_type = NcmContentInstallType_Full;
     bool has = false;
-    if (R_FAILED(ncmContentMetaDatabaseHas(&s->db, &has, &key)) || !has) {
+    // A call that fails says nothing of the content: unknown, not missing
+    // (a game would be offered for removal for a busy storage).
+    if (R_FAILED(ncmContentMetaDatabaseHas(&s->db, &has, &key))) {
+        g->check_failed = true;
+        return;
+    }
+    if (!has) {
         g->meta_missing = true;
         return;
     }
@@ -169,10 +177,18 @@ static void check_meta(GameFacts *g, const NsApplicationContentMetaStatus *m, Sc
     NcmContentInfo infos[CONTENT_CHUNK];
     for (s32 start = 0;;) {
         s32 got = 0;
-        if (R_FAILED(ncmContentMetaDatabaseListContentInfo(&s->db, &got, infos, CONTENT_CHUNK, &key, start)) || got <= 0) break;
+        if (R_FAILED(ncmContentMetaDatabaseListContentInfo(&s->db, &got, infos, CONTENT_CHUNK, &key, start))) {
+            g->check_failed = true;
+            break;
+        }
+        if (got <= 0) break;
         for (s32 i = 0; i < got; i++) {
             bool present = false;
-            if (R_FAILED(ncmContentStorageHas(&s->cs, &present, &infos[i].content_id)) || !present) {
+            if (R_FAILED(ncmContentStorageHas(&s->cs, &present, &infos[i].content_id))) {
+                g->check_failed = true;
+                continue;
+            }
+            if (!present) {
                 g->files_missing = true;
                 continue;
             }
@@ -189,6 +205,7 @@ static void check_meta(GameFacts *g, const NsApplicationContentMetaStatus *m, Sc
                 memcpy(&rights.rights_id, known->rights_id, sizeof(known->rights_id));
                 rights.key_generation = known->key_generation;
             } else if (R_FAILED(ncmContentStorageGetRightsIdFromContentId(&s->cs, &rights, &infos[i].content_id, FsContentAttributes_All))) {
+                g->check_failed = true;
                 continue;
             }
             if (g->rights_count < GAMECHECK_MAX_RIGHTS) {
@@ -248,7 +265,11 @@ static void read_contents(GameFacts *g, Scan *sc)
         const u64 t_list = now_ns();
         const bool listed = R_SUCCEEDED(nsListApplicationContentMetaStatus(g->app_id, index, metas, META_CHUNK, &got));
         s_timing.contents_list_ns += now_ns() - t_list;
-        if (!listed || got <= 0) break;
+        if (!listed) {
+            g->check_failed = true;
+            break;
+        }
+        if (got <= 0) break;
         for (s32 i = 0; i < got; i++) note_content(g, &metas[i], sc, &all_card);
         index += got;
         if (got < META_CHUNK) break;
@@ -311,7 +332,7 @@ static void check_game(GameFacts *g, NsApplicationControlData *cd, Scan *sc)
         sc->reuse_meta = true;
         read_contents_kept(g, p, sc);
         sc->reuse_meta = false;
-        if (g->meta_missing || g->storage_unavailable) {
+        if (g->meta_missing || g->storage_unavailable || g->check_failed) {
             *g = saved;
             read_contents(g, sc);
         }
@@ -608,6 +629,10 @@ Result gamecheck_remove_content(u64 app_id, const GameContent *content)
     s32 count = 0, found = -1;
     if (!metas) rc = MAKERESULT(Module_Libnx, LibnxError_OutOfMemory);
     if (R_SUCCEEDED(rc)) rc = record_list(am, app_id, metas, RECORD_METAS, &count);
+    // A full list may be cut short: the entry is rebuilt from it, and the
+    // contents it left out would be gone from the HOME menu. Nothing is
+    // touched before this is known.
+    if (R_SUCCEEDED(rc) && count >= RECORD_METAS) rc = NXM_RC_STATE_UNKNOWN;
     if (count > RECORD_METAS) count = RECORD_METAS;
     for (s32 i = 0; R_SUCCEEDED(rc) && i < count; i++)
         if (metas[i].key.id == content->id && metas[i].key.version == content->version &&
@@ -621,7 +646,15 @@ Result gamecheck_remove_content(u64 app_id, const GameContent *content)
         metas[found] = metas[count - 1];
         count--;
         rc = record_delete(am, app_id);
-        if (R_SUCCEEDED(rc) && count > 0) rc = record_push(am, app_id, metas, count);
+        // The files and the key are gone: the entry is put back with what is
+        // left, tried again before the failure is reported (the HOME menu
+        // would lose the game's other contents).
+        if (R_SUCCEEDED(rc) && count > 0) {
+            for (int attempt = 0; attempt < RECORD_PUSH_TRIES; attempt++) {
+                rc = record_push(am, app_id, metas, count);
+                if (R_SUCCEEDED(rc)) break;
+            }
+        }
     }
     // Without its update, the game is launched at the version left (the
     // console would ask for the removed update otherwise). A failure here
@@ -671,6 +704,7 @@ Result gamecheck_verify(u64 app_id, bool (*progress)(void *ctx, u64 current, u64
         return MAKERESULT(Module_Libnx, LibnxError_OutOfMemory);
     }
     NsProgressAsyncResult async;
+    bool buffer_busy = false;   // the console may still write to it: not freed
     rc = nsRequestVerifyApplication(&async, app_id, 0x7, buffer, VERIFY_BUFFER);   // 0x7: what qlaunch passes
     if (R_SUCCEEDED(rc)) {
         // Until it is done, the progress four times a second.
@@ -687,6 +721,15 @@ Result gamecheck_verify(u64 app_id, bool (*progress)(void *ctx, u64 current, u64
         }
         if (cancelled) {
             rc = NXM_RC_CANCELLED;
+            // The console may still be reading into the buffer: waited for
+            // before it is released. A job that does not end in
+            // VERIFY_CANCEL_WAIT_MS keeps its buffer (a leak of a few MB,
+            // not a write into freed memory).
+            u32 waited_ms = 0;
+            while (nsProgressAsyncResultWait(&async, 250000000ULL) == KERNELRESULT(TimedOut) &&
+                   (waited_ms += 250) < VERIFY_CANCEL_WAIT_MS)
+                ;
+            if (waited_ms >= VERIFY_CANCEL_WAIT_MS) buffer_busy = true;
         } else {
             // What was found comes as the check's result itself (2016-0601,
             // seen on a console) or as its detail (an fs result).
@@ -700,7 +743,7 @@ Result gamecheck_verify(u64 app_id, bool (*progress)(void *ctx, u64 current, u64
         }
         nsProgressAsyncResultClose(&async);
     }
-    free(buffer);
+    if (!buffer_busy) free(buffer);
     nsExit();
     return rc;
 }

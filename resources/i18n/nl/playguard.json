@@ -804,6 +804,11 @@
                 "cause": "De game staat op de SD-kaart, die de console nu niet kan lezen.",
                 "fix": "Zet de console uit, haal de SD-kaart eruit en plaats hem terug, en controleer hem daarna op een computer. Niets te verwijderen: de bestanden staan nog op de kaart."
             },
+            "unknown": {
+                "short": "Controle onvolledig",
+                "cause": "De console weigerde een vraag van PlayGuard over deze game, dus de status is onbekend. Dat betekent niet dat er iets ontbreekt.",
+                "fix": "Controleer over even opnieuw. Hierop wordt niets verwijderd: de game blijft zoals hij is."
+            },
             "no_base": {
                 "short": "Game ontbreekt (\"!\")",
                 "cause": "Alleen een update of extra content van deze game is geïnstalleerd, niet de game zelf.",
