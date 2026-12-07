@@ -6,11 +6,13 @@
 #include "app.hpp"
 #include "ui/play_ui.hpp"
 #include "util/update.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
 void FirmwareGateActivity::onContentAvailable()
 {
+    klog::debug("firmware_gate", "FirmwareGateActivity: opened");
     const std::string fw = fw_gate::firmware();
     for (aurore::Label* l : { headline.getView(), body.getView(), status.getView(), note.getView() })
         l->setSingleLine(false);
@@ -20,26 +22,31 @@ void FirmwareGateActivity::onContentAvailable()
     // Shown once the check finds a newer release.
     update->setText(update_flow::update_label());
     update->registerClickAction([](aurore::View*) {
+        klog::debug("firmware_gate", "tap: update");
         update_flow::update_now();
         return true;
     });
     ui::set_visible(update.getView(), false);
 
     read_only->registerClickAction([this](aurore::View*) {
+        klog::debug("firmware_gate", "tap: read_only");
         this->choose(fw_gate::Choice::ReadOnly);
         return true;
     });
     probe->registerClickAction([this](aurore::View*) {
+        klog::debug("firmware_gate", "tap: probe");
         this->choose(fw_gate::Choice::Probe);
         return true;
     });
     risk->registerClickAction([this](aurore::View*) {
+        klog::debug("firmware_gate", "tap: risk");
         ui::confirm_danger(aurore::getStr("playguard/fw_gate/risk_body", fw_gate::firmware()),
                            "playguard/fw_gate/risk_confirm"_i18n, [this]() { this->choose(fw_gate::Choice::Risk); });
         return true;
     });
     remember->init("playguard/fw_gate/remember"_i18n, false, [](bool) {});
     quit->registerClickAction([](aurore::View*) {
+        klog::debug("firmware_gate", "tap: quit");
         aurore::Application::quit();
         return true;
     });
@@ -67,6 +74,7 @@ void FirmwareGateActivity::choose(fw_gate::Choice choice)
 {
     if (this->chosen) return;   // a second press while the screen fades out
     this->chosen = true;
+    klog::info("fw_gate", "firmware gate: choice {} (remember {})", (int)choice, this->remember->isOn());
     fw_gate::apply(choice, this->remember->isOn());
     aurore::Application::popActivity(aurore::TransitionAnimation::FADE, [choice]() {
         ui::on_mode_changed();

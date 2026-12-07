@@ -26,6 +26,7 @@
 #include "view/ha_links.hpp"
 
 #include "core/platform.h"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -67,6 +68,7 @@ std::string problem_text(const SyncConf& c)
 
 void SyncActivity::onResume()
 {
+    klog::verbose("sync", "SyncActivity: resumed");
     if (this->broker_opened || this->published_opened) {
         // Back from the broker's or the published data's screen: their
         // settings may have changed.
@@ -81,6 +83,7 @@ void SyncActivity::onResume()
 
 void SyncActivity::onContentAvailable()
 {
+    klog::debug("sync", "SyncActivity: opened");
     intro->setSingleLine(false);
     note->setSingleLine(false);
     agent_note->setSingleLine(false);
@@ -88,6 +91,7 @@ void SyncActivity::onContentAvailable()
     this->agent = sync_files::load_agent();
 
     broker->registerClickAction([this](aurore::View*) {
+        klog::debug("sync", "tap: broker");
         // The screen is the kit's, shared with the other Boréale homebrews;
         // the PIN and what follows a change are PlayGuard's, through its hooks.
         SyncActivity::install_broker_hooks();
@@ -97,6 +101,7 @@ void SyncActivity::onContentAvailable()
     });
 
     policy->registerClickAction([this](aurore::View*) {
+        klog::debug("sync", "tap: policy");
         std::vector<std::string> labels;
         int selected = 0;
         for (size_t i = 0; i < 3; i++) {
@@ -152,6 +157,7 @@ void SyncActivity::onContentAvailable()
     }));
     // The time server is PlayGuard's own (Tools › Clock); the agent follows it.
     agent_ntp->registerClickAction([this](aurore::View*) {
+        klog::debug("sync", "tap: agent_ntp");
         if (!pin_lock::allow_change()) {
             ui::notify(pin_lock::refusal_text());
             return true;
@@ -169,6 +175,7 @@ void SyncActivity::onContentAvailable()
     // its newer release's screen.
     this->refresh_ha_install();
     ha_install->registerClickAction([this](aurore::View*) {
+        klog::debug("sync", "tap: ha_install");
         if (!ha_update_flow::newer().empty()) {
             ha_update_flow::open();
             return true;
@@ -181,12 +188,14 @@ void SyncActivity::onContentAvailable()
 
     // What is published beside the parental controls: its own screen.
     published->registerClickAction([this](aurore::View*) {
+        klog::debug("sync", "tap: published");
         this->published_opened = true;
         aurore::Application::pushActivity(new PublishedActivity());
         return true;
     });
 
     status->registerClickAction([this](aurore::View*) {
+        klog::debug("sync", "tap: status");
         const sync_flow::Status st = sync_flow::status();
         std::string text = this->status_line;
         const SyncStatus& l = st.link;
@@ -207,6 +216,7 @@ void SyncActivity::onContentAvailable()
     });
 
     sync_now->registerClickAction([](aurore::View*) {
+        klog::debug("sync", "tap: sync_now");
         if (!sync_flow::status().running) {
             ui::notify("playguard/sync/not_running"_i18n);
             return true;
@@ -217,11 +227,13 @@ void SyncActivity::onContentAvailable()
     });
 
     log->registerClickAction([](aurore::View*) {
+        klog::debug("sync", "tap: log");
         aurore::Application::pushActivity(new LogActivity());
         return true;
     });
 
     id->registerClickAction([this](aurore::View*) {
+        klog::debug("sync", "tap: id");
         // This system's (an emuMMC is a device of its own: sync_conf_device_id).
         char device[SYNC_ID_LEN + 1];
         sync_conf_device_id(&conf, device);
@@ -251,10 +263,12 @@ bool SyncActivity::commit(SyncConf next)
 bool SyncActivity::commit_agent(const sync_files::AgentSettings& next)
 {
     if (!pin_lock::allow_change()) {
+        klog::info("sync", "agent setting change refused by the PIN gate");
         ui::notify(pin_lock::refusal_text());
         this->refresh();
         return false;
     }
+    klog::info("sync", "agent settings changed");
     this->agent = next;
     this->refresh();
     const ui::Weak screen = this->alive;
@@ -312,6 +326,7 @@ void SyncActivity::install_broker_hooks()
 
 void SyncActivity::refresh()
 {
+    klog::verbose("sync", "SyncActivity: refresh");
     intro->setText(aurore::getStr("playguard/sync/intro", sync_files::link_file(), sync_files::conf_file()));
     const char* color = nullptr;
     broker->setDetailText(LinkConfActivity::summary(&color));

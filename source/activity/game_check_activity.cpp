@@ -33,12 +33,14 @@
 #include "view/game_tile.hpp"
 #include "activity/game_check_parts.hpp"
 #include "activity/games_activity.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 using namespace game_check_parts;
 
 void GameCheckActivity::onContentAvailable()
 {
+    klog::debug("game_check", "GameCheckActivity: opened");
     perf::Timed timed("Game check open");   // the diagnostic report's timings
     note->setSingleLine(false);
     status->setSingleLine(false);
@@ -46,6 +48,7 @@ void GameCheckActivity::onContentAvailable()
     // The games played, as the Activity tab lists them (all time, every
     // account): the other screen about the installed games.
     all_games->registerClickAction([](aurore::View*) {
+        klog::debug("game_check", "tap: all_games");
         aurore::Application::pushActivity(new GamesActivity(2, -1));
         return true;
     });
@@ -73,6 +76,7 @@ void GameCheckActivity::onContentAvailable()
     this->selection->setMarginBottom(6);
     this->selection->setDetailText("playguard/games/actions"_i18n);
     this->selection->registerClickAction([this](aurore::View*) {
+        klog::debug("game_check", "tap: cell");
         this->selection_menu();
         return true;
     });
@@ -85,6 +89,7 @@ void GameCheckActivity::onContentAvailable()
     this->check_again = cadran::kit::chip("playguard/games/check_again"_i18n, 44);
     this->check_again->setMarginTop(18);
     this->check_again->registerClickAction([this](aurore::View*) {
+        klog::debug("game_check", "tap: cell");
         this->refresh(true, 0);
         return true;
     });
@@ -143,6 +148,7 @@ void GameCheckActivity::build_group(GameCategory category)
         group.save->setGrow(1.0f);
         group.save->setMarginRight(12);
         group.save->registerClickAction([this, category](aurore::View*) {
+            klog::debug("game_check", "tap: cell");
             this->save_list(this->groups[category].games, [](const std::string& path, const std::string& error) {
                 if (path.empty()) list_error(error);
                 else ui::notify(aurore::getStr("playguard/games/list_saved", path));
@@ -157,6 +163,7 @@ void GameCheckActivity::build_group(GameCategory category)
         group.send->setGrow(1.0f);
         group.send->setMarginRight(12);
         group.send->registerClickAction([this, category](aurore::View*) {
+            klog::debug("game_check", "tap: cell");
             upload_flow::send_list("games_to_reinstall.txt", list_text(this->groups[category].games), "games to reinstall");
             return true;
         });
@@ -165,6 +172,7 @@ void GameCheckActivity::build_group(GameCategory category)
         group.remove_all->setGrow(1.0f);
         group.remove_all->setThemeColor("textColor", "cadran/coral");
         group.remove_all->registerClickAction([this, category](aurore::View*) {
+            klog::debug("game_check", "tap: cell");
             this->remove_games(this->groups[category].games);
             return true;
         });
@@ -179,6 +187,7 @@ void GameCheckActivity::build_group(GameCategory category)
         group.verify_all->setAlignSelf(aurore::AlignSelf::FLEX_START);   // as wide as its text: the covers first
         group.verify_all->setMarginBottom(12);
         group.verify_all->registerClickAction([this, category](aurore::View*) {
+            klog::debug("game_check", "tap: cell");
             this->verify(this->groups[category].games);
             return true;
         });
@@ -200,6 +209,7 @@ void GameCheckActivity::save()
 
 void GameCheckActivity::refresh(bool all, u64 also)
 {
+    klog::verbose("game_check", "GameCheckActivity: refresh");
     if (this->removing) return;   // read again once every game is removed
     if (this->checking) {
         if (also) this->waiting.push_back(also);   // after the check under way
@@ -534,6 +544,7 @@ void GameCheckActivity::show()
                 view = cell;
             }
             view->registerClickAction([this, b, hos](aurore::View*) {
+                klog::debug("game_check", "tap: view");
                 this->open(b.game, b.issue, hos);
                 return true;
             });
@@ -811,6 +822,7 @@ aurore::View* GameCheckActivity::first_game() const
 // first game then has the focus (ui::keep_focus).
 void GameCheckActivity::onResume()
 {
+    klog::verbose("game_check", "GameCheckActivity: resumed");
     aurore::View* fallback = this->first_game();
     if (!fallback && this->all_clear.box->getVisibility() == aurore::Visibility::VISIBLE)
         fallback = this->checking ? (aurore::View*)this->covers : this->check_again;

@@ -2,6 +2,7 @@
 #include "activity/loading_activity.hpp"
 
 #include "util/config.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -46,6 +47,7 @@ void LoadingActivity::takeTheme()
 
 void LoadingActivity::onContentAvailable()
 {
+    klog::debug("loading", "LoadingActivity: opened");
     this->takeTheme();
     this->themeChanged = aurore::Application::getThemeChangedEvent()->subscribe([this](aurore::ThemeVariant) { this->takeTheme(); });
     this->following = true;

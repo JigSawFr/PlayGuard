@@ -12,18 +12,22 @@
 #include "activity/play_timer_perday_activity.hpp"
 #include "ui/play_ui.hpp"
 #include "util/perf.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
 void ProfilesActivity::onContentAvailable()
 {
+    klog::debug("profiles", "ProfilesActivity: opened");
     cadran::kit::empty_around(empty, "calendar");
     hint->setSingleLine(false);
     save_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("profiles", "tap: save_cell");
         this->save_current();
         return true;
     });
     new_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("profiles", "tap: new_cell");
         this->create();
         return true;
     });
@@ -34,6 +38,7 @@ void ProfilesActivity::onContentAvailable()
     // be changed or ended.
     schedule_note->setSingleLine(false);
     schedule->registerClickAction([this](aurore::View*) {
+        klog::debug("profiles", "tap: schedule");
         if (schedule_flow::summary().empty()) {
             ui::info("playguard/schedule/soon_note"_i18n);
             return true;
@@ -91,6 +96,7 @@ void ProfilesActivity::rebuild(const std::string& focus_file)
             cell->setDetailText(summary);
         }
         cell->registerClickAction([this, p](aurore::View*) {
+            klog::debug("profiles", "tap: cell");
             this->actions(p);
             return true;
         });
@@ -122,6 +128,7 @@ void ProfilesActivity::actions(const profiles::Profile& p)
 void ProfilesActivity::apply(const profiles::Profile& p)
 {
     const std::string file = p.file;
+    klog::info("profiles", "profile '{}' applied to the play timer", p.name);
     profile_flow::apply(p, [this, file]() {
         pctl_play_timer_query(&this->live);
         this->rebuild(file);
@@ -131,10 +138,13 @@ void ProfilesActivity::apply(const profiles::Profile& p)
 bool ProfilesActivity::store(const profiles::Profile& p, const std::string& ok_text)
 {
     std::string err;
+    klog::debug("profiles", "saving profile '{}'", p.name);
     if (!profiles::save(p, &err)) {
+        klog::error("profiles", "profile '{}' not saved: {}", p.name, err);
         ui::error("playguard/play_timer/profile_save_err"_i18n, err);
         return false;
     }
+    klog::info("profiles", "profile '{}' saved", p.name);
     ui::notify(ok_text);
     // The file kept its old case when only the case changed: find it again.
     const std::string file = profiles::file_stem(p.name);
@@ -152,6 +162,7 @@ bool ProfilesActivity::store(const profiles::Profile& p, const std::string& ok_t
 
 void ProfilesActivity::onResume()
 {
+    klog::verbose("profiles", "ProfilesActivity: resumed");
     if (!this->relist_pending) return;
     this->relist_pending = false;
     // Next frame: Aurore first gives the focus back to the cell that opened
@@ -184,6 +195,7 @@ void ProfilesActivity::rename(const profiles::Profile& p)
 void ProfilesActivity::remove(const profiles::Profile& p)
 {
     const std::string name = p.name, file = p.file;
+    klog::debug("profiles", "delete asked for '{}'", name);
     ui::confirm_danger(aurore::getStr("playguard/play_timer/profile_delete_body", name), kit_text::str("common/delete"),
                        [this, name, file]() {
                            // Before the error's dialog opens (both on the next

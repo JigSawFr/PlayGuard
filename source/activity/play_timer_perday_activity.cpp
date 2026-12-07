@@ -14,6 +14,7 @@
 #include "ui/play_ui.hpp"
 #include "view/cadran_week.hpp"
 #include "util/perf.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -42,16 +43,19 @@ PlayTimerPerDayActivity* PlayTimerPerDayActivity::week_split()
 void PlayTimerPerDayActivity::bind_cells()
 {
     pt_weekdays->registerClickAction([this](aurore::View*) {
+        klog::debug("play_timer_perday", "tap: pt_weekdays");
         this->fill_days({ 1, 2, 3, 4, 5 }, "playguard/play_timer/perday/weekdays"_i18n);
         return true;
     });
     pt_weekend->registerClickAction([this](aurore::View*) {
+        klog::debug("play_timer_perday", "tap: pt_weekend");
         this->fill_days({ 0, 6 }, "playguard/play_timer/perday/weekend"_i18n);
         return true;
     });
     const int today = ui::today_weekday();
     pt_copy_today->setText(aurore::getStr("playguard/tiles/copy_today", ui::day_name_in_text(today)));
     pt_copy_today->registerClickAction([this, today](aurore::View*) {
+        klog::debug("play_timer_perday", "tap: pt_copy_today");
         if (!this->live.valid) {
             ui::notify("playguard/play_timer/perday/unavailable"_i18n);
             return true;
@@ -72,6 +76,7 @@ void PlayTimerPerDayActivity::bind_cells()
         return true;
     });
     pt_revert->registerClickAction([this](aurore::View*) {
+        klog::debug("play_timer_perday", "tap: pt_revert");
         if (!this->has_changes()) {
             ui::notify("playguard/play_timer/perday/nothing_to_discard"_i18n);
             return true;
@@ -84,6 +89,7 @@ void PlayTimerPerDayActivity::bind_cells()
         return true;
     });
     pt_save->registerClickAction([this](aurore::View*) {
+        klog::debug("play_timer_perday", "tap: pt_save");
         this->save();
         return true;
     });
@@ -130,6 +136,7 @@ void PlayTimerPerDayActivity::bind_buttons()
 
 void PlayTimerPerDayActivity::onContentAvailable()
 {
+    klog::debug("play_timer_perday", "PlayTimerPerDayActivity: opened");
     unavailable->setSingleLine(false);
     this->bind_cells();
     this->bind_buttons();
@@ -263,6 +270,7 @@ void PlayTimerPerDayActivity::save()
     }
     std::array<u16, 7> snapshot;
     std::memcpy(snapshot.data(), this->pending, sizeof(this->pending));
+    klog::info("perday", "save asked ({}, {})", this->profile_mode ? "profile" : "play timer", this->has_changes() ? "changed" : "unchanged");
     if (this->profile_mode) {
         // Saved as it is, changed or not (a new profile starts unchanged).
         if (this->on_profile_save && this->on_profile_save(snapshot)) {
