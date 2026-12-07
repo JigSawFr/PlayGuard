@@ -16,6 +16,10 @@
 namespace pt_block
 {
 
+// The saved reference's `schema` (none before: 1). A newer file reads as
+// absent and is never written over (docs/contributing/formats.md).
+constexpr int SCHEMA = 1;
+
 constexpr size_t WORDS = 34;   // PT_U16_COUNT (core/pure.h)
 using Block = std::array<uint16_t, WORDS>;
 

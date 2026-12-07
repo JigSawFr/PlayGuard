@@ -557,6 +557,7 @@ Need need_for(const List& list, const std::string& installed, const std::string&
 std::string encode(const Cache& cache)
 {
     json j = json::object();
+    j["schema"] = CACHE_SCHEMA;
     for (Which w : ALL) {
         const List& l = cache.of(w);
         json releases = json::array();
@@ -578,6 +579,12 @@ bool decode(const std::string& text, Cache* out)
     Cache c;
     const bool ok = json_util::parse_with(text, [&c](const json& j) {
         if (!j.is_object()) return false;
+        // A newer version's cache is read as absent (and fetched again).
+        if (json_util::newer_schema(j, CACHE_SCHEMA)) {
+            klog::info("sys_notes", "cache schema {} is newer than {}, read as absent", json_util::integer_or(j, "schema", 1),
+                       CACHE_SCHEMA);
+            return false;
+        }
         for (Which w : ALL) {
             const auto it = j.find(key(w));
             if (it == j.end() || !it->is_object()) continue;

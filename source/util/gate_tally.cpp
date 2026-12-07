@@ -10,11 +10,19 @@
 namespace gate_tally
 {
 
-Tally parse(const std::string& text)
+Tally parse(const std::string& text, bool* newer)
 {
     Tally t;
+    if (newer) *newer = false;
     nlohmann::json doc;
     if (!json_util::parse(text, &doc) || !doc.is_object()) return t;
+    if (json_util::newer_schema(doc, SCHEMA)) {
+        // A newer version's file reads as nothing and is left as it is.
+        if (newer) *newer = true;
+        klog::info("gate_tally", "schema {} is newer than {}, read as empty and not written", json_util::integer_or(doc, "schema", 1),
+                   SCHEMA);
+        return t;
+    }
     const nlohmann::json* days = json_util::object_at(doc, "days");
     if (!days) return t;
     for (auto d = days->begin(); d != days->end(); ++d) {
@@ -31,13 +39,30 @@ Tally parse(const std::string& text)
     return t;
 }
 
-std::string text(const Tally& t)
+std::string text(const Tally& t, const std::string& previous)
 {
+    // The keys this version does not know, in the file and in a day's entry
+    // for a forwarder, stay as they were.
+    nlohmann::json doc;
+    if (previous.empty() || !json_util::parse(previous, &doc) || !doc.is_object()) doc = nlohmann::json::object();
+    const nlohmann::json* before = json_util::object_at(doc, "days");
     nlohmann::json days = nlohmann::json::object();
     for (const auto& [day, by] : t)
-        for (const auto& [nro, c] : by)
-            days[day][nro] = { { "opened", c.opened }, { "refused", c.refused }, { "blocked", c.blocked } };
-    const nlohmann::json doc = { { "days", days } };
+        for (const auto& [nro, c] : by) {
+            nlohmann::json entry = nlohmann::json::object();
+            if (before) {
+                const nlohmann::json* d = json_util::object_at(*before, day.c_str());
+                const nlohmann::json* f = d ? json_util::object_at(*d, nro.c_str()) : nullptr;
+                if (f) entry = *f;
+            }
+            entry["opened"] = c.opened;
+            entry["refused"] = c.refused;
+            entry["blocked"] = c.blocked;
+            days[day][nro] = entry;
+        }
+    doc["schema"] = SCHEMA;
+    doc["days"] = days;
+    klog::verbose("gate_tally", "text: {} day(s) kept", t.size());
     return doc.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n";
 }
 

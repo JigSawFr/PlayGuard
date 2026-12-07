@@ -230,10 +230,23 @@ void test_rights_count()
     bytes[4] = 2;   // version 2
     CHECK(!game_cache::decode(bytes, &back));
 }
+
+// An outcome of the integrity check this version does not know is "not checked".
+void test_verified_unknown()
+{
+    game_cache::Cache c = fresh_cache();
+    GameFacts g = game(1, 100);
+    g.verified = 77;
+    c.games = { g };
+    game_cache::Cache back;
+    CHECK(game_cache::decode(game_cache::encode(c), &back));
+    CHECK(back.games[0].verified == GC_VERIFIED_NONE);
+}
 }   // namespace
 
 int main()
 {
+    test_verified_unknown();
     test_file();
     test_expired();
     test_to_check();

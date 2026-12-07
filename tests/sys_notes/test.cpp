@@ -391,7 +391,10 @@ static void test_cache()
     Cache bad;
     CHECK(!decode("[]", &bad));
     CHECK(!decode("{", &bad));
-    CHECK(decode("{}", &bad) && bad.firmware.releases.empty());
+    CHECK(decode("{}", &bad) && bad.firmware.releases.empty());   // from before `schema`
+    CHECK(encode(Cache()).contains("\"schema\": 1"));
+    // A newer version's cache is read as absent.
+    CHECK(!decode("{\"schema\":2,\"atmosphere\":{\"fetched\":\"2026-10-18\",\"releases\":[{\"version\":\"1.0.0\"}]}}", &bad));
 
     // merge: fresh releases, the notes a firmware page gave kept.
     List kept = list_of({ { "23.0.0", "" }, { "22.5.0", "" } });

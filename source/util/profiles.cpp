@@ -10,6 +10,7 @@
 #include <aurore/cadran/util/utf8.hpp>
 
 #include "util/json_util.hpp"
+#include "util/klog.hpp"
 #include "util/app_paths.hpp"
 #include "util/paths.hpp"
 
@@ -121,6 +122,12 @@ std::vector<Profile> list()
         const size_t before = out.size();
         json_util::parse_with(text, [&out, &file](const nlohmann::json& j) {
             if (!j.is_object()) return false;
+            // A newer version's profile is read as absent, never as an error.
+            if (json_util::newer_schema(j, SCHEMA)) {
+                klog::info("profiles", "{} is from a newer version (schema {}), skipped and left as it is", file,
+                           json_util::integer_or(j, "schema", 1));
+                return false;
+            }
             Profile p;
             p.file = file.substr(0, file.size() - 5);
             p.name = sanitize_name(json_util::string_at(j, "name"));
@@ -162,15 +169,22 @@ bool save(const Profile& p, std::string* error)
     const bool same_file = !p.file.empty() && text::lower_ascii(p.file) == text::lower_ascii(stem);
     if (same_file) stem = p.file;
 
+    // The file already there: a newer version's is never written over, and a
+    // rewrite keeps the keys this version does not know.
     nlohmann::json j = nlohmann::json::object();
-    // What the file holds that this version does not know (another key, a
-    // newer version's) stays as it was.
-    if (std::string old; paths::read_file(path_of(stem), old) && json_util::parse(old, &j) && j.is_object()) {
-        j.erase("name");
-        j.erase("days");
-    } else {
-        j = nlohmann::json::object();
+    {
+        std::string old;
+        nlohmann::json prev;
+        if (paths::read_file(path_of(stem), old) && json_util::parse(old, &prev) && prev.is_object()) {
+            if (json_util::newer_schema(prev, SCHEMA)) {
+                klog::warn("profiles", "{} is from a newer version, not overwritten", stem);
+                if (error) *error = "Saved by a newer version";
+                return false;
+            }
+            j = prev;
+        }
     }
+    j["schema"] = SCHEMA;
     j["name"] = name;
     j["days"] = nlohmann::json::array();
     for (auto d : p.days) {

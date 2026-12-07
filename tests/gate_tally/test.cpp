@@ -25,6 +25,27 @@ static void test_add()
     CHECK(t.size() == 1 && t["2026-10-20"].size() == 1);
 }
 
+static void test_schema()
+{
+    Tally t;
+    gate_tally::add(t, "2026-10-20", "sdmc:/b.nro", GateResult_Pin);
+    // Written with its schema; a file from before (none) counts as 1.
+    CHECK(gate_tally::text(t).contains("\"schema\": 1"));
+    bool newer = true;
+    CHECK(gate_tally::parse(R"({"days":{"2026-10-20":{"sdmc:/b.nro":{"opened":1}}}})", &newer) == t && !newer);
+    // A newer schema reads as empty, `newer` says so.
+    newer = false;
+    CHECK(gate_tally::parse(R"({"schema":2,"days":{"2026-10-20":{"sdmc:/b.nro":{"opened":1}}}})", &newer).empty() && newer);
+    // Unknown keys (top level, a forwarder's entry) stay on rewrite.
+    const std::string before = R"({"schema":1,"note":"x","days":{"2026-10-20":{"sdmc:/b.nro":{"opened":1,"extra":7}}}})";
+    Tally             read   = gate_tally::parse(before);
+    gate_tally::add(read, "2026-10-20", "sdmc:/b.nro", GateResult_Refused);
+    const std::string after = gate_tally::text(read, before);
+    CHECK(after.contains("\"note\": \"x\"") && after.contains("\"extra\": 7") && after.contains("\"refused\": 1"));
+    // A previous text that is damaged is ignored.
+    CHECK(gate_tally::parse(gate_tally::text(read, "{not json")) == read);
+}
+
 static void test_file()
 {
     Tally t;
@@ -74,6 +95,7 @@ static void test_week()
 int main()
 {
     test_add();
+    test_schema();
     test_file();
     test_trim();
     test_week();

@@ -95,6 +95,6 @@ std::string pause_path();
 std::string read_pause();
 // The week's tries (util/gate_tally.hpp): nand_dir()/gate_tally.json.
 std::string       tally_path();
-gate_tally::Tally read_tally();
+gate_tally::Tally read_tally(std::string* text = nullptr, bool* newer = nullptr);
 
 }   // namespace forwarder_flow::detail

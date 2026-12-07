@@ -8,6 +8,7 @@
 #include <ctime>
 
 #include "util/json_util.hpp"
+#include "util/klog.hpp"
 #include "util/app_paths.hpp"
 #include "util/paths.hpp"
 
@@ -16,8 +17,6 @@ namespace backup
 
 namespace
 {
-constexpr int FORMAT = 1;
-
 // An integer in [lo, hi]; anything else (float, string, out of range) is refused.
 bool int_in(const nlohmann::json& j, int lo, int hi, int& out)
 {
@@ -39,7 +38,7 @@ bool boolean(const nlohmann::json& j, bool& out)
 std::string to_json(const Snapshot& s)
 {
     nlohmann::json j;
-    j["format"]   = FORMAT;
+    j["schema"]   = SCHEMA;
     j["app"]      = "PlayGuard";
     j["created"]  = s.created;
     j["firmware"] = s.firmware;
@@ -77,8 +76,23 @@ bool from_json(const std::string& text, Snapshot& out)
 {
     Snapshot s;
     const bool read = json_util::parse_with(text, [&s](const nlohmann::json& j) {
-        int format = 0;
-        if (!j.is_object() || !j.contains("format") || !int_in(j.at("format"), FORMAT, FORMAT, format)) return false;
+        if (!j.is_object()) return false;
+        // `schema` names the format. A backup written before it carries
+        // "format": 1 instead: read once as schema 1 (a snapshot is never
+        // rewritten, so nothing of it is kept). That branch goes with the
+        // first major release after the one that introduced `schema`
+        // (plans/playguard/suivi.md).
+        int schema = 0;
+        if (j.contains("schema")) {
+            if (!j.at("schema").is_number_integer() || j.at("schema").get<long long>() < 1) return false;
+            if (json_util::newer_schema(j, SCHEMA)) {
+                klog::info("backup", "schema {} is newer than {}, read as absent", j.at("schema").get<long long>(), SCHEMA);
+                return false;
+            }
+        } else if (!j.contains("format") || !int_in(j.at("format"), 1, 1, schema)) {
+            klog::debug("backup", "not a backup: no schema, no format 1");
+            return false;
+        }
         s.created = json_util::string_at(j, "created");
         s.firmware = json_util::string_at(j, "firmware");
 

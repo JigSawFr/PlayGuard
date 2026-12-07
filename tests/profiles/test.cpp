@@ -142,6 +142,32 @@ static void test_files()
     for (const auto& p : all) weekend |= p.name == "Weekend" && p.file == "Weekend" && p.days[0] == 0xFFFF && p.days[1] == 60;
     CHECK(weekend);
 
+    // `schema`: written, absent counts as 1, a newer file is skipped, never
+    // written over, and a rewrite keeps the keys it does not know.
+    all = profiles::list();
+    std::string raw;
+    CHECK(paths::read_file(dir + "/Weekend.json", raw));
+    CHECK(raw.find("schema") == std::string::npos);                 // a file from before: no `schema`, read as 1
+    CHECK(profiles::save(make("Schema", 30), &err));
+    CHECK(paths::read_file(dir + "/Schema.json", raw) && raw.contains("\"schema\": 1"));
+    CHECK(paths::atomic_write(dir + "/Future.json", R"({"schema": 2, "name": "Future", "days": [1, 1, 1, 1, 1, 1, 1]})"));
+    all = profiles::list();
+    bool future = false;
+    for (const auto& p : all) future |= p.name == "Future";
+    CHECK(!future);
+    err.clear();
+    CHECK(!profiles::save(make("Future", 5), &err) && !err.empty());
+    CHECK(paths::read_file(dir + "/Future.json", raw) && raw.contains("\"schema\": 2") && raw.contains("[1, 1, 1"));
+    CHECK(paths::atomic_write(dir + "/Kept.json", R"({"schema": 1, "name": "Kept", "days": [1, 1, 1, 1, 1, 1, 1], "unknown": {"a": 3}})"));
+    all = profiles::list();
+    for (auto& p : all)
+        if (p.name == "Kept") {
+            p.days[2] = 99;
+            CHECK(profiles::save(p, &err));
+        }
+    CHECK(paths::read_file(dir + "/Kept.json", raw) && raw.contains("\"unknown\"") && raw.contains("99"));
+    CHECK(profiles::remove("Schema") && profiles::remove("Future") && profiles::remove("Kept"));
+
     // Delete by file, never by display name.
     CHECK(!profiles::remove("semaine d'école"));
     CHECK(!profiles::remove("../config"));

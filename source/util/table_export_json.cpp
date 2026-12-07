@@ -13,6 +13,7 @@ namespace detail
 std::string render_json(const Table& t)
 {
     nlohmann::ordered_json j;
+    j["schema"]   = JSON_SCHEMA;
     j["title"]    = t.title;
     j["subtitle"] = t.subtitle;
     nlohmann::ordered_json rows = nlohmann::ordered_json::array();

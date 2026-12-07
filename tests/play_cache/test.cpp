@@ -75,6 +75,31 @@ int main()
     play_cache::shift_days(*back, 0);
     CHECK(back->games[0].week_s == 2800 && back->prev_week_ok);
 
+    // Values a screen would index with or add up, out of range: a damaged
+    // file, read as absent (and the output cleared).
+    {
+        auto bad = std::make_unique<PlayStats>();
+        *bad = *s;
+        bad->day_wday[3] = 200;
+        CHECK(!play_cache::decode(play_cache::encode(*bad), *back) && back->count == 0);
+        *bad = *s;
+        bad->games[0].week_s = 0xFFFFFFFFu;
+        CHECK(!play_cache::decode(play_cache::encode(*bad), *back));
+        *bad = *s;
+        bad->games[1].day_s[2] = 4000000000u;
+        CHECK(!play_cache::decode(play_cache::encode(*bad), *back));
+        *bad = *s;
+        bad->hours.hour_s[6][23] = 4000000000u;
+        CHECK(!play_cache::decode(play_cache::encode(*bad), *back));
+        *bad = *s;
+        bad->hours.longest_day = 7;
+        CHECK(!play_cache::decode(play_cache::encode(*bad), *back));
+        *bad = *s;
+        bad->prev_week_s = 0xFFFFFFFFu;
+        CHECK(!play_cache::decode(play_cache::encode(*bad), *back));
+        CHECK(play_cache::decode(play_cache::encode(*s), *back));   // the real one still reads
+    }
+
     // The clock went back: the windows are not shown.
     play_cache::shift_days(*back, -1);
     CHECK(!back->windows_ok);

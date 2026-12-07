@@ -67,10 +67,15 @@ std::string tally_path()
     return paths::nand_dir() + "/gate_tally.json";
 }
 
-gate_tally::Tally read_tally()
+// The file's tally; `*text` its text as it is (to keep what this version does
+// not know), `*newer` set when a newer version wrote it (never written over).
+gate_tally::Tally read_tally(std::string* text, bool* newer)
 {
-    std::string text;
-    return paths::read_file(tally_path(), text) ? gate_tally::parse(text) : gate_tally::Tally();
+    std::string raw;
+    if (newer) *newer = false;
+    if (!paths::read_file(tally_path(), raw)) return gate_tally::Tally();
+    if (text) *text = raw;
+    return gate_tally::parse(raw, newer);
 }
 
 }   // namespace detail
@@ -289,7 +294,9 @@ std::vector<forwarders_logic::Refusals> take_log()
     if (!paths::read_file(path, text)) return {};
     std::vector<forwarders::Made> made = forwarders::list();
     // Counted by day, for the week's tries (util/gate_tally.hpp).
-    gate_tally::Tally tally = read_tally();
+    std::string tally_text;
+    bool        tally_newer = false;
+    gate_tally::Tally tally = read_tally(&tally_text, &tally_newer);
     const forwarder_rules_logic::Log log = forwarder_rules_logic::fold_log(text, made, tally);
     for (const auto& t : log.seen) {
         if (t.times.size() < 2) {
@@ -309,8 +316,12 @@ std::vector<forwarders_logic::Refusals> take_log()
     }
     gate_tally::trim(tally, ui::today_date());
     std::string err;
-    if (!paths::ensure_dir(paths::nand_dir()) || !paths::atomic_write(tally_path(), gate_tally::text(tally), &err))
+    if (tally_newer)
+        aurore::Logger::info("forwarders: the week's tries file is from a newer version, not written over");
+    else if (!paths::ensure_dir(paths::nand_dir()) || !paths::atomic_write(tally_path(), gate_tally::text(tally, tally_text), &err))
         aurore::Logger::warning("forwarders: the week's tries not kept ({})", err);
+    else
+        aurore::Logger::debug("forwarders: the week's tries kept ({} day(s))", tally.size());
     std::remove(path.c_str());
     return forwarders_logic::repeated_refusals(log.refused);
 }

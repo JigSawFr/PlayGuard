@@ -59,6 +59,10 @@ struct List
     std::string fetched;             // "2026-10-16" when they were fetched ("" never)
 };
 
+// The cache file's `schema` (none before: 1): a newer one reads as absent
+// (docs/contributing/formats.md).
+constexpr int CACHE_SCHEMA = 1;
+
 struct Cache
 {
     List atmosphere, hekate, firmware, playguard, syspatch;
