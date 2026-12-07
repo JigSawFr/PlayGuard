@@ -76,7 +76,7 @@ static void test_warnings()
 {
     using namespace game_check_text;
     // The game is there, something around it is not: a warning.
-    for (GameIssue i : { GC_STORAGE_UNAVAILABLE, GC_FIRMWARE_TOO_OLD, GC_KEY_TOO_NEW, GC_LAUNCH_VERSION })
+    for (GameIssue i : { GC_STORAGE_UNAVAILABLE, GC_UNKNOWN, GC_FIRMWARE_TOO_OLD, GC_KEY_TOO_NEW, GC_LAUNCH_VERSION })
         CHECK(warn_only(i));
     for (GameIssue i : { GC_OK, GC_ARCHIVED, GC_NO_BASE, GC_FILES_MISSING, GC_CORRUPT, GC_NEEDS_VERIFY,
                          GC_TICKET_MISSING, GC_LAUNCH_REFUSED, GC_NO_CONTROL })

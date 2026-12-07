@@ -121,6 +121,10 @@ static void sim_broken(const SimFixes *fixes, GameFacts *g, GameIssue issue)
             sim_add_content(fixes, g, id, 0, GC_META_APPLICATION, GC_STORAGE_SD);
             g->files_missing = true;
             break;
+        case GC_UNKNOWN:   // a console call failed: nothing is known of it
+            sim_add_content(fixes, g, id, 0, GC_META_APPLICATION, GC_STORAGE_SD);
+            g->check_failed = true;
+            break;
         default:   // GC_NO_CONTROL
             sim_add_content(fixes, g, id, 0, GC_META_APPLICATION, GC_STORAGE_SD);
             break;

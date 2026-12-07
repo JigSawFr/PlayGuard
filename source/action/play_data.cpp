@@ -321,16 +321,21 @@ std::string game_name(const GameStat& g)
 
 const std::vector<PlayAccount>& accounts()
 {
+    // Kept only once the console has answered: a failed read is asked again
+    // by the next call, not frozen as "no account" until the app restarts.
     static bool read = false;
     static std::vector<PlayAccount> list;
-    if (!read) {
-        read = true;
-        PlayAccount buf[PLAYSTATS_MAX_ACCOUNTS];
-        Result rc = 0;
-        const size_t n = playstats_accounts(buf, PLAYSTATS_MAX_ACCOUNTS, &rc);
-        list.assign(buf, buf + n);
-        if (R_FAILED(rc)) aurore::Logger::info("play_data: accounts not listed (0x{:08X})", (unsigned)rc);
+    if (read) return list;
+    PlayAccount buf[PLAYSTATS_MAX_ACCOUNTS];
+    Result rc = 0;
+    const size_t n = playstats_accounts(buf, PLAYSTATS_MAX_ACCOUNTS, &rc);
+    if (R_FAILED(rc)) {
+        aurore::Logger::error("play_data: accounts not listed (0x{:08X}), will be asked again", (unsigned)rc);
+        return list;
     }
+    list.assign(buf, buf + n);
+    read = true;
+    aurore::Logger::debug("play_data: {} account(s) listed", n);
     return list;
 }
 

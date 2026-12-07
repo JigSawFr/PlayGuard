@@ -476,7 +476,7 @@ Une ligne en fin d'écran ouvre *Tous les jeux* (chaque jeu joué, tous les comp
 
 *Jeux installés* (une tuile de *Console*) trouve les jeux que le menu HOME ne peut pas lancer ou afficher — une icône qui charge sans fin, un « ! », un cadre en pointillés — avec ce qui ne va pas et quoi faire, sous l'icône du jeu, et le nombre de jeux installés qui ont un problème.
 
-**Ce qu'il trouve :** nom et icône illisibles, jeu absent derrière sa mise à jour, plus rien d'installé, fichiers manquants, données corrompues repérées par la console, firmware plus récent requis par le jeu ou seulement par sa mise à jour, clés trop récentes pour le firmware, licence (ticket) manquante, console qui réclame une mise à jour retirée, carte SD illisible, lancement refusé par la console.
+**Ce qu'il trouve :** nom et icône illisibles, jeu absent derrière sa mise à jour, plus rien d'installé, fichiers manquants, données corrompues repérées par la console, firmware plus récent requis par le jeu ou seulement par sa mise à jour, clés trop récentes pour le firmware, licence (ticket) manquante, console qui réclame une mise à jour retirée, carte SD illisible, lancement refusé par la console. Quand la console refuse l'une des questions de PlayGuard sur un jeu, il est présenté comme *Vérification incomplète* (un avertissement, avec pour seule proposition de vérifier de nouveau) : un appel qui échoue n'est jamais pris pour un manque, et ne mène jamais à une suppression.
 
 **La liste a une section par solution**, chacune avec son nombre et quoi faire, les jeux au même problème regroupés (deux jeux au même nom se distinguent par leur version ou leur Title ID) :
 
