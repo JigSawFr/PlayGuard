@@ -17,6 +17,9 @@ namespace gate_tally
 {
 
 constexpr int KEEP_DAYS = 28;
+// The file's `schema` (none before: 1). A newer file reads as empty (`newer`
+// says so) and is never written over (docs/contributing/formats.md).
+constexpr int SCHEMA = 1;
 
 struct Count
 {
@@ -29,9 +32,10 @@ struct Count
 // Day ("2026-10-20") -> forwarder (its .nro, "sdmc:/…") -> its count.
 using Tally = std::map<std::string, std::map<std::string, Count>>;
 
-// The file's text, and back; a damaged one reads as nothing.
-Tally       parse(const std::string& text);
-std::string text(const Tally& t);
+// The file's text, and back; a damaged one reads as nothing, a newer one too
+// (`*newer` set). `previous` is the file's text now: its unknown keys are kept.
+Tally       parse(const std::string& text, bool* newer = nullptr);
+std::string text(const Tally& t, const std::string& previous = "");
 
 // One try of `nro` on `day` (a log line's first ten characters).
 void add(Tally& t, const std::string& day, const std::string& nro, GateResult r);

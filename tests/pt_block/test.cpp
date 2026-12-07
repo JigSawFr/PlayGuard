@@ -117,6 +117,26 @@ static void test_reference_file()
         r.saved_at = "kept";
         CHECK(!pt_block::load_reference(&r) && r.saved_at == "kept");
     }
+
+    // `schema`: written, absent counts as 1; a newer file is absent and never
+    // written over; the keys this version does not know stay on a rewrite.
+    std::string raw;
+    CHECK(pt_block::save_reference(ref, &err));
+    CHECK(paths::read_file(pt_block::reference_path(), raw) && raw.contains("\"schema\": 1"));
+    const std::string good = "\"format\": \"playguard-play-timer-block\", \"block\": \"" + pt_block::to_hex(ref.block) + "\"";
+    CHECK(paths::atomic_write(pt_block::reference_path(), "{" + good + "}"));
+    CHECK(pt_block::load_reference(&back));   // before `schema`: 1
+    const std::string newer = "{\"schema\": 2, " + good + ", \"saved_at\": \"future\"}";
+    CHECK(paths::atomic_write(pt_block::reference_path(), newer));
+    pt_block::Reference r;
+    r.saved_at = "kept";
+    CHECK(!pt_block::load_reference(&r) && r.saved_at == "kept");
+    err.clear();
+    CHECK(!pt_block::save_reference(ref, &err) && !err.empty());
+    CHECK(paths::read_file(pt_block::reference_path(), raw) && raw == newer);
+    CHECK(paths::atomic_write(pt_block::reference_path(), "{\"schema\": 1, \"extra\": [1], " + good + "}"));
+    CHECK(pt_block::save_reference(ref, &err));
+    CHECK(paths::read_file(pt_block::reference_path(), raw) && raw.contains("\"extra\"") && raw.contains("2026-10-08 14:03"));
 }
 
 int main()

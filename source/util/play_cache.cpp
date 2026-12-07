@@ -1,6 +1,8 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/play_cache.hpp"
 
+#include "util/klog.hpp"
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -32,6 +34,32 @@ void fix_bool(bool& b)
     std::memcpy(&v, &b, 1);
     v = v != 0;
     std::memcpy(&b, &v, 1);
+}
+
+// The values a file could hold that the screens would index with or add up
+// (a weekday used as an index, seconds far past what a day, a week or a month
+// can hold): a cache that breaks them is damaged, so read as absent and the
+// console asked again. The limits are generous (twice what is possible), a
+// real cache never meets them.
+constexpr uint32_t DAY_S = 2 * 86400u;
+
+bool bounded(const PlayStats& s)
+{
+    for (uint8_t w : s.day_wday)
+        if (w > 6) return false;
+    if (s.prev_week_s > 7 * DAY_S) return false;
+    for (uint32_t k = 0; k < 7; k++)
+        for (uint32_t hr = 0; hr < 24; hr++)
+            if (s.hours.hour_s[k][hr] > DAY_S) return false;
+    if (s.hours.longest_day > 6 || s.hours.sessions > 100000u || s.hours.session_s > 7 * DAY_S || s.hours.longest_s > DAY_S)
+        return false;
+    for (uint32_t i = 0; i < s.count; i++) {
+        const GameStat& g = s.games[i];
+        if (g.today_s > DAY_S || g.week_s > 7 * DAY_S || g.prev_week_s > 7 * DAY_S || g.month_s > 30 * DAY_S) return false;
+        for (uint32_t d : g.day_s)
+            if (d > DAY_S) return false;
+    }
+    return true;
 }
 }   // namespace
 
@@ -65,6 +93,12 @@ bool decode(const std::string& bytes, PlayStats& out)
         return false;
     }
     bytes.copy(reinterpret_cast<char*>(out.games), out.count * sizeof(GameStat), sizeof h + HEAD_SIZE);
+    if (!bounded(out)) {
+        klog::warn("play_cache", "values out of range, cache read as absent");
+        std::memset(&out, 0, sizeof out);
+        return false;
+    }
+    klog::verbose("play_cache", "decoded {} game(s)", out.count);
     fix_bool(out.windows_ok);
     fix_bool(out.prev_week_ok);
     fix_bool(out.month_ok);

@@ -154,6 +154,8 @@ static void test_fields()
         R"({"extra_weekday": 3, "extra_date": "2026-10-06", "extra_base": "60", "extra_value": 90})",
         R"({"extra_weekday": 9, "extra_date": "2026-10-06", "extra_base": 60, "extra_value": 90})",
         R"({"extra_weekday": 3, "extra_date": "yesterday", "extra_base": 60, "extra_value": 90})",
+        R"({"extra_weekday": 3, "extra_date": "2026-02-30", "extra_base": 60, "extra_value": 90})",   // no such day
+        R"({"extra_weekday": 3, "extra_date": "2026-13-01", "extra_base": 60, "extra_value": 90})",
         R"({"extra_weekday": 3, "extra_date": "2026-10-06", "extra_base": 60, "extra_value": 2000})",
         R"({"extra_weekday": 3, "extra_date": "2026-10-06", "extra_base": 60, "extra_value": 99999999999})",
     };
@@ -169,6 +171,7 @@ static void test_fields()
         R"({"bonus_weekday": 6, "bonus_date": "2026-10-10", "bonus_base": 240, "bonus_value": 180})",
         R"({"bonus_weekday": 7, "bonus_date": "2026-10-10", "bonus_base": 180, "bonus_value": 240})",
         R"({"bonus_weekday": 6, "bonus_date": "soon", "bonus_base": 180, "bonus_value": 240})",
+        R"({"bonus_weekday": 6, "bonus_date": "2026-04-31", "bonus_base": 180, "bonus_value": 240})",   // no such day
         R"({"bonus_weekday": 6, "bonus_date": "2026-10-10", "bonus_base": 180})",
     };
     for (const char* r : bonuses) {
@@ -183,6 +186,7 @@ static void test_fields()
         R"({"schedule_file": "", "schedule_from": "2026-10-19", "schedule_to": "2026-11-02"})",
         R"({"schedule_file": "h", "schedule_from": "2026-11-02", "schedule_to": "2026-10-19"})",
         R"({"schedule_file": "h", "schedule_from": "soon", "schedule_to": "2026-10-19"})",
+        R"({"schedule_file": "h", "schedule_from": "2026-10-19", "schedule_to": "2026-11-31"})",
         R"({"schedule_file": "h", "schedule_from": "2026-10-19", "schedule_to": "2026-11-02", "schedule_applied": true})",
         R"({"schedule_file": "h", "schedule_from": "2026-10-19", "schedule_to": "2026-11-02", "schedule_applied": true,
             "schedule_prev": [60, 60, 60, 60, 60, 60, 2000]})",

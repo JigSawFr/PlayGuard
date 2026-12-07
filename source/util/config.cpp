@@ -124,6 +124,9 @@ void one_of(std::string& value, std::initializer_list<const char*> allowed, cons
 
 // "YYYY-MM-DD", digits where they belong.
 bool is_date(const std::string& s) { return date::parse_shape(s); }
+// A date that exists ("2026-02-30" and "2026-13-01" do not): the dates a record
+// acts on, which would otherwise be compared as text and never come.
+bool is_real_date(const std::string& s) { return date::parse_valid(s); }
 
 // "" (every account) or a user account's uid, 32 upper-case hex digits.
 bool account_key_ok(const std::string& s)
@@ -213,16 +216,16 @@ void sanitize(Config& c)
     // extra_base may be "no limit" (0xFFFF): No more play today on a day
     // that had no limit puts "no limit" back.
     const bool base_ok    = (c.extra_base >= 0 && c.extra_base <= 1440) || c.extra_base == 0xFFFF;
-    const bool values_ok  = base_ok && c.extra_value >= 0 && c.extra_value <= 1440 && c.extra_date.size() == 10;
+    const bool values_ok  = base_ok && c.extra_value >= 0 && c.extra_value <= 1440 && is_real_date(c.extra_date);
     if (!weekday_ok || !values_ok) clear_extra(c);
     // A planned bonus raises a real limit (never "no limit") for one date.
     const bool bonus_ok = c.bonus_weekday >= 0 && c.bonus_weekday <= 6 && c.bonus_base >= 0 &&
-                          c.bonus_base < c.bonus_value && c.bonus_value <= 1440 && c.bonus_date.size() == 10;
+                          c.bonus_base < c.bonus_value && c.bonus_value <= 1440 && is_real_date(c.bonus_date);
     if (!bonus_ok) clear_bonus(c);
     // A scheduled profile: a profile file, two dates in order, and once in
     // force the seven limits to put back (else it could put back nonsense).
-    bool schedule_ok = !c.schedule_file.empty() && c.schedule_from.size() == 10 && c.schedule_to.size() == 10 &&
-                       c.schedule_from <= c.schedule_to;
+    bool schedule_ok = !c.schedule_file.empty() && is_real_date(c.schedule_from) &&
+                       is_real_date(c.schedule_to) && c.schedule_from <= c.schedule_to;
     if (schedule_ok && c.schedule_applied) {
         schedule_ok = c.schedule_prev.size() == 7;
         for (int v : c.schedule_prev) schedule_ok = schedule_ok && ((v >= 0 && v <= 1440) || v == 0xFFFF);

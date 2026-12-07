@@ -73,6 +73,7 @@ static void test_csv()
 static void test_json()
 {
     const auto j = nlohmann::json::parse(table_export::render(sample(), Format::Json));
+    CHECK(j["schema"] == 1);
     CHECK(j["title"] == "PlayGuard — Activité");
     CHECK(j["rows"].size() == 4);
     CHECK(j["rows"][0]["game"] == "Star Kart, \"Deluxe\"");

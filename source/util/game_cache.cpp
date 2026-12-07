@@ -1,6 +1,8 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/game_cache.hpp"
 
+#include "util/klog.hpp"
+
 #include <cstddef>
 #include <cstring>
 #include <map>
@@ -81,11 +83,14 @@ bool decode(const std::string& bytes, Cache* out)
         g.display_version[sizeof g.display_version - 1] = '\0';
         if (g.content_count > GAMECHECK_MAX_CONTENTS) g.content_count = GAMECHECK_MAX_CONTENTS;
         if (g.rights_count > GAMECHECK_MAX_RIGHTS) g.rights_count = GAMECHECK_MAX_RIGHTS;
+        // An outcome this version does not know is "not checked".
+        if (g.verified > GC_VERIFIED_CORRUPT) g.verified = GC_VERIFIED_NONE;
         for (bool* b : { &g.control_ok, &g.has_base, &g.has_patch, &g.card_only, &g.storage_unavailable,
                          &g.meta_missing, &g.files_missing, &g.needs_ticket, &g.ticket_missing, &g.view_ok,
                          &g.launch_checked })
             fix_bool(*b);
     }
+    klog::verbose("game_cache", "decoded {} game(s)", c.games.size());
     *out = std::move(c);
     return true;
 }

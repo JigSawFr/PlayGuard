@@ -19,6 +19,11 @@
 namespace profiles
 {
 
+// The profile file's `schema` (none before: 1). Adding a key keeps it; a key
+// that changes meaning raises it. A newer file is read as absent and never
+// written over (docs/contributing/formats.md).
+constexpr int SCHEMA = 1;
+
 constexpr size_t MAX_NAME = 32;   // characters (code points) of a display name
 
 struct Profile

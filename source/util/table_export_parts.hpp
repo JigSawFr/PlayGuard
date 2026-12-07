@@ -15,6 +15,10 @@ namespace table_export
 namespace detail
 {
 
+// The JSON export's `schema` (an export to read elsewhere: a field added keeps
+// it, one that changes meaning raises it; docs/contributing/formats.md).
+constexpr int JSON_SCHEMA = 1;
+
 // row[i], or "" past its end.
 std::string cell(const std::vector<std::string>& row, size_t i);
 // A decimal integer that fits in 64 bits ("-12", not "1.5", not "").

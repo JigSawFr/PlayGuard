@@ -77,9 +77,15 @@ static void test_validation()
     CHECK(!parses(""));
     CHECK(!parses("not json"));
     CHECK(!parses("[]"));
-    CHECK(!parses("{\"restrictions\":{\"level\":3}}"));                 // no format
+    CHECK(!parses("{\"restrictions\":{\"level\":3}}"));                 // no schema, no format
     CHECK(!parses("{\"format\":2,\"restrictions\":{\"level\":3}}"));    // unknown format
-    CHECK(parses("{\"format\":1,\"restrictions\":{\"level\":3}}"));
+    CHECK(parses("{\"format\":1,\"restrictions\":{\"level\":3}}"));     // written before `schema`
+    CHECK(parses("{\"schema\":1,\"restrictions\":{\"level\":3}}"));
+    CHECK(!parses("{\"schema\":2,\"restrictions\":{\"level\":3}}"));    // newer: absent
+    CHECK(!parses("{\"schema\":0,\"restrictions\":{\"level\":3}}"));
+    CHECK(!parses("{\"schema\":\"1\",\"restrictions\":{\"level\":3}}"));
+    CHECK(parses("{\"schema\":1,\"future\":[1],\"restrictions\":{\"level\":3}}"));   // unknown key skipped
+    CHECK(backup::to_json(full()).contains("\"schema\": 1") && !backup::to_json(full()).contains("\"format\""));
 
     CHECK(!parses(with("\"level\": 1", "\"level\": 5")));
     CHECK(!parses(with("\"level\": 1", "\"level\": -1")));

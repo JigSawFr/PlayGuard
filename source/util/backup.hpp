@@ -17,6 +17,11 @@
 namespace backup
 {
 
+// The file's `schema` (before it, "format": 1). A newer file is read as absent
+// (docs/contributing/formats.md).
+constexpr int SCHEMA = 1;
+
+
 // The values a restore accepts (also checked before a history undo, which
 // writes the same settings).
 constexpr int MAX_LEVEL       = 4;        // PctlSafetyLevel_Teen

@@ -5,6 +5,7 @@
 #include <format>
 
 #include "util/json_util.hpp"
+#include "util/klog.hpp"
 #include "util/app_paths.hpp"
 #include "util/paths.hpp"
 
@@ -98,13 +99,32 @@ std::string reference_path()
 
 bool save_reference(const Reference& ref, std::string* error)
 {
-    nlohmann::json j;
+    // A newer version's reference is never written over; the keys this
+    // version does not know stay.
+    nlohmann::json j = nlohmann::json::object();
+    {
+        std::string old;
+        nlohmann::json prev;
+        if (paths::read_file(reference_path(), old) && json_util::parse(old, &prev) && prev.is_object()) {
+            if (json_util::newer_schema(prev, SCHEMA)) {
+                klog::warn("pt_block", "reference is from a newer version (schema {}), not overwritten",
+                           json_util::integer_or(prev, "schema", 1));
+                if (error) *error = "Saved by a newer version";
+                return false;
+            }
+            j = prev;
+        }
+    }
     j["format"]   = "playguard-play-timer-block";
+    j["schema"]   = SCHEMA;
     j["saved_at"] = ref.saved_at;
     j["firmware"] = ref.firmware;
     j["block"]    = to_hex(ref.block);
-    return paths::atomic_write(reference_path(), j.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n",
-                               error);
+    const bool ok = paths::atomic_write(reference_path(), j.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) + "\n",
+                                        error);
+    if (ok) klog::info("pt_block", "reference saved (firmware {})", ref.firmware);
+    else klog::error("pt_block", "reference not saved");
+    return ok;
 }
 
 bool load_reference(Reference* out)
@@ -113,6 +133,11 @@ bool load_reference(Reference* out)
     if (!paths::read_file(reference_path(), text)) return false;
     return json_util::parse_with(text, [out](const nlohmann::json& j) {
         if (!j.is_object() || json_util::string_at(j, "format") != "playguard-play-timer-block") return false;
+        // A newer version's reference reads as absent (the file stays as it is).
+        if (json_util::newer_schema(j, SCHEMA)) {
+            klog::info("pt_block", "reference schema {} is newer than {}, read as absent", json_util::integer_or(j, "schema", 1), SCHEMA);
+            return false;
+        }
         Reference r;
         if (!from_hex(json_util::string_at(j, "block"), &r.block)) return false;
         r.saved_at = json_util::string_at(j, "saved_at");
