@@ -340,6 +340,26 @@ static void test_registry()
     b.video = true;
     CHECK(forwarders::save(b));
 
+    // Its displayed version: none (the .nro's own) when not written, kept
+    // when set, written only then; an entry written with a bad one reads clean.
+    CHECK(forwarders::find(b.id, &found) && found.version.empty());
+    CHECK(forwarders::list_text(forwarders::list()).find("\"version\"") == std::string::npos);
+    b.version = "2.5-rc1";
+    CHECK(forwarders::save(b));
+    CHECK(forwarders::find(b.id, &found) && found.version == "2.5-rc1");
+    CHECK(forwarders::list_text(forwarders::list()).find("\"version\":\"2.5-rc1\"") != std::string::npos);
+    {
+        std::string text = forwarders::list_text(forwarders::list());
+        const size_t at = text.find("2.5-rc1");
+        text.replace(at, 7, "9\\u00e9.0 and far too long");
+        bool clean = false;
+        for (const auto& m : forwarders::parse_list(text)) clean = clean || (m.id == b.id && m.version == "9.0 and far too");
+        CHECK(clean);
+    }
+    b.version.clear();
+    CHECK(forwarders::save(b));
+    CHECK(forwarders::find(b.id, &found) && found.version.empty());
+
     // Seen working through the gate: kept while protected.
     b.pin = true;
     b.gate = "sdmc:/config/playguard/gate.nro";
@@ -409,6 +429,13 @@ static void test_text()
     CHECK(clean_text("a\tb\nc", 64) == "abc");
     CHECK(clean_text("\xFF" "ok", 64) == "ok");
     CHECK(clean_text("Pokémon", 4) == "Poké");
+    // A displayed version: printable ASCII, trimmed, at most 15 bytes.
+    using forwarders::clean_version;
+    CHECK(clean_version("  1.2.3  ") == "1.2.3");
+    CHECK(clean_version("v2\tbeta\n") == "v2beta");
+    CHECK(clean_version("1.0-\xC3\xA9" "x") == "1.0-x");
+    CHECK(clean_version("0123456789ABCDEFGH") == "0123456789ABCDE");
+    CHECK(clean_version("   ").empty());
     CHECK(clean_text("a/b", 64) == "a/b");
     CHECK(forwarders::hex_id(0x050537E2542E2000ull) == "050537e2542e2000");
     uint64_t id = 0;

@@ -1005,6 +1005,8 @@
         "action_details": "Details",
         "action_rename": "Umbenennen",
         "action_author": "Herausgeber ändern",
+        "action_version": "Version ändern",
+        "action_own_texts": "Name, Herausgeber und Version der .nro übernehmen",
         "action_rebuild": "Neu installieren",
         "action_forget": "Vergessen",
         "delete_body": "{} aus dem HOME-Menü entfernen? Die .nro bleibt auf der SD-Karte.",

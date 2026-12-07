@@ -561,6 +561,10 @@ void ForwardersActivity::actions(const Row& row)
     if (r.state == State::Ready || r.state == State::NroMissing || r.state == State::GateMissing) {
         choices.push_back({ "playguard/forwarders/action_rename"_i18n, [this, r]() { this->rename(r); }, "pencil", "", own });
         choices.push_back({ "playguard/forwarders/action_author"_i18n, [this, r]() { this->change_author(r); }, "user", "", own });
+        choices.push_back({ "playguard/forwarders/action_version"_i18n, [this, r]() { this->change_version(r); }, "tag",
+                            r.version, own });
+        choices.push_back({ "playguard/forwarders/action_own_texts"_i18n,
+                            [this, r]() { forwarder_flow::use_own_texts(r, this->then_rebuild(r.id)); }, "restore", "", own });
         choices.push_back({ "playguard/forwarders/action_icon"_i18n, [this, r]() { this->pick_icon(r); }, "sparkle", "", own });
         // How the HOME menu starts it: each switch made again with the PIN.
         const auto option = [this, r](void (*flip)(forwarder_flow::Options&)) {
@@ -705,6 +709,17 @@ void ForwardersActivity::change_author(const Row& row)
         const std::string author = forwarders::clean_text(typed, forwarders::MAX_AUTHOR);
         if (author.empty() || author == r.author) return;
         forwarder_flow::rebuild(r, "", author, this->then_rebuild(r.id));
+    });
+}
+
+void ForwardersActivity::change_version(const Row& row)
+{
+    const Row r = row;
+    // Emptied: its .nro's own version again.
+    ui::prompt_text("playguard/tools/version"_i18n, r.version, (int)forwarders::MAX_VERSION, [this, r](std::string typed) {
+        const std::string version = forwarders::clean_version(typed);
+        if (version == r.version) return;
+        forwarder_flow::set_version(r, version, this->then_rebuild(r.id));
     });
 }
 

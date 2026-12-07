@@ -88,6 +88,14 @@ void create_self(std::function<void(bool)> done);
 void rebuild(const forwarders_logic::Row& row, const std::string& name, const std::string& author,
              std::function<void(bool)> done);
 
+// The forwarder `row` made again showing this version on the HOME menu (an
+// empty one: its .nro's own), the same program ID.
+void set_version(const forwarders_logic::Row& row, const std::string& version, std::function<void(bool)> done);
+
+// The forwarder `row` made again with its .nro's own name, publisher and
+// version (what it had before any rename), the same program ID.
+void use_own_texts(const forwarders_logic::Row& row, std::function<void(bool)> done);
+
 // How the HOME menu starts it (forwarders::Made::ask_user, screenshots,
 // video): set with the PIN (a user picked at launch decides whose play time
 // it is), made again with them, the same program ID, in the change history.

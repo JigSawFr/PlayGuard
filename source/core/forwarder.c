@@ -277,7 +277,7 @@ Result forwarder_install(const ForwarderSpec *spec, u64 *id)
         const FwdInput in = {
             .nro_path = spec->nro_path, .argv = spec->argv, .gate_path = spec->gate_path, .gate_argv = spec->gate_argv,
             .gate_sha256 = spec->gate_sha256,
-            .name = spec->name, .author = spec->author,
+            .name = spec->name, .author = spec->author, .version = spec->version,
             .nacp = spec->nacp, .icon = spec->icon, .icon_size = spec->icon_size,
             .exefs_main = main, .main_size = main_size, .exefs_npdm = npdm, .npdm_size = npdm_size,
             .force_debug = ams_180(), .options = spec->options, .seal = seal_header, .seal_ctx = key,

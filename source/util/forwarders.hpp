@@ -18,6 +18,7 @@ namespace forwarders
 
 constexpr size_t MAX_NAME   = 64;   // characters (code points) of a name or an author
 constexpr size_t MAX_AUTHOR = 64;
+constexpr size_t MAX_VERSION = 15;   // bytes: the NACP's displayed version, 0x10 with its end
 constexpr int    ICON_X_MIDDLE = 50;   // an icon from the album: the screenshot's middle square
 // "schema" in forwarders.json (none before it: read as 1).
 constexpr int    SCHEMA = 1;
@@ -29,6 +30,8 @@ struct Made
     std::string argv;     // what the .nro gets, its path first
     std::string name;
     std::string author;
+    // The version the HOME menu shows; empty: the .nro's own.
+    std::string version;
     // Protected with the PIN: the loader starts `gate` (PlayGuard's .nro,
     // "sdmc:/…") first, which asks for it (util/forwarder_gate.hpp).
     bool        pin = false;
@@ -110,6 +113,9 @@ bool find(uint64_t id, Made* out);
 // A name or an author: printable characters only, spaces trimmed and not
 // doubled, at most `max` characters; invalid UTF-8 dropped.
 std::string clean_text(const std::string& text, size_t max);
+// A displayed version: printable ASCII only (the NACP field is bytes the
+// HOME menu draws as typed), spaces trimmed, at most MAX_VERSION of them.
+std::string clean_version(const std::string& text);
 
 // "050537e2542e2000", and back (false when it is not 16 hex digits).
 std::string hex_id(uint64_t id);

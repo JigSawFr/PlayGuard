@@ -28,6 +28,7 @@ extern "C" {
 #define FWD_ARGV_MAX       0x7FF    // its argv buffer, less the terminator
 #define FWD_NAME_MAX       0x1FF    // a NACP title entry's name, less the terminator
 #define FWD_AUTHOR_MAX     0xFF     // its publisher
+#define FWD_VERSION_MAX    0x0F     // its displayed version (the NACP's 0x10-byte field, with its end)
 #define FWD_ID_PREFIX      0x05     // the program ID's top byte, as sphaira gives them
 
 // How the HOME menu starts it (fwd_patch_nacp's `options`), as sphaira's
@@ -89,6 +90,7 @@ typedef struct {
     const uint8_t *gate_sha256;
     const char *name;       // the HOME menu's name, in every language (empty: the NACP's)
     const char *author;     // its publisher (empty: the NACP's)
+    const char *version;    // its displayed version (NULL or empty: the NACP's)
     const void *nacp;       // the .nro's control.nacp (FWD_NACP_SIZE bytes), or NULL for a blank one
     const void *icon;       // JPEG, 256 x 256
     size_t      icon_size;
@@ -120,10 +122,10 @@ FwdError forwarder_pack(const FwdInput *in, FwdPackage *out);
 // The NPDM with `id` as its program ID (ACI0, and ACID's range) and, with
 // `force_debug`, the debug flags as sphaira sets them on Atmosphère 1.8.0+.
 bool fwd_patch_npdm(uint8_t *npdm, size_t size, uint64_t id, bool force_debug);
-// The NACP for the HOME menu: `name` and `author` in every language (when not
-// empty), the IDs it names set to `id`, no save data; no account needed,
+// The NACP for the HOME menu: `name` and `author` in every language, and
+// `version` as its displayed version (each when not empty), the IDs it names set to `id`, no save data; no account needed,
 // screenshots and videos allowed, unless `options` (FWD_*) says otherwise.
-void fwd_patch_nacp(uint8_t *nacp, const char *name, const char *author, uint64_t id, uint32_t options);
+void fwd_patch_nacp(uint8_t *nacp, const char *name, const char *author, const char *version, uint64_t id, uint32_t options);
 
 typedef struct {
     const char *name;   // in the root folder, without its "/"
