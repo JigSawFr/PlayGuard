@@ -8,6 +8,7 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #pragma once
 
+#include "util/refresh_gate.hpp"
 #include <aurore/cadran/ui/cadran_list.hpp>
 
 #include "action/boreale_apps_logic.hpp"
@@ -30,6 +31,7 @@ class BorealeHubTab : public TabBase
 
   private:
     cadran::List list;
+    RefreshGate sd_gate;   // the refreshes that read the SD card
     std::string seen;   // what the homebrews list shows: built again when it changes
 
     aurore::DetailCell* homebrew_cell(const boreale_apps_logic::App& app);

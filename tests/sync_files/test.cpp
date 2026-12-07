@@ -279,6 +279,10 @@ void test_agent_events()
     CHECK(utimes(agent_state.c_str(), old_times) == 0);
     CHECK(!sync_files::agent_records_newer());
     CHECK(utimes(nro.c_str(), old_times) == 0);
+    // The same time (FAT keeps 2 s): a tie is not "newer", PlayGuard's own file stands.
+    CHECK(!sync_files::agent_records_newer());
+    struct timeval later[2] = { { 1000000002, 0 }, { 1000000002, 0 } };
+    CHECK(utimes(agent_state.c_str(), later) == 0);
     CHECK(sync_files::agent_records_newer());
 
     // Taken once: renamed, read, removed; the lines it could not read kept
@@ -288,12 +292,20 @@ void test_agent_events()
     std::remove(aside.c_str());
     CHECK(paths::atomic_write(sync_files::system_dir() + "/agent_events.log", text));
     CHECK(sync_files::take_agent_events().size() == 3);
-    CHECK(sync_files::take_agent_events().empty());
     struct stat st;
     CHECK(stat((sync_files::system_dir() + "/agent_events.log").c_str(), &st) != 0);
+    // At least once: until finish_agent_events() the taken file stays, and a
+    // stop before the history wrote the events gives them again.
+    CHECK(stat((sync_files::system_dir() + "/agent_events.log.read").c_str(), &st) == 0);
+    CHECK(sync_files::take_agent_events().size() == 3);
+    sync_files::finish_agent_events();
     CHECK(stat((sync_files::system_dir() + "/agent_events.log.read").c_str(), &st) != 0);
+    CHECK(sync_files::take_agent_events().empty());
+    sync_files::finish_agent_events();   // nothing taken: nothing done
     std::string kept;
     CHECK(paths::read_file(aside, kept) && kept.find("garbage\n") != std::string::npos);
+    // Taken twice (the first never finished): the refused lines are kept once.
+    CHECK(kept.find("garbage\n") == kept.rfind("garbage\n"));
     CHECK(paths::atomic_write(sync_files::system_dir() + "/agent_events.log", "more garbage\n"));
     CHECK(sync_files::take_agent_events().empty());
     CHECK(paths::read_file(aside, kept) && kept.find("garbage\n") != std::string::npos && kept.ends_with("more garbage\n"));

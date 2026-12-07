@@ -4,7 +4,12 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <atomic>
 #include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <system_error>
+#include <thread>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
@@ -17,6 +22,7 @@
 
 #include "core/platform.h"
 #include "util/klog.hpp"
+#include "util/lingering.hpp"
 #ifndef __SWITCH__
 #include "sim/sim_net.hpp"
 #endif
@@ -27,6 +33,41 @@
 namespace ntp {
 namespace {
 constexpr int POLL_SLICE_MS = 100;
+
+int real_resolver(const char* host, addrinfo** out)
+{
+    addrinfo hints{};
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_DGRAM;
+    hints.ai_protocol = IPPROTO_UDP;
+    return ::getaddrinfo(host, "123", &hints, out);
+}
+std::atomic<Resolver> g_resolver{ &real_resolver };
+
+// One address lookup, shared by the waiting fetch and the thread doing it: the
+// last one to let go frees the list, so a fetch that gave up does not leave a
+// thread writing into freed memory.
+struct Lookup {
+    std::string host;
+    Resolver resolver = nullptr;
+    std::mutex m;
+    std::condition_variable cv;
+    bool done = false;
+    int result = EAI_FAIL;
+    addrinfo* list = nullptr;
+    ~Lookup() { if (list) ::freeaddrinfo(list); }
+};
+
+void run_lookup(const std::shared_ptr<Lookup>& lookup)
+{
+    addrinfo* list = nullptr;
+    const int result = lookup->resolver(lookup->host.c_str(), &list);
+    std::lock_guard<std::mutex> lk(lookup->m);
+    lookup->result = result;
+    lookup->list = result == 0 ? list : nullptr;
+    lookup->done = true;
+    lookup->cv.notify_all();
+}
 
 class Socket {
 public:
@@ -58,11 +99,17 @@ bool make_cookie(std::uint8_t cookie[BL_NTP_COOKIE_SIZE], std::string& error)
 }
 }
 
+void set_resolver(Resolver resolver)
+{
+    g_resolver.store(resolver ? resolver : &real_resolver);
+}
+
 static Reply fetch_one(const std::string& host, int timeout_ms, unsigned max_addresses, bool (*stop)());
 
 Reply fetch(const std::string& host, int timeout_ms, unsigned max_addresses, bool (*stop)())
 {
     const auto started = std::chrono::steady_clock::now();
+    lingering::reap();
     klog::verbose("ntp", "query {} (timeout {} ms, up to {} addresses)", host, timeout_ms, max_addresses);
     Reply reply = fetch_one(host, timeout_ms, max_addresses, stop);
     const long long took = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
@@ -104,25 +151,54 @@ static Reply fetch_one(const std::string& host, int timeout_ms, unsigned max_add
     return reply;
 #endif
 
-    addrinfo hints{};
-    hints.ai_family = AF_UNSPEC;
-    hints.ai_socktype = SOCK_DGRAM;
-    hints.ai_protocol = IPPROTO_UDP;
-    addrinfo* resolved = nullptr;
     if (stopped()) return reply;
-    const int resolve_result = ::getaddrinfo(host.c_str(), "123", &hints, &resolved);
-    // Own a non-null list even on a resolver error, so all paths release it.
-    std::unique_ptr<addrinfo, decltype(&::freeaddrinfo)> addresses(resolved, &::freeaddrinfo);
+    // getaddrinfo cannot be interrupted: it runs on a thread, waited for in
+    // slices, so the timeout and the end of the app are kept.
+    auto lookup = std::make_shared<Lookup>();
+    lookup->host = host;
+    lookup->resolver = g_resolver.load();
+    std::thread resolver_thread;
+    try {
+        resolver_thread = std::thread([lookup]() { run_lookup(lookup); });
+    } catch (const std::system_error& e) {
+        klog::warn("ntp", "no thread to look {} up ({}): resolving here", host, e.what());
+        run_lookup(lookup);
+    }
+    bool resolved_in_time = false;
+    {
+        std::unique_lock<std::mutex> lk(lookup->m);
+        for (int waited = 0; !lookup->done; waited += POLL_SLICE_MS) {
+            if (waited >= timeout_ms || (stop && stop())) break;
+            lookup->cv.wait_for(lk, std::chrono::milliseconds(POLL_SLICE_MS), [&]() { return lookup->done; });
+        }
+        resolved_in_time = lookup->done;
+    }
+    if (!resolved_in_time) {
+        const bool quitting = stop && stop();
+        reply.kind = Error::Timeout;
+        reply.error = quitting ? "Stopped: PlayGuard is quitting"
+                               : "NTP address lookup did not answer in " + std::to_string(timeout_ms) + " ms";
+        klog::debug("ntp", "{}: {}; the lookup thread is kept to be joined", host, reply.error);
+        if (resolver_thread.joinable())
+            lingering::keep(std::move(resolver_thread), [lookup]() {
+                std::lock_guard<std::mutex> lk(lookup->m);
+                return lookup->done;
+            }, "NTP address lookup");
+        return reply;
+    }
+    if (resolver_thread.joinable()) resolver_thread.join();
+    const int resolve_result = lookup->result;
     if (resolve_result != 0) {
         reply.kind = Error::Lookup;
         reply.error = std::string("NTP address lookup failed: ") + ::gai_strerror(resolve_result);
         return reply;
     }
+    const addrinfo* const first = lookup->list;
 
     reply.kind = Error::Lookup;
     reply.error = "No usable NTP address was returned.";
     unsigned tried = 0;
-    for (const addrinfo* address = addresses.get(); address != nullptr && tried < max_addresses;
+    for (const addrinfo* address = first; address != nullptr && tried < max_addresses;
          address = address->ai_next, ++tried) {
         if (stopped()) return reply;
         Socket socket(::socket(address->ai_family, address->ai_socktype, address->ai_protocol));

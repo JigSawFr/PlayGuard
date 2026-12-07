@@ -65,10 +65,24 @@ bool save_shortcuts(const std::string& text, const std::string& stamp, const std
         if (r != std::string::npos) removal = line.substr(r + 9, line.find_first_of(" \t\r)", r + 9) - r - 9);
         std::string st = stamp;
         const bool dated = line_stamp(line, &st);
+        const std::string shortcut = log_files::shortcut(url, removal, dated ? line.substr(0, 16) : "");
+        // A name taken goes to the next one, except by this very shortcut: a
+        // run that stopped before removing its source (the file, or a line
+        // of uploads.txt after one that failed) gives it again, and must not
+        // make a copy each time.
         unsigned n = 0;
-        while (n < 1000 && paths::file_exists(dir + "/" + log_files::name(log_files::UPLOAD, st, n))) n++;
-        if (!paths::atomic_write(dir + "/" + log_files::name(log_files::UPLOAD, st, n), log_files::shortcut(url, removal, dated ? line.substr(0, 16) : "")))
-            return false;
+        bool saved = false;
+        for (; n < 1000; n++) {
+            const std::string path = dir + "/" + log_files::name(log_files::UPLOAD, st, n);
+            if (!paths::file_exists(path)) break;
+            std::string there;
+            if (paths::read_file(path, there) && there == shortcut) {
+                saved = true;
+                break;
+            }
+        }
+        if (saved) continue;
+        if (!paths::atomic_write(dir + "/" + log_files::name(log_files::UPLOAD, st, n), shortcut)) return false;
     }
     return true;
 }

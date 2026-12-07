@@ -56,6 +56,14 @@ void BorealeHubTab::refresh()
 {
     perf::Timed timed("Boreale hub refresh");   // the diagnostic report's timings
     remote->setDetailText(ModulesActivity::remote_state());
+    // The rest reads the SD card (modules' state, the homebrews' list) on the
+    // UI thread: not every second, every three (and at once on the first call).
+    if (!sd_gate.due(std::chrono::milliseconds(3000))) {
+        aurore::Logger::verbose("hub: SD card not read again yet");
+        cadran::set_pill("");
+        return;
+    }
+    aurore::Logger::verbose("hub: SD card read for the modules and the homebrews");
     // Each module's state under its title, amber with an amber outline when
     // it needs an update, calm otherwise.
     const auto tile = [](aurore::DetailCell* cell, const std::string& text, bool warn) {
