@@ -61,13 +61,14 @@ bool values_ok(const std::string& kind, const std::vector<int>& v)
 // there but cannot be read or parsed is damaged, which is not the same as
 // none (a new history must not silently replace it). *newer: a newer
 // version wrote it (no entries, not damaged, never written over).
-bool load_array(nlohmann::json& entries, bool* newer = nullptr)
+bool load_array(nlohmann::json& entries, bool* newer = nullptr, nlohmann::json* extra = nullptr)
 {
     entries = nlohmann::json::array();
+    if (extra) *extra = nlohmann::json::object();
     if (newer) *newer = false;
     std::string text;
     if (!paths::read_file(paths::history_file(), text)) return !paths::exists_or_pending(paths::history_file());   // missing: fine
-    return json_util::parse_with(text, [&entries, newer](const nlohmann::json& j) {
+    return json_util::parse_with(text, [&entries, newer, extra](const nlohmann::json& j) {
         if (json_util::newer_schema(j, SCHEMA)) {
             if (newer) *newer = true;
             return true;
@@ -75,6 +76,10 @@ bool load_array(nlohmann::json& entries, bool* newer = nullptr)
         const nlohmann::json* in = json_util::array_at(j, "entries");
         if (!in) return false;
         entries = *in;
+        // The other top-level keys (a newer version's, a person's note) are kept.
+        if (extra && j.is_object())
+            for (auto it = j.begin(); it != j.end(); ++it)
+                if (it.key() != "schema" && it.key() != "entries") (*extra)[it.key()] = it.value();
         return true;
     });
 }
@@ -133,9 +138,9 @@ bool written_by_newer()
 bool append(const Entry& e, std::string* error, bool* put_aside)
 {
     if (put_aside) *put_aside = false;
-    nlohmann::json entries;
+    nlohmann::json entries, extra;
     bool newer = false;
-    if (!load_array(entries, &newer)) {
+    if (!load_array(entries, &newer, &extra)) {
         // Should putting it aside fail, write nothing: it would overwrite the old file.
         if (check() != Damage::PutAside) {
             if (error) *error = "the change history could not be read, nor put aside";
@@ -162,7 +167,11 @@ bool append(const Entry& e, std::string* error, bool* put_aside)
     std::string text = "{\n \"schema\": " + std::to_string(SCHEMA) + ",\n \"entries\": [";
     for (size_t i = 0; i < entries.size(); i++)
         text += (i ? ",\n  " : "\n  ") + entries[i].dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
-    text += entries.empty() ? "]\n}\n" : "\n ]\n}\n";
+    text += entries.empty() ? "]" : "\n ]";
+    for (auto it = extra.begin(); it != extra.end(); ++it)
+        text += ",\n " + nlohmann::json(it.key()).dump() + ": " +
+                it.value().dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+    text += "\n}\n";
     if (!paths::ensure_dir(paths::nand_dir())) {
         if (error) *error = "cannot create the data folder";
         return false;

@@ -99,6 +99,10 @@ Outcome record(const std::string& dir, const std::vector<activity_log::Row>& row
         activity_log::Document doc;
         std::string text;
         const bool there = paths::read_file(path, text);
+        if (!there && paths::exists_or_pending(path)) {
+            note(out, "not read, left as it is: " + path);   // there, but not readable: never taken for none
+            continue;
+        }
         if (there) {
             const activity_log::Status st = activity_log::parse_json(text, &doc);
             if (st == activity_log::Status::Newer) {

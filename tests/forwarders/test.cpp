@@ -378,6 +378,28 @@ static void test_registry()
     all = forwarders::list();
     CHECK(all.size() == 2);
     if (all.size() == 2) CHECK(all[0].argv == "sdmc:/b.nro" && all[0].name == "B b" && !all[1].pin);
+
+    // Saving over what could not be read: the entries it could not read are
+    // kept, as the file had them.
+    CHECK(forwarders::save(a));
+    std::string text;
+    CHECK(paths::read_file(file, text));
+    CHECK(text.contains("\"zz\"") && text.contains("sdmc:/dup.nro") == false);
+    CHECK(text.contains("sdmc:/a.nro"));
+
+    // A damaged file is put aside as .bad before a save writes the list, never
+    // written over.
+    fs::write(file, "{ not json");
+    CHECK(forwarders::save(a));
+    CHECK(forwarders::list().size() == 1);
+    CHECK(paths::read_file(file + ".bad", text) && text == "{ not json");
+    // Unreadable (a card error): not read as none and written over, put aside too.
+    std::remove((file + ".bad").c_str());
+    if (fs::write_unreadable(file, "{\"forwarders\": []}")) {
+        CHECK(forwarders::save(b));
+        chmod((file + ".bad").c_str(), 0644);
+        CHECK(paths::read_file(file + ".bad", text) && text == "{\"forwarders\": []}");
+    }
 }
 
 static void test_text()

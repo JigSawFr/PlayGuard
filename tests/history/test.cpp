@@ -260,6 +260,12 @@ static void test_schema()
     bool put_aside = true;
     CHECK(history::append(limits(60, 90), nullptr, &put_aside) && !put_aside);
     CHECK(paths::read_file(paths::history_file(), kept) && kept == newer);
+    // Another top-level key (a newer version's, a note) survives an append.
+    CHECK(paths::atomic_write(paths::history_file(),
+                              R"({"schema": 1, "note": {"by": "hand"}, "entries": [{"when": "2026-10-08 18:30", "kind": "pin"}]})"));
+    CHECK(history::append(limits(60, 90)));
+    CHECK(paths::read_file(paths::history_file(), kept) && kept.find("\"note\": {\"by\":\"hand\"}") != std::string::npos);
+    CHECK(history::load().size() == 2);
     // Missing, current and a file without "schema": not newer.
     std::remove(paths::history_file().c_str());
     CHECK(!history::written_by_newer());

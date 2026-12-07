@@ -15,6 +15,7 @@
 #include "sync/sync_discovery.h"
 #include "util/json_util.hpp"
 #include "util/paths.hpp"
+#include "util/unreadable.hpp"
 #include "util/title_id.hpp"
 
 namespace sync_files
@@ -84,6 +85,10 @@ bool register_app(const std::string& version, const std::string& nro, std::strin
     bl_app_defaults(&a);
     std::string before;
     const std::string file = app_file();
+    if (unreadable::file(file)) {
+        if (error) *error = "the registry entry could not be read, left as it is";
+        return false;
+    }
     if (paths::read_file(file, before)) bl_app_parse(&a, before.data(), before.size());
     if (!bl_app_may_write(&a)) return true;   // a newer version's: it says what it knows
     std::snprintf(a.name, sizeof(a.name), "PlayGuard");
@@ -123,6 +128,15 @@ bool exists()
 
 namespace
 {
+// A file that is there but could not be read is never written over (its
+// defaults would replace what it holds): the save is refused and says so.
+bool refuse_unreadable(const std::string& path, const char* name, std::string* error)
+{
+    if (!unreadable::file(path)) return false;
+    if (error) *error = std::string(name) + " could not be read, left as it is";
+    return true;
+}
+
 // link.conf as it is on the SD card (its defaults when there is none):
 // `found` says whether it was read.
 BlLinkConf read_link(bool& found)
@@ -139,6 +153,7 @@ BlLinkConf read_link(bool& found)
 // is when a newer version wrote it.
 bool save_link(const SyncConf& c, std::string* error)
 {
+    if (refuse_unreadable(link_file(), "link.conf", error)) return false;
     bool found = false;
     BlLinkConf l = read_link(found);
     if (!bl_link_conf_may_write(&l)) {
@@ -160,6 +175,7 @@ bool save_link(const SyncConf& c, std::string* error)
 // sync.conf, PlayGuard's own keys.
 bool save_conf(const SyncConf& c, std::string* error)
 {
+    if (refuse_unreadable(conf_file(), "sync.conf", error)) return false;
     if (const char* why = sync_conf_unwritable(&c)) {
         if (error) *error = std::string("sync.conf left as it is: ") + why;
         return false;
@@ -228,6 +244,7 @@ bool agent_written_by_newer()
 
 bool save_agent(const AgentSettings& s, std::string* error)
 {
+    if (refuse_unreadable(agent_file(), "agent.conf", error)) return false;
     BlAgentConf a;
     bl_agent_conf_defaults(&a);
     std::string text;
@@ -257,6 +274,7 @@ bool save_agent(const AgentSettings& s, std::string* error)
 bool save_agent_log(const std::string& level, int max_kb, int keep_files, bool* changed, std::string* error)
 {
     if (changed) *changed = false;
+    if (refuse_unreadable(agent_file(), "agent.conf", error)) return false;
     BlAgentConf a;
     bl_agent_conf_defaults(&a);
     std::string text;
@@ -289,6 +307,7 @@ bool save_agent_log(const std::string& level, int max_kb, int keep_files, bool* 
 bool save_agent_ntp(const std::string& host, bool* changed, std::string* error)
 {
     if (changed) *changed = false;
+    if (refuse_unreadable(agent_file(), "agent.conf", error)) return false;
     BlAgentConf a;
     bl_agent_conf_defaults(&a);
     std::string text;
@@ -348,6 +367,9 @@ SyncConf load()
 
 bool save(const SyncConf& c, std::string* error)
 {
+    // Both before either: one that cannot be read must not leave the other half-saved.
+    if (refuse_unreadable(link_file(), "link.conf", error) || refuse_unreadable(conf_file(), "sync.conf", error))
+        return false;
     return save_conf(c, error) && save_link(c, error);
 }
 
