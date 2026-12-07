@@ -32,7 +32,10 @@ static void path_of(char *out, size_t size, const char *name, const char *suffix
 
 static void put(const char *path, const char *text)
 {
-    FILE *f = fopen(path, "wb");
+    // Created with an explicit mode (CodeQL: fopen's depends on the umask).
+    const int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+    REQUIRE(fd >= 0);
+    FILE *f = fdopen(fd, "wb");
     REQUIRE(f);
     fputs(text, f);
     fclose(f);
