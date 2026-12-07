@@ -9,6 +9,7 @@
 #include <cmath>
 #include <iterator>
 
+#include "util/klog.hpp"
 #include "util/nro.hpp"
 
 namespace forwarder_icon
@@ -35,7 +36,12 @@ void append(void* ctx, void* data, int size)
 std::vector<uint8_t> jpeg_of(const std::vector<uint8_t>& rgb)
 {
     std::vector<uint8_t> out;
-    if (!stbi_write_jpg_to_func(append, &out, PX, PX, 3, rgb.data(), QUALITY)) out.clear();
+    if (!stbi_write_jpg_to_func(append, &out, PX, PX, 3, rgb.data(), QUALITY)) {
+        klog::error("fwicon", "JPEG encoding of the {} px icon failed", PX);
+        out.clear();
+    } else {
+        klog::verbose("fwicon", "icon encoded: {} px, quality {}, {} bytes", PX, QUALITY, out.size());
+    }
     return out;
 }
 
@@ -83,7 +89,10 @@ uint8_t byte(float v)
 
 std::vector<uint8_t> jpeg_from_rgba(const uint8_t* rgba, int w, int h)
 {
-    if (!rgba || w <= 0 || h <= 0) return {};
+    if (!rgba || w <= 0 || h <= 0) {
+        klog::debug("fwicon", "no JPEG from a {}x{} image: nothing to read", w, h);
+        return {};
+    }
     std::vector<uint8_t> rgb((size_t)PX * PX * 3);
     for (int y = 0; y < PX; y++) {
         for (int x = 0; x < PX; x++) {
@@ -104,21 +113,36 @@ bool dimensions_ok(int w, int h)
 
 std::vector<uint8_t> normalize(const std::vector<uint8_t>& image)
 {
-    if (nro::icon_usable(image)) return image;
-    if (image.empty() || image.size() > 16u * 1024 * 1024) return {};
-    int w = 0, h = 0, comp = 0;
-    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || !dimensions_ok(w, h))
+    if (nro::icon_usable(image)) {
+        klog::verbose("fwicon", "icon already usable ({} bytes), kept as it is", image.size());
+        return image;
+    }
+    if (image.empty() || image.size() > 16u * 1024 * 1024) {
+        klog::warn("fwicon", "icon not normalized: {} bytes is empty or above 16 MiB", image.size());
         return {};
+    }
+    int w = 0, h = 0, comp = 0;
+    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || !dimensions_ok(w, h)) {
+        klog::warn("fwicon", "icon not normalized: not an image, or too large ({}x{}, up to {} px a side)", w, h, MAX_SIDE);
+        return {};
+    }
     uint8_t* rgba = stbi_load_from_memory(image.data(), (int)image.size(), &w, &h, &comp, 4);
-    if (!rgba) return {};
+    if (!rgba) {
+        klog::warn("fwicon", "icon not normalized: the {}x{} image could not be decoded", w, h);
+        return {};
+    }
     std::vector<uint8_t> out = jpeg_from_rgba(rgba, w, h);
     stbi_image_free(rgba);
+    klog::debug("fwicon", "icon normalized: {}x{} ({} bytes) -> {} px JPEG ({} bytes)", w, h, image.size(), PX, out.size());
     return out;
 }
 
 std::vector<uint8_t> square_rgba(const uint8_t* rgba, int w, int h, int x, int px)
 {
-    if (!rgba || w <= 0 || h <= 0 || px <= 0) return {};
+    if (!rgba || w <= 0 || h <= 0 || px <= 0) {
+        klog::debug("fwicon", "no square from a {}x{} image to {} px", w, h, px);
+        return {};
+    }
     // The square, the shorter side's, `x` along the longer one.
     x = std::clamp(x, 0, 100);
     const int side = std::min(w, h);
@@ -126,6 +150,7 @@ std::vector<uint8_t> square_rgba(const uint8_t* rgba, int w, int h, int x, int p
     std::vector<uint8_t> square((size_t)side * side * 4);
     for (int y = 0; y < side; y++)
         std::memcpy(&square[(size_t)y * side * 4], rgba + ((size_t)(y0 + y) * w + x0) * 4, (size_t)side * 4);
+    klog::verbose("fwicon", "square cut: {}x{} -> {} px side at {}%, resized to {} px", w, h, side, x, px);
     if (side == px) return square;
     std::vector<uint8_t> out((size_t)px * px * 4);
     for (int ty = 0; ty < px; ty++) {
@@ -140,12 +165,20 @@ std::vector<uint8_t> square_rgba(const uint8_t* rgba, int w, int h, int x, int p
 
 std::vector<uint8_t> square_of(const std::vector<uint8_t>& image, int x, int px)
 {
-    if (image.empty() || image.size() > 16u * 1024 * 1024 || px <= 0) return {};
-    int w = 0, h = 0, comp = 0;
-    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || !dimensions_ok(w, h))
+    if (image.empty() || image.size() > 16u * 1024 * 1024 || px <= 0) {
+        klog::warn("fwicon", "no square: image of {} bytes is empty or above 16 MiB, or {} px is not a size", image.size(), px);
         return {};
+    }
+    int w = 0, h = 0, comp = 0;
+    if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || !dimensions_ok(w, h)) {
+        klog::warn("fwicon", "no square: not an image, or too large ({}x{}, up to {} px a side)", w, h, MAX_SIDE);
+        return {};
+    }
     uint8_t* rgba = stbi_load_from_memory(image.data(), (int)image.size(), &w, &h, &comp, 4);
-    if (!rgba) return {};
+    if (!rgba) {
+        klog::warn("fwicon", "no square: the {}x{} image could not be decoded", w, h);
+        return {};
+    }
     std::vector<uint8_t> out = square_rgba(rgba, w, h, x, px);
     stbi_image_free(rgba);
     return out;
@@ -154,17 +187,23 @@ std::vector<uint8_t> square_of(const std::vector<uint8_t>& image, int x, int px)
 std::vector<uint8_t> rgba_of(const std::vector<uint8_t>& image, int& w, int& h)
 {
     w = h = 0;
-    if (image.empty() || image.size() > 16u * 1024 * 1024) return {};
+    if (image.empty() || image.size() > 16u * 1024 * 1024) {
+        klog::debug("fwicon", "no pixels: image of {} bytes is empty or above 16 MiB", image.size());
+        return {};
+    }
     int comp = 0;
     if (!stbi_info_from_memory(image.data(), (int)image.size(), &w, &h, &comp) || !dimensions_ok(w, h)) {
+        klog::warn("fwicon", "no pixels: not an image, or too large ({}x{}, up to {} px a side)", w, h, MAX_SIDE);
         w = h = 0;
         return {};
     }
     uint8_t* rgba = stbi_load_from_memory(image.data(), (int)image.size(), &w, &h, &comp, 4);
     if (!rgba) {
+        klog::warn("fwicon", "no pixels: the {}x{} image could not be decoded", w, h);
         w = h = 0;
         return {};
     }
+    klog::verbose("fwicon", "decoded {}x{} image, {} channel(s), {} bytes", w, h, comp, image.size());
     std::vector<uint8_t> out(rgba, rgba + (size_t)w * h * 4);
     stbi_image_free(rgba);
     return out;
@@ -173,14 +212,21 @@ std::vector<uint8_t> rgba_of(const std::vector<uint8_t>& image, int& w, int& h)
 std::vector<uint8_t> from_screenshot(const std::vector<uint8_t>& image, int x)
 {
     const std::vector<uint8_t> square = square_of(image, x, PX);
-    if (square.empty()) return {};
+    if (square.empty()) {
+        klog::warn("fwicon", "no icon from the screenshot ({} bytes, cut at {}%)", image.size(), x);
+        return {};
+    }
+    klog::debug("fwicon", "icon from a screenshot of {} bytes, cut at {}%", image.size(), x);
     return jpeg_from_rgba(square.data(), PX, PX);
 }
 
 std::vector<uint8_t> exif_thumbnail(const std::vector<uint8_t>& jpeg)
 {
     const size_t n = jpeg.size();
-    if (n < 4 || jpeg[0] != 0xFF || jpeg[1] != 0xD8) return {};
+    if (n < 4 || jpeg[0] != 0xFF || jpeg[1] != 0xD8) {
+        klog::verbose("fwicon", "EXIF thumbnail: {} bytes is not a JPEG", n);
+        return {};
+    }
     // The segments before the image data, an APP1 "Exif" among them.
     for (size_t i = 2; i + 4 <= n;) {
         if (jpeg[i] != 0xFF) return {};
@@ -220,10 +266,12 @@ std::vector<uint8_t> exif_thumbnail(const std::vector<uint8_t>& jpeg)
                 else if (tag == 0x0202) length = v;
             }
             if (!at || length < 4 || at > tn || length > tn - at || t[at] != 0xFF || t[at + 1] != 0xD8) return {};
+            klog::debug("fwicon", "EXIF thumbnail found: {} bytes in a JPEG of {} bytes", length, n);
             return std::vector<uint8_t>(t + at, t + at + length);
         }
         i += 2 + len;
     }
+    klog::verbose("fwicon", "EXIF thumbnail: none in a JPEG of {} bytes", n);
     return {};
 }
 
@@ -247,7 +295,11 @@ std::vector<uint8_t> with_thumbnail(const std::vector<uint8_t>& jpeg, const std:
     put32(0);
     t.insert(t.end(), thumbnail.begin(), thumbnail.end());
     const size_t len = 2 + 6 + t.size();
-    if (len > 0xFFFF) return jpeg;
+    if (len > 0xFFFF) {
+        klog::warn("fwicon", "thumbnail of {} bytes does not fit an EXIF segment, JPEG left as it is", thumbnail.size());
+        return jpeg;
+    }
+    klog::verbose("fwicon", "EXIF thumbnail of {} bytes added to a JPEG of {} bytes", thumbnail.size(), jpeg.size());
     std::vector<uint8_t> out(jpeg.begin(), jpeg.begin() + 2);
     out.push_back(0xFF);
     out.push_back(0xE1);
@@ -280,9 +332,14 @@ std::vector<uint8_t> with_badge(const std::vector<uint8_t>& icon, const std::vec
     std::vector<uint8_t> base = square_of(icon, 50, PX);
     int w = 0, h = 0;
     const std::vector<uint8_t> over = rgba_of(badge, w, h);
-    if (base.empty() || over.empty()) return icon;
+    if (base.empty() || over.empty()) {
+        klog::warn("fwicon", "badge not drawn: icon {} or badge {} unreadable, icon left as it is", base.empty() ? "yes" : "no",
+                   over.empty() ? "yes" : "no");
+        return icon;
+    }
     draw_over(base, PX, over.data(), w, h);
     std::vector<uint8_t> out = jpeg_from_rgba(base.data(), PX, PX);
+    klog::debug("fwicon", "badge {}x{} drawn on the icon: {} bytes", w, h, out.size());
     return out.empty() ? icon : out;
 }
 
@@ -290,7 +347,11 @@ std::vector<uint8_t> placeholder(const std::vector<uint8_t>& png)
 {
     int w = 0, h = 0, comp = 0;
     uint8_t* rgba = png.empty() ? nullptr : stbi_load_from_memory(png.data(), (int)png.size(), &w, &h, &comp, 4);
-    if (!rgba) return {};
+    if (!rgba) {
+        klog::warn("fwicon", "placeholder not drawn: the {} bytes are not a readable PNG", png.size());
+        return {};
+    }
+    klog::verbose("fwicon", "placeholder drawn from a {}x{} emoji", w, h);
     // The emoji 160 px wide in the middle, over the app's pale grey.
     constexpr int SIDE = 160, FROM = (PX - SIDE) / 2;
     const uint8_t bg[3] = { 0xE8, 0xEC, 0xF1 };

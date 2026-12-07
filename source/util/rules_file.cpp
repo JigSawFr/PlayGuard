@@ -4,6 +4,7 @@
 #include <aurore/extern/nlohmann/json.hpp>
 
 #include "util/json_util.hpp"
+#include "util/klog.hpp"
 
 namespace rules_file
 {
@@ -25,6 +26,8 @@ void breaks_of(const nlohmann::json& j, uint16_t* interval_min, uint16_t* pause_
         pause <= BREAKS_MAX_PAUSE && pause < interval) {
         *interval_min = static_cast<uint16_t>(interval);
         *pause_min = static_cast<uint16_t>(pause);
+    } else {
+        klog::verbose("rules", "breaks block unusable (interval {}, pause {}): breaks off", interval, pause);
     }
 }
 }   // namespace
@@ -33,20 +36,36 @@ Rules parse(const std::string& text)
 {
     Rules r;
     nlohmann::json j;
-    if (!json_util::parse(text, &j) || !j.is_object()) return r;
+    if (!json_util::parse(text, &j) || !j.is_object()) {
+        klog::warn("rules", "rules file ({} bytes) is not a JSON object, read as invalid", text.size());
+        return r;
+    }
     r.raw = text;
     if (json_util::newer_schema(j, SCHEMA)) {
+        klog::warn("rules", "rules file was written by a newer version (schema above {}), kept as it is", SCHEMA);
         r.newer = true;
         return r;
     }
-    if (json_util::integer_or(j, "schema", 1) < 1) return r;
+    if (json_util::integer_or(j, "schema", 1) < 1) {
+        klog::warn("rules", "rules file has a schema below 1, read as invalid");
+        return r;
+    }
     const nlohmann::json* nominal = json_util::array_at(j, "nominal");
-    if (!nominal || nominal->size() != 7) return r;
+    if (!nominal || nominal->size() != 7) {
+        klog::warn("rules", "rules file: 'nominal' is missing or does not have 7 days, read as invalid");
+        return r;
+    }
     for (int d = 0; d < 7; d++) {
         const nlohmann::json& v = (*nominal)[d];
-        if (!v.is_number_integer()) return r;
+        if (!v.is_number_integer()) {
+            klog::warn("rules", "rules file: nominal[{}] is not an integer, read as invalid", d);
+            return r;
+        }
         const int64_t m = v.get<int64_t>();
-        if (m < 0 || m > NOLIMIT) return r;
+        if (m < 0 || m > NOLIMIT) {
+            klog::warn("rules", "rules file: nominal[{}] = {} is out of range 0..{}, read as invalid", d, m, NOLIMIT);
+            return r;
+        }
         r.nominal[d] = static_cast<uint16_t>(m);
     }
     if (j.contains("active") && j["active"].is_boolean()) r.active = j["active"].get<bool>();
@@ -58,12 +77,19 @@ Rules parse(const std::string& text)
         r.week_first_day = static_cast<int>(first);
     breaks_of(j, &r.breaks_interval_min, &r.breaks_pause_min);
     r.valid = true;
+    klog::debug("rules", "rules file read: active {}, week budget {} min, first day {}, breaks {}/{} min", r.active,
+                r.week_budget_min, r.week_first_day, r.breaks_interval_min, r.breaks_pause_min);
+    klog::verbose("rules", "nominal minutes: {} {} {} {} {} {} {}", r.nominal[0], r.nominal[1], r.nominal[2], r.nominal[3],
+                  r.nominal[4], r.nominal[5], r.nominal[6]);
     return r;
 }
 
 std::string format(const Rules& r)
 {
-    if (r.newer) return "";
+    if (r.newer) {
+        klog::warn("rules", "rules file not formatted: it belongs to a newer version");
+        return "";
+    }
     nlohmann::json j;
     if (!json_util::parse(r.raw, &j) || !j.is_object()) j = nlohmann::json::object();
     j["schema"] = SCHEMA;
@@ -91,6 +117,8 @@ std::string format(const Rules& r)
             j.erase("breaks");
         }
     }
+    klog::debug("rules", "rules file formatted: active {}, week budget {} min, breaks {}/{} min", r.active, r.week_budget_min,
+                r.breaks_interval_min, r.breaks_pause_min);
     return j.dump() + "\n";
 }
 

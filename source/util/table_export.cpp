@@ -4,6 +4,7 @@
 #include <ctime>
 #include <sys/stat.h>
 
+#include "util/klog.hpp"
 #include "util/paths.hpp"
 #include "util/table_export_parts.hpp"
 
@@ -52,13 +53,16 @@ const char* extension(Format f)
 
 std::string render(const Table& t, Format f)
 {
+    std::string out;
     switch (f) {
-        case Format::Csv:  return detail::render_csv(t);
-        case Format::Json: return detail::render_json(t);
-        case Format::Xlsx: return detail::render_xlsx(t);
-        case Format::Pdf:  return detail::render_pdf(t);
+        case Format::Csv:  out = detail::render_csv(t); break;
+        case Format::Json: out = detail::render_json(t); break;
+        case Format::Xlsx: out = detail::render_xlsx(t); break;
+        case Format::Pdf:  out = detail::render_pdf(t); break;
     }
-    return "";
+    klog::debug("export", "table rendered as {}: {} rows, {} columns, {} bytes", extension(f), t.rows.size(), t.columns.size(),
+                out.size());
+    return out;
 }
 
 std::string save(const Table& t, Format f, const std::string& dir, const std::string& base, std::string* error)
@@ -77,9 +81,16 @@ std::string save_text(const std::string& content, const char* ext, const std::st
         if (i > 0) path += "_" + std::to_string(i);
         path += std::string(".") + ext;
         struct stat st;
-        if (stat(path.c_str(), &st) == 0) continue;   // taken (not read: an export can be large)
-        return paths::atomic_write(path, content, error) ? path : "";
+        if (stat(path.c_str(), &st) == 0) {   // taken (not read: an export can be large)
+            klog::verbose("export", "{} is taken, next name", path);
+            continue;
+        }
+        const bool written = paths::atomic_write(path, content, error);
+        if (written) klog::info("export", "{} written ({} bytes)", path, content.size());
+        else klog::error("export", "{} not written: {}", path, error ? *error : std::string("unknown"));
+        return written ? path : "";
     }
+    klog::error("export", "no free file name for {}_{} in {} (100 tried)", base, stamp, dir);
     if (error) *error = "No free file name";
     return "";
 }

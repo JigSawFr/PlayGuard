@@ -1,5 +1,6 @@
 // Copyright (C) 2026 JigSawFr.  GPLv3-or-later (see LICENSE).
 #include "util/activity_summary.hpp"
+#include "util/klog.hpp"
 #include "util/title_id.hpp"
 
 #include <algorithm>
@@ -74,6 +75,7 @@ Summary summarize(const PlayStats& s, int period, const Extra* x)
     out.known = period_read(s, period, x);
     if (R_FAILED(s.rc) || !out.known) {
         out.known = false;
+        klog::verbose("activity", "summary period {}: not read (rc {:#x}, known {})", period, (unsigned)s.rc, period_read(s, period, x));
         return out;
     }
     uint64_t launches = 0, first = 0;
@@ -139,7 +141,10 @@ Summary summarize(const PlayStats& s, int period, const Extra* x)
 Hours hours(const PlayStats& s)
 {
     Hours out;
-    if (R_FAILED(s.rc) || !s.windows_ok || !s.hours_ok) return out;
+    if (R_FAILED(s.rc) || !s.windows_ok || !s.hours_ok) {
+        klog::verbose("activity", "hours not read (rc {:#x}, windows {}, hours {})", (unsigned)s.rc, s.windows_ok, s.hours_ok);
+        return out;
+    }
     out.known = true;
     const PlayLogHours& h = s.hours;
     out.sessions = h.sessions;
@@ -161,6 +166,8 @@ Hours hours(const PlayStats& s)
             out.busy_from = hr;
         }
     }
+    klog::verbose("activity", "hours: {} sessions, busiest two hours from {}h, {} s late at night", out.sessions, out.busy_from,
+                  out.late_s);
     return out;
 }
 
@@ -290,15 +297,23 @@ table_export::Table export_table(const PlayStats& s, int period, const ExportTex
             g->totals_ok && g->last_played ? text.time(g->last_played) : "",
         });
     }
+    klog::debug("activity", "table built for period {}: {} rows", period, t.rows.size());
     return t;
 }
 
 int start_account(const std::string& setting, const std::string& last, const std::vector<std::string>& keys)
 {
     const std::string& key = setting == "last" ? last : setting;
-    if (key.empty()) return -1;
+    if (key.empty()) {
+        klog::verbose("activity", "start account: none chosen ('{}' set, no last one)", setting);
+        return -1;
+    }
     for (size_t i = 0; i < keys.size(); i++)
-        if (keys[i] == key) return (int)i;
+        if (keys[i] == key) {
+            klog::verbose("activity", "start account: #{} of {} ({})", i, keys.size(), setting == "last" ? "the last used" : "chosen");
+            return (int)i;
+        }
+    klog::debug("activity", "start account: '{}' is not among the {} account(s)", setting == "last" ? "last" : "chosen", keys.size());
     return -1;
 }
 

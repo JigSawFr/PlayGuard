@@ -5,6 +5,8 @@
 
 #include <cstdio>
 
+#include "util/klog.hpp"
+
 namespace titles
 {
 
@@ -34,14 +36,24 @@ std::string name(const Record& r, uint64_t id)
 
 bool note(Record& r, uint64_t id, SyncTitleKind k, const std::string& title_name)
 {
-    if (!id) return false;
+    if (!id) {
+        klog::verbose("titles", "title note ignored: id 0");
+        return false;
+    }
     const std::string clean = one_line(title_name);
     auto it = r.find(id);
     if (it == r.end()) {
         // A game by its ID needs no line; nor does a system program (its ID says).
-        if (k != SyncTitle_Homebrew && k == sync_title_kind_of_id(id)) return false;
-        if (r.size() >= MAX) return false;
+        if (k != SyncTitle_Homebrew && k == sync_title_kind_of_id(id)) {
+            klog::verbose("titles", "{} needs no line: its id says what it is", title_id::text(id));
+            return false;
+        }
+        if (r.size() >= MAX) {
+            klog::warn("titles", "{} not recorded: the record is full ({} titles)", title_id::text(id), MAX);
+            return false;
+        }
         r[id] = Title{ k, clean };
+        klog::debug("titles", "{} recorded as {} ({} titles)", title_id::text(id), sync_title_kind_name(k), r.size());
         return true;
     }
     bool changed = false;
@@ -53,6 +65,7 @@ bool note(Record& r, uint64_t id, SyncTitleKind k, const std::string& title_name
         it->second.name = clean;
         changed = true;
     }
+    klog::verbose("titles", "{} noted again: {}", title_id::text(id), changed ? "changed" : "unchanged");
     return changed;
 }
 
@@ -90,6 +103,7 @@ Record parse(const std::string& in)
         auto it = r.find(*id);
         if (it != r.end()) it->second.name = line.substr(colon + 1);
     }
+    klog::debug("titles", "titles read: {} entries from {} bytes", r.size(), in.size());
     return r;
 }
 

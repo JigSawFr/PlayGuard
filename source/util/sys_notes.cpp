@@ -14,6 +14,7 @@
 
 #include "util/date.hpp"
 #include "util/json_util.hpp"
+#include "util/klog.hpp"
 #include "util/sys_updates.hpp"
 #include "util/update.hpp"
 
@@ -205,8 +206,11 @@ const char* repo(Which which)
 
 bool parse_github(const std::string& text, Which which, std::vector<Release>* out, size_t keep)
 {
-    return json_util::parse_with(text, [which, out, keep](const json& j) {
-        if (!j.is_array()) return false;
+    const bool ok = json_util::parse_with(text, [which, out, keep](const json& j) {
+        if (!j.is_array()) {
+            klog::warn("notes", "{} releases: the answer is not a list", key(which));
+            return false;
+        }
         for (const auto& r : j) {
             if (out->size() >= keep) break;
             if (!r.is_object() || !r.contains("draft") || json_util::flag_at(r, "draft") ||
@@ -224,10 +228,15 @@ bool parse_github(const std::string& text, Which which, std::vector<Release>* ou
             // PlayGuard's notes name the firmware it was checked on, not one it needs.
             if (which != Which::PlayGuard) x.supports = supported_firmware(body);
             x.notes = trim_notes(which, body);
+            klog::verbose("notes", "{} release {} ({}): notes {} bytes, supports '{}'", key(which), x.version, x.date, x.notes.size(),
+                          x.supports);
             out->push_back(x);
         }
         return true;
     });
+    if (ok) klog::debug("notes", "{} releases read: {} kept (up to {}) from {} bytes", key(which), out->size(), keep, text.size());
+    else klog::warn("notes", "{} releases: {} bytes could not be read", key(which), text.size());
+    return ok;
 }
 
 std::string trim_notes(Which which, const std::string& md)
@@ -327,6 +336,7 @@ std::vector<Version> parse_versions(const std::string& wikitext, size_t keep)
     all.erase(std::unique(all.begin(), all.end(), [](const Version& a, const Version& b) { return a.version == b.version; }),
               all.end());
     if (all.size() > keep) all.resize(keep);
+    klog::debug("notes", "firmware versions read: {} kept (up to {}) from {} bytes of wiki text", all.size(), keep, wikitext.size());
     return all;
 }
 
@@ -448,8 +458,13 @@ bool parse_firmware_page(const std::string& wikitext, Release* out)
         if (l.contains("change-log:") && t.contains("[http")) continue;
         log.push_back(raw);
     }
-    if (!found) return false;
+    if (!found) {
+        klog::warn("notes", "firmware page {}: no change-log section in {} lines", out->version, lines.size());
+        return false;
+    }
     out->notes = cut_notes(wiki_to_markdown(join(log)));
+    klog::debug("notes", "firmware page {}: date '{}', security {}, pctl {}, notes {} bytes", out->version, out->date, out->security,
+                out->pctl, out->notes.size());
     return true;
 }
 
@@ -473,6 +488,8 @@ std::vector<size_t> tabs(const List& list, const std::string& installed, size_t*
     if (*installed_at >= 0) out.push_back((size_t)*installed_at);
     if (newer_from) *newer_from = out.size();
     out.insert(out.end(), newer.rbegin(), newer.rend());
+    klog::verbose("notes", "tabs for installed '{}': {} shown, {} newer hidden, installed at {}", installed, out.size(), *hidden,
+                  *installed_at);
     return out;
 }
 
@@ -513,13 +530,17 @@ std::string first_supporting(const List& list, const std::string& fw)
 Need need_for(const List& list, const std::string& installed, const std::string& fw, std::string* version)
 {
     version->clear();
-    if (list.releases.empty() || fw.empty()) return Need::Nothing;
+    if (list.releases.empty() || fw.empty()) {
+        klog::verbose("notes", "firmware need: nothing to compare ({} releases, firmware '{}')", list.releases.size(), fw);
+        return Need::Nothing;
+    }
     const Release& newest = list.releases.front();
     const std::string newest_max = supports_up_to(list, newest.version);
     // Nothing named in the notes: nothing to say.
     if (newest_max.empty()) return Need::Nothing;
     if (!covers(newest_max, fw)) {
         *version = newest.version;
+        klog::debug("notes", "firmware {} is not covered by {} (up to {}): wait", fw, newest.version, newest_max);
         return Need::Wait;
     }
     if (installed.empty() || covers(supports_up_to(list, installed), fw)) return Need::Nothing;
@@ -529,6 +550,7 @@ Need need_for(const List& list, const std::string& installed, const std::string&
     const std::string first = first_supporting(list, fw);
     if (first.empty() || compare(first, installed) <= 0) return Need::Nothing;
     *version = first;
+    klog::debug("notes", "firmware {} needs {} (installed {}): update", fw, first, installed);
     return Need::Update;
 }
 
@@ -546,6 +568,7 @@ std::string encode(const Cache& cache)
             releases.push_back(x);
         }
         j[key(w)] = { { "fetched", l.fetched }, { "releases", releases } };
+        klog::verbose("notes", "cache encode {}: {} releases, fetched '{}'", key(w), l.releases.size(), l.fetched);
     }
     return j.dump(1);
 }
@@ -582,7 +605,12 @@ bool decode(const std::string& text, Cache* out)
         }
         return true;
     });
-    if (ok) *out = c;
+    if (ok) {
+        *out = c;
+        for (Which w : ALL) klog::debug("notes", "cache decoded {}: {} releases, fetched '{}'", key(w), c.of(w).releases.size(), c.of(w).fetched);
+    } else {
+        klog::warn("notes", "cache of {} bytes could not be read, left empty", text.size());
+    }
     return ok;
 }
 
@@ -599,6 +627,8 @@ void merge(List* kept, const List& fresh)
                 if (r.date.empty()) r.date = old.date;
             }
     }
+    klog::debug("notes", "release lists merged: {} kept before, {} fresh, {} after", kept->releases.size(), fresh.releases.size(),
+                merged.size());
     kept->releases = merged;
     kept->fetched = fresh.fetched.empty() ? kept->fetched : fresh.fetched;
 }
