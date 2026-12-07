@@ -3,7 +3,7 @@
   "tag_name": "v1.1.0-rc.1",
   "prerelease": true,
   "draft": false,
-  "body": "## [1.1.0-rc.1](https://github.com/JigSawFr/PlayGuard/releases/tag/v1.1.0-rc.1) (2026-10-05)\n\n### Features\n\n* **play-timer:** choose what the console does when the time is up\n",
+  "body": "## [1.1.0-rc.1](https://github.com/boreale-labs/PlayGuard/releases/tag/v1.1.0-rc.1) (2026-10-05)\n\n### Features\n\n* **play-timer:** choose what the console does when the time is up\n",
   "assets": [
    {
     "name": "playguard.nro",
@@ -17,7 +17,7 @@
   "tag_name": "v1.0.0",
   "prerelease": false,
   "draft": false,
-  "body": "## [1.0.0](https://github.com/JigSawFr/PlayGuard/releases/tag/v1.0.0) (2026-10-01)\n\n### Features\n\n* **play-timer:** choose what the console does when the time is up\n",
+  "body": "## [1.0.0](https://github.com/boreale-labs/PlayGuard/releases/tag/v1.0.0) (2026-10-01)\n\n### Features\n\n* **play-timer:** choose what the console does when the time is up\n",
   "assets": [
    {
     "name": "playguard.nro",

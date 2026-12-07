@@ -6,12 +6,12 @@
 
 **No&nbsp;phone&nbsp;app · No&nbsp;Nintendo&nbsp;account · No&nbsp;internet**
 
-[![build](https://github.com/JigSawFr/PlayGuard/actions/workflows/build.yml/badge.svg)](https://github.com/JigSawFr/PlayGuard/actions/workflows/build.yml)
-[![latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FJigSawFr%2FPlayGuard%2Fmain%2F.release-please-manifest.json&query=%24%5B%27.%27%5D&prefix=v&label=release&color=blue)](https://github.com/JigSawFr/PlayGuard/releases/latest)
-[![downloads](https://img.shields.io/github/downloads/JigSawFr/PlayGuard/total)](https://github.com/JigSawFr/PlayGuard/releases)
+[![build](https://github.com/boreale-labs/PlayGuard/actions/workflows/build.yml/badge.svg)](https://github.com/boreale-labs/PlayGuard/actions/workflows/build.yml)
+[![latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fboreale-labs%2FPlayGuard%2Fmain%2F.release-please-manifest.json&query=%24%5B%27.%27%5D&prefix=v&label=release&color=blue)](https://github.com/boreale-labs/PlayGuard/releases/latest)
+[![downloads](https://img.shields.io/github/downloads/boreale-labs/PlayGuard/total)](https://github.com/boreale-labs/PlayGuard/releases)
 [![license: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
-[**Download**](https://github.com/JigSawFr/PlayGuard/releases/latest) ·
+[**Download**](https://github.com/boreale-labs/PlayGuard/releases/latest) ·
 [**Try&nbsp;it&nbsp;in&nbsp;your&nbsp;browser**](https://guard.boreale.dev/simulator/?utm_source=github&utm_medium=readme) ·
 [**Documentation**](https://guard.boreale.dev/?utm_source=github&utm_medium=readme) ·
 [**Locked&nbsp;out?**](https://guard.boreale.dev/docs/troubleshooting/?utm_source=github&utm_medium=readme#locked-out)
@@ -75,7 +75,7 @@ The real app, against a simulated console, in your browser:
 ## 📦 Install
 
 1. On the console, open the **Homebrew App Store** or **sphaira**'s App Store, search for *PlayGuard* and install it.
-   By hand instead: download `playguard.zip` from the [**latest release**](https://github.com/JigSawFr/PlayGuard/releases/latest) and extract it to the **root of the SD card**.
+   By hand instead: download `playguard.zip` from the [**latest release**](https://github.com/boreale-labs/PlayGuard/releases/latest) and extract it to the **root of the SD card**.
 2. Launch PlayGuard **over a game**, with a **parent's user**, and follow *First steps*.
 
 > [!TIP]
@@ -103,7 +103,7 @@ AI coding assistants help with development; every change is reviewed, unit-teste
 
 ## 🧭 How it's made
 
-[![Human-led, AI-assisted](https://raw.githubusercontent.com/JigSawFr/boreale/main/branding/badge-ai.svg)](https://boreale.dev/how/?utm_source=github&utm_medium=readme)
+[![Human-led, AI-assisted](https://raw.githubusercontent.com/boreale-labs/boreale/main/branding/badge-ai.svg)](https://boreale.dev/how/?utm_source=github&utm_medium=readme)
 
 PlayGuard is built by [JigSawFr](https://github.com/JigSawFr), a full-stack
 engineer who has shipped production software for years, with AI coding
@@ -118,14 +118,14 @@ Nothing in the app or its sysmodule calls an AI service. More on [boreale.dev](h
 
 ## 📜 License and credits
 
-**GPLv3**, see [`LICENSE`](LICENSE). Maintained by [JigSawFr](https://github.com/JigSawFr), part of [Boréale](https://boreale.dev/?utm_source=github&utm_medium=readme) with [PlayShelf](https://github.com/JigSawFr/PlayShelf) and [Aurore](https://github.com/JigSawFr/Aurore).
+**GPLv3**, see [`LICENSE`](LICENSE). Maintained by [JigSawFr](https://github.com/JigSawFr), part of [Boréale](https://boreale.dev/?utm_source=github&utm_medium=readme) with [PlayShelf](https://github.com/boreale-labs/PlayShelf) and [Aurore](https://github.com/boreale-labs/Aurore).
 
 <details>
 <summary>Credits</summary>
 <br>
 
 - A fork of [Pctl Manager](https://github.com/tailiang2008) by Taylor; fw 22.5 fixes and NTP sync from [anbingxi/NX-Pctl-Manager](https://github.com/anbingxi/NX-Pctl-Manager/tree/diag/fw22-5-readonly).
-- Built with [borealis](https://github.com/xfangfang/borealis) (Apache 2.0, through [Aurore](https://github.com/JigSawFr/Aurore), our fork), [QR Code generator](https://github.com/nayuki/QR-Code-generator) (MIT), [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0) and the [Sora](https://github.com/sora-xor/sora-font) typeface (OFL 1.1); off the console, the simulators and desktop builds draw their text in [Inter](https://rsms.me/inter/) and their buttons with [PromptFont](https://shinmera.com/promptfont) (both OFL 1.1, through Aurore).
+- Built with [borealis](https://github.com/xfangfang/borealis) (Apache 2.0, through [Aurore](https://github.com/boreale-labs/Aurore), our fork), [QR Code generator](https://github.com/nayuki/QR-Code-generator) (MIT), [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0) and the [Sora](https://github.com/sora-xor/sora-font) typeface (OFL 1.1); off the console, the simulators and desktop builds draw their text in [Inter](https://rsms.me/inter/) and their buttons with [PromptFont](https://shinmera.com/promptfont) (both OFL 1.1, through Aurore).
 - Command reference from [switchbrew](https://switchbrew.org/wiki/Parental_Control_services).
 - The installed games check and its repairs follow [Goldleaf](https://github.com/XorTroll/Goldleaf) and [sphaira](https://github.com/ITotalJustice/sphaira) (GPLv3), with the ns and es command numbers of [libnx-ext](https://github.com/XorTroll/libnx-ext) (MIT).
 - The NRO forwarders are built as sphaira builds them, their program sphaira's hbl, after [nx-hbloader](https://github.com/switchbrew/nx-hbloader) (ISC).

@@ -149,7 +149,7 @@ void set_open_route(int argc, char** argv)
         if (std::string(route) == tab) s_open_route = route;
 }
 
-const char* repo_url()         { return "https://github.com/JigSawFr/PlayGuard"; }
+const char* repo_url()         { return "https://github.com/boreale-labs/PlayGuard"; }
 const char* site_url()         { return "https://guard.boreale.dev/"; }
 
 std::string doc_url(const std::string& page, const std::string& anchor)

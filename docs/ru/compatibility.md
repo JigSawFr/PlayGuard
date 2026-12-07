@@ -11,7 +11,7 @@
 - **Прошивка 22.0.0, 22.1.0, 22.5.0** — Atmosphère 1.11.x
 - hbmenu, sphaira и Homebrew App Store
 
-**Должно работать, не проверено** — ничто в PlayGuard этому не мешает, но отчётов пока нет ([отчёты приветствуются](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)). Каждой прошивке нужна Atmosphère, которая её загружает: указанная или любая более новая.
+**Должно работать, не проверено** — ничто в PlayGuard этому не мешает, но отчётов пока нет ([отчёты приветствуются](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)). Каждой прошивке нужна Atmosphère, которая её загружает: указанная или любая более новая.
 
 - **Прошивка 23.0.0** — Atmosphère 1.12.0. Те же команды, что и в 23.0.1, по таблице [switchbrew](https://switchbrew.org/wiki/Parental_Control_services).
 - **Прошивка 21.0.0 → 21.2.0** — Atmosphère 1.10.x. Все функции.
@@ -38,7 +38,7 @@ PlayGuard проверяет, что Atmosphère работает, но не е�
 
 ### Альтернативные меню HOME
 
-Ограничения консоли перед запуском игры проверяет меню HOME, поэтому альтернативное меню HOME тоже должно это делать. [SwitchU](https://github.com/PoloNX/SwitchU) делает это начиная с версии 1.4.2: его автор проверил его с PlayGuard, и он соблюдает ограничения игрового времени, запреты на запуск и возобновление, разблокировку родителем по PIN-коду и блокировку по истечении времени. Другие альтернативные меню не проверялись ([отчёты приветствуются](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)).
+Ограничения консоли перед запуском игры проверяет меню HOME, поэтому альтернативное меню HOME тоже должно это делать. [SwitchU](https://github.com/PoloNX/SwitchU) делает это начиная с версии 1.4.2: его автор проверил его с PlayGuard, и он соблюдает ограничения игрового времени, запреты на запуск и возобновление, разблокировку родителем по PIN-коду и блокировку по истечении времени. Другие альтернативные меню не проверялись ([отчёты приветствуются](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)).
 
 ### Nintendo Switch 2
 

@@ -11,7 +11,7 @@
 - **韌體 22.0.0、22.1.0、22.5.0**——Atmosphère 1.11.x
 - hbmenu、sphaira 和 Homebrew App Store
 
-**應該可用，尚未測試**——PlayGuard 沒有任何地方排除這些版本，但還沒有人回報過（[歡迎回報](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)）。每個韌體都需要能啟動它的 Atmosphère：列出的版本或任何更新的版本。
+**應該可用，尚未測試**——PlayGuard 沒有任何地方排除這些版本，但還沒有人回報過（[歡迎回報](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)）。每個韌體都需要能啟動它的 Atmosphère：列出的版本或任何更新的版本。
 
 - **韌體 23.0.0**——Atmosphère 1.12.0。在 [switchbrew](https://switchbrew.org/wiki/Parental_Control_services) 的表格中，指令與 23.0.1 相同。
 - **韌體 21.0.0 → 21.2.0**——Atmosphère 1.10.x。所有功能皆可使用。
@@ -38,7 +38,7 @@ PlayGuard 只檢查 Atmosphère 是否在執行，不檢查它的版本：重要
 
 ### 替代 HOME 選單
 
-在遊戲啟動前檢查主機限制的是 HOME 選單，所以替代的 HOME 選單也必須這樣做。[SwitchU](https://github.com/PoloNX/SwitchU) 從 1.4.2 版起支援：其作者已和 PlayGuard 一起測試，它會遵守遊戲時間限制、啟動和恢復限制、家長用 PIN 碼暫時解鎖，以及時間到時的鎖定。其他替代選單尚未測試（[歡迎回報](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)）。
+在遊戲啟動前檢查主機限制的是 HOME 選單，所以替代的 HOME 選單也必須這樣做。[SwitchU](https://github.com/PoloNX/SwitchU) 從 1.4.2 版起支援：其作者已和 PlayGuard 一起測試，它會遵守遊戲時間限制、啟動和恢復限制、家長用 PIN 碼暫時解鎖，以及時間到時的鎖定。其他替代選單尚未測試（[歡迎回報](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)）。
 
 ### Nintendo Switch 2
 

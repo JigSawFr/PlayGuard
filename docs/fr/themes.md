@@ -37,7 +37,7 @@ et leurs noms existent dans toutes les langues de la console.
 *Au fil des saisons* change d'elle-même : le jour où commence une saison ou
 une fête, les écrans prennent sa palette à minuit, ou dès que la console sort
 de veille. Les saisons sont celles de l'hémisphère nord ; le
-[guide des thèmes d'Aurore](https://github.com/JigSawFr/Aurore/blob/main/docs/themes.md#the-seasons)
+[guide des thèmes d'Aurore](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md#the-seasons)
 (en anglais) donne les jours exacts.
 
 ## Ajouter les vôtres
@@ -102,7 +102,7 @@ accent = #3ddc97
 
 Chaque couleur de PlayGuard est une clé de thème : celles d'Aurore
 (`aurore/…`), celles de Cadran, l'apparence que PlayGuard partage avec PlayShelf
-(`cadran/…`), et celles de PlayGuard (`playguard/…`). Le [guide des thèmes](https://github.com/JigSawFr/Aurore/blob/main/docs/themes.md)
+(`cadran/…`), et celles de PlayGuard (`playguard/…`). Le [guide des thèmes](https://github.com/boreale-labs/Aurore/blob/main/docs/themes.md)
 d'Aurore (en anglais) liste les deux premières avec ce que chacune colore, et
 ce que fixe chaque clé de la palette.
 

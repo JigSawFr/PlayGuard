@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-// The rest comes from Boréale's brand kit (JigSawFr/boreale, branding/playguard/,
+// The rest comes from Boréale's brand kit (boreale-labs/boreale, branding/playguard/,
 // copied by its tools/sync_branding.py): branding/icon.svg and mark.svg,
 // icon.jpg (the NRO icon), the loading screen's wordmarks
 // (resources/img/wordmark*.png), images/apple-touch-icon.png, icon-192.png and

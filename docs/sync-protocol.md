@@ -691,7 +691,7 @@ Assistant: `temp_unlocked`, `unlocked` and `lock_now` (the lock
 
 ## `integration`
 
-What the HA integration (JigSawFr/boreale-ha) publishes about itself,
+What the HA integration (boreale-labs/boreale-ha) publishes about itself,
 retained, at each set-up of a console's entry (so at each start of Home
 Assistant), and clears (empty retained publish) when the entry is removed:
 
@@ -714,7 +714,7 @@ release's `CHANGELOG.md`) and the QR code that opens it in the Marketplace.
 | File | Written by | Content |
 |---|---|---|
 | `config/boreale/link.conf` | PlayGuard (*Remote access*), or another Boréale homebrew's screen; hand-editable | The broker's settings every Boréale homebrew of the console shares (boreale-link's `bl_link_conf`): `schema=1`, `enabled`, `host`, `port`, `tls`, `ca_file`, `mqtt_version`, `username`, `password`, `allow_anonymous`, `console_id`, `console_name`, `topic_prefix`, `discovery_prefix`, as in `sync.conf` (below). The one read for those keys; a broker key left in `sync.conf` is not read. Unknown keys kept, a newer `schema` never written over. |
-| `config/boreale/apps/playguard.conf` | PlayGuard, at each start when something changed | PlayGuard in the registry of the Boréale homebrews installed (boreale-link's `bl_app`), for the others to know it is there: `schema=1`, `name`, `version` (the app's full build: `1.4.0+<commit>` for a release, `1.5.0-dev.<pull request>+<commit>` for any other; the agent publishes it as `versions.app`), `nro` (from the SD card's root, kept when PlayGuard was started from elsewhere), `icon` (empty: the `.nro`'s own), `repo` (`JigSawFr/PlayGuard`). Unknown keys kept, a newer `schema` never written over. |
+| `config/boreale/apps/playguard.conf` | PlayGuard, at each start when something changed | PlayGuard in the registry of the Boréale homebrews installed (boreale-link's `bl_app`), for the others to know it is there: `schema=1`, `name`, `version` (the app's full build: `1.4.0+<commit>` for a release, `1.5.0-dev.<pull request>+<commit>` for any other; the agent publishes it as `versions.app`), `nro` (from the SD card's root, kept when PlayGuard was started from elsewhere), `icon` (empty: the `.nro`'s own), `repo` (`boreale-labs/PlayGuard`). Unknown keys kept, a newer `schema` never written over. |
 | `config/boreale/notices/playguard.json` | PlayGuard, when its bell changes | PlayGuard's bell as the other Boréale homebrews read it (boreale-link's `bl_notices`): `schema=1`, `module`, `nro`, and each entry shown (`id`, `level` `todo` or `info`, `title` and `detail` in the console's language with `lang`, `updated`, `expires`, `route`: the tab where it is dealt with, one of Preferences › *Start on*'s). A click on one in another homebrew starts PlayGuard with `--open=<tab>`, which opens that tab (an unknown one: the usual start tab). Written only when an entry changed; unknown members kept, a newer `schema` never written over. |
 | `config/playguard/sync.conf` | PlayGuard (*Remote access*); hand-editable | The link's settings, `key=value`, one per line (below). Shared by every system on the SD card. PlayGuard's own keys only: the broker's are in `link.conf`. |
 | `config/playguard/sync/ca.pem` | the user | Optional CA certificate for a private broker. |

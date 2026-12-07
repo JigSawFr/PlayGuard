@@ -8,7 +8,7 @@
 На выбор:
 
 - **Homebrew App Store** / **App Store в sphaira** (тот же каталог) — Найдите *PlayGuard* и установите его. Новые версии подхватываются автоматически, после проверки: часто через несколько дней после GitHub. PlayGuard знает, что был установлен оттуда, и рекомендует обновляться через магазин.
-- **Вручную** — Скачайте `playguard.zip` из [последнего выпуска](https://github.com/JigSawFr/PlayGuard/releases/latest) и распакуйте его в **корень** SD-карты. Приложение окажется в `sd:/switch/playguard/`, его файлы — в `sd:/config/playguard/`.
+- **Вручную** — Скачайте `playguard.zip` из [последнего выпуска](https://github.com/boreale-labs/PlayGuard/releases/latest) и распакуйте его в **корень** SD-карты. Приложение окажется в `sd:/switch/playguard/`, его файлы — в `sd:/config/playguard/`.
 - **sphaira › GitHub** — Zip-архив выпуска уже содержит запись (`/config/sphaira/github/playguard.json`): после первой установки обновляйте через *GitHub* в sphaira.
 
 Необязательный **модуль восстановления** (sysmodule) устанавливается из PlayGuard (*Boréale › Дополнительные модули* или *Защита › Нет доступа?*) или вручную из отдельного архива (`playguard-rescue.zip`): его тоже распакуйте в корень SD-карты, затем перезапустите консоль. Он окажется в `atmosphere/contents/4200000000505247/` и срабатывает, только когда его просит об этом файл `RESCUE`, — см. [Нет доступа?](troubleshooting.md#нет-доступа).

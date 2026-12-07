@@ -10,7 +10,7 @@ Supported firmware, Atmosphère and launchers, emuMMC and sysMMC, and how PlayGu
 - **Firmware 22.0.0, 22.1.0, 22.5.0** — Atmosphère 1.11.x
 - hbmenu, sphaira and the Homebrew App Store
 
-**Should work, untested** — nothing in PlayGuard rules these out, but no one has reported them yet ([reports welcome](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)). Each firmware needs an Atmosphère that boots it: the one listed or any newer one.
+**Should work, untested** — nothing in PlayGuard rules these out, but no one has reported them yet ([reports welcome](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)). Each firmware needs an Atmosphère that boots it: the one listed or any newer one.
 
 - **Firmware 23.0.0** — Atmosphère 1.12.0. Same commands as 23.0.1 in the [switchbrew](https://switchbrew.org/wiki/Parental_Control_services) table.
 - **Firmware 21.0.0 → 21.2.0** — Atmosphère 1.10.x. Every feature.
@@ -37,7 +37,7 @@ Launching over a game (title override) is recommended. The app says whether it r
 
 ### Replacement HOME menus
 
-The HOME menu is what checks the console's limits before a game starts, so a replacement HOME menu has to do it too. [SwitchU](https://github.com/PoloNX/SwitchU) does from version 1.4.2: its author tested it with PlayGuard, and it respects the play-time limits, the launch and resume restrictions, the parent's unlock with the PIN and the lock when time is up. Other replacement menus have not been tested ([reports welcome](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)).
+The HOME menu is what checks the console's limits before a game starts, so a replacement HOME menu has to do it too. [SwitchU](https://github.com/PoloNX/SwitchU) does from version 1.4.2: its author tested it with PlayGuard, and it respects the play-time limits, the launch and resume restrictions, the parent's unlock with the PIN and the lock when time is up. Other replacement menus have not been tested ([reports welcome](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)).
 
 ### Nintendo Switch 2
 

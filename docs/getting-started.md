@@ -12,7 +12,7 @@ Want to look around first? [Try PlayGuard in your browser](https://guard.boreale
 
 ## 1. Install it
 
-Search for *PlayGuard* in the Homebrew App Store or sphaira's App Store and install it. Or by hand: extract `playguard.zip` from the [latest release](https://github.com/JigSawFr/PlayGuard/releases/latest) to the root of the SD card ([install](install.md)).
+Search for *PlayGuard* in the Homebrew App Store or sphaira's App Store and install it. Or by hand: extract `playguard.zip` from the [latest release](https://github.com/boreale-labs/PlayGuard/releases/latest) to the root of the SD card ([install](install.md)).
 
 > [!TIP]
 > Also extract `playguard-rescue.zip`, the optional recovery sysmodule. It does nothing until you need it, and it is the only way back in if a 0-minute limit blocks everything and the PIN is forgotten ([Locked out?](troubleshooting.md#locked-out)).

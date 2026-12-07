@@ -302,7 +302,7 @@ static void test_support()
 
 // PlayGuard's release page, as the release workflow writes it (shortened).
 static const char PLAYGUARD_110[] =
-    "## [1.1.0](https://github.com/JigSawFr/PlayGuard/compare/v1.0.0...v1.1.0) \xc2\xb7 2026-10-14\n\n"
+    "## [1.1.0](https://github.com/boreale-labs/PlayGuard/compare/v1.0.0...v1.1.0) \xc2\xb7 2026-10-14\n\n"
     "<p>\xe2\xac\x87\xef\xb8\x8f <a href=\"https://x/playguard.zip\"><b>Download playguard.zip</b></a> (2.4 MB)</p>\n\n"
     "<p>\xf0\x9f\x9a\x80 <b>4</b> features</p>\n\n<hr>\n\n"
     "### \xf0\x9f\x8c\x9f Highlights\n\nThis release lets you choose.\n\n"
@@ -312,9 +312,9 @@ static const char PLAYGUARD_110[] =
     "<!-- console:hide -->\n### \xf0\x9f\x93\x9c What changed\n<!-- /console -->\n\n"
     "<a name=\"every-change\"></a>\n\n<details>\n<summary><b>Every change in 1.1.0</b> (9 changes)</summary>\n\n"
     "### \xf0\x9f\x9a\x80 Features\n\n"
-    "* **about:** the release highlights with icons ([#122](https://github.com/JigSawFr/PlayGuard/issues/122)) "
-    "([0b8bd5d](https://github.com/JigSawFr/PlayGuard/commit/0b8bd5d9468946608d197c9c70440a5cf6c76084))\n"
-    "* a link to [the guide](https://github.com/JigSawFr/PlayGuard/blob/main/docs/guide.md) (kept)\n\n"
+    "* **about:** the release highlights with icons ([#122](https://github.com/boreale-labs/PlayGuard/issues/122)) "
+    "([0b8bd5d](https://github.com/boreale-labs/PlayGuard/commit/0b8bd5d9468946608d197c9c70440a5cf6c76084))\n"
+    "* a link to [the guide](https://github.com/boreale-labs/PlayGuard/blob/main/docs/guide.md) (kept)\n\n"
     "</details>\n\n## \xf0\x9f\x96\xbc\xef\xb8\x8f On screen\n\n| Screen | Before |\n|---|---|\n\n"
     "## \xf0\x9f\x93\xa6 Install\n\n1. **New install**: download it.\n\n"
     "> [!NOTE]\n> Requires custom firmware (**Atmosph\xc3\xa8re**). Checked on firmware **21.0.0 \xe2\x86\x92 22.5.0**, supported.\n";
@@ -345,7 +345,7 @@ static void test_playguard_notes()
     CHECK(parse_github("[" + release_json("v1.1.0", PLAYGUARD_110) + "]", Which::PlayGuard, &out));
     if (!CHECK(out.size() == 1)) return;
     CHECK(out[0].version == "1.1.0" && out[0].supports.empty() && out[0].notes == notes);
-    CHECK(std::string(key(Which::PlayGuard)) == "playguard" && std::string(repo(Which::PlayGuard)) == "JigSawFr/PlayGuard");
+    CHECK(std::string(key(Which::PlayGuard)) == "playguard" && std::string(repo(Which::PlayGuard)) == "boreale-labs/PlayGuard");
 
     // Kept in the cache with the others.
     Cache c;

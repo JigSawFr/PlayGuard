@@ -104,7 +104,7 @@ PIN 已被接受，带有 Homebrew 图标的画面却一直停着，之后什么
 出错时会显示系统的代码（例如 `0x0001088E`）以及关于它的已知信息：对于含义已有记录的代码，会说明该怎么做；否则，一份报告会有帮助。
 
 1. *关于 › 帮助与诊断 › 导出诊断报告* 会在 `sd:/config/playguard/logs/reports/` 中保存一个文本文件：系统版本、Atmosphère 版本、启动用了多长时间以及较慢的画面用了多长时间（更改历史、*所有游戏*、已安装游戏的检查、会自动刷新的标签页）、时钟、存储、序列号隐藏和游戏补丁的状态、Atmosphère 的 DNS 重定向如何处理任天堂的家长控制和时间服务器（从 SD 卡上它的 hosts 文件读取，而不是网络测试，并附上 Atmosphère 自己的 `atmosphere/logs/dns_mitm_startup.log` 的末尾）、每次家长控制查询的原始结果，以及日志：上次运行是如何结束的、剩余的内存和 SD 卡空间、最新的崩溃文件和最后记录的 80 行。**它从不包含 PIN 或序列号**。
-2. [提交一个 issue](https://github.com/JigSawFr/PlayGuard/issues/new) 并附上它。
+2. [提交一个 issue](https://github.com/boreale-labs/PlayGuard/issues/new) 并附上它。
 
 ### 在线发送报告
 

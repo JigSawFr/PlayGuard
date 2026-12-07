@@ -38,7 +38,7 @@ const DATA = '/playguard_data';
 // What the time buttons add to `skip`, in minutes.
 const SKIPS = [5, 15, 60];
 // Where a report goes without build.json (a local build).
-const REPO = 'JigSawFr/PlayGuard';
+const REPO = 'boreale-labs/PlayGuard';
 
 function browserLanguage() {
   return SimLogic.firstConsoleLanguage(navigator.languages?.length ? navigator.languages : [navigator.language]);

@@ -82,7 +82,7 @@ Latest fetch(std::string* error)
 
 namespace
 {
-[[maybe_unused]] constexpr const char* HA_REPO = "JigSawFr/boreale-ha";
+[[maybe_unused]] constexpr const char* HA_REPO = "boreale-labs/boreale-ha";
 [[maybe_unused]] constexpr size_t CHANGELOG_MAX = 256 * 1024;
 }   // namespace
 

@@ -108,7 +108,7 @@ def changelog(root, v):
         said = [f"{n} {name}" for name, n in counts.items() if n and name in ("features", "bug fixes", "polish")]
         if said:
             lines.append(", ".join(said) + ".")
-    link = f"Full notes: https://github.com/JigSawFr/PlayGuard/releases/tag/v{v}"
+    link = f"Full notes: https://github.com/boreale-labs/PlayGuard/releases/tag/v{v}"
     kept, size = [], len(link)
     for i, line in enumerate(lines):
         if size + len(line) > MAX_CHANGELOG:

@@ -13,7 +13,7 @@ Wil je eerst rondkijken? [Probeer PlayGuard in je browser](https://guard.boreale
 
 ## 1. Installeer het
 
-Zoek naar *PlayGuard* in de Homebrew App Store of de App Store van sphaira en installeer het. Of met de hand: pak `playguard.zip` van de [nieuwste release](https://github.com/JigSawFr/PlayGuard/releases/latest) uit in de hoofdmap van de SD-kaart ([installatie](install.md)).
+Zoek naar *PlayGuard* in de Homebrew App Store of de App Store van sphaira en installeer het. Of met de hand: pak `playguard.zip` van de [nieuwste release](https://github.com/boreale-labs/PlayGuard/releases/latest) uit in de hoofdmap van de SD-kaart ([installatie](install.md)).
 
 > [!TIP]
 > Pak ook `playguard-rescue.zip` uit, de optionele herstel-sysmodule. Die doet niets tot je hem nodig hebt, en is de enige weg terug als een limiet van 0 minuten alles blokkeert en de pincode vergeten is ([Buitengesloten?](troubleshooting.md#buitengesloten)).

@@ -11,7 +11,7 @@ Ondersteunde firmware, Atmosphère en launchers, emuMMC en sysMMC, en hoe PlayGu
 - **Firmware 22.0.0, 22.1.0, 22.5.0** — Atmosphère 1.11.x
 - hbmenu, sphaira en de Homebrew App Store
 
-**Zou moeten werken, niet getest** — niets in PlayGuard sluit deze uit, maar nog niemand heeft ze gemeld ([meldingen welkom](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)). Elke firmware heeft een Atmosphère nodig die hem opstart: de vermelde of een nieuwere.
+**Zou moeten werken, niet getest** — niets in PlayGuard sluit deze uit, maar nog niemand heeft ze gemeld ([meldingen welkom](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)). Elke firmware heeft een Atmosphère nodig die hem opstart: de vermelde of een nieuwere.
 
 - **Firmware 23.0.0** — Atmosphère 1.12.0. Dezelfde opdrachten als 23.0.1 in de tabel van [switchbrew](https://switchbrew.org/wiki/Parental_Control_services).
 - **Firmware 21.0.0 → 21.2.0** — Atmosphère 1.10.x. Alle functies.
@@ -38,7 +38,7 @@ Starten boven een game (title override) wordt aanbevolen. De app zegt of hij als
 
 ### Vervangende HOME-menu's
 
-Het HOME-menu controleert de grenzen van de console voordat een spel start, dus een vervangend HOME-menu moet dat ook doen. [SwitchU](https://github.com/PoloNX/SwitchU) doet dat vanaf versie 1.4.2: de maker heeft het met PlayGuard getest, en het houdt zich aan de speeltijdgrenzen, de beperkingen bij starten en hervatten, het ontgrendelen door een ouder met de pincode en de vergrendeling als de tijd om is. Andere vervangende menu's zijn niet getest ([meldingen welkom](https://github.com/JigSawFr/PlayGuard/discussions/categories/console-reports)).
+Het HOME-menu controleert de grenzen van de console voordat een spel start, dus een vervangend HOME-menu moet dat ook doen. [SwitchU](https://github.com/PoloNX/SwitchU) doet dat vanaf versie 1.4.2: de maker heeft het met PlayGuard getest, en het houdt zich aan de speeltijdgrenzen, de beperkingen bij starten en hervatten, het ontgrendelen door een ouder met de pincode en de vergrendeling als de tijd om is. Andere vervangende menu's zijn niet getest ([meldingen welkom](https://github.com/boreale-labs/PlayGuard/discussions/categories/console-reports)).
 
 ### Nintendo Switch 2
 

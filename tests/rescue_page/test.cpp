@@ -12,7 +12,7 @@ int main()
     CHECK(escape("été") == "été");
 
     // The QR code: an SVG of its modules, at the size asked.
-    const std::string svg = rescue_page::qr_svg("https://github.com/JigSawFr/PlayGuard", 180);
+    const std::string svg = rescue_page::qr_svg("https://github.com/boreale-labs/PlayGuard", 180);
     CHECK(svg.rfind("<svg", 0) == 0 && svg.find("width=\"180\"") != std::string::npos && svg.find("h1v1h-1z") != std::string::npos);
     CHECK(rescue_page::qr_svg(std::string(4000, 'x'), 180).empty());   // too long for a QR code
 

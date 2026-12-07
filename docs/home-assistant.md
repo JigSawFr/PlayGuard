@@ -54,7 +54,7 @@ set to *Before a change*: the link can change the console.
 ## Keep the link up when PlayGuard is closed
 
 The **agent** is a small optional background module (an Atmosphère
-sysmodule, [`sysmodule/agent`](https://github.com/JigSawFr/boreale-link/blob/main/agent/README.md)) that holds the
+sysmodule, [`sysmodule/agent`](https://github.com/boreale-labs/boreale-link/blob/main/agent/README.md)) that holds the
 same link while PlayGuard is closed, with the same settings:
 
 1. PlayGuard › **Boréale › Optional modules › Boréale agent › Install**
@@ -141,7 +141,7 @@ days) are also on the broker (`boreale/<id>/playguard/activity`, `…/week`,
 
 ## The PlayGuard integration (optional)
 
-The [PlayGuard integration](https://github.com/JigSawFr/boreale-ha), a custom
+The [PlayGuard integration](https://github.com/boreale-labs/boreale-ha), a custom
 repository of Home Assistant's Marketplace, replaces the console's own MQTT device with the same
 entities and adds: *Online*, *Agent running*, *Last seen*, *Play time this
 week*, *Play ends*, *Activity*, *Homebrews* and *Forwarders*; the game names;
@@ -152,7 +152,7 @@ actions; an event entity for every order handled; triggers and conditions of
 its own in the automation editor; Assist (today's play time, extra time, no
 more play today, by voice or chat); ready-made blueprints; repairs; in 14
 languages. Its
-[README](https://github.com/JigSawFr/boreale-ha#readme) has them all. It
+[README](https://github.com/boreale-labs/boreale-ha#readme) has them all. It
 needs Home Assistant 2026.11 or later, which has the Marketplace built in
 (*Settings › Marketplace*); HACS, which it replaced, is no longer needed.
 

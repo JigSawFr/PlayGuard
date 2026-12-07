@@ -516,7 +516,7 @@ if SYNC:
     ha_changelog = os.path.join(OUT, "ha_changelog.md")
     open(ha_changelog, "w").write(
         "# Changelog\n\n"
-        "## [0.2.0](https://github.com/JigSawFr/boreale-ha/compare/v0.1.0...v0.2.0) (2026-10-20)\n\n\n"
+        "## [0.2.0](https://github.com/boreale-labs/boreale-ha/compare/v0.1.0...v0.2.0) (2026-10-20)\n\n\n"
         "### \U0001F680 Features\n\n"
         "* **coordinator:** tell the console which version runs ([#4](https://github.com/x/y/issues/4))\n\n"
         "### \U0001F41B Bug Fixes\n\n"
@@ -823,17 +823,17 @@ if SYSNOTES or AGENTLATEST or LATESTKEPT:
     # PlayGuard's own releases, as its release workflow writes their pages:
     # 1.0.0 runs (the simulated version), 1.1.0 is out.
     def playguard_notes(v, highlight, change):
-        return (f"## [{v}](https://github.com/JigSawFr/PlayGuard/compare/v1.0.0...v{v}) \u00b7 2026-10-14\n\n"
-                f"<p>\u2b07\ufe0f <a href=\"https://github.com/JigSawFr/PlayGuard/releases/download/v{v}/playguard.zip\">"
+        return (f"## [{v}](https://github.com/boreale-labs/PlayGuard/compare/v1.0.0...v{v}) \u00b7 2026-10-14\n\n"
+                f"<p>\u2b07\ufe0f <a href=\"https://github.com/boreale-labs/PlayGuard/releases/download/v{v}/playguard.zip\">"
                 "<b>Download playguard.zip</b></a> (2.4 MB)</p>\n\n<hr>\n\n### \U0001f31f Highlights\n\n"
                 f"* \u23f0 **{highlight}**:  \n  Choose what the console does when the play-time limit is reached.\n\n"
                 "<!-- console:hide -->\n> [!IMPORTANT]\n> Summary written automatically.\n<!-- /console -->\n"
                 "<!-- console: Summary written automatically. -->\n\n<hr>\n\n"
                 f"<details>\n<summary><b>Every change in {v}</b> (1 change)</summary>\n\n### \U0001f680 Features\n\n"
-                f"* **play-timer:** {change} ([#134](https://github.com/JigSawFr/PlayGuard/issues/134)) "
-                "([cc4b958](https://github.com/JigSawFr/PlayGuard/commit/cc4b958acba7017bb8b178c192d99a1448f66063))\n\n"
+                f"* **play-timer:** {change} ([#134](https://github.com/boreale-labs/PlayGuard/issues/134)) "
+                "([cc4b958](https://github.com/boreale-labs/PlayGuard/commit/cc4b958acba7017bb8b178c192d99a1448f66063))\n\n"
                 "</details>\n\n## \U0001f4e6 Install\n\n1. **New install**: download `playguard.zip`.\n")
-    pg = "JigSawFr/PlayGuard"
+    pg = "boreale-labs/PlayGuard"
     json.dump([release(pg, "v1.1.0", "2026-10-14T22:31:37Z",
                        playguard_notes("1.1.0", "When time is up", "choose what the console does when the time is up")),
                release(pg, "v1.0.0", "2026-10-12T20:17:06Z",

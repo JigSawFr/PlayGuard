@@ -13,7 +13,7 @@
 
 ## 1. 安装
 
-在 Homebrew App Store 或 sphaira 的 App Store 中搜索 *PlayGuard* 并安装。也可以手动安装：从[最新版本](https://github.com/JigSawFr/PlayGuard/releases/latest)下载 `playguard.zip`，解压到 SD 卡的根目录（[安装](install.md)）。
+在 Homebrew App Store 或 sphaira 的 App Store 中搜索 *PlayGuard* 并安装。也可以手动安装：从[最新版本](https://github.com/boreale-labs/PlayGuard/releases/latest)下载 `playguard.zip`，解压到 SD 卡的根目录（[安装](install.md)）。
 
 > [!TIP]
 > 同时解压 `playguard-rescue.zip`，即可选的恢复 sysmodule。在你需要它之前，它什么也不做；如果 0 分钟的限制阻止了一切而 PIN 又忘记了，它是唯一的回退办法（[被锁在外面？](troubleshooting.md#被锁在外面)）。

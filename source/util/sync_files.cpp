@@ -101,7 +101,7 @@ bool register_app(const std::string& version, const std::string& nro, std::strin
     if (!bl_app_may_write(&a)) return true;   // a newer version's: it says what it knows
     std::snprintf(a.name, sizeof(a.name), "PlayGuard");
     std::snprintf(a.version, sizeof(a.version), "%s", version.c_str());
-    std::snprintf(a.repo, sizeof(a.repo), "JigSawFr/PlayGuard");
+    std::snprintf(a.repo, sizeof(a.repo), "boreale-labs/PlayGuard");
     a.publish = true;   // the agent carries PlayGuard's module (a setting of its own comes with the shared screens)
     const std::string under_root = !nro.empty() && nro[0] == '/' ? nro.substr(1) : nro;
     if (!under_root.empty() && under_root.size() < sizeof(a.nro))

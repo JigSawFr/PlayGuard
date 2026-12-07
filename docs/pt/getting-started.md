@@ -13,7 +13,7 @@ Quer dar uma vista de olhos primeiro? [Experimente o PlayGuard no navegador](htt
 
 ## 1. Instale-o
 
-Procure *PlayGuard* na Homebrew App Store ou na App Store do sphaira e instale-o. Ou manualmente: extraia o `playguard.zip` da [versão mais recente](https://github.com/JigSawFr/PlayGuard/releases/latest) para a raiz do cartão SD ([instalação](install.md)).
+Procure *PlayGuard* na Homebrew App Store ou na App Store do sphaira e instale-o. Ou manualmente: extraia o `playguard.zip` da [versão mais recente](https://github.com/boreale-labs/PlayGuard/releases/latest) para a raiz do cartão SD ([instalação](install.md)).
 
 > [!TIP]
 > Extraia também o `playguard-rescue.zip`, o sysmodule de recuperação opcional. Não faz nada até precisar dele, e é a única forma de voltar a entrar se um limite de 0 minutos bloquear tudo e o PIN tiver sido esquecido ([Consola bloqueada?](troubleshooting.md#consola-bloqueada)).
