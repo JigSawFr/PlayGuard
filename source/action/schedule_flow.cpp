@@ -48,6 +48,7 @@ schedule_logic::Schedule load()
 
 void clear()
 {
+    klog::info("schedule", "scheduled profile removed");
     auto& c = config::get();
     c.schedule_file.clear();
     c.schedule_name.clear();
@@ -84,7 +85,9 @@ void apply(std::function<void()> after)
 {
     const schedule_logic::Schedule s = load();
     profiles::Profile p;
+    klog::debug("schedule", "apply \"{}\" ({} to {})", s.name, s.from, s.to);
     if (!find_profile(s.file, &p)) {
+        klog::warn("schedule", "profile \"{}\" no longer exists: schedule dropped", s.name);
         ui::info(aurore::getStr("playguard/schedule/profile_gone", s.name));
         clear();
         return;
@@ -92,6 +95,7 @@ void apply(std::function<void()> after)
     PtState live;
     pctl_play_timer_query(&live);
     if (!live.valid) {
+        klog::warn("schedule", "apply: play timer state unreadable");
         ui::refuse(NXM_RC_STATE_UNKNOWN);
         return;
     }
@@ -103,6 +107,7 @@ void apply(std::function<void()> after)
     klog::debug("schedule", "limits to put back {}", c.schedule_prev == before ? "kept from the first attempt" : "saved from the console");
     // Already the profile's limits: in force with nothing to write.
     if (std::equal(p.days.begin(), p.days.end(), live.day_min)) {
+        klog::info("schedule", "\"{}\" already in force: marked applied, nothing to write", p.name);
         c.schedule_applied = true;
         ui::save_config();
         ui::notify(aurore::getStr("playguard/play_timer/profile_already", p.name));
@@ -110,10 +115,12 @@ void apply(std::function<void()> after)
         return;
     }
     if (!ui::save_config_now()) {
+        klog::error("schedule", "limits to put back not saved: the profile is not applied");
         ui::error("playguard/play_timer/write_err"_i18n, NXM_RC_NOT_SAVED);
         return;
     }
     profile_flow::apply(p, [after]() {
+        klog::info("schedule", "period begun: profile in force");
         config::get().schedule_applied = true;
         ui::save_config();
         if (after) after();
@@ -126,10 +133,16 @@ void put_back(std::function<void()> after)
 {
     const schedule_logic::Schedule s = load();
     const std::array<uint16_t, 7> prev = s.prev;
+    klog::debug("schedule", "put back the limits from before \"{}\"", s.name);
     pt_flow::confirm_write(aurore::getStr("playguard/schedule/put_back_body", s.name), "playguard/play_timer/confirm_set"_i18n,
                            [prev, after](bool did_unlock) {
                                const Result rc = pt_flow::write_days(prev.data(), "schedule_end");
-                               if (R_SUCCEEDED(rc)) clear();
+                               if (R_SUCCEEDED(rc)) {
+                                   klog::info("schedule", "limits from before put back");
+                                   clear();
+                               } else {
+                                   klog::error("schedule", "limits not put back: rc 0x{:X}", (unsigned)rc);
+                               }
                                pt_flow::finish_write(rc, did_unlock, "playguard/play_timer/written_days"_i18n,
                                                      "playguard/play_timer/write_err"_i18n, after);
                            }, prev.data());
@@ -137,8 +150,9 @@ void put_back(std::function<void()> after)
 
 void ask_apply(const schedule_logic::Schedule& s, std::function<void()> after)
 {
+    klog::debug("schedule", "asking to apply \"{}\"", s.name);
     auto* dialog = ui::dialog(aurore::getStr("playguard/schedule/apply_body", day_text(s.from), day_text(s.to), s.name, day_text(s.to)));
-    dialog->addButton("playguard/schedule/not_now"_i18n, []() {});
+    dialog->addButton("playguard/schedule/not_now"_i18n, []() { klog::debug("schedule", "apply postponed"); });
     dialog->addButton("playguard/schedule/apply"_i18n, [after]() { aurore::sync([after]() { apply(after); }); });
     dialog->setCancelable(true);
     cadran::style_dialog(dialog, cadran::Emphasis::PRIMARY);
@@ -147,8 +161,10 @@ void ask_apply(const schedule_logic::Schedule& s, std::function<void()> after)
 
 void ask_put_back(const schedule_logic::Schedule& s, std::function<void()> after)
 {
+    klog::debug("schedule", "asking to put back the limits of \"{}\"", s.name);
     auto* dialog = ui::dialog(aurore::getStr("playguard/schedule/over_body", s.name, day_text(s.to), ui::days_summary(s.prev.data())));
     dialog->addButton("playguard/schedule/keep"_i18n, [after]() {
+        klog::debug("schedule", "limits kept, schedule removed");
         clear();
         ui::notify("playguard/schedule/removed"_i18n);
         if (after) after();
@@ -181,6 +197,7 @@ void pick_period(const profiles::Profile& p, std::function<void()> after)
             c.schedule_applied = false;
             c.schedule_prev.clear();
             ui::save_config();
+            klog::info("schedule", "saved: \"{}\" from {} to {}", p.name, from, ends[(size_t)j]);
             ui::notify(aurore::getStr("playguard/schedule/saved", p.name, day_text(from), day_text(ends[(size_t)j])));
             if (after) after();
             // Today already: asked now.
@@ -195,6 +212,7 @@ void pick_period(const profiles::Profile& p, std::function<void()> after)
 void pick_profile(std::function<void()> after)
 {
     const std::vector<profiles::Profile> all = profiles::list();
+    klog::debug("schedule", "profile picker: {} profile(s)", all.size());
     if (all.empty()) {
         ui::info("playguard/schedule/no_profile"_i18n);
         return;
@@ -215,8 +233,13 @@ void check(bool at_start)
     if (s_asked_on == ui::today_date() || app::read_only()) return;
     const schedule_logic::Schedule s = load();
     const schedule_logic::Step step = schedule_logic::step(s, ui::today_date());
-    if (step == schedule_logic::Step::None) return;
+    if (step == schedule_logic::Step::None) {
+        klog::verbose("schedule", "check: nothing due");
+        return;
+    }
+    klog::debug("schedule", "check ({}): step {}", at_start ? "start" : "tick", step == schedule_logic::Step::Apply ? "apply" : step == schedule_logic::Step::Drop ? "drop" : "put back");
     if (step == schedule_logic::Step::Drop) {   // its period went by unseen
+        klog::info("schedule", "period went by unseen: schedule dropped");
         clear();
         return;
     }
@@ -230,6 +253,7 @@ void choose(std::function<void()> after)
 {
     if (ui::refuse_read_only()) return;
     const schedule_logic::Schedule s = load();
+    klog::debug("schedule", "menu opened ({})", s.from.empty() ? "none set" : s.applied ? "in force" : "waiting");
     if (s.from.empty()) {
         pick_profile(after);
         return;
