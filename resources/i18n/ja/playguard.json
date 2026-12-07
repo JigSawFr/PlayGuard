@@ -1005,6 +1005,8 @@
         "action_details": "詳細",
         "action_rename": "名前を変更",
         "action_author": "発売元を変更",
+        "action_version": "バージョンを変更",
+        "action_own_texts": "「.nro」自身の名前・発売元・バージョンに戻す",
         "action_rebuild": "再インストール",
         "action_forget": "忘れる",
         "delete_body": "{}をHOMEメニューから削除しますか？ .nroはSDカードに残ります。",

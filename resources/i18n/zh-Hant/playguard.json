@@ -1005,6 +1005,8 @@
         "action_details": "詳細資訊",
         "action_rename": "重新命名",
         "action_author": "變更發行商",
+        "action_version": "變更版本",
+        "action_own_texts": "使用 .nro 本身的名稱、發行商和版本",
         "action_rebuild": "重新安裝",
         "action_forget": "忘記",
         "delete_body": "要將{}從HOME選單上移除嗎？它的.nro會留在SD卡上。",

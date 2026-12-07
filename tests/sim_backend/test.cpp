@@ -469,13 +469,20 @@ static void test_forwarders()
     std::vector<unsigned char> nacp(FWD_NACP_SIZE, 0);
     std::memcpy(nacp.data() + 0x3060, "1.4.0", 5);
     const unsigned char jpeg[] = { 0xFF, 0xD8, 0xFF, 0xD9 };
-    ForwarderSpec spec = { path, path, nullptr, nullptr, nullptr, "PlayGuard", "JigSawFr", nacp.data(), jpeg, sizeof(jpeg), 0 };
+    ForwarderSpec spec = { path, path, nullptr, nullptr, nullptr, "PlayGuard", "JigSawFr", nacp.data(), jpeg, sizeof(jpeg), 0, nullptr };
     u64 id = 0;
     CHECK(forwarder_install(&spec, &id) == 0 && id == forwarder_id(path, path));
     spec.name = "Parental";
     CHECK(forwarder_install(&spec, &id) == 0);
     CHECK(forwarder_list(list, FORWARDER_MAX, &count) == 0 && count == 2);
     CHECK(list[1].id == id && std::strcmp(list[1].name, "Parental") == 0 && std::strcmp(list[1].version, "1.4.0") == 0);
+    // A version of its own replaces the NACP's; emptied, the NACP's again.
+    spec.version = "9.9-custom";
+    CHECK(forwarder_install(&spec, &id) == 0 && forwarder_list(list, FORWARDER_MAX, &count) == 0);
+    CHECK(count == 2 && std::strcmp(list[1].version, "9.9-custom") == 0);
+    spec.version = "";
+    CHECK(forwarder_install(&spec, &id) == 0 && forwarder_list(list, FORWARDER_MAX, &count) == 0);
+    CHECK(count == 2 && std::strcmp(list[1].version, "1.4.0") == 0);
     icon = {};
     icon.app_id = id;
     playstats_icons(&icon, 1);

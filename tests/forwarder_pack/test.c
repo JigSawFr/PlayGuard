@@ -387,7 +387,7 @@ static void test_nacp(void)
     strcpy((char *)nacp + 0x3060, "1.2.3");
     nacp[0x3025] = 1;   // asked for an account at start
     memset(nacp + 0x3080, 0xFF, 8);
-    fwd_patch_nacp(nacp, "New", "", 0x0512345678ABC000ull, 0);
+    fwd_patch_nacp(nacp, "New", "", "", 0x0512345678ABC000ull, 0);
     for (int l = 0; l < 16; l++) CHECK(strcmp((const char *)nacp + l * 0x300, "New") == 0);
     CHECK(strcmp((const char *)nacp + 0x200, "Old author") == 0);   // an empty author keeps the NACP's
     CHECK(strcmp((const char *)nacp + 0x300 + 0x200, "") == 0);
@@ -402,27 +402,39 @@ static void test_nacp(void)
 
     // The launch options: a user picked at start, no screenshot, no video;
     // and back to the defaults.
-    fwd_patch_nacp(nacp, "", "", 1, FWD_ASK_USER | FWD_NO_SCREENSHOT | FWD_NO_VIDEO);
+    fwd_patch_nacp(nacp, "", "", "", 1, FWD_ASK_USER | FWD_NO_SCREENSHOT | FWD_NO_VIDEO);
     CHECK(nacp[0x3025] == 1 && nacp[0x3034] == 1 && nacp[0x3035] == 0);
     CHECK(strcmp((const char *)nacp, "New") == 0);   // the names kept
-    fwd_patch_nacp(nacp, "", "", 1, FWD_NO_VIDEO);
+    fwd_patch_nacp(nacp, "", "", "", 1, FWD_NO_VIDEO);
     CHECK(nacp[0x3025] == 0 && nacp[0x3034] == 0 && nacp[0x3035] == 0);
-    fwd_patch_nacp(nacp, "", "", 1, 0);
+    fwd_patch_nacp(nacp, "", "", "", 1, 0);
     CHECK(nacp[0x3025] == 0 && nacp[0x3034] == 0 && nacp[0x3035] == 2);
 
     // A name too long for its field: cut, terminated.
     char longname[0x300];
     memset(longname, 'n', sizeof(longname) - 1);
     longname[sizeof(longname) - 1] = '\0';
-    fwd_patch_nacp(nacp, longname, "A", 1, 0);
+    fwd_patch_nacp(nacp, longname, "A", "", 1, 0);
     CHECK(strlen((const char *)nacp) == 0x1FF && strcmp((const char *)nacp + 0x200, "A") == 0);
 
     // The compressed titles of 21.0.0+: back to plain entries.
     memset(nacp, 0xAB, 0x3000);
     nacp[0x3215] = 1;
-    fwd_patch_nacp(nacp, "Plain", "Me", 1, 0);
+    fwd_patch_nacp(nacp, "Plain", "Me", "", 1, 0);
     CHECK(nacp[0x3215] == 0 && strcmp((const char *)nacp + 15 * 0x300, "Plain") == 0);
     CHECK(nacp[0x300 + 0x2FF] == 0);
+
+    // The displayed version: one given replaces the NACP's (cut, terminated);
+    // none (NULL or empty) keeps it.
+    strcpy((char *)nacp + 0x3060, "1.2.3");
+    fwd_patch_nacp(nacp, "", "", "", 1, 0);
+    CHECK(strcmp((const char *)nacp + 0x3060, "1.2.3") == 0);
+    fwd_patch_nacp(nacp, "", "", NULL, 1, 0);
+    CHECK(strcmp((const char *)nacp + 0x3060, "1.2.3") == 0);
+    fwd_patch_nacp(nacp, "", "", "2.0", 1, 0);
+    CHECK(strcmp((const char *)nacp + 0x3060, "2.0") == 0);
+    fwd_patch_nacp(nacp, "", "", "0123456789ABCDEFGHIJ", 1, 0);
+    CHECK(strlen((const char *)nacp + 0x3060) == 0x0F);
     free(nacp);
 }
 

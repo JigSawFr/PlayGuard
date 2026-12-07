@@ -1005,6 +1005,8 @@
         "action_details": "Details",
         "action_rename": "Rename",
         "action_author": "Change the publisher",
+        "action_version": "Change the version",
+        "action_own_texts": "Use the .nro's own name, publisher and version",
         "action_rebuild": "Install again",
         "action_forget": "Forget",
         "delete_body": "Remove {} from the HOME menu? Its .nro stays on the SD card.",

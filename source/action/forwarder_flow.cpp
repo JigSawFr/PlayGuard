@@ -410,6 +410,57 @@ void rebuild(const forwarders_logic::Row& row, const std::string& name, const st
     if (done) done(ok);
 }
 
+void set_version(const forwarders_logic::Row& row, const std::string& version, std::function<void(bool)> done)
+{
+    forwarders::Made m = made_of(row);
+    if (m.nro.empty()) {
+        if (done) done(false);
+        return;
+    }
+    if (m.name.empty()) m.name = row.name;
+    if (m.author.empty()) m.author = row.author;
+    aurore::Logger::verbose("forwarders: version asked '{}' for {} (HOME menu '{}', remembered '{}')", version, m.nro,
+                            row.version, m.version);
+    m.version = forwarders::clean_version(version);
+    if (m.version != version)
+        aurore::Logger::debug("forwarders: version '{}' cleaned to '{}' (printable ASCII, {} at most)", version, m.version,
+                              forwarders::MAX_VERSION);
+    aurore::Logger::info("forwarders: {} shows version '{}' (the .nro's own when empty)", m.nro, m.version);
+    aurore::Logger::debug("forwarders: {} version on the HOME menu was '{}'", m.nro, row.version);
+    const bool ok = install(m, row.self || m.nro == self_nro());
+    if (done) done(ok);
+}
+
+void use_own_texts(const forwarders_logic::Row& row, std::function<void(bool)> done)
+{
+    forwarders::Made m = made_of(row);
+    if (m.nro.empty()) {
+        if (done) done(false);
+        return;
+    }
+    nro::Info info;
+    std::string error;
+    if (!assets_of(m.nro, row.self || m.nro == self_nro(), info, error)) {
+        aurore::Logger::error("forwarders: {} not read for its own texts ({})", m.nro, error);
+        ui::error("playguard/forwarders/add_err"_i18n, error);
+        if (done) done(false);
+        return;
+    }
+    const std::string name = forwarders::clean_text(info.name, forwarders::MAX_NAME);
+    const std::string author = forwarders::clean_text(info.author, forwarders::MAX_AUTHOR);
+    aurore::Logger::debug("forwarders: {} own texts: '{}' by '{}'; now '{}' by '{}', version '{}'", m.nro, name, author,
+                          row.name, row.author, m.version);
+    if (name.empty() || author.empty())
+        aurore::Logger::verbose("forwarders: {} gives no {} of its own: the one shown is kept", m.nro,
+                                name.empty() ? "name" : "publisher");
+    if (!name.empty()) m.name = name;
+    if (!author.empty()) m.author = author;
+    m.version.clear();
+    aurore::Logger::info("forwarders: {} back to its .nro's own name, publisher and version", m.nro);
+    const bool ok = install(m, row.self || m.nro == self_nro());
+    if (done) done(ok);
+}
+
 std::string options_label(const Options& o)
 {
     std::string out;

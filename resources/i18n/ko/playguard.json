@@ -1005,6 +1005,8 @@
         "action_details": "자세히",
         "action_rename": "이름 바꾸기",
         "action_author": "배급사 바꾸기",
+        "action_version": "버전 바꾸기",
+        "action_own_texts": "'.nro' 자체의 이름·배급사·버전 사용",
         "action_rebuild": "다시 설치",
         "action_forget": "잊기",
         "delete_body": "{}을(를) HOME 메뉴에서 뺄까요? .nro 파일은 SD 카드에 남습니다.",

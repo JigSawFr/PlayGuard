@@ -266,6 +266,7 @@ bool install(const forwarders::Made& m, bool self, const char* kind, const std::
         made.name.c_str(), made.author.c_str(),
         info.nacp.size() >= nro::NACP_SIZE ? info.nacp.data() : nullptr, info.icon.data(), info.icon.size(),
         (made.ask_user ? FWD_ASK_USER : 0u) | (made.screenshots ? 0u : FWD_NO_SCREENSHOT) | (made.video ? 0u : FWD_NO_VIDEO),
+        made.version.c_str(),
     };
     u64 id = 0;
     Result rc;

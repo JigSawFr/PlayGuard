@@ -250,6 +250,7 @@ Result forwarder_install(const ForwarderSpec* spec, u64* id)
     // The NACP's version, as the console would read it back (0x3060).
     char version[0x10] = "";
     if (spec->nacp) copy(version, sizeof(version), static_cast<const char*>(spec->nacp) + 0x3060);
+    if (spec->version && *spec->version) copy(version, sizeof(version), spec->version);
     SimState* st = sim_begin();
     SimForwarders& f = st->forwarders;
     u32 at = f.count;

@@ -1005,6 +1005,8 @@
         "action_details": "Detalhes",
         "action_rename": "Mudar o nome",
         "action_author": "Mudar a editora",
+        "action_version": "Mudar a versão",
+        "action_own_texts": "Usar o nome, a editora e a versão do .nro",
         "action_rebuild": "Instalar novamente",
         "action_forget": "Esquecer",
         "delete_body": "Tirar {} do menu HOME? O .nro dele fica no cartão SD.",

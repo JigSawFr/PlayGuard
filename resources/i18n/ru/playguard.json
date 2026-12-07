@@ -1005,6 +1005,8 @@
         "action_details": "Подробности",
         "action_rename": "Переименовать",
         "action_author": "Изменить издателя",
+        "action_version": "Изменить версию",
+        "action_own_texts": "Взять имя, издателя и версию из .nro",
         "action_rebuild": "Установить заново",
         "action_forget": "Забыть",
         "delete_body": "Убрать {} из меню HOME? Файл .nro останется на SD-карте.",

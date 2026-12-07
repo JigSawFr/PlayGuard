@@ -23,7 +23,7 @@ std::string file_path()
 
 // Every key array_of() writes in an entry: the others (a newer version's)
 // are kept as the file had them.
-constexpr const char* ENTRY_KEYS[] = { "id", "nro", "argv", "name", "author", "pin", "gate", "gone", "verified",
+constexpr const char* ENTRY_KEYS[] = { "id", "nro", "argv", "name", "author", "version", "pin", "gate", "gone", "verified",
                                        "free", "free2", "closed", "limit", "carried", "icon", "loader", "badge", "icon_x",
                                        "ask_user", "screenshots", "video" };
 
@@ -52,6 +52,7 @@ nlohmann::json array_of(const std::vector<Made>& all)
     for (const Made& m : all) {
         nlohmann::json e = { { "id", hex_id(m.id) }, { "nro", m.nro }, { "argv", m.argv }, { "name", m.name },
                              { "author", m.author } };
+        if (!m.version.empty()) e["version"] = m.version;
         if (m.pin) {
             e["pin"] = true;
             e["gate"] = m.gate;
@@ -192,6 +193,7 @@ std::vector<Made> from_array(const nlohmann::json& list)
         m.argv   = json_util::string_at(e, "argv");
         m.name   = clean_text(json_util::string_at(e, "name"), MAX_NAME);
         m.author = clean_text(json_util::string_at(e, "author"), MAX_AUTHOR);
+        m.version = clean_version(json_util::string_at(e, "version"));
         if (m.argv.empty()) m.argv = m.nro;
         m.gate = json_util::string_at(e, "gate");
         m.pin  = json_util::flag_at(e, "pin") && !m.gate.empty();
@@ -280,6 +282,19 @@ std::string clean_text(const std::string& text, size_t max)
         if (cp == ' ' && (out.empty() || out.back() == ' ')) continue;
         utf8::append(out, cp);
         chars++;
+    }
+    while (!out.empty() && out.back() == ' ') out.pop_back();
+    return out;
+}
+
+std::string clean_version(const std::string& text)
+{
+    std::string out;
+    for (const char c : text) {
+        if (out.size() >= MAX_VERSION) break;
+        if (c < 0x20 || c > 0x7E) continue;
+        if (c == ' ' && (out.empty() || out.back() == ' ')) continue;
+        out += c;
     }
     while (!out.empty() && out.back() == ' ') out.pop_back();
     return out;

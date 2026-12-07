@@ -53,6 +53,7 @@ class ForwardersActivity : public aurore::Activity
     void details(const forwarders_logic::Row& row);
     void rename(const forwarders_logic::Row& row);
     void change_author(const forwarders_logic::Row& row);
+    void change_version(const forwarders_logic::Row& row);
     void pick_homebrew();
     // Hours when a protected one starts without the PIN, or those it never
     // opens (`closed`): forwarders_pickers::hours, then hours().

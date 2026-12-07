@@ -184,6 +184,8 @@ bool fwd_patch_npdm(uint8_t *npdm, size_t size, uint64_t id, bool force_debug)
 #define NACP_LANG_SIZE        0x300
 #define NACP_AUTHOR           0x200
 #define NACP_TITLES_FORMAT    0x3215
+#define NACP_DISPLAY_VERSION  0x3060
+#define NACP_DISPLAY_VERSION_SIZE 0x10
 
 static void put_text(uint8_t *dst, size_t size, const char *text)
 {
@@ -192,8 +194,9 @@ static void put_text(uint8_t *dst, size_t size, const char *text)
     memcpy(dst, text, n < size - 1 ? n : size - 1);
 }
 
-void fwd_patch_nacp(uint8_t *nacp, const char *name, const char *author, uint64_t id, uint32_t options)
+void fwd_patch_nacp(uint8_t *nacp, const char *name, const char *author, const char *version, uint64_t id, uint32_t options)
 {
+    if (version && *version) put_text(nacp + NACP_DISPLAY_VERSION, NACP_DISPLAY_VERSION_SIZE, version);
     // A compressed title block (21.0.0+) is not one names can be written
     // into: back to the plain entries, which every firmware reads.
     if ((name && *name) || (author && *author) || nacp[NACP_TITLES_FORMAT]) {
@@ -540,6 +543,7 @@ FwdError forwarder_pack(const FwdInput *in, FwdPackage *out)
     memset(out, 0, sizeof(*out));
     if (!fits(in->nro_path, FWD_PATH_MAX) || !*in->nro_path || !fits(in->argv, FWD_ARGV_MAX) ||
         !fits(in->name ? in->name : "", FWD_NAME_MAX) || !fits(in->author ? in->author : "", FWD_AUTHOR_MAX) ||
+        !fits(in->version ? in->version : "", FWD_VERSION_MAX) ||
         !in->icon || !in->icon_size || !in->exefs_main || !in->main_size || !in->exefs_npdm || !in->npdm_size)
         return FWD_BAD_INPUT;
     const bool gate = in->gate_path != NULL;
@@ -578,7 +582,7 @@ FwdError forwarder_pack(const FwdInput *in, FwdPackage *out)
     uint8_t *nacp = (uint8_t *)calloc(1, FWD_NACP_SIZE);
     if (!nacp) return FWD_NO_MEMORY;
     if (in->nacp) memcpy(nacp, in->nacp, FWD_NACP_SIZE);
-    fwd_patch_nacp(nacp, in->name, in->author, id, in->options);
+    fwd_patch_nacp(nacp, in->name, in->author, in->version, id, in->options);
     const FwdFile control[] = { { "control.nacp", nacp, FWD_NACP_SIZE },
                                 { "icon_AmericanEnglish.dat", in->icon, in->icon_size } };
     ok = nca_begin(&n) && nca_romfs(&n, 0, control, 2) &&

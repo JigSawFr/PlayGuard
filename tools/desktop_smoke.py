@@ -2202,6 +2202,34 @@ if FORWARDERS:
     key("Down")                # Star Atlas
     key("Return")
     shot("10_actions")         # the sheet: its icon; Details, Rename, Change the publisher, Change the icon; Ask for the PIN (off); Install again, Delete
+    def version_of_made(name):
+        try:
+            return [e.get("version", "") for e in json.load(open(made_file)).get("forwarders", []) if e.get("name") == name]
+        except (OSError, ValueError):
+            return []
+    go_to("Change the version")
+    key("Return")
+    shot("10a_version")        # the prompt, with the version its .nro gives
+    key("BackSpace", 16)
+    key("9")
+    key("period")
+    key("9")
+    key("Return")
+    time.sleep(3)
+    if version_of_made("Star Atlas") != ["9.9"]:
+        fail("Star Atlas's own version was not remembered: " + repr(version_of_made("Star Atlas")))
+    key("Return")
+    key("Return")              # Details
+    shot("10b_version_set")    # its details say 9.9
+    key("Escape")
+    key("Return")
+    go_to("Use the .nro's own name, publisher and version")
+    key("Return")
+    time.sleep(3)
+    if version_of_made("Star Atlas") != [""]:
+        fail("Star Atlas's own version was not given back: " + repr(version_of_made("Star Atlas")))
+    shot("10c_own_texts")      # back to what its .nro says
+    key("Return")
     go_to("Ask for the PIN")   # its switch, off
     key("Return")
     shot("11_pin_confirm")     # what it asks, and the homebrew menu still starting it

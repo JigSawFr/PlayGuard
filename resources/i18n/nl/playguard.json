@@ -1005,6 +1005,8 @@
         "action_details": "Details",
         "action_rename": "Naam wijzigen",
         "action_author": "Uitgever wijzigen",
+        "action_version": "Versie wijzigen",
+        "action_own_texts": "Naam, uitgever en versie van de .nro gebruiken",
         "action_rebuild": "Opnieuw installeren",
         "action_forget": "Vergeten",
         "delete_body": "{} uit het HOME-menu halen? Zijn .nro blijft op de SD-kaart.",
