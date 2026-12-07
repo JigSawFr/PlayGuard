@@ -13,6 +13,7 @@
 #include "app.hpp"
 #include "core/sim_env.h"
 #include "ui/play_ui.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -33,10 +34,12 @@ TabBase::TabBase(const std::string& xml_res, bool refreshes)
             return true;
         });
     if (auto* note = dynamic_cast<aurore::Label*>(this->getView("tab_ro_note"))) note->setSingleLine(false);
+    klog::debug("tab", "{}: built ({})", this->screen, refreshes ? "X refreshes it" : "no X refresh");
 }
 
 TabBase::~TabBase()
 {
+    klog::debug("tab", "{}: freed{}", this->screen, s_shown == this ? " (was the one shown)" : "");
     if (s_shown == this) s_shown = nullptr;
     if (this->notice_listener) notices::unlisten(this->notice_listener);
 }
@@ -53,6 +56,7 @@ void TabBase::mark(aurore::Box* row, std::vector<std::string> ids)
     reason->setHorizontalAlign(aurore::HorizontalAlign::LEFT);
     reason->setVisibility(aurore::Visibility::GONE);
     row->addView(reason, row->getChildren().size() - 1);
+    klog::verbose("tab", "{}: row marked for the bell ({} ids, {} marked rows)", this->screen, ids.size(), this->marks.size() + 1);
     this->marks.push_back({ row, badge, reason, std::move(ids) });
     if (!this->notice_listener) this->notice_listener = notices::listen([this]() { this->update_marks(); });
     this->update_marks();
@@ -63,6 +67,7 @@ void TabBase::update_marks()
     for (const auto& m : this->marks) {
         const int count = notices::count_of(m.ids);
         m.badge->set_count(count);
+        klog::verbose("tab", "{}: bell badge {} ({} ids)", this->screen, count, m.ids.size());
         // A row whose value is only its "›": the badge says the way in, and
         // what it is for takes the value's place.
         std::string reason;
@@ -105,6 +110,8 @@ void TabBase::update_ro_note()
 void TabBase::willAppear(bool resetState)
 {
     aurore::Box::willAppear(resetState);
+    klog::debug("tab", "{}: shown (reset {}, {} on screen before, read-only {})", this->screen, resetState, s_shown ? s_shown->screen : std::string("none"),
+                app::read_only());
     s_shown = this;
     for (aurore::View* v = this; v; v = v->hasParent() ? v->getParent() : nullptr)
         if (v->getId() == "main_tabs") s_main_screen = this->screen;
@@ -117,6 +124,7 @@ void TabBase::willAppear(bool resetState)
     // Opened (not back from a dialog or a screen over it): the tab rises
     // into place, its lines in cascade after it (cadran::List::apply).
     if (!this->revealed) {
+        klog::verbose("tab", "{}: first reveal", this->screen);
         this->revealed = true;
         motion::reveal(this, 6.0f, 160);
     }
@@ -143,18 +151,27 @@ std::string TabBase::main_screen()
 
 void TabBase::refresh_shown()
 {
-    if (!s_shown) return;
+    if (!s_shown) {
+        klog::verbose("tab", "refresh_shown: no tab on screen");
+        return;
+    }
+    klog::verbose("tab", "{}: refreshed from outside (data or bell changed)", s_shown->screen);
     s_shown->update_ro_note();
     s_shown->refresh();
 }
 
 void TabBase::enable_auto_refresh(int period_ms)
 {
+    klog::debug("tab", "{}: auto refresh every {} ms", this->screen, period_ms);
     this->auto_timer.setPeriod(period_ms);
     this->auto_timer.setCallback([this]() {
         if (!app::in_focus()) return;
         if (!this->shown()) return;   // replaced, waiting to be freed
-        if (!ui::on_top(this->getParentActivity())) return;
+        if (!ui::on_top(this->getParentActivity())) {
+            klog::verbose("tab", "{}: auto refresh skipped (a screen is over it)", this->screen);
+            return;
+        }
+        klog::verbose("tab", "{}: auto refresh", this->screen);
         this->refresh();
     });
     this->auto_timer.start();

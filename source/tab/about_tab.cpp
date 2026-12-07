@@ -11,6 +11,7 @@
 #include "ui/inline_box.hpp"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 #include "view/made_in_france.hpp"
 
 using namespace aurore::literals;
@@ -32,15 +33,25 @@ about_rows::Hooks hooks()
 {
     about_rows::Hooks h;
     h.tagline = "playguard/cadran/about/tagline"_i18n;
-    h.open_notes = []() { sys_notes_flow::open(sys_notes::Which::PlayGuard); };
+    h.open_notes = []() {
+        klog::info("tab", "about: release notes opened");
+        sys_notes_flow::open(sys_notes::Which::PlayGuard);
+    };
     h.newer_status = newer_status;
     h.release_pr = app::release_pr;   // "RC #n" on the version line of a release pull request build
     h.turn_dev_mode_on = []() {
+        klog::info("tab", "about: developer mode turned on (was {})", app::dev_mode());
         app::set_dev_mode(true, true, "playguard/dev/enabled"_i18n,
                           "playguard/dev/enabled"_i18n + " " + kit_text::str("toast/config_err"));
     };
-    h.open_help = []() { ui::open_screen(new HelpTab(), kit_text::str("prefs/help")); };
-    h.open_dev = []() { ui::open_screen(new DevTab(), "playguard/dev/section"_i18n); };
+    h.open_help = []() {
+        klog::debug("tab", "about: help opened");
+        ui::open_screen(new HelpTab(), kit_text::str("prefs/help"));
+    };
+    h.open_dev = []() {
+        klog::debug("tab", "about: developer section opened (developer mode {})", app::dev_mode());
+        ui::open_screen(new DevTab(), "playguard/dev/section"_i18n);
+    };
     // The credits besides the kit's (the developer, the interface, the family, the licence, the source).
     h.credits = { { "playguard/about/credit_upstream"_i18n, "playguard/about/credit_upstream_value"_i18n },
                   { "playguard/about/credit_fixes"_i18n, "anbingxi" } };
@@ -72,6 +83,7 @@ AboutTab::AboutTab()
 
 void AboutTab::refresh()
 {
+    klog::verbose("tab", "about: refresh");
     updates_rows::refresh(updates);
     about.refresh();
     this->list.sync();

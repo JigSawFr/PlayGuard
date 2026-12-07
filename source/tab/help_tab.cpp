@@ -7,6 +7,7 @@
 #include "kit_text.hpp"
 #include "ui/inline_box.hpp"
 #include "ui/play_ui.hpp"
+#include "util/klog.hpp"
 
 using namespace aurore::literals;
 
@@ -20,6 +21,7 @@ HelpTab::HelpTab()
     first_steps->setText("playguard/onboarding/open"_i18n);
     first_steps->setOpens(true);
     first_steps->registerClickAction([](aurore::View*) {
+        klog::info("tab", "help: guide opened again");
         aurore::Application::pushActivity(new OnboardingActivity());
         return true;
     });
@@ -36,5 +38,6 @@ HelpTab::HelpTab()
 void HelpTab::refresh()
 {
     // Signing out takes the account off the console: the line is there once signed in.
+    klog::verbose("tab", "help: refresh");
     help_rows::refresh(rows, false);
 }

@@ -16,6 +16,7 @@
 #include "app.hpp"
 #include "ui/play_ui.hpp"
 #include "util/date.hpp"
+#include "util/klog.hpp"
 #include "util/profiles.hpp"
 
 using namespace aurore::literals;
@@ -29,7 +30,11 @@ DashboardTab::TodayLog DashboardTab::read_today_log()
     const auto log = play_data::latest("");
     out.ok = log && log->windows_ok;
     out.played_s = out.ok ? play_data::today_total_s(*log) : 0;
-    if (!play_data::fresh("", std::chrono::minutes(5)) && !play_data::busy("")) play_data::fetch(nullptr);
+    klog::verbose("tab", "today: log read (ok {}, {} s played)", out.ok, (unsigned long long)out.played_s);
+    if (!play_data::fresh("", std::chrono::minutes(5)) && !play_data::busy("")) {
+        klog::debug("tab", "today: play data older than 5 minutes, read again in the background");
+        play_data::fetch(nullptr);
+    }
     out.played_min = (uint16_t)std::min<uint64_t>(1440, (out.played_s + 30) / 60);
     return out;
 }
@@ -39,12 +44,15 @@ void DashboardTab::show_headline(int today, bool unlocked, const TodayLog& log)
 {
     const PtState& timer = this->pt;
     if (!timer.fw_supported) {
+        klog::warn("tab", "today: firmware not supported by the play timer");
         ui::set_text(headline, "playguard/play_timer/fw_too_old_short"_i18n);
     } else if (!timer.valid || !timer.enabled_valid) {
         ui::set_text(headline, "playguard/dashboard/gauge_unknown"_i18n);
     } else {
         const pt_logic::RingState st = pt_logic::ring_state(timer, today, unlocked);
         const uint16_t day_limit = st.limit;
+        klog::verbose("tab", "today: headline state {} (limit {}, played {}, over {}, unlocked {})", (int)st.kind, (int)day_limit, (int)st.played,
+                      (int)st.over, st.unlocked);
         switch (st.kind) {
             case pt_logic::RingState::NO_PLAY:
                 // A day without play in words ("0 min (no play)" said it twice).
@@ -137,6 +145,7 @@ void DashboardTab::show_ring(bool unlocked)
     }
     // Nothing counted yet: the track alone (the child screen's ring shows it
     // whole, as the time left).
+    klog::debug("tab", "today: ring '{}' / '{}' (state {}, fraction {:.2f})", left, caption, (int)st.kind, st.fraction);
     ring->setFraction(st.kind == pt_logic::RingState::IDLE ? -1.0f : st.fraction);
     // Today's extra time, the end of today's limit.
     const uint16_t day_limit = timer.valid ? timer.day_min[today] : PT_DAY_NOLIMIT;
@@ -175,6 +184,8 @@ void DashboardTab::show_next(bool unlocked)
         now_min = now.hour * 60 + now.minute;
         n = pt_logic::next_stop(now_min, left, timer.bed[today]);
     }
+    klog::verbose("tab", "today: next stop kind {} at {} (in {}), left {} min, extra preview {}, unlocked {})", (int)n.kind, (int)n.at, (int)n.in,
+                  left, this->preview_extra, unlocked);
     const std::string amount = ui::fmt_limit((uint16_t)this->preview_extra);
     std::string text;
     const char* glyph = n.kind == pt_logic::NextStop::TIME_UP ? "timer" : "moon";
@@ -243,6 +254,7 @@ void DashboardTab::show_profile()
         const std::string current = profiles::match(this->pt.day_min);
         const std::string text = current.empty() ? "playguard/cadran/today/profiles"_i18n : current;
         if (profile->getText() != text) {
+            klog::debug("tab", "today: profile button now '{}'", text);
             profile->setText(text);
             cadran::kit::fit_button(profile);
         }
@@ -253,6 +265,7 @@ void DashboardTab::show_profile()
 void DashboardTab::choose_today_limit()
 {
     // Not writable (read-only, an unknown state): the Play timer, which says why.
+    klog::debug("tab", "today: limit chooser (read-only {}, firmware ok {}, valid {})", app::read_only(), this->pt.fw_supported, this->pt.valid);
     if (app::read_only() || !this->pt.fw_supported || !this->pt.valid) {
         ui::go_to_tab(limit.getView(), ui::tab::play_timer);
         return;
@@ -264,10 +277,16 @@ void DashboardTab::choose_today_limit()
     for (int d = 0; d < 7; d++) days[d] = this->pt.day_min[d];
     pt_flow::pick_limit(aurore::getStr("playguard/play_timer/perday/pick_title", ui::day_name(today)), days[today],
                         [this, today, days](uint16_t v) mutable {
-        if (v == days[today]) return;
+        if (v == days[today]) {
+            klog::debug("tab", "today: limit of day {} picked again ({} min), nothing to write", today, (int)v);
+            return;
+        }
+        klog::info("tab", "today: limit of day {} {} -> {} min (65535 = none) asked", today, (int)days[today], (int)v);
         days[today] = v;
         pt_flow::confirm_write("", "playguard/play_timer/confirm_set"_i18n, [this, days](bool did_unlock) {
             Result rc = pt_flow::write_days(days.data(), "per_day");
+            if (R_FAILED(rc)) klog::error("tab", "today: today's limit write failed, rc 0x{:x}", (unsigned)rc);
+            else klog::info("tab", "today: today's limit written (unlocked for it: {})", did_unlock);
             pt_flow::finish_write(rc, did_unlock, "playguard/play_timer/written_days"_i18n,
                                   "playguard/play_timer/write_err"_i18n, this->refresher());
         }, days.data(), false, aurore::getStr("playguard/cadran/today/limit_title", ui::day_name_in_text(today)));

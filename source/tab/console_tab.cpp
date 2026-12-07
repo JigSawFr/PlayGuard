@@ -15,6 +15,7 @@
 #include "activity/game_check_activity.hpp"
 #include "core/sysinfo.h"
 #include "ui/play_ui.hpp"
+#include "util/klog.hpp"
 #include "util/patches.hpp"
 #include "util/paths.hpp"
 #include "util/perf.hpp"
@@ -26,6 +27,7 @@ ConsoleTab::ConsoleTab()
     : TabBase("xml/tab/console.xml"), list(this)
 {
     games->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "console: installed-games check opened");
         aurore::Application::pushActivity(new GameCheckActivity());
         return true;
     });
@@ -40,6 +42,7 @@ ConsoleTab::ConsoleTab()
     for (const auto& n : notes_cells) {
         const sys_notes::Which which = n.second;
         n.first->registerAction("playguard/sys_notes/hint"_i18n, aurore::BUTTON_A, [which](aurore::View*) {
+            klog::debug("tab", "console: release notes opened (item {})", (int)which);
             sys_notes_flow::open(which);
             return true;
         });
@@ -54,6 +57,7 @@ ConsoleTab::ConsoleTab()
     // press away (a paragraph under it took half the screen).
     storage_info = RowIcon::on_row(storage.getView(), RowIcon::Kind::Info);
     storage->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "console: storage row pressed (note shown: {})", !this->storage_note.empty());
         if (!this->storage_note.empty()) ui::info(this->storage_note);
         return true;
     });
@@ -65,6 +69,7 @@ ConsoleTab::ConsoleTab()
         SysInfo si;
         sysinfo_get(&si);
         std::string text = ui::real_serial(si).note;
+        klog::debug("tab", "console: serial note opened (emuMMC warning {})", ui::serial_warning(si));
         if (ui::serial_warning(si)) text = "playguard/tools/serial_note_emummc"_i18n + (text.empty() ? "" : "\n\n" + text);
         ui::info(text);
         return true;
@@ -76,6 +81,7 @@ ConsoleTab::ConsoleTab()
     game_patches->registerClickAction([this](aurore::View*) {
         // sigpatch files beside sys-patch: what was found and, in the same
         // question, whether to set them aside (action/sigpatch_flow.hpp).
+        klog::debug("tab", "console: game patches row pressed (sigpatch offer {})", sigpatch_flow::offered());
         if (!sigpatch_flow::offered()) {
             if (!this->patches_note.empty()) ui::info(this->patches_note);
             return true;
@@ -86,6 +92,7 @@ ConsoleTab::ConsoleTab()
 
     // On a firmware newer than the checked one, the firmware screen again.
     compat->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "console: compatibility row pressed (firmware gate needed {})", fw_gate::needed());
         if (fw_gate::needed()) aurore::Application::pushActivity(new FirmwareGateActivity());
         else ui::info("playguard/tools/compat_ok_info"_i18n);
         return true;
@@ -119,6 +126,7 @@ void ConsoleTab::refresh()
     perf::Timed timed("Console refresh");   // the diagnostic report's timings
     SysInfo si;
     sysinfo_get(&si);
+    klog::verbose("tab", "console: refresh");
     // Each tile: the installed version after a check once a check knows it is
     // the newest, or a warning when the last update check found a newer one
     // (sys_update_flow), named under it with how many releases behind, in
@@ -130,6 +138,8 @@ void ConsoleTab::refresh()
     const SysCompat compat_now = sysinfo_compat(&si);
     const bool compat_good     = compat_now == SysCompat_Ok;
     const bool compat_bad      = compat_now == SysCompat_UntestedNewer || compat_now == SysCompat_PlayTimerUnsupported;
+    if (compat_bad) klog::warn("tab", "console: firmware compatibility state {} (untested or unsupported)", (int)compat_now);
+    else klog::debug("tab", "console: firmware compatibility state {}", (int)compat_now);
     const auto version_tile = [](aurore::DetailCell* cell, sys_notes::Which which, int fit = 0) {
         const sys_notes_flow::Status s = sys_notes_flow::status(which);
         std::string text = s.installed.empty() ? "cadran/common/unavailable"_i18n : s.installed;
@@ -143,6 +153,8 @@ void ConsoleTab::refresh()
         if (!note.empty()) text += " · " + note;
         cell->setDetailText(text);
         ui::tile_tone(cell, warn);
+        klog::debug("tab", "console: version tile item {}: installed '{}', newer {} ({} behind), warning {}", (int)which, s.installed,
+                    s.newer, (int)s.behind, warn);
     };
     version_tile(fw, sys_notes::Which::Firmware, compat_bad ? -1 : compat_good ? 1 : 0);
     // Atmosphère is running (PlayGuard runs on it): fine unless a newer one is out.
@@ -184,6 +196,7 @@ void ConsoleTab::refresh()
     game_patches->setDetailText(ui::patches_text(report, &c));
     game_patches->detail->setThemeColor("textColor", c);
     bool warn = false;
+    klog::debug("tab", "console: {} game(s) checked, sys-patch installed {}", checked, report.syspatch_installed);
     this->patches_note = ui::patches_note(report, si, &warn);
     patches_icon->set_kind(warn ? RowIcon::Kind::Warning : RowIcon::Kind::Info);
     patches_icon->set_shown(!this->patches_note.empty());

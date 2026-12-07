@@ -20,6 +20,7 @@
 #include "ui/play_ui.hpp"
 #include "util/activity_summary.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 #include "util/perf.hpp"
 
 using namespace aurore::literals;
@@ -99,16 +100,19 @@ ActivityTab::ActivityTab()
     this->list.apply({ { "ac_account_default", "user" }, { "ac_games", "list" } });
     this->build_cards();
     period_chip->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "activity: period picker opened (now {})", this->period);
         this->choose_period();
         return true;
     });
     // A day-by-day file, or the other system's, into the archive.
     import_chip->registerClickAction([](aurore::View*) {
+        klog::info("tab", "activity: import started");
         activity_import::start();
         return true;
     });
     // The figures to the SD card.
     export_chip->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "activity: export asked (period {}, account {})", this->period, shown_account());
         this->export_to_sd();
         return true;
     });
@@ -119,6 +123,7 @@ ActivityTab::ActivityTab()
     note->setSingleLine(false);
     // Ⓧ reads the data again, however recent the last read.
     this->registerAction("playguard/hints/refresh"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
+        klog::debug("tab", "activity: data read again (X)");
         this->pt_read = false;   // the limits too
         this->fetch(true);
         return true;
@@ -132,6 +137,7 @@ ActivityTab::ActivityTab()
         const std::string& setting = config::get().activity_account;
         const int selected = setting == "last" ? 0 : activity_summary::start_account(setting, "", keys) + 2;
         ui::pick("playguard/activity/account_default"_i18n, labels, selected, [this, keys](int index) {
+            klog::info("tab", "activity: start account '{}' -> choice {}", config::get().activity_account, index);
             config::get().activity_account = index == 0 ? "last" : index == 1 ? "" : keys[index - 2];
             ui::save_config();
             this->account_default->setDetailText(default_label(config::get().activity_account));
@@ -139,6 +145,7 @@ ActivityTab::ActivityTab()
         return true;
     });
     games->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "activity: all games opened (period {}, account {})", this->period, s_cache.account);
         // Every game of the period, as a list or as covers, on its own screen.
         aurore::Application::pushActivity(new GamesActivity(this->period, s_cache.account));
         return true;
@@ -146,9 +153,11 @@ ActivityTab::ActivityTab()
     this->period = config::get().activity_period;
     this->listener = play_data::listen([this]() {
         if (!ui::on_top(this->getParentActivity())) {
+            klog::verbose("tab", "activity: new play data while a screen is over the tab, rebuild later");
             this->stale = true;
             return;
         }
+        klog::debug("tab", "activity: new play data, rebuild");
         this->rebuild();
     });
     // The account it starts on, once per run (the sidebar keeps the one chosen).
@@ -156,6 +165,7 @@ ActivityTab::ActivityTab()
         s_cache.account_set = true;
         const auto& cfg = config::get();
         s_cache.account = activity_summary::start_account(cfg.activity_account, cfg.activity_account_last, account_keys());
+        klog::debug("tab", "activity: starts on account {} (setting '{}')", s_cache.account, cfg.activity_account);
     }
     // No account to choose between on a console with one (or none listed).
     ui::set_visible(account_default.getView(), play_data::accounts().size() > 1);
@@ -176,6 +186,7 @@ ActivityTab::~ActivityTab()
 
 void ActivityTab::show_account(int index)
 {
+    klog::info("tab", "activity: account shown {} -> {}", s_cache.account, index);
     s_cache.account = index;
     // The next run starts there, when Activity starts on the last one shown.
     auto& cfg = config::get();
@@ -201,10 +212,12 @@ std::shared_ptr<const PlayStats> ActivityTab::shown_data()
 void ActivityTab::refresh()
 {
     perf::Timed timed("Activity refresh");   // the diagnostic report's timings
+    klog::verbose("tab", "activity: refresh (period {}, account {}, stale {})", this->period, s_cache.account, this->stale);
     this->list.sync();
     cadran::set_pill("");
     // The period, as All games may have changed it.
     if (this->period != config::get().activity_period) {
+        klog::debug("tab", "activity: period changed elsewhere {} -> {}", this->period, config::get().activity_period);
         this->period = config::get().activity_period;
         this->stale = true;
     }
@@ -223,6 +236,7 @@ void ActivityTab::fetch(bool shown)
     // (the last read, this run's or the last run's), so a read of its own is
     // silent; Ⓧ, or nothing to show yet, gets the spinner.
     const bool nothing = !shown_stats();
+    klog::debug("tab", "activity: read asked (spinner {}, nothing shown yet {})", shown, nothing);
     if (shown) this->spinner = true;
     if (shown || nothing) {
         ui::set_visible(progress.getView(), true);
@@ -239,6 +253,7 @@ void ActivityTab::rebuild()
     if (!reading) this->spinner = false;
     const std::shared_ptr<const PlayStats> data = shown_stats();
     if (!data) {
+        klog::verbose("tab", "activity: rebuild with nothing read yet (reading {})", reading);
         // Nothing read for this account yet: no figures, not the previous ones.
         this->extra = activity_summary::Extra();
         this->history.reset();
@@ -252,6 +267,8 @@ void ActivityTab::rebuild()
         return;
     }
     const PlayStats& s = *data;
+    klog::debug("tab", "activity: rebuild with {} games (truncated {}, windows ok {}, rc 0x{:x})", s.count, s.truncated, s.windows_ok, (unsigned)s.rc);
+    if (R_FAILED(s.rc)) klog::error("tab", "activity: the game list could not be read, rc 0x{:x}", (unsigned)s.rc);
     this->history = play_data::history(play_data::key_of(who));
     this->extra   = activity_summary::make_extra(s, this->history.get());
     this->show_totals(s, who);
@@ -318,6 +335,7 @@ const PtState& ActivityTab::play_timer()
     const auto now = std::chrono::steady_clock::now();
     if (!this->pt_read || now - this->pt_at > MAX_AGE) {
         pctl_play_timer_query(&this->pt);
+        klog::verbose("tab", "activity: limits read (valid {}, firmware ok {})", this->pt.valid, this->pt.fw_supported);
         this->pt_read = true;
         this->pt_at   = now;
     }
@@ -384,6 +402,7 @@ void ActivityTab::choose_period()
         if (p == this->period) selected = i;
     }
     ui::pick("playguard/activity/period"_i18n, labels, selected, [this](int index) {
+        klog::info("tab", "activity: period {} -> {}", this->period, activity_summary::PERIODS[index]);
         this->period = activity_summary::PERIODS[index];
         config::get().activity_period = this->period;   // the next visit starts there
         ui::save_config();
@@ -472,6 +491,7 @@ void ActivityTab::build_cards()
         c.box->registerClickAction([this, i](aurore::View*) {
             const auto data = shown_data();
             const GameStat* g = this->cards[i].game;
+            klog::debug("tab", "activity: game card {} pressed (app {:016x}, data {})", i, g ? (unsigned long long)g->app_id : 0ULL, data != nullptr);
             if (!data || !g) return true;
             std::vector<unsigned char> bytes;
             if (const auto* b = game_icons::bytes(g->app_id)) bytes = *b;
@@ -488,6 +508,7 @@ void ActivityTab::build_cards()
     this->empty.box->setMarginBottom(12);
     this->see_all->setMarginTop(18);
     this->see_all->registerClickAction([this](aurore::View*) {
+        klog::info("tab", "activity: period {} -> all time (see all)", this->period);
         this->period = AllTime;
         config::get().activity_period = AllTime;   // as the period's own picker
         ui::save_config();
@@ -554,6 +575,7 @@ void ActivityTab::build_chips()
             chip->addView(name);
         }
         chip->registerClickAction([this, i](aurore::View*) {
+            klog::debug("tab", "activity: account chip {} pressed", i);
             this->show_account(i);
             return true;
         });
@@ -646,6 +668,8 @@ void ActivityTab::show_top()
 
     // The games of the period, most played first.
     const std::vector<const GameStat*> ranked = activity_summary::ranked_games(s, p, &this->extra);
+    klog::debug("tab", "activity: {} game(s) ranked for period {}, today {} s, week {} s", ranked.size(), p, (unsigned long long)today.total_s,
+                (unsigned long long)week.total_s);
     // Unread (the line under All games says why), or nothing played: the
     // empty card says so instead of that line.
     const bool unread = R_FAILED(s.rc) || !activity_summary::period_read(s, p, &this->extra);
@@ -687,6 +711,7 @@ void ActivityTab::show_top()
         row->setVisibility(any ? aurore::Visibility::VISIBLE : aurore::Visibility::GONE);
     }
     this->show_icons();
+    klog::verbose("tab", "activity: {} game icon(s) asked (wanted {})", ids.size(), game_icons::wanted());
     if (!game_icons::wanted()) return;
     std::weak_ptr<bool> weak = this->alive;
     game_icons::load(ids, [this, weak]() {
@@ -712,11 +737,13 @@ void ActivityTab::export_to_sd() const
 {
     // The figures on screen, or the day-by-day history kept on the SD card.
     const std::shared_ptr<const PlayStats> data = shown_stats();
+    klog::debug("tab", "activity: export chooser opened (data {})", data != nullptr);
     // The figures exported are the console's: the archive has its own export.
     const int p = this->period == Year || this->period == History ? (int)AllTime : this->period;
     const PlayAccount* account = chosen_account();
     const std::vector<std::string> kinds = { "playguard/activity/export_figures"_i18n, "playguard/activity/export_daily"_i18n };
     ui::pick("playguard/activity/export_what"_i18n, kinds, 0, [data, p, account](int index) {
+        klog::info("tab", "activity: export of the {} chosen (period {})", index == 0 ? "figures" : "daily archive", p);
         if (index == 0) export_stats(data, p, account);
         else export_journal();
     });
@@ -740,6 +767,7 @@ void ActivityTab::export_journal()
 void ActivityTab::export_stats(std::shared_ptr<const PlayStats> data, int p, const PlayAccount* account)
 {
     if (!data) {
+        klog::warn("tab", "activity: export refused, nothing read yet");
         ui::notify("playguard/activity/export_not_ready"_i18n);
         return;
     }

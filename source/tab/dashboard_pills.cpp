@@ -14,7 +14,7 @@
 #include "action/pairing_state.hpp"
 #include "action/session_pause.hpp"
 #include "ui/play_ui.hpp"
-
+#include "util/klog.hpp"
 using namespace aurore::literals;
 
 // The console's state as pills, in the colours of what each says; A opens
@@ -40,6 +40,7 @@ void DashboardTab::build_pills()
         *pill = this->make_pill("", "cadran/teal_fill");
         const int position = tab;
         pill->box->registerClickAction([position](aurore::View* view) {
+            klog::debug("tab", "today: pill pressed, went to tab {}", position);
             ui::go_to_tab(view, position);
             return true;
         });
@@ -50,6 +51,7 @@ void DashboardTab::build_pills()
         // The dialogs' layout (cadran::dialog_body): a title, the two
         // servers as a table, what that changes as notes.
         const bool sync = nintendo_dns::pctl_blocked(), time = nintendo_dns::time_blocked();
+        klog::debug("tab", "today: DNS pill pressed (sync blocked {}, time blocked {})", sync, time);
         const auto state = [](bool blocked) {
             return blocked ? "playguard/cadran/today/dns_blocked"_i18n : "playguard/cadran/today/dns_reachable"_i18n;
         };
@@ -66,6 +68,7 @@ void DashboardTab::build_pills()
     });
     this->patches_pill = this->make_pill("", "cadran/teal_fill");
     this->patches_pill.box->registerClickAction([](aurore::View* view) {
+        klog::debug("tab", "today: patches pill pressed, went to Console");
         ui::go_to_tab(view, ui::tab::console);
         return true;
     });
@@ -77,6 +80,7 @@ void DashboardTab::build_pills()
                                                       : "playguard/cadran/today/counted_pill"_i18n,
                                          "cadran/amber_fill");
     this->counted_pill.box->registerClickAction([this, icon = si.forwarder](aurore::View*) {
+        klog::debug("tab", "today: counted pill pressed (forwarder {}, HOME counts {})", icon, this->home_counts());
         std::string body = "playguard/cadran/today/counted_title"_i18n + "\n\n"
                            + (icon ? "playguard/dashboard/counted_icon"_i18n : "playguard/dashboard/counted"_i18n);
         if (this->home_counts()) body += "\n\n" + "playguard/dashboard/home_counts"_i18n;
@@ -87,6 +91,7 @@ void DashboardTab::build_pills()
     // says it too, when shown).
     this->home_pill = this->make_pill("playguard/cadran/today/home_pill"_i18n, "cadran/amber_fill");
     this->home_pill.box->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "today: HOME pill pressed");
         ui::info("playguard/cadran/today/home_title"_i18n + "\n\n" + "playguard/dashboard/home_counts"_i18n);
         return true;
     });
@@ -94,6 +99,7 @@ void DashboardTab::build_pills()
     this->fine_pill = this->make_pill("", "cadran/teal_fill");
     this->fine_pill.rank = 1;
     this->fine_pill.box->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "today: folded pills opened");
         this->fine_open = true;
         this->order_pills();
         const Pill* folded[] = { &this->compat_pill, &this->pairing_pill, &this->serial_pill, &this->dns_pill,
@@ -160,6 +166,8 @@ void DashboardTab::show_pills()
     // here then is not the child's.
     this->counted_pill.on = !si.applet_mode && !session_pause::active();
     this->home_pill.on = this->home_counts() && si.applet_mode;
+    klog::verbose("tab", "today: pills (compat {}, pairing {}, serial {}, patches {}, dns sync {} time {}, counted {}, home {})", this->compat_pill.on,
+                  this->pairing_pill.on, this->serial_pill.on, this->patches_pill.on, sync, time, this->counted_pill.on, this->home_pill.on);
     this->order_pills();
 }
 

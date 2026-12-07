@@ -20,6 +20,7 @@
 #include "core/sim_env.h"
 #include "ui/play_ui.hpp"
 #include "util/config.hpp"
+#include "util/klog.hpp"
 #include "util/ntp_servers.hpp"
 #include "util/paths.hpp"
 #include "util/perf.hpp"
@@ -62,23 +63,42 @@ ClockTab::ClockTab()
     warning->setSingleLine(false);
     // Only a notification at start-up (it never sets the clock): PlayGuard's own setting.
     check_at_start->init("playguard/tools/clock_check"_i18n, config::get().clock_check, [](bool on) {
+        klog::info("tab", "clock: check at start-up {} -> {}", config::get().clock_check, on);
         config::get().clock_check = on;
         ui::save_config();
     });
 
     this->server = ntp_pick::current_server();
     this->region_id = ntp::region_of(this->server);
-
+    klog::debug("tab", "clock: server {} (region {})", this->server, this->region_id);
     // A state of System Settings, which an application cannot open: say where it is.
     autosync->registerClickAction([](aurore::View*) {
+        klog::debug("tab", "clock: automatic sync explanation shown");
         ui::info("playguard/clock/auto_how"_i18n);
         return true;
     });
-    region->registerClickAction([this](aurore::View*) { this->choose_region(); return true; });
-    server_cell->registerClickAction([this](aurore::View*) { this->choose_server(); return true; });
-    custom->registerClickAction([this](aurore::View*) { this->enter_custom(); return true; });
-    measure_cell->registerClickAction([this](aurore::View*) { this->measure(); return true; });
+    region->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "clock: region picker opened (now {})", this->region_id);
+        this->choose_region();
+        return true;
+    });
+    server_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "clock: server picker opened (now {})", this->server);
+        this->choose_server();
+        return true;
+    });
+    custom->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "clock: custom server entry opened");
+        this->enter_custom();
+        return true;
+    });
+    measure_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "clock: measure pressed (busy {})", this->busy);
+        this->measure();
+        return true;
+    });
     apply_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "clock: set pressed (measurement ok {})", this->last.ok);
         if (!ui::refuse_read_only()) this->apply();
         return true;
     });
@@ -86,6 +106,7 @@ ClockTab::ClockTab()
     // detail label still reserves its space).
     copy_cell->detail->setVisibility(aurore::Visibility::GONE);
     copy_cell->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "clock: copy of the console clock pressed (offline {})", this->offline);
         if (!ui::refuse_read_only()) this->copy();
         return true;
     });
@@ -94,6 +115,7 @@ ClockTab::ClockTab()
     this->enable_auto_refresh(1000);
     // Ⓧ reads the clocks again at once (the timer moves them forward between reads).
     this->registerAction("playguard/hints/refresh"_i18n, aurore::BUTTON_X, [this](aurore::View*) {
+        klog::debug("tab", "clock: clocks read again (X)");
         this->snap_ok = false;
         this->refresh();
         return true;
@@ -153,6 +175,8 @@ void ClockTab::refresh()
     const auto now = std::chrono::steady_clock::now();
     if (!this->snap_ok || now - this->snap_at >= SNAPSHOT_EVERY || now < this->snap_at) {
         time_clock_snapshot(&this->snap);
+        klog::verbose("tab", "clock: snapshot (user rc 0x{:x}, network rc 0x{:x}, accurate {}, automatic {})", (unsigned)this->snap.user_rc,
+                      (unsigned)this->snap.network_rc, this->snap.accuracy, this->snap.automatic);
         this->snap_at = now;
         this->snap_ok = true;
     }
@@ -193,6 +217,7 @@ void ClockTab::refresh()
     if (this->last.ok) {
         const int64_t left = clock_flow::seconds_left(this->last);
         if (left <= 0) {
+            klog::info("tab", "clock: measurement expired before it was applied");
             this->last = clock_flow::Measurement{};
             this->show_result("playguard/clock/expired"_i18n);
             ui::set_visible(warning.getView(), false);
@@ -215,6 +240,7 @@ void ClockTab::refresh()
 
 void ClockTab::set_server(const std::string& host, const std::string& reg)
 {
+    klog::info("tab", "clock: server {} ({}) -> {} ({})", this->server, this->region_id, host, reg);
     this->server = host;
     this->region_id = reg;
     this->last = clock_flow::Measurement{};
@@ -295,12 +321,15 @@ void ClockTab::choose_server()
 void ClockTab::enter_custom()
 {
     ui::prompt_text("playguard/clock/custom_header"_i18n, this->server, 253, [this](std::string host) {
+        klog::info("tab", "clock: custom server entered ({} chars)", host.size());
         if (!plausible_host(host)) {
+            klog::warn("tab", "clock: custom server refused, not a plausible host name");
             ui::refuse(NXM_RC_INVALID_ARGUMENT);
             return;
         }
         auto& servers = config::get().custom_servers;
         std::erase(servers, host);
+        klog::debug("tab", "clock: custom servers kept {}", servers.size() + 1);
         servers.insert(servers.begin(), host);
         if (servers.size() > 10) servers.resize(10);
         this->set_server(host, ntp::region_of(host));
@@ -310,10 +339,12 @@ void ClockTab::enter_custom()
 void ClockTab::measure()
 {
     if (this->busy) {
+        klog::debug("tab", "clock: measure ignored, one is running");
         ui::notify("playguard/clock/busy"_i18n);
         return;
     }
     this->busy = true;
+    klog::info("tab", "clock: measuring against {}", this->server);
     this->last = clock_flow::Measurement{};
     this->offline = false;
     ui::set_visible(apply_cell.getView(), false);
@@ -325,6 +356,7 @@ void ClockTab::measure()
     auto cancelled = std::make_shared<bool>(false);
     auto* progress = new aurore::Dialog(cadran::wait_body(aurore::getStr("playguard/clock/measuring", this->server)));
     ui::add_cancel(progress, [cancelled, idle = ui::guarded(this->alive, [this]() { this->busy = false; })]() {
+        klog::info("tab", "clock: measurement cancelled");
         *cancelled = true;
         idle();
     });
@@ -332,11 +364,18 @@ void ClockTab::measure()
 
     // Nothing once the tab is gone meanwhile.
     clock_flow::measure(this->server, ui::guarded(this->alive, [this, progress, cancelled](const clock_flow::Measurement& m) {
-        if (*cancelled) return;   // the dialog was closed meanwhile
+        if (*cancelled) {   // the dialog was closed meanwhile
+            klog::debug("tab", "clock: late answer dropped (cancelled)");
+            return;
+        }
         *cancelled = true;
         this->busy = false;
         this->last = m;
         this->offline = offline_clock_logic::offer(m.ok, this->snap) != offline_clock_logic::Offer::None;
+        if (m.ok) klog::info("tab", "clock: measured, offset {} s (known {}), {} of {} servers answered", (long long)m.offset, m.offset_known,
+                             this->answered(m), m.lines.size());
+        else klog::warn("tab", "clock: no server answered ({} asked), console clock offered {}", m.lines.size(), this->offline);
+        if (!m.warning.empty()) klog::warn("tab", "clock: measurement warning shown (servers disagree or write refused)");
         // On the screen, the outcome in one line (the details are the dialog's).
         if (m.ok) {
             const std::string offset = m.offset_known ? clock_flow::offset_text(m.offset) : "cadran/common/unavailable"_i18n;
@@ -366,6 +405,7 @@ void ClockTab::show_measurement(const clock_flow::Measurement& m, const std::str
     namespace kit = cadran::kit;
     // Within a second: nothing to set (the servers answer to the second).
     const bool on_time = m.ok && m.offset_known && m.offset >= -1 && m.offset <= 1;
+    klog::debug("tab", "clock: result dialog (ok {}, on time {}, warning {})", m.ok, on_time, !warn.empty());
     const char* tone = !m.ok ? "cadran/amber" : on_time ? "cadran/teal" : m.offset_known ? "cadran/amber" : "cadran/text2";
 
     auto* body = new aurore::Box(aurore::Axis::COLUMN);
@@ -547,7 +587,9 @@ void ClockTab::show_result(const std::string& text, bool no_answer)
 
 void ClockTab::apply()
 {
+    klog::info("tab", "clock: network clock set asked (offset {} s)", (long long)this->last.offset);
     clock_flow::apply(this->last, [this](const std::string& message) {
+        klog::info("tab", "clock: set finished");
         this->last = clock_flow::Measurement{};
         this->clock_set();
         this->show_result(message);
@@ -561,12 +603,15 @@ void ClockTab::apply()
 void ClockTab::clock_set()
 {
     clock_logic::clear_background();
+    klog::debug("tab", "clock: background reading and bell entry cleared");
     notices::clear("clock_off");
 }
 
 void ClockTab::copy()
 {
+    klog::info("tab", "clock: network clock set from the console clock asked");
     clock_flow::apply_console_clock([this](const std::string& message) {
+        klog::info("tab", "clock: copy of the console clock finished");
         this->offline = false;
         this->clock_set();
         this->show_result(message);

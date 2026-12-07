@@ -11,6 +11,7 @@
 #include "action/session_pause.hpp"
 #include "app.hpp"
 #include "ui/play_ui.hpp"
+#include "util/klog.hpp"
 #include "util/perf.hpp"
 
 using namespace aurore::literals;
@@ -64,12 +65,17 @@ RestrictionsTab::RestrictionsTab()
     blocked_note->setSingleLine(false);
 
     blocked->registerClickAction([this](aurore::View*) {
+        klog::debug("tab", "restrictions: blocked games list opened (age limit {})", this->age_now);
         rating_flow::show_blocked(this->st, this->age_now);
         return true;
     });
 
     age->registerClickAction([this](aurore::View*) {
-        if (ui::refuse_read_only()) return true;
+        if (ui::refuse_read_only()) {
+            klog::info("tab", "restrictions: age change refused (read-only)");
+            return true;
+        }
+        klog::debug("tab", "restrictions: age picker opened (now {})", (int)this->shown.rating_age);
         std::vector<std::string> names;
         int selected = 0;
         for (size_t i = 0; i < sizeof(AGES); i++) {
@@ -82,23 +88,30 @@ RestrictionsTab::RestrictionsTab()
             s.rating_age = AGES[index];
             // 0 is no limit: any other change from it is stricter.
             const bool looser = before != 0 && (s.rating_age == 0 || s.rating_age > before);
+            klog::info("tab", "restrictions: age picked {} -> {} (looser {})", (int)before, (int)s.rating_age, looser);
             this->write_custom(s, looser ? aurore::getStr("playguard/restrictions/confirm_age", ui::age_text(s.rating_age)) : "");
         });
         return true;
     });
 
     sns->init("playguard/restrictions/sns"_i18n, false, [this](bool on) {
+        klog::info("tab", "restrictions: social posts restriction {} -> {}", this->shown.sns_post_restriction, on);
         PctlCustomSettings s = this->shown;
         s.sns_post_restriction = on;
         this->write_custom(s, on ? "" : "playguard/restrictions/confirm_sns_off"_i18n);
     });
     comm->init("playguard/restrictions/comm"_i18n, false, [this](bool on) {
+        klog::info("tab", "restrictions: free communication restriction {} -> {}", this->shown.free_communication_restriction, on);
         PctlCustomSettings s = this->shown;
         s.free_communication_restriction = on;
         this->write_custom(s, on ? "" : "playguard/restrictions/confirm_comm_off"_i18n);
     });
     org->registerClickAction([this](aurore::View*) {
-        if (ui::refuse_read_only()) return true;
+        if (ui::refuse_read_only()) {
+            klog::info("tab", "restrictions: rating organisation change refused (read-only)");
+            return true;
+        }
+        klog::debug("tab", "restrictions: organisation picker opened (now {})", this->st.rating_org_ok ? (int)this->st.rating_org : -1);
         // Each with the countries it rates for (nn::ns::RatingOrganization's
         // order), as a parent may not know which is theirs.
         static const char* ORG_WHERE[] = { "cero", "grac", "gsrmr", "esrb", "classind", "usk", "pegi",
@@ -110,11 +123,17 @@ RestrictionsTab::RestrictionsTab()
         }
         ui::pick("playguard/restrictions/org"_i18n, names, this->st.rating_org_ok && this->st.rating_org < 13 ? (int)this->st.rating_org : 0,
                  [this](int index) {
-                     if (this->st.rating_org_ok && (int)this->st.rating_org == index) return;
+                     if (this->st.rating_org_ok && (int)this->st.rating_org == index) {
+                         klog::debug("tab", "restrictions: organisation {} picked again, nothing to do", index);
+                         return;
+                     }
+                     klog::info("tab", "restrictions: organisation {} -> {} asked", this->st.rating_org_ok ? (int)this->st.rating_org : -1, index);
                      ui::confirm(pt_flow::with_link_note(aurore::getStr("playguard/restrictions/confirm_org",
                                                                       pctl_rating_org_name((uint32_t)index)), &this->st),
                                  "playguard/play_timer/confirm_set"_i18n, [this, index]() {
                                      Result rc = pctl_set_rating_org((uint32_t)index);
+                                     if (R_FAILED(rc)) klog::error("tab", "restrictions: organisation set failed, rc 0x{:x}", (unsigned)rc);
+                                     else klog::info("tab", "restrictions: organisation set to {}", index);
                                      if (R_SUCCEEDED(rc) && this->st.rating_org_ok)
                                          history_flow::record_values("org", { (int)this->st.rating_org }, { index });
                                      if (R_FAILED(rc))
@@ -129,7 +148,9 @@ RestrictionsTab::RestrictionsTab()
     });
 
     vr->init("playguard/restrictions/vr"_i18n, false, [this](bool on) {
+        klog::info("tab", "restrictions: stereo vision restriction {} -> {}", !on, on);
         Result rc = pctl_set_stereo_vision_restricted(on);
+        if (R_FAILED(rc)) klog::error("tab", "restrictions: stereo vision set failed, rc 0x{:x}", (unsigned)rc);
         if (R_SUCCEEDED(rc)) history_flow::record_values("vr", { on ? 0 : 1 }, { on ? 1 : 0 });
         else history_flow::record_failure("vr", rc, { on ? 0 : 1 }, { on ? 1 : 0 });
         ui::notify_result(rc, "playguard/restrictions/saved"_i18n, "playguard/restrictions/save_err"_i18n);
@@ -233,13 +254,17 @@ RestrictionsTab::Tile RestrictionsTab::make_tile(uint32_t level, bool last)
     }
 
     t.box->registerAction("playguard/cadran/restrictions/choose"_i18n, aurore::BUTTON_A, [this, level](aurore::View*) {
+        klog::debug("tab", "restrictions: level tile {} pressed (in force {})", (int)level, this->st.safety_level_ok ? (int)this->st.safety_level : -1);
         if (this->st.safety_level_ok && this->st.safety_level == level) {
             // Custom in force: its settings, the lines under the tiles.
             aurore::View* first = level == PctlSafetyLevel_Custom ? this->getView("rs_age") : nullptr;
             if (first && first->getVisibility() == aurore::Visibility::VISIBLE) aurore::Application::giveFocus(first);
             return true;
         }
-        if (ui::refuse_read_only()) return true;
+        if (ui::refuse_read_only()) {
+            klog::info("tab", "restrictions: level {} change refused (read-only)", (int)level);
+            return true;
+        }
         this->choose_level((int)level);
         return true;
     });
@@ -248,6 +273,7 @@ RestrictionsTab::Tile RestrictionsTab::make_tile(uint32_t level, bool last)
 
 void RestrictionsTab::choose_level(int index)
 {
+    klog::info("tab", "restrictions: level {} -> {} asked", this->st.safety_level_ok ? (int)this->st.safety_level : -1, index);
     // A preset: say what it restricts (1034) before choosing it.
     std::string body = aurore::getStr("playguard/restrictions/confirm_level", ui::level_name((uint32_t)index));
     PctlCustomSettings preset;
@@ -261,6 +287,8 @@ void RestrictionsTab::choose_level(int index)
     const int before = this->st.safety_level_ok ? (int)this->st.safety_level : -1;
     const auto apply = [this, index, before]() {
         Result rc = pctl_set_safety_level((uint32_t)index);
+        if (R_FAILED(rc)) klog::error("tab", "restrictions: level {} -> {} failed, rc 0x{:x}", before, index, (unsigned)rc);
+        else klog::info("tab", "restrictions: level {} -> {} done", before, index);
         if (R_SUCCEEDED(rc) && before >= 0) history_flow::record_values("level", { before }, { index });
         if (R_FAILED(rc))
             history_flow::record_failure("level", rc, before >= 0 ? std::vector<int>{ before } : std::vector<int>{}, { index });
@@ -285,6 +313,8 @@ void RestrictionsTab::write_custom(const PctlCustomSettings& s, const std::strin
     // Under a preset: the level becomes Custom, from its settings; asked
     // first, with what the change allows when it does.
     const bool to_custom = !this->custom_now;
+    klog::debug("tab", "restrictions: custom write asked (to custom {}, loosens {}, age {}, sns {}, comm {})", to_custom, !loosens.empty(),
+                (int)s.rating_age, s.sns_post_restriction, s.free_communication_restriction);
     if (to_custom || !loosens.empty()) {
         std::string body = loosens;
         if (to_custom) {
@@ -303,8 +333,10 @@ void RestrictionsTab::apply_custom(const PctlCustomSettings& s, bool to_custom)
 {
     const int before = this->st.safety_level_ok ? (int)this->st.safety_level : -1;
     Result rc = 0;
+    klog::info("tab", "restrictions: custom settings applied (level before {}, to custom {})", before, to_custom);
     if (to_custom) {
         rc = pctl_set_safety_level(PctlSafetyLevel_Custom);
+        if (R_FAILED(rc)) klog::error("tab", "restrictions: switch to Custom failed, rc 0x{:x}", (unsigned)rc);
         if (R_SUCCEEDED(rc) && before >= 0) history_flow::record_values("level", { before }, { (int)PctlSafetyLevel_Custom });
         if (R_FAILED(rc))
             history_flow::record_failure("level", rc, before >= 0 ? std::vector<int>{ before } : std::vector<int>{},
@@ -314,6 +346,7 @@ void RestrictionsTab::apply_custom(const PctlCustomSettings& s, bool to_custom)
     const bool had = this->st.settings_ok && !to_custom;
     if (R_SUCCEEDED(rc)) {
         rc = pctl_set_custom_settings(&s);
+        if (R_FAILED(rc)) klog::error("tab", "restrictions: custom settings write failed, rc 0x{:x} (level back to {})", (unsigned)rc, before);
         if (R_SUCCEEDED(rc) && had)
             history_flow::record_values("custom", history_flow::custom_values(this->st.settings), history_flow::custom_values(s));
         if (R_FAILED(rc)) {
@@ -335,6 +368,8 @@ void RestrictionsTab::refresh()
     pctl_status_fetch(&this->st);
     ui::note_unlocked(this->st.temp_unlocked_ok, this->st.temp_unlocked);
     session_pause::shown_as_locked(&this->st, nullptr);   // the restrictions as they are for the child
+    klog::verbose("tab", "restrictions: refresh (level {} ok {}, age {}, org {} ok {})", this->st.safety_level, this->st.safety_level_ok,
+                  this->st.settings_ok ? (int)this->st.settings.rating_age : -1, this->st.rating_org, this->st.rating_org_ok);
     const std::string na = "cadran/common/unavailable"_i18n;
     if (this->st.safety_level_ok) cadran::set_pill(aurore::getStr("playguard/cadran/pill/level", ui::level_name(this->st.safety_level)), "shield");
     else cadran::set_pill("");
@@ -372,6 +407,8 @@ void RestrictionsTab::refresh()
     this->age_now = custom ? this->st.settings.rating_age : preset_ok ? preset.rating_age : -1;
     size_t n = 0, of = 0;
     const bool counted = rating_flow::count_blocked(this->st, this->age_now, &n, &of);
+    klog::debug("tab", "restrictions: custom {}, preset settings {}, age limit {}, blocked games {} of {} (counted {})", custom, preset_ok,
+                this->age_now, n, of, counted);
     if (counted) blocked->setDetailText(ui::opens(aurore::getStr("playguard/restrictions/blocked_value", (int)n, (int)of)));
     ui::set_visible(blocked.getView(), counted);
     ui::set_visible(blocked_note.getView(), counted);
