@@ -1278,6 +1278,20 @@ def logged(text):
     return any(text in l for l in open(os.path.join(OUT, "app.log"), errors="replace"))
 
 
+def wait_until(what, check, timeout=10):
+    """Waits for check() to be true, `timeout` seconds at most: for what an
+    action does after its screen closed (a dialog's button runs when the
+    dialog's closing animation ends)."""
+    end = time.time() + timeout
+    while time.time() < end:
+        if check():
+            return
+        if not alive():
+            fail(f"app exited while waiting for {what}")
+        time.sleep(0.05)
+    fail(f"no {what} after {timeout} s")
+
+
 # What is drawn first is the loading screen: wait for the screen after it
 # (or, holding it, for its last step).
 started = "start-up: held on the loading screen" if LOADING else "start-up: first screen ready"
@@ -1448,8 +1462,11 @@ if GATE:
     shot("06_dev_block")
     key("Right")               # Save the reference (read-only mode only writes to the SD card)
     key("Return")
-    if not os.path.exists(block_ref):
-        fail("no play-timer block reference in " + block_ref)
+    # A dialog's button runs once the dialog has gone (Aurore's Dialog::dismiss
+    # calls it when its closing animation ends), which the press's pause()
+    # does not wait for: under slow frames the file was not there yet. Wait for
+    # the reference itself, not for a fixed time.
+    wait_until("the play-timer block reference", lambda: os.path.exists(block_ref), 10)
     time.sleep(4.5)            # its toast gone: the next screens are references
     # The cleanup tools, just above the report (read-only mode allows them:
     # nothing on the console changes): a confirmation, then a result screen.
