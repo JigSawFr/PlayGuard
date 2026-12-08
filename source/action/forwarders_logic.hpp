@@ -209,6 +209,31 @@ std::vector<bool> same_minute(const std::vector<std::string>& paths);
 // it stays at an edge.
 int icon_x_step(int x, int step);
 
+// The pictures of the icons folder (sd:/config/playguard/icons), as the icon
+// sheet's third part offers them. `files` are what the folder holds (a name
+// and its size in bytes); the usable ones are the JPEG and PNG pictures (by
+// their extension, in any case) of 1 byte to ICON_FILE_MAX_BYTES, by name
+// (case aside), the first ICON_FILES_MAX of them. What is left out is
+// counted: a wrong kind (WebP, GIF, a document…) or too big or empty. Hidden
+// files (a name starting with a dot, as a Mac leaves beside a copy) are not
+// counted at all.
+constexpr uint64_t ICON_FILE_MAX_BYTES = 8u * 1024 * 1024;
+constexpr size_t   ICON_FILES_MAX = 40;
+struct IconFile
+{
+    std::string name;
+    uint64_t    size = 0;
+};
+struct IconFiles
+{
+    std::vector<std::string> usable;      // the names, as listed
+    int                      wrong_kind = 0, too_big = 0, empty = 0, beyond = 0;
+    int skipped() const { return wrong_kind + too_big + empty + beyond; }
+};
+IconFiles usable_icon_files(const std::vector<IconFile>& files);
+// "holiday" from ".../holiday.PNG" (the name without its folder and extension).
+std::string icon_file_title(const std::string& path);
+
 // Why writing to the SD card failed, from what a test write there said
 // (`err`, an errno; 0 when it worked) and the room left: full, or written
 // to by nothing (a card locked, or its folders' archive bit, which hekate's

@@ -15,6 +15,7 @@ Each step: what to do, then what must happen. ☐ is to tick.
 - ☐ A homebrew whose `.nro` has a PNG icon, or one of another size: its icon on the HOME menu (not a “?”).
 - ☐ The console set to another language (System Settings › System › Language): the icons stay.
 - ☐ *Change the icon* on one: the grid shows the album's screenshots at once, their thumbnails filling in, each with the game it was taken in (caps:a; *Taken outside a game* for the HOME menu's). A screenshot moved with R, then A: the HOME menu shows the square *After* showed.
+- ☐ *Change the icon*, third part (*SD card pictures*): a JPEG and a PNG (one not square, one with transparency) put in `config/playguard/icons` from a PC come as a grid after the album; the empty folder says where to drop files; a WebP, a text file and a file over 8 MB are counted under the grid, not listed. One chosen with A: the HOME menu shows the square *After* showed (centre of the picture, L and R moving it along a picture that is not square). A hidden file (`._name.png` left by a Mac) is not listed nor counted.
 - ☐ *Delete*, then ZR within 8 seconds: back on the HOME menu, with the same icon.
 - ☐ Ⓐ on a forwarder: the sheet over the list, its icon and state at the top, its sections; a touch on the screen outside it closes it, as B does. A long list (*Pause after refused PINs*, a day's limit in *Play timer*) scrolls with the stick and with a finger, the value set checked.
 - ☐ *Details* on a protected one: a line per rule with its icon; Ⓐ on *Hours without the PIN* opens its hours, on *Publisher* its keyboard.

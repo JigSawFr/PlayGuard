@@ -784,10 +784,12 @@ void ForwardersActivity::pick_icon(const Row& row)
 {
     const Row r = row;
     // Its .nro's own first, then PlayGuard's library, then the album's
-    // screenshots, the newest first (none: the sheet says how to take one).
+    // screenshots, the newest first (none: the sheet says how to take one),
+    // then the pictures dropped in the SD card's icons folder.
     std::vector<std::string> shots = forwarder_flow::album_shots();
+    const forwarder_flow::IconFilesFound files = forwarder_flow::icon_files();
     std::weak_ptr<bool> weak = this->alive;
-    icon_sheet::open(r, std::move(shots), [this, weak, r](const std::string& shot, int x) {
+    icon_sheet::open(r, std::move(shots), files, [this, weak, r](const std::string& shot, int x) {
         if (weak.expired()) return;
         forwarder_flow::set_icon(r, shot, x, this->then_rebuild(r.id));
     });

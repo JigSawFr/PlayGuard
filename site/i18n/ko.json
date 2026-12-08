@@ -262,7 +262,7 @@
  "fwd_title": "Homebrew를 PIN으로 보호",
  "fwd_lead": "포워더는 Homebrew(.nro)를 게임처럼 실행하는 HOME 메뉴의 아이콘입니다. PlayGuard가 만들고, 플레이 시간을 세고, 하나씩 본체의 PIN으로 보호할 수 있습니다.",
  "fwd_what_h": "무엇인가",
- "fwd_what_p": "Homebrew는 .nro나 앨범에서 가져온 자체 아이콘과 이름을 HOME 메뉴에 갖고, 게임처럼 한 번에 실행됩니다. 플레이 타이머가 그 시간을 세고 활동에도 표시됩니다.",
+ "fwd_what_p": "Homebrew는 .nro, 앨범 또는 SD 카드의 이미지에서 가져온 자체 아이콘과 이름을 HOME 메뉴에 갖고, 게임처럼 한 번에 실행됩니다. 플레이 타이머가 그 시간을 세고 활동에도 표시됩니다.",
  "fwd_why_h": "왜 유용한가",
  "fwd_why_p": "Homebrew 메뉴는 뒷문입니다. 거기서는 무엇이든 PIN 없이 실행됩니다. 잠그면 Homebrew는 자체 아이콘으로만 실행되고, 누가 언제 열 수 있는지 직접 정합니다.",
  "fwd_how_h": "어떻게 동작하나",
